@@ -1,0 +1,457 @@
+{
+  "schema": "gs2.unjeong.buildings.v2",
+  "baseDate": "2026-12-28",
+  "exported": "2026-12-28T07:41:01.927Z",
+  "edits": {
+    "w642103006": {
+      "shops": [
+        {
+          "name": "윤선생우리집앞영어교실",
+          "kind": "academy",
+          "floor": "",
+          "detail": "외국어학원",
+          "source": "public",
+          "ref": "s246e023c03baa1de81"
+        },
+        {
+          "name": "퍼스트롯데캐슬공인중개사사무소",
+          "kind": "estate",
+          "floor": "1",
+          "detail": "부동산 중개/대리업",
+          "source": "public",
+          "ref": "s1b557a0f818af875ea"
+        },
+        {
+          "name": "행복한파크힐공인중개사사무소",
+          "kind": "estate",
+          "floor": "",
+          "detail": "부동산 중개/대리업",
+          "source": "public",
+          "ref": "sbcc3b3bd2dbf000319"
+        }
+      ]
+    },
+    "v2011178326074673784200000000": {
+      "shops": [
+        {
+          "name": "운정효태권도장",
+          "kind": "academy",
+          "floor": "",
+          "detail": "태권도/무술학원",
+          "source": "public",
+          "choice": "show"
+        },
+        {
+          "name": "GS25 운정8단지점",
+          "kind": "market",
+          "floor": "1",
+          "detail": "편의점",
+          "source": "paju",
+          "suggested": true
+        },
+        {
+          "name": "아브라함가&아달달",
+          "kind": "snack",
+          "floor": "",
+          "detail": "김밥/만두/분식",
+          "source": "public",
+          "suggested": true
+        },
+        {
+          "name": "더클랑음악학원",
+          "kind": "academy",
+          "floor": "",
+          "detail": "음악학원",
+          "source": "public",
+          "suggested": true
+        },
+        {
+          "name": "행운공인중개사사무소",
+          "kind": "estate",
+          "floor": "1",
+          "detail": "부동산 중개/대리업",
+          "source": "public"
+        },
+        {
+          "name": "카라헤어",
+          "kind": "salon",
+          "floor": "",
+          "detail": "미용실",
+          "source": "public"
+        },
+        {
+          "name": "운정아모리움공인중개사사무소",
+          "kind": "estate",
+          "floor": "",
+          "detail": "부동산 중개/대리업",
+          "source": "public"
+        },
+        {
+          "name": "조이영어교습소",
+          "kind": "academy",
+          "floor": "",
+          "detail": "입시·교과학원",
+          "source": "public"
+        }
+      ]
+    },
+    "v2011178288244674194400000000": {
+      "shops": [
+        {
+          "name": "신구멍가게24운정한빛점",
+          "kind": "market",
+          "floor": "1",
+          "detail": "편의점",
+          "source": "public",
+          "choice": "show"
+        },
+        {
+          "name": "해피클래스영어학원",
+          "kind": "academy",
+          "floor": "2",
+          "detail": "입시·교과학원",
+          "source": "public",
+          "choice": "show"
+        },
+        {
+          "name": "한빛세븐부동산공인중개사사무소",
+          "kind": "estate",
+          "floor": "1",
+          "detail": "부동산 중개/대리업",
+          "source": "public"
+        },
+        {
+          "name": "알톤자전거 운정점",
+          "kind": "other",
+          "floor": "1",
+          "detail": "자전거 소매업",
+          "source": "public"
+        },
+        {
+          "name": "JJ헤어",
+          "kind": "salon",
+          "floor": "",
+          "detail": "미용실",
+          "source": "public"
+        },
+        {
+          "name": "오름헤어",
+          "kind": "salon",
+          "floor": "2",
+          "detail": "미용실",
+          "source": "public"
+        },
+        {
+          "name": "준수학교습소",
+          "kind": "academy",
+          "floor": "2",
+          "detail": "입시·교과학원",
+          "source": "public"
+        },
+        {
+          "name": "차수학교습소",
+          "kind": "academy",
+          "floor": "2",
+          "detail": "입시·교과학원",
+          "source": "public"
+        }
+      ],
+      "status": "done",
+      "name": "한빛마을7단지상"
+    },
+    "v2011178111214674132300000000": {
+      "name": "",
+      "kind": "yes",
+      "levels": "",
+      "height": "",
+      "shops": [],
+      "status": "done",
+      "visible": "none"
+    },
+    "v2011178002964674895800000000": {
+      "name": "한빛마을7단지상가",
+      "kind": "commercial",
+      "shops": [
+        {
+          "name": "도깨비냉장고",
+          "kind": "market",
+          "floor": "1",
+          "detail": "",
+          "source": "user",
+          "choice": "show"
+        },
+        {
+          "name": "GS25 운정7단지점",
+          "kind": "market",
+          "floor": "1",
+          "detail": "",
+          "source": "user",
+          "choice": "show"
+        },
+        {
+          "name": "오름헤어",
+          "kind": "salon",
+          "floor": "2",
+          "detail": "",
+          "source": "user",
+          "choice": "show"
+        }
+      ],
+      "status": "done"
+    },
+    "v2011177896894675865300000000": {
+      "name": "놀이터",
+      "kind": "park",
+      "visible": "none",
+      "status": "done"
+    },
+    "v2011177969014675162600000000": {
+      "name": "참한빛유치원",
+      "kind": "kindergarten",
+      "status": "done"
+    },
+    "umy6xtis6-0pnq6m": {
+      "xy": [
+        [
+          -422.54,
+          -299.29
+        ],
+        [
+          -410.52,
+          -322.88
+        ],
+        [
+          -398.46,
+          -316.73
+        ],
+        [
+          -410.48,
+          -293.15
+        ]
+      ],
+      "name": "한빛마을6단지 상가",
+      "address": "야당동 1023",
+      "kind": "commercial",
+      "levels": 2,
+      "height": 9.9,
+      "shops": [
+        {
+          "name": "와따아이스크림한빛점",
+          "kind": "cafe",
+          "floor": "1",
+          "detail": "",
+          "source": "user",
+          "choice": "show"
+        },
+        {
+          "name": "추억의옛날통닭",
+          "kind": "dining",
+          "floor": "1",
+          "detail": "",
+          "source": "user",
+          "choice": "show"
+        },
+        {
+          "name": "클라비어음악교습소",
+          "kind": "academy",
+          "floor": "2",
+          "detail": "",
+          "source": "user",
+          "choice": "show"
+        },
+        {
+          "name": "CU 운정한빛6단지점",
+          "kind": "market",
+          "floor": "1",
+          "detail": "",
+          "source": "user",
+          "choice": "show"
+        }
+      ],
+      "status": "done"
+    },
+    "v2011177924574675643100000000": {
+      "name": "",
+      "kind": "yes",
+      "shops": [],
+      "status": "done",
+      "visible": "none"
+    },
+    "v2011178000724676117500000000": {
+      "status": "done"
+    },
+    "v2017177773654671182100000000": {
+      "status": "done"
+    },
+    "v2011177833054672869100000000": {
+      "status": "done"
+    },
+    "v2011177779984672903000000000": {
+      "status": "done"
+    },
+    "v2011177774324673468900000000": {
+      "status": "done"
+    },
+    "v2011177771654673859200000000": {
+      "status": "done"
+    },
+    "v2011177844194674003400000000": {
+      "status": "done"
+    },
+    "v2011177842964674690400000000": {
+      "status": "done"
+    },
+    "v2011177789654674633600000000": {
+      "status": "done"
+    },
+    "v2011177746134674721200000000": {
+      "status": "done"
+    },
+    "v2011177929014675420000000000": {
+      "visible": "none",
+      "status": "done"
+    },
+    "v2011177934604675582000000000": {
+      "visible": "none",
+      "status": "done"
+    },
+    "v2011177929924675714300000000": {
+      "visible": "none",
+      "status": "done"
+    },
+    "v2011177928764675535100000000": {
+      "visible": "none",
+      "status": "done"
+    },
+    "v2011177916404675297800000000": {
+      "visible": "none",
+      "status": "done"
+    },
+    "v2011177911454675218100000000": {
+      "visible": "none",
+      "status": "done"
+    },
+    "v2011177906864675140200000000": {
+      "visible": "none",
+      "status": "done"
+    },
+    "v2011177889634675035800000000": {
+      "name": " 한빛뜰작은도서관",
+      "kind": "library",
+      "status": "done"
+    },
+    "v2011178053794674043100000000": {
+      "visible": "none",
+      "status": "done"
+    },
+    "v2011178211934673751400000000": {
+      "visible": "none",
+      "status": "done"
+    },
+    "v2011178266284673770400000000": {
+      "visible": "none",
+      "status": "done"
+    },
+    "v2011178286244673683400000000": {
+      "visible": "none",
+      "status": "done"
+    },
+    "v2011178276604674297400000000": {
+      "name": "한빛마을7단지후문상가",
+      "shops": [
+        {
+          "name": "새로움 네일",
+          "floor": "1",
+          "kind": "salon",
+          "detail": "",
+          "source": "user",
+          "choice": "show"
+        },
+        {
+          "name": "차수학교습소",
+          "floor": "2",
+          "kind": "academy",
+          "detail": "",
+          "source": "user",
+          "choice": "show"
+        }
+      ],
+      "status": "done"
+    },
+    "v2011178026864673443100000000": {
+      "name": "경로당",
+      "status": "done"
+    },
+    "v2011177905334672799400000000": {
+      "visible": "none",
+      "status": "done"
+    },
+    "v2011177897674672865100000000": {
+      "visible": "none",
+      "status": "done"
+    },
+    "v2011177898224672823000000000": {
+      "name": "배드민턴장",
+      "kind": "park",
+      "status": "done"
+    },
+    "v2011177971304672735500000000": {
+      "visible": "none",
+      "status": "done"
+    },
+    "v2011177965594673947000000000": {
+      "visible": "none",
+      "status": "done"
+    },
+    "v2011177968784673849600000000": {
+      "kind": "kindergarten",
+      "name": "어린이집",
+      "status": "done"
+    },
+    "v2011177972234673479300000000": {
+      "visible": "none",
+      "status": "done"
+    },
+    "v2011177960124674314400000000": {
+      "visible": "none",
+      "status": "done"
+    },
+    "v2011178212314674360400000000": {
+      "visible": "none",
+      "status": "done"
+    },
+    "v2011178228824674358000000000": {
+      "visible": "none",
+      "status": "done"
+    },
+    "v2011178207694674280600000000": {
+      "visible": "none",
+      "status": "done"
+    },
+    "v2011178254174674377700000000": {
+      "visible": "none",
+      "status": "done"
+    },
+    "v2010177396794674142400000000": {
+      "visible": "none",
+      "status": "done"
+    },
+    "v2010177513384674506900000000": {
+      "name": "빛고운유치원",
+      "kind": "kindergarten",
+      "status": "done"
+    },
+    "w1060207688": {
+      "visible": "none",
+      "status": "done"
+    },
+    "w1060207686": {
+      "visible": "none",
+      "status": "done"
+    },
+    "v2011178475874674211300000000": {
+      "name": "한빛키즈 어린이집",
+      "status": "done"
+    }
+  }
+}
