@@ -1,0 +1,218 @@
+{
+  "version": "159.0.8154.113",
+  "counts": [
+    [
+      {
+        "mode": "studio",
+        "vertices": 31696,
+        "triangles": 47684,
+        "drawCalls": 1,
+        "geometries": 1,
+        "texturesIncludingRig": 2,
+        "storedTriangles": 49116,
+        "bones": 29
+      },
+      {
+        "mode": "world",
+        "vertices": 11602,
+        "triangles": 18342,
+        "drawCalls": 1,
+        "geometries": 1,
+        "texturesIncludingRig": 2,
+        "storedTriangles": 19342,
+        "bones": 27
+      },
+      {
+        "mode": "lite",
+        "vertices": 2977,
+        "triangles": 4120,
+        "drawCalls": 1,
+        "geometries": 1,
+        "texturesIncludingRig": 2,
+        "storedTriangles": 4444,
+        "bones": 25
+      }
+    ],
+    [
+      {
+        "mode": "studio",
+        "vertices": 31486,
+        "triangles": 47320,
+        "drawCalls": 1,
+        "geometries": 1,
+        "texturesIncludingRig": 2,
+        "storedTriangles": 48752,
+        "bones": 29
+      },
+      {
+        "mode": "world",
+        "vertices": 11492,
+        "triangles": 18162,
+        "drawCalls": 1,
+        "geometries": 1,
+        "texturesIncludingRig": 2,
+        "storedTriangles": 19162,
+        "bones": 27
+      },
+      {
+        "mode": "lite",
+        "vertices": 2977,
+        "triangles": 4120,
+        "drawCalls": 1,
+        "geometries": 1,
+        "texturesIncludingRig": 2,
+        "storedTriangles": 4444,
+        "bones": 25
+      }
+    ],
+    [
+      {
+        "mode": "studio",
+        "vertices": 26979,
+        "triangles": 40586,
+        "drawCalls": 1,
+        "geometries": 1,
+        "texturesIncludingRig": 2,
+        "storedTriangles": 42018,
+        "bones": 29
+      },
+      {
+        "mode": "world",
+        "vertices": 10058,
+        "triangles": 15570,
+        "drawCalls": 1,
+        "geometries": 1,
+        "texturesIncludingRig": 2,
+        "storedTriangles": 16570,
+        "bones": 27
+      },
+      {
+        "mode": "lite",
+        "vertices": 2711,
+        "triangles": 3836,
+        "drawCalls": 1,
+        "geometries": 1,
+        "texturesIncludingRig": 2,
+        "storedTriangles": 4160,
+        "bones": 25
+      }
+    ],
+    [
+      {
+        "mode": "studio",
+        "vertices": 29664,
+        "triangles": 45334,
+        "drawCalls": 1,
+        "geometries": 1,
+        "texturesIncludingRig": 2,
+        "storedTriangles": 46766,
+        "bones": 30
+      },
+      {
+        "mode": "world",
+        "vertices": 10933,
+        "triangles": 17250,
+        "drawCalls": 1,
+        "geometries": 1,
+        "texturesIncludingRig": 2,
+        "storedTriangles": 18250,
+        "bones": 28
+      },
+      {
+        "mode": "lite",
+        "vertices": 3152,
+        "triangles": 4492,
+        "drawCalls": 1,
+        "geometries": 1,
+        "texturesIncludingRig": 2,
+        "storedTriangles": 4816,
+        "bones": 26
+      }
+    ],
+    [
+      {
+        "mode": "studio",
+        "vertices": 29416,
+        "triangles": 44074,
+        "drawCalls": 1,
+        "geometries": 1,
+        "texturesIncludingRig": 2,
+        "storedTriangles": 45830,
+        "bones": 31
+      },
+      {
+        "mode": "world",
+        "vertices": 11061,
+        "triangles": 16982,
+        "drawCalls": 1,
+        "geometries": 1,
+        "texturesIncludingRig": 2,
+        "storedTriangles": 18274,
+        "bones": 29
+      },
+      {
+        "mode": "lite",
+        "vertices": 3254,
+        "triangles": 4756,
+        "drawCalls": 1,
+        "geometries": 1,
+        "texturesIncludingRig": 2,
+        "storedTriangles": 5124,
+        "bones": 27
+      }
+    ],
+    [
+      {
+        "mode": "studio",
+        "vertices": 28080,
+        "triangles": 42064,
+        "drawCalls": 1,
+        "geometries": 1,
+        "texturesIncludingRig": 2,
+        "storedTriangles": 43820,
+        "bones": 29
+      },
+      {
+        "mode": "world",
+        "vertices": 10184,
+        "triangles": 15614,
+        "drawCalls": 1,
+        "geometries": 1,
+        "texturesIncludingRig": 2,
+        "storedTriangles": 16906,
+        "bones": 27
+      },
+      {
+        "mode": "lite",
+        "vertices": 3012,
+        "triangles": 4268,
+        "drawCalls": 1,
+        "geometries": 1,
+        "texturesIncludingRig": 2,
+        "storedTriangles": 4636,
+        "bones": 25
+      }
+    ]
+  ],
+  "stats": {
+    "geometry": 0,
+    "textures": 1,
+    "students": 0,
+    "cached": 24
+  },
+  "crowd": {
+    "students": 24,
+    "standard": 1,
+    "lite": 23,
+    "width": 1366,
+    "height": 768,
+    "drawCalls": 24,
+    "triangles": 112530,
+    "geometries": 24,
+    "texturesIncludingRig": 25,
+    "medianSubmitMs": 1.3,
+    "geometriesAfter": 0,
+    "texturesAfter": 1
+  },
+  "errors": []
+}

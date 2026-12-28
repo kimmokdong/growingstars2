@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>학생 모델 검수</title>
+<style>
+* {box-sizing:border-box}
+body {margin:0;background:#eef7f4;color:#183e38; font-family:"Malgun Gothic",sans-serif}
+main {display:grid;gap:3px;padding:3px}
+figure {margin:0;text-align:center;background:linear-gradient(#beece9,#f2ffed);overflow:hidden}
+figure img {width:100%;display:block}
+figcaption {padding:8px 0;font-weight:bold;font-size:14px;background:#fffdf5}
+</style>
+</head>
+<body>
+<div id="host"></div>
+<main></main>
+<script type="module">
+import * as THREE from 'three'
+import * as api from '/src/avatar/index.ts'
+import {cards,idle} from '/src/avatar/options.ts'
+import {boothStats,cardImage,sunlight,frame} from '/src/avatar/portrait.ts'
+import {stageStats} from '/src/avatar/stage.ts'
+import {chair} from '/src/avatar/set.ts'
+import '@fontsource/jua/korean-400.css'
+import '@fontsource-variable/nunito/index.css'
+const params=new URLSearchParams(location.search),sheet=params.get('sheet')
+const looks=[
+ api.defaultLook(0),api.defaultLook(1),api.defaultLook(2),api.defaultLook(3),
+ api.defaultLook(4),{...api.defaultLook(1),hair:1,eyeColor:3,eyes:1,brows:2}
+]
+const rigChecks=[
+ {...looks[0],hair:5},
+ {...looks[1],bag:2},
+ {...looks[4],top:2,bottom:1,weapon:1,shoes:1},
+ {...looks[2],top:3,bag:3}
+]
+function photo(png,caption){
+  const box=document.createElement('figure'),img=document.createElement('img'),tag=document.createElement('figcaption')
+  img.src=png
+  tag.textContent=caption
+  box.append(img,tag)
+  document.querySelector('main').append(box)
+}
+function grid(n){document.querySelector('main').style.gridTemplateColumns='repeat('+n+',minmax(0,1fr))'}
+if(sheet==='cards'){
+  grid(6)
+  for(let i=0;i<6;i++)photo(await api.portrait(looks[i]),cards.hair[looks[i].hair])
+  for(const part of Object.keys(cards))cards[part].forEach((label,i)=>{
+    const sample=part==='type'?{...looks[0],...Object.fromEntries(
+      ['type','face','eyes','brows','nose','mouth','hair'].map(k=>[k,looks[i][k]])
+    )}:{...looks[0],[part]:i}
+    photo(cardImage(sample,part),label)
+  })
+}else if(sheet){
+  const g=new THREE.WebGLRenderer({alpha:true,antialias:true}),s=new THREE.Scene(),cam=new THREE.OrthographicCamera(-1,1,1,-1,.01,14)
+  sunlight(s)
+  const seat=chair()
+  s.add(seat)
+  function render(l,yaw,tag,pose={},span=.637,h=1.211,angle=0,shift=0){
+    const a=api.createAvatar(l,{studio:true})
+    a.root.rotation.y=yaw
+    seat.visible=pose.action==='sit'
+    seat.rotation.y=yaw
+    a.pose({...idle,...pose})
+    frame(cam,span,h,angle,1,shift)
+    g.setSize(400,400,false)
+    s.add(a.root)
+    g.render(s,cam)
+    photo(g.domElement.toDataURL('image/png'),tag)
+    a.dispose()
+  }
+  if(sheet==='faces'||sheet==='profile'){
+    grid(4)
+    const n=sheet==='faces'?0:3
+    for(const l of looks.slice(n,n+3))for(const deg of [0,-45,45,90])render(l,deg*Math.PI/180,cards.face[l.face]+' · '+cards.eyes[l.eyes]+' · '+deg+'°')
+  }else if(sheet==='mood'){
+    grid(5)
+    for(const l of looks.slice(0,3)){
+      for(const [expr,tag] of [['neutral','중립'],['smile','미소'],['focus','집중'],['joy','기쁨']])render(l,0,tag,{expression:expr})
+      render(l,0,'깜빡임',{time:2.872})
+    }
+  }else if(sheet==='fits'){
+    grid(5)
+    for(const l of rigChecks){
+      render(l,-.251,'정면',{},1.708,.747,.089)
+      render(l,Math.PI-.138,'가방',{},1.721,.747,.089)
+      render(l,1.234,'달리기',{action:'run',phase:.427,move:1},1.72,.741,.089,.116)
+      render(l,1.301,'앉기',{action:'sit'},1.614,.71,.089)
+      render(l,1.072,'휘두르기',{action:'attack',phase:.371},1.862,.702,.189,.301)
+    }
+  }else if(sheet==='moves'){
+    grid(5)
+    for(const [action,tag] of [['gather','채집'],['attack','연필'],['skill','비법'],['dodge','회피'],['happy','기쁨']])
+      for(const phase of [.09,.236,.398,.542,.739])render(looks[0],1.123,tag+' '+Math.floor(phase*100)+'%',{armed:true,action,phase},action==='gather'?2.71:2.243,action==='gather'?1.167:.843,.154,action==='gather'?.52:.061)
+  }
+  g.dispose()
+}else{
+  let look={...looks[0]},view
+  const show=(step='face',first=true,data=look)=>{
+    view?.dispose()
+    view=api.openEditor(document.getElementById('host'),{
+      look:data,step,first,
+      onApply:l=>{look=l;window.applied=l;window.applications=(window.applications||0)+1},
+      onCancel:()=>{window.cancels=(window.cancels||0)+1}
+    })
+  }
+  window.check={show,looks,close:()=>view?.dispose(),api,stageStats,boothStats}
+  show(params.get('step')||'face',!params.has('again'),looks[Number(params.get('n')||0)])
+}
+if(sheet)await Promise.all(Array.from(document.images,img=>img.decode()))
+await document.fonts.ready
+window.loaded=true
+</script>
+</body></html>

@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="ko">
+<meta charset="utf-8">
+<title>개인 책상 작품 검수</title>
+<body style="margin:0">
+<canvas id="board"></canvas>
+<script type="module">
+import * as T from 'three'
+import { souvenir } from '/src/school/objects.ts'
+import { release } from '/src/school/craft.ts'
+import { fishBook } from '/src/river/species.ts'
+import { creatureNames } from '/src/creatures/index.ts'
+import '@fontsource/jua/korean-400.css'
+const board=document.querySelector('canvas'),ctx=board.getContext('2d')
+const g=new T.WebGLRenderer({alpha:true,antialias:true})
+const scene=new T.Scene(),camera=new T.OrthographicCamera(-.179,.179,.179,-.179,.01,5)
+const sun=new T.DirectionalLight(0xffecd8,1.88),fill=new T.DirectionalLight(0xe9faff,.87)
+sun.position.set(-4,7,6);fill.position.set(6,3,-4)
+scene.add(new T.HemisphereLight(0xfffdf6,0xffdebb,1.92),sun,fill)
+const items=[
+ ['life','0','햇살무늬 나비'],['life','1','하늘빛 날개나비'],
+ ...fishBook.map(f=>['fish',f.id,f.name]),
+ ['battle','battle','구깃이'],...['eraser','ink','clip','owl','ruler'].map((id,i)=>['battle','arena'+(i+1),creatureNames[id]])
+]
+function capture(angle='front'){
+ const [yaw,pitch]=({front:[0,.137],turn:[-.719,.288],desk:[.63,.713],back:[Math.PI-.344,.267]})[angle]
+ const cols=4,px=370,h=px+36
+ board.width=cols*px;board.height=h*3
+ g.setSize(px,px,false)
+ camera.position.set(0,.137+1.5*Math.sin(pitch),1.5*Math.cos(pitch))
+ camera.lookAt(0,.137,0)
+ const stats=[]
+ for(const [i,[item,featured,title]] of items.entries()){
+   const root=souvenir(item,undefined,i+1,featured)
+   root.rotation.y=yaw
+   scene.add(root)
+   g.render(scene,camera)
+   const x=i%cols*px,y=Math.floor(i/cols)*h
+   const sky=ctx.createLinearGradient(0,y,0,y+px)
+   sky.addColorStop(0,'#bbe8e7');sky.addColorStop(1,'#fff6d9')
+   ctx.fillStyle=sky;ctx.fillRect(x,y,px,px)
+   ctx.drawImage(g.domElement,x,y)
+   ctx.fillStyle='#fffef5';ctx.fillRect(x,y+px,px,36)
+   ctx.fillStyle='#173f37';ctx.font='18px Jua';ctx.textAlign='center'
+   ctx.fillText(title,x+px*.5,y+px+23)
+   const metric={item,featured,title,calls:g.info.render.calls,triangles:g.info.render.triangles}
+   release(root)
+   g.render(scene,camera)
+   stats.push({...metric,empty:{...g.info.memory}})
+ }
+ return {png:board.toDataURL(),stats}
+}
+await document.fonts.load('18px Jua','학급 전시')
+window.miniature=capture
+if(!location.search)capture('front')
+</script>
+</body></html>

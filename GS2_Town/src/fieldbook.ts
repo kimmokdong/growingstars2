@@ -1,0 +1,79 @@
+import {type Student} from './data'
+import {fishBook} from './river/species'
+import {creatureNames,type Kind} from './creatures'
+import {expeditions} from './expeditions'
+import {place} from './navigation'
+import {action} from './student-view'
+import {icon} from './icons'
+import './fieldbook.css'
+
+type Family='life'|'battle'|'fish'
+type Page={id:string;family:Family;title:string;location:string;route:string;note:string;record:string}
+const group={life:'곤충',battle:'방해꾼',fish:'물고기'}
+const symbols={life:'flower',battle:'shield',fish:'fish'}
+const allowed=(s:Student,k:Family)=>s.mode==='free'&&!s.me.activity&&s.enabled[k]
+const hints:Record<Kind,string>={
+ eraser:'통통 뛰기 전에 귀를 쫑긋 세워요. 동그란 표시 밖에서 착지하는 순간을 기다려요.',
+ ink:'등에 멘 잉크병을 기울여 잉크를 뿜어요. 두 줄 사이에 안전한 길이 열려요.',
+ ruler:'긴 꼬리에 난 눈금을 찾아보세요. 부채꼴이 보이면 꼬리가 닿기 전에 뒤로 빠져요.',
+ clip:'집게를 마주칠 때는 옆으로 비켜요. 달려간 뒤에 잠시 멈춰요.',
+ owl:'날개가 책장이에요. 커다란 고리가 다가오면 안쪽으로 들어가요.'
+}
+// 기록은 내 화면에서만 조회한다. 서버가 전달한 아이디는 정해진 모형과 연결할 때만 쓴다.
+function pages({me}:Student){
+ const book:Page[]=fishBook.map(f=>{
+   const log=me.catchBook[f.id]
+   return {id:'fish-'+f.id,title:f.name,family:'fish',location:'소리천 체험 데크',route:'fish',note:f.note,record:log?`관찰 ${log.count}회 · 가장 큰 친구 ${log.best} cm`:''}
+ })
+ const insects=[
+  ['햇살무늬 나비','꽃 위에 살짝 내려앉아 노란 날개를 천천히 펴고 접어요. 날개 끝에 어떤 무늬가 있나요?'],
+  ['하늘빛 날개나비','짧게 날고 자주 쉬어요. 푸른 날개 가장자리에 있는 작은 점들을 세어 보세요.']
+ ]
+ insects.forEach(([title,note],i)=>book.push({id:'action-butterfly-'+i,title,family:'life',location:place('life').name,route:'life',note,record:me.samples.life?.includes(String(i))?'꽃밭에서 관찰했어요':''}))
+ book.push({id:'action-crumple',title:'구깃이',family:'battle',location:place('battle').name,route:'battle',note:'구겨진 종이 사이에 눈이 숨어 있어요. 종이가 불쑥 솟아오르기 전에 바닥의 표시를 살펴보세요.',record:me.samples.battle?.includes('battle')?'기본 도전 성공':''})
+ for(const k of Object.keys(creatureNames) as Kind[]){
+   const fights=expeditions.filter(e=>e.foes.includes(k))
+   const match=fights.find(e=>me.battleLog[e.id])??fights[0]
+   const log=me.battleLog[match.id]
+   book.push({id:'creature-'+k,title:creatureNames[k],family:'battle',location:place(match.id).name,route:match.id,note:hints[k],record:log?`도전 성공 ${log.wins}회 · ${log.clean?'피해 없이 성공':'최고 '+log.fastest.toFixed(1)+'초'}`:''})
+ }
+ return book
+}
+export function journal(s:Student){
+ const all=pages(s)
+ const groups:Family[]=['fish','life','battle']
+ return `<div class="fb-caption"><strong>${icon('book')} 내 관찰 수첩　${all.filter(p=>p.record).length} / ${all.length}</strong><small>만난 친구는 돌려 보고, 빈칸을 누르면 길을 찾아요.</small></div>`+
+ groups.map(f=>{
+  const list=all.filter(p=>p.family===f)
+  return `<div class="a-heading"><h3>${icon(symbols[f])} ${group[f]}　${list.filter(p=>p.record).length} / ${list.length}</h3></div>
+  <div class="a-records">${list.map(p=>`<button data-pick="${p.record?'specimen:'+p.id:'go:'+p.route}" ${p.record||allowed(s,f)?'':'disabled'} class="${p.record?'fb-seen':'a-hidden'}">
+   <img src="/catalog/${p.id}.webp" alt=""><span><strong>${p.record||f==='battle'?p.title:'아직 만나지 못했어요'}</strong><small>${p.record||p.location}</small></span>
+   ${p.record?`<i>3D ${icon('expand')}</i>`:icon('pin')}</button>`).join('')}</div>`
+ }).join('')+action('scenes','풍경 엽서도 보기','album')
+}
+export function detail(s:Student,id:string){
+ const entries=pages(s).filter(p=>p.record)
+ const n=entries.length,i=entries.findIndex(p=>p.id===id)
+ if(i<0)return
+ const p=entries[i]
+ const step=(d:number)=>n<2?'':`<button data-pick="specimen:${entries[(i+d+n)%n].id}" aria-label="${d<0?'이전':'다음'} 친구">${icon(d<0?'back':'arrow')}</button>`
+ return `<div class="fb-sheet">
+  <div class="fb-object">
+   <div class="fb-scene"><canvas tabindex="0" autofocus data-specimen="${p.id}" aria-label="${p.title} 모형. 좌우 방향키로 회전, 스페이스로 움직임, 홈으로 처음 각도"></canvas></div>
+   <div class="fb-controls">
+    <button data-pick="turn:-1" aria-label="왼쪽으로 돌리기">${icon('revert')}</button>
+    <button data-pick="motion">${icon('play')} 움직임 보기</button>
+    <button data-pick="turn:1" aria-label="오른쪽으로 돌리기">${icon('revert')}</button>
+   </div>
+  </div>
+  <div class="fb-notes">
+   <div class="fb-index">${step(-1)}<span>${group[p.family]}　·　${i+1} / ${n}</span>${step(1)}</div>
+   <h3>${p.title}</h3>
+   <div class="fb-place">${icon('pin')} ${p.location}</div>
+   <p>${p.note}</p>
+   <div class="fb-log">${icon('check')} ${p.record}</div>
+   <div class="fb-links">${action('backbook','목록','book')+action('go:'+p.route,'다시 찾기','compass','s-major',allowed(s,p.family)?'':'disabled')}</div>
+  </div>
+ </div>
+ <small class="fb-help">${icon('swap')} 드래그 또는 ← → 로 회전　·　Space 움직임　·　Esc 목록</small>`
+}

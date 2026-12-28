@@ -1,0 +1,322 @@
+import { randomUUID } from 'node:crypto'
+
+export const activities=['life','explore','quest','battle']
+const names=['한별','보라','하늘','새봄','은하','솔빛','해든','새나','누리','아라','다온','이든','나래','가람','소율','나린','다솔','이안','나온','지호','여름','유주','라온','시우']
+const roles=['창가 식물 돌봄','학급문고 정리','오늘의 날짜','칠판 지우기','환기 도우미','분리수거','학습 준비물','학급 소식 안내']
+const zones=['class','hall','yard','town']
+const activityName={life:'곤충 관찰',explore:'동네 탐험',quest:'도구 모험',battle:'방해꾼 전투'}
+const itemName={life:'나비 장식',explore:'동네 엽서',quest:'완주 배지',battle:'방해꾼 모형'}
+const locationName={class:'우리 교실',hall:'복도·현관',yard:'운동장',town:'동네'}
+export const people=['s01','s06']
+const avatarCounts={type:2,face:3,eyes:3,brows:3,nose:2,mouth:3,hair:6,skin:6,hairColor:8,eyeColor:6,top:4,bottom:3,shoes:3,bag:4,weapon:3,topColor:8,bagColor:8}
+const choices=(v,list)=>{if(!list.includes(v))throw new ActionError('선택할 수 없는 값이에요.');return v}
+export class ActionError extends Error {}
+const need=(ok,reason)=>{if(!ok)throw new ActionError(reason)}
+function clean(s,n=80,allowBlank=false){
+ need(typeof s==='string','내용을 입력해 주세요.')
+ const text=s.replace(/[\u0000-\u001f\u007f]/g,' ').trim().slice(0,n)
+ need(allowBlank||text.length,'내용을 입력해 주세요.')
+ return text
+}
+function appearance(input){
+ const out={}
+ for(const [key,count] of Object.entries(avatarCounts)){
+  // 시연 세션을 다시 열거나 이전 형식의 선택값을 보내도 전신 기본 피부색은 동일하다.
+  if(key==='skin'){out.skin=1;continue}
+  const v=input?.[key]
+  need(Number.isInteger(v)&&v>=0&&v<count,'외모 선택을 다시 확인해 주세요.')
+  out[key]=v
+ }
+ return out
+}
+function photo(s){
+ need(typeof s==='string'&&s.length<140000&&/^data:image\/(jpeg|webp);base64,[a-zA-Z0-9+/=]+$/.test(s),'사진을 다시 찍어 주세요.')
+ return s
+}
+const schedule=()=>[
+ ['09:00','09:40','국어','국어책과 독서 노트'],['09:50','10:30','수학','수학 익힘과 자'],['10:40','11:20','과학','탐구 노트와 필기도구'],
+ ['11:30','12:10','체육','운동화와 물병'],['12:10','13:10','점심','수저와 양치 도구'],['13:10','13:50','미술','색연필과 스케치북'],['14:00','14:40','창체','모둠 활동지'],
+].map(([start,end,subject,bring])=>({start,end,subject,bring}))
+function initial(now){
+ const pupils=names.map((name,i)=>({
+  id:'s'+String(i+1).padStart(2,'0'),name,simulation:i>=1&&i<5,
+  joined:false,online:false,look:null,zone:'class',sit:false,activity:null,
+  role:roles[i%roles.length],checked:false,note:'',bag:[],photos:{},display:i===0||i===5?null:['plant','books','star',null][i%4],
+  exhibitPoint:null,at:now,position:null,returnNo:0,latest:'접속 전'
+ }))
+ return {
+  epoch:randomUUID(),rev:0,at:now,mode:'free',until:0,returnAt:0,board:'오늘 발견한 작은 이야기를 교실 뒤 전시대에 모아 보세요.',
+  broadcast:null,program:'auto',layout:'pairs',timetable:schedule(),seats:pupils.map(p=>p.id),
+  enabled:Object.fromEntries(activities.map(k=>[k,true])),pupils,shares:[],logs:[],previousLayout:null,
+  menu:'현미밥 · 미역국 · 닭갈비 · 배추김치 · 귤',weather:'맑음 · 낮 18℃',
+ }
+}
+const owns=(p,item)=>p.bag.includes(item)
+export class Classroom {
+ constructor(now=Date.now()){
+  this.s=initial(now);this.events=new Map();this.seq=0;this.beforeRecall=null
+ }
+ pupil(id){
+  const p=this.s.pupils.find(x=>x.id===id)
+  need(!!p,'가상 학급에 없는 학생이에요.')
+  return p
+ }
+ log(person,text,kind='class',detail=''){
+  const record={id:this.s.epoch+'-'+(++this.seq),ts:this.now,student:person?.id??null,zone:person?.zone??null,kind,text,detail}
+  this.s.logs.unshift(record)
+  if(this.s.logs.length>240)this.s.logs.length=240
+  if(person){person.latest=text;person.at=this.now}
+ }
+ changed(now){this.s.at=now;this.s.rev++}
+ friends(){
+  const joined=this.s.pupils.some(p=>p.online&&!p.simulation)
+  for(const p of this.s.pupils.filter(p=>p.simulation)){
+   p.online=joined;p.joined=joined;p.zone='class';p.sit=joined
+   p.latest=joined?'교실에서 생활 중':'접속 전'
+  }
+ }
+ disconnect(who,now=Date.now()){
+  const p=this.pupil(who)
+  if(!p.online)return false
+  this.now=now;p.online=false;p.sit=false;p.activity=null;p.zone='class';p.position=null
+  this.log(p,'접속 종료','presence');this.friends();this.changed(now)
+  return true
+ }
+ home(p,reason){
+  p.zone='class';p.activity=null;p.sit=false;p.position=null;p.returnNo++
+  this.log(p,reason,'return')
+ }
+ recall(){
+  const s=this.s
+  if(s.mode==='recall')return false
+  this.beforeRecall={mode:s.mode,until:s.until>this.now?s.until:0}
+  s.mode='recall';s.returnAt=this.now+10000;s.until=0
+  this.log(null,'교실로 모이기 · 10초 정리','return')
+  return true
+ }
+ lesson(){
+  const s=this.s
+  s.mode='lesson';s.until=s.returnAt=0;this.beforeRecall=null
+  for(const p of s.pupils.filter(p=>p.online&&!p.simulation))this.home(p,'내 자리로 복귀')
+  this.log(null,'수업 시작 · 자유 활동 종료','mode')
+ }
+ tick(now=Date.now()){
+  this.now=now
+  if(this.s.mode==='recall'&&now>=this.s.returnAt)this.lesson()
+  else if(this.s.mode==='free'&&this.s.until>0&&now>=this.s.until)this.recall()
+  else return false
+  this.changed(now)
+  return true
+ }
+ command(as,who,body,now=Date.now()){
+  this.now=now
+  const {id,epoch,type,data={}}=body||{}
+  need(as==='teacher'||as==='student'&&people.includes(who),'읽기 전용 화면이에요.')
+  need(epoch===this.s.epoch,'새 학급 상태를 다시 받아 주세요.')
+  need(typeof id==='string'&&id.length>=6&&id.length<=90&&typeof type==='string'&&data&&typeof data==='object','요청 형식이 올바르지 않아요.')
+  const key=as+who+':'+id
+  if(this.events.has(key))return {changed:false,duplicate:true}
+  const changed=as==='teacher'?this.teacher(type,data):this.student(this.pupil(who),type,data,id)
+  this.events.set(key,this.s.rev)
+  if(this.events.size>3200)this.events.delete(this.events.keys().next().value)
+  if(changed)this.changed(now)
+  return {changed:!!changed,duplicate:!changed}
+ }
+ teacher(type,d){
+  const s=this.s
+  switch(type){
+   case 'reset':
+    need(d.confirm===true,'초기화 확인이 필요해요.')
+    this.s=initial(this.now);this.seq=0;this.events.clear();this.beforeRecall=null;break
+   case 'broadcast':{
+    const text=clean(d.text,84)
+    if(s.broadcast?.text===text)return false
+    s.broadcast={text,at:this.now};this.log(null,'방송 보내기','notice',text);break
+   }
+   case 'clear':if(!s.broadcast)return false;s.broadcast=null;this.log(null,'방송 내리기','notice');break
+   case 'board':{
+    const text=clean(d.text,110)
+    if(text===s.board)return false
+    s.board=text;this.log(null,'칠판 안내 변경','notice',text);break
+   }
+   case 'program':
+    s.program=choices(d.value,['auto','home','exhibit','lesson']);break
+   case 'role':{
+    const p=this.pupil(d.student),role=clean(d.role,24)
+    const checked=d.checked===true
+    if(p.role===role&&p.checked===checked)return false
+    p.role=role;p.checked=checked
+    this.log(p,checked?'역할 완료 확인':'역할 배정','role',role);break
+   }
+   case 'memo':this.pupil(d.student).note=clean(d.text,220,true);break
+   case 'swap':{
+    const {a,b}=d
+    need(a!==b&&s.seats.includes(a)&&s.seats.includes(b),'서로 다른 두 학생을 선택해 주세요.')
+    need(s.seats.indexOf(a)===d.from&&s.seats.indexOf(b)===d.to,'좌석이 변경됐어요. 다시 확인해 주세요.')
+    s.previousLayout={seats:[...s.seats],layout:s.layout}
+    s.seats[d.from]=b;s.seats[d.to]=a
+    this.log(null,'두 자리 교환','seats',this.pupil(a).name+' · '+this.pupil(b).name)
+    break
+   }
+   case 'layout':{
+    const value=choices(d.value,['pairs','groups','single','u'])
+    if(value===s.layout)return false
+    s.previousLayout={seats:[...s.seats],layout:s.layout};s.layout=value
+    this.log(null,'좌석 배치 변경','seats');break
+   }
+   case 'undoSeats':
+    if(!s.previousLayout)return false
+    s.seats=s.previousLayout.seats;s.layout=s.previousLayout.layout;s.previousLayout=null
+    this.log(null,'직전 좌석 배치로 복원','seats');break
+   case 'toggle':{
+    const item=choices(d.item,activities),active=d.enabled===true
+    if(s.enabled[item]===active)return false
+    s.enabled[item]=active
+    if(!active)for(const p of s.pupils)if(p.activity?.item===item){
+     p.activity=null;this.log(p,'교사 설정으로 활동 정리',item)
+    }
+    this.log(null,activityName[item]+(active?' 열기':' 닫기'),'mode');break
+   }
+   case 'free':{
+    const mins=d.minutes
+    need(Number.isInteger(mins)&&mins>=0&&mins<=120,'0~120분을 선택해 주세요.')
+    s.mode='free';s.until=mins>0?this.now+mins*60000:0;s.returnAt=0;this.beforeRecall=null
+    s.program='auto'
+    this.log(null,mins?'자유 활동 '+mins+'분 시작':'자유 활동 열기','mode');break
+   }
+   case 'recall':return this.recall()
+   case 'keep':
+    if(s.mode!=='recall')return false
+    s.returnAt=0;s.mode=this.beforeRecall?.mode??'free';s.until=this.beforeRecall?.until>this.now?this.beforeRecall.until:0
+    this.beforeRecall=null;this.log(null,'교실 복귀 취소','mode');break
+   case 'lesson':
+    if(s.mode==='lesson')return false
+    this.lesson();break
+   case 'schedule':{
+    const rows=d.rows
+    need(Array.isArray(rows)&&rows.length===7,'시간표 일곱 칸을 확인해주세요.')
+    let last=''
+    const q=rows.map(r=>{
+     need(r&&typeof r==='object','각 시간표 칸을 확인해 주세요.')
+     const valid=str=>typeof str==='string'&&/^([01]\d|2[0-3]):[0-5]\d$/.test(str)
+     need(valid(r.start)&&valid(r.end)&&r.end>r.start&&r.start>=last,'수업 시각이 겹치거나 순서가 맞지 않아요.')
+     last=r.end
+     return {start:r.start,end:r.end,subject:clean(r.subject,12),bring:clean(r.bring,34)}
+    })
+    const menu=clean(d.menu,68),weather=clean(d.weather,26)
+    s.timetable=q;s.menu=menu;s.weather=weather;this.log(null,'시간표와 예시 정보 수정','notice');break
+   }
+   default:throw new ActionError('지원하지 않는 운영 요청이에요.')
+  }
+  return true
+ }
+ student(p,type,d,id){
+  const s=this.s
+  if(type==='join'){
+   const look=d.look?appearance(d.look):p.look
+   if(p.online&&JSON.stringify(look)===JSON.stringify(p.look))return false
+   p.look=look
+   if(!p.online){
+    p.online=true;p.joined=true;p.sit=false;p.zone='class';p.activity=null;p.position=null
+    this.log(p,'등교했어요','presence');this.friends()
+   }else this.log(p,'새 모습으로 등교','style')
+   return true
+  }
+  need(p.online,'먼저 등교해 주세요.')
+  switch(type){
+   case 'look':
+    need(!p.activity,'활동을 마친 후 갈아입을 수 있어요.')
+    p.look=appearance(d.look);this.log(p,'외모와 착장 변경','style');break
+   case 'zone':{
+    const zone=choices(d.zone,zones)
+    if(zone===p.zone)return false
+    need(!p.activity,'진행 중인 활동을 마쳐 주세요.')
+    const diff=zones.indexOf(zone)-zones.indexOf(p.zone)
+    need(Math.abs(diff)===1,'문이나 교문으로 이동해 주세요.')
+    need(s.mode==='free'||diff<0,'지금은 교실로 돌아갈 시간이에요.')
+    p.zone=zone;p.sit=false;p.position=null;this.log(p,locationName[zone]+' 이동','area')
+    break
+   }
+   case 'sit':
+    need(p.zone==='class','교실에서만 앉을 수 있어요.')
+    if(p.sit===(d.value===true))return false
+    p.sit=d.value===true;this.log(p,p.sit?'내 자리에 앉기':'자리에서 일어나기','desk');break
+   case 'home':
+    this.home(p,'내 자리로 귀환');break
+   case 'start':{
+    const item=choices(d.item,activities)
+    need(s.mode==='free'&&s.enabled[item],'지금은 이 활동을 시작할 수 없어요.')
+    need(p.zone==='town','교문 밖 활동 지점에서 시작해 주세요.')
+    if(p.activity?.item===item)return false
+    need(!p.activity,'진행 중인 활동을 먼저 정리해 주세요.')
+    p.activity={item,id,started:this.now}
+    this.log(p,activityName[item]+' 시작',item);break
+   }
+   case 'cancel':
+   case 'finish':{
+    if(!p.activity||d.run!==p.activity.id)return false
+    const item=p.activity.item
+    if(type==='cancel'){
+     this.log(p,activityName[item]+' 정리',item);p.activity=null;return true
+    }
+    need(s.mode!=='lesson'&&s.enabled[item]&&(s.mode!=='recall'||this.now<s.returnAt),'활동 시간이 끝났어요.')
+    if(item==='explore'){
+      const target=choices(d.point,['P1','P2','P3','P4'])
+      p.photos[target]=photo(d.photo)
+      if(!p.exhibitPoint||p.display!=='explore')p.exhibitPoint=target
+    }
+    if(!owns(p,item))p.bag.push(item)
+    p.activity=null;this.log(p,activityName[item]+' 완료',item,itemName[item]);break
+   }
+   case 'display':{
+    need(p.zone==='class'&&!p.activity,'교실의 내 책상에서 전시해 주세요.')
+    const item=d.item===null?null:choices(d.item,activities)
+    need(item===null||owns(p,item),'아직 보관함에 없어요.')
+    const target=item==='explore'?choices(d.point||p.exhibitPoint,Object.keys(p.photos)):null
+    if(p.display===item&&(!target||p.exhibitPoint===target))return false
+    if(target)p.exhibitPoint=target
+    p.display=item;this.log(p,item?'책상에 올렸어요':'책상에서 회수','desk',item?itemName[item]:'');break
+   }
+   case 'share':{
+    const item=choices(d.item,activities)
+    need(p.zone==='class'&&owns(p,item)&&p.display===item,'먼저 내 책상에 올려 주세요.')
+    if(s.shares.some(r=>r.owner===p.id&&r.item===item))return false
+    s.shares.push({owner:p.id,item,ts:this.now,...(item==='explore'?{photo:p.photos[p.exhibitPoint]}:{})})
+    this.log(p,'반 전시에 공유','share',itemName[item]);break
+   }
+   default:throw new ActionError('지원하지 않는 학생 요청이에요.')
+  }
+  return true
+ }
+ position(who,v){
+  const p=this.pupil(who)
+  if(!p.online||![v?.x,v?.z,v?.yaw].every(n=>Number.isFinite(n)&&Math.abs(n)<450)||p.zone!==v.zone)return
+  return p.position={x:v.x,z:v.z,yaw:v.yaw,move:!!v.move,zone:p.zone}
+ }
+ snapshot(as,who){
+  const s=this.s,online=s.pupils.filter(p=>p.online)
+  const base={
+   epoch:s.epoch,rev:s.rev,serverTime:Date.now(),mode:s.mode,until:s.until,returnAt:s.returnAt,layout:s.layout,
+   board:s.board,broadcast:s.broadcast,program:s.program,enabled:s.enabled,timetable:s.timetable,menu:s.menu,weather:s.weather,
+   count:online.length,doing:Object.fromEntries(activities.map(k=>[k,online.filter(p=>p.activity?.item===k).length]))
+  }
+  if(as==='teacher'){
+   return {...base,shares:s.shares,pupils:s.pupils.map(({position,photos,...rest})=>({...rest,found:Object.keys(photos)})),
+    logs:s.logs,seats:s.seats,canUndo:!!s.previousLayout}
+  }
+  const shares=s.shares.map(({item,photo,ts})=>({item,photo,ts}))
+  const seats=s.seats.map(id=>{
+   const p=this.pupil(id)
+   if(as==='tv'){
+    // 공개용 좌석만. 반에 올린 적 없는 개인 전시물과 개인 상태는 내보내지 않는다.
+    const pub=s.shares.find(x=>x.owner===p.id&&x.item===p.display)
+    return {id,name:p.name,online:p.online,seated:p.online&&p.sit,display:pub?.item??(p.simulation||!people.includes(id)?p.display:null),photo:pub?.photo}
+   }
+   return {id,name:p.name,online:p.online,display:p.display,photo:p.display==='explore'?p.photos[p.exhibitPoint]:undefined,
+    seated:p.sit,simulation:p.simulation,zone:p.zone,look:p.look}
+  })
+  if(as==='tv')return {...base,seats,shares}
+  const {note,position,...me}=this.pupil(who)
+  return {...base,seats,shares,me:{...me,shared:s.shares.filter(x=>x.owner===who).map(x=>x.item),position}}
+ }
+}

@@ -1,0 +1,307 @@
+{
+  "hardware": {
+    "gpu": "ANGLE (AMD, AMD Radeon RX 6750 XT (0x000073DF) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+    "logicalCores": 12,
+    "ratio": 1,
+    "screen": "1280×720"
+  },
+  "browser": "159.0.8154.113",
+  "checks": [
+    "24개 3D 리그가 그려져도 접속 인원은 실제 세션의 5명 그대로"
+  ],
+  "metrics": [
+    {
+      "title": "학생 단독 교실",
+      "durationMs": 5909,
+      "frames": 443,
+      "fps": 74.97,
+      "medianMs": 13.3,
+      "p95Ms": 13.7,
+      "p99Ms": 13.8,
+      "slowFrames": 0,
+      "stats": {
+        "calls": 61,
+        "triangles": 106808,
+        "geo": 56,
+        "textures": 60,
+        "actors": 5,
+        "scale": 1,
+        "frames": [
+          39.6,
+          73.9,
+          69,
+          75,
+          75,
+          75,
+          75,
+          75
+        ]
+      },
+      "ui": {
+        "w": 1280,
+        "h": 720,
+        "visible": "visible",
+        "overflow": 0
+      },
+      "bytes": 4398373
+    },
+    {
+      "title": "학생·교사·TV 교실",
+      "durationMs": 5909,
+      "frames": 443,
+      "fps": 74.97,
+      "medianMs": 13.3,
+      "p95Ms": 13.7,
+      "p99Ms": 13.8,
+      "slowFrames": 0,
+      "stats": {
+        "calls": 61,
+        "triangles": 106808,
+        "geo": 56,
+        "textures": 60,
+        "actors": 5,
+        "scale": 1,
+        "frames": [
+          39.6,
+          73.9,
+          69,
+          75,
+          75,
+          75,
+          75,
+          75,
+          74.9,
+          70,
+          75,
+          75,
+          75,
+          75,
+          75,
+          75,
+          75
+        ]
+      },
+      "ui": {
+        "w": 1280,
+        "h": 720,
+        "visible": "visible",
+        "overflow": 0
+      },
+      "bytes": 4398373
+    },
+    {
+      "title": "학생·교사·TV 운동장",
+      "durationMs": 5909,
+      "frames": 443,
+      "fps": 74.98,
+      "medianMs": 13.3,
+      "p95Ms": 13.7,
+      "p99Ms": 13.8,
+      "slowFrames": 0,
+      "stats": {
+        "calls": 55,
+        "triangles": 82991,
+        "geo": 130,
+        "textures": 61,
+        "actors": 1,
+        "scale": 1,
+        "frames": [
+          75,
+          75,
+          75,
+          75,
+          75,
+          75,
+          75,
+          75,
+          75,
+          75,
+          64.8,
+          75,
+          75,
+          75,
+          75,
+          75,
+          74.9,
+          75
+        ]
+      },
+      "ui": {
+        "w": 1280,
+        "h": 720,
+        "visible": "visible",
+        "overflow": 0
+      },
+      "bytes": 4398373
+    },
+    {
+      "title": "학생·교사·TV 교외 달리기",
+      "durationMs": 7749,
+      "frames": 581,
+      "fps": 74.98,
+      "medianMs": 13.3,
+      "p95Ms": 13.7,
+      "p99Ms": 13.7,
+      "slowFrames": 0,
+      "stats": {
+        "calls": 56,
+        "triangles": 66645,
+        "geo": 167,
+        "textures": 66,
+        "actors": 1,
+        "scale": 1,
+        "frames": [
+          75,
+          75,
+          64.8,
+          75,
+          75,
+          75,
+          75,
+          75,
+          74.9,
+          75,
+          73.9,
+          75,
+          75,
+          75,
+          74.9,
+          75,
+          75,
+          74.9
+        ]
+      },
+      "ui": {
+        "w": 1280,
+        "h": 720,
+        "visible": "visible",
+        "overflow": 0
+      },
+      "bytes": 4398373
+    },
+    {
+      "title": "24명 교실과 교사·TV",
+      "durationMs": 5909,
+      "frames": 438,
+      "fps": 74.12,
+      "medianMs": 13.3,
+      "p95Ms": 13.7,
+      "p99Ms": 13.8,
+      "slowFrames": 1,
+      "stats": {
+        "calls": 85,
+        "triangles": 186014,
+        "geo": 80,
+        "textures": 80,
+        "actors": 24,
+        "scale": 1,
+        "frames": [
+          60.5,
+          70.1,
+          75,
+          75,
+          75,
+          75,
+          75
+        ]
+      },
+      "ui": {
+        "w": 1280,
+        "h": 720,
+        "visible": "visible",
+        "overflow": 0
+      },
+      "bytes": 4398373
+    },
+    {
+      "title": "24명과 교사·TV, 학생 CPU 4배 감속",
+      "durationMs": 7309,
+      "frames": 548,
+      "fps": 74.98,
+      "medianMs": 13.3,
+      "p95Ms": 13.7,
+      "p99Ms": 13.8,
+      "slowFrames": 0,
+      "stats": {
+        "calls": 85,
+        "triangles": 186014,
+        "geo": 80,
+        "textures": 80,
+        "actors": 24,
+        "scale": 1,
+        "frames": [
+          60.5,
+          70.1,
+          75,
+          75,
+          75,
+          75,
+          75,
+          74,
+          73.9,
+          71.7,
+          75,
+          74.9,
+          75.2,
+          75,
+          74.6,
+          75.3,
+          75
+        ]
+      },
+      "ui": {
+        "w": 1280,
+        "h": 720,
+        "visible": "visible",
+        "overflow": 0
+      },
+      "bytes": 4398373
+    },
+    {
+      "title": "학생 단독 24명 교실",
+      "durationMs": 5909,
+      "frames": 443,
+      "fps": 74.97,
+      "medianMs": 13.3,
+      "p95Ms": 13.7,
+      "p99Ms": 13.7,
+      "slowFrames": 0,
+      "stats": {
+        "calls": 85,
+        "triangles": 186014,
+        "geo": 80,
+        "textures": 80,
+        "actors": 24,
+        "scale": 1,
+        "frames": [
+          75,
+          74,
+          73.9,
+          71.7,
+          75,
+          74.9,
+          75.2,
+          75,
+          74.6,
+          75.3,
+          75,
+          75.2,
+          75,
+          75,
+          75,
+          75,
+          74.9,
+          75
+        ]
+      },
+      "ui": {
+        "w": 1280,
+        "h": 720,
+        "visible": "visible",
+        "overflow": 0
+      },
+      "bytes": 4398373
+    }
+  ],
+  "errors": []
+}

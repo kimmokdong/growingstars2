@@ -1,0 +1,103 @@
+{
+  "room": "class24",
+  "studentBrowsers": 2,
+  "roles": [
+    "teacher",
+    "tv"
+  ],
+  "logical": 22,
+  "ramp": [
+    {
+      "count": 2,
+      "metrics": {
+        "actors": 2,
+        "triangles": 89086,
+        "calls": 47,
+        "frameCount": 92,
+        "fps": 67.63,
+        "p95FrameMs": 13.7
+      }
+    },
+    {
+      "count": 6,
+      "metrics": {
+        "actors": 6,
+        "triangles": 106702,
+        "calls": 55,
+        "frameCount": 102,
+        "fps": 74.99,
+        "p95FrameMs": 13.6
+      }
+    },
+    {
+      "count": 12,
+      "metrics": {
+        "actors": 12,
+        "triangles": 131096,
+        "calls": 66,
+        "frameCount": 102,
+        "fps": 74.96,
+        "p95FrameMs": 13.7
+      }
+    },
+    {
+      "count": 24,
+      "metrics": {
+        "actors": 24,
+        "triangles": 176452,
+        "calls": 83,
+        "frameCount": 102,
+        "fps": 74.97,
+        "p95FrameMs": 13.6
+      }
+    }
+  ],
+  "metrics": {
+    "classroom": {
+      "actors": 24,
+      "triangles": 175574,
+      "calls": 60,
+      "frameCount": 275,
+      "fps": 74.98,
+      "p95FrameMs": 13.6
+    },
+    "yard": {
+      "actors": 24,
+      "triangles": 169674,
+      "calls": 102,
+      "frameCount": 410,
+      "fps": 74.25,
+      "p95FrameMs": 13.7
+    },
+    "net": {
+      "posts": 1848,
+      "deliveredToNodePeers": 38808,
+      "expected": 38808,
+      "seconds": 8.342,
+      "perStudentPerSec": 9.95,
+      "p50Ms": 20.99,
+      "p95Ms": 28.33,
+      "p99Ms": 30.67,
+      "p95BatchMs": 33.84,
+      "lagMaxMs": 160.5,
+      "inboundStreamKBpsPerNode": 28.29
+    }
+  },
+  "proof": {
+    "reconnect": true,
+    "recallMs": 10264,
+    "contacts": 24,
+    "sameClass": 24,
+    "otherClassChanges": 0
+  },
+  "notice": {
+    "uiObservedMs": [
+      116,
+      116,
+      118
+    ],
+    "logicalP95Ms": 99.17,
+    "logicalMaxMs": 99,
+    "recipients": 25
+  }
+}

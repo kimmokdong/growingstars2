@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="ko">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>그로잉스타즈 2 · 얼굴 조형 비교</title>
+<style>
+  *{box-sizing:border-box}
+  body{margin:0 auto;padding:22px clamp(16px,3vw,46px) 32px;max-width:1610px;background:#faf8ef;color:#193d36;font:15px/1.55 "Malgun Gothic",system-ui,sans-serif}
+  header{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+  h1{font-size:clamp(20px,2vw,27px);letter-spacing:-.05em;margin:0;font-weight:800}
+  h1 b{color:#156e55;letter-spacing:-.045em}
+  header label{font-weight:bold;color:#34524b}
+  select,button{font:inherit;font-weight:700;background:white;border:1px solid #c6d8cb;border-radius:12px;color:inherit;padding:7px 13px;cursor:pointer}
+  select{margin-left:8px}
+  button[aria-pressed=true]{background:#16664e;border-color:#16664e;color:white}
+  button:hover{border-color:#16664e}
+  :focus-visible{outline:3px solid #cf8800;outline-offset:2px}
+  nav{display:flex;gap:7px;flex-wrap:wrap;padding:13px 0 17px}
+  section{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+  figure{overflow:hidden;margin:0;background:white;border-radius:18px;border:1px solid #c5d7c9}
+  figcaption{padding:9px 19px;display:flex;justify-content:space-between;align-items:center}
+  figure+figure figcaption{background:#e2f1da}
+  strong{font-size:16px}
+  figure img{display:block;width:100%;height:auto}
+  a{font-size:13px;color:#19604a;font-weight:600}
+  footer{margin-top:14px;display:flex;flex-wrap:wrap;align-items:baseline;gap:5px 20px;color:#48655e}
+  footer b{color:#146040}
+  footer small{font-size:13px}
+  @media(max-width:720px){nav{gap:5px}button,select{padding:5px 9px;font-size:14px}section{grid-template-columns:1fr}}
+</style>
+<header>
+  <h1><b>그로잉스타즈 2</b>　얼굴 조형 비교</h1>
+  <label>비교 기준<select id="stage"><option value="after">유튜버365 참고 직전</option><option value="before">최초 모델</option></select></label>
+</header>
+<nav aria-label="비교할 화면"></nav>
+<section>
+  <figure><figcaption><strong></strong><a target="_blank" rel="noopener">원본 보기 ↗</a></figcaption><img alt=""></figure>
+  <figure><figcaption><strong>최종 모델</strong><a target="_blank" rel="noopener">원본 보기 ↗</a></figcaption><img alt=""></figure>
+</section>
+<footer>
+  <b>약 4등신 · 고정 피부색 · 머리 8종</b>
+  <small>아바타 24명만 렌더링한 Chrome 실측　24회 그리기 · 삼각형 112,622개</small>
+  <a href="reference/counts.json" target="_blank" rel="noopener">측정값 보기 ↗</a>
+</footer>
+<script>
+  const pages={hero:'기본 얼굴',profiles:'윤곽·옆모습',expression:'표정',front:'앞머리',top:'쿼터뷰',modes:'정밀도',hud:'초상화',editor:'꾸미기',class:'교실',id:'학생증',field:'야외',crowd:'24명'}
+  const menu=document.querySelector('nav')
+  const select=document.getElementById('stage')
+  const figures=document.querySelectorAll('figure')
+  let current='hero'
+  let preferred='after'
+  function show(name){
+    current=name
+    const live=['class','id','field'].includes(name)
+    select.disabled=live||name==='hud'
+    select.value=select.disabled?'after':preferred
+    for(const b of menu.children)b.setAttribute('aria-pressed',String(b.value===name))
+    const prev=live?'old-game':select.value
+    const first=live?'유튜버365 참고 직전':select.selectedOptions[0].text
+    figures[0].querySelector('strong').textContent=first
+    const paths=[prev,live?'new-game':'reference']
+    figures.forEach((view,i)=>{
+      const a=view.querySelector('a'),img=view.querySelector('img')
+      a.href=paths[i]+'/'+name+'.png'
+      img.alt=view.querySelector('strong').textContent+' · '+pages[name]
+      img.src=a.href
+    })
+  }
+  for(const [name,text] of Object.entries(pages)){
+    const b=document.createElement('button')
+    b.textContent=text
+    b.value=name
+    b.onclick=()=>show(name)
+    menu.appendChild(b)
+  }
+  select.onchange=()=>{preferred=select.value;show(current)}
+  show(current)
+</script>
+</html>

@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; font-src data:; connect-src data: blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="app-revision" content="%%HASH%%">
+<title>그로잉스타즈 2 · 학교 기기 24명 측정</title>
+<link rel="icon" href="data:image/svg+xml;base64,%%MARK%%">
+<style>
+@font-face{font-family:Jua;src:url(data:font/woff2;base64,%%FONT%%) format('woff2');font-display:swap}
+:root{font:18px/1.35 Jua,"Malgun Gothic",sans-serif;color:#183f34;background:#c1dfc9;--green:#16614d;--muted:#527263;--milk:#fffdf3;--line:#e0e6d5;--sky:#f0f6eb}
+*{box-sizing:border-box}
+body{margin:0;overflow:hidden;word-break:keep-all}
+button,select{font:inherit;color:inherit;border:0;min-height:44px;padding:.52em .85em;background:#e4f1e1;border-radius:13px;cursor:pointer}
+button:focus-visible,select:focus-visible,summary:focus-visible{outline:3px solid #16a4e1;outline-offset:3px}
+button:not(:disabled):hover,select:not(:disabled):hover{filter:brightness(.96)}
+button:not(:disabled):active{transform:translateY(2px)}
+button:disabled,select:disabled{opacity:.6;cursor:default}
+canvas{position:fixed;inset:0;width:100%;height:100%;background:#b2dba9}
+header,footer,aside{position:fixed;display:flex;align-items:center;gap:12px;border-radius:19px;background:var(--milk);box-shadow:0 4px 0 #183d3520,0 7px 23px #1b422f24}
+header{top:15px;left:16px;padding:11px 17px 11px 12px}
+header img{width:45px}
+header span,aside span{font-size:14px;display:block;color:var(--muted)}
+aside{right:16px;top:15px;padding:8px 16px;background:#124e41;color:#fafff6;gap:19px}
+aside span{color:#d2ead9;font-variant-numeric:tabular-nums;text-align:right}
+aside b{color:#ffe582;font-weight:400;font-size:1.65rem;line-height:1.2;font-variant-numeric:tabular-nums}
+aside>div:last-child{min-width:88px;text-align:right}
+aside small{font-size:.81rem}
+footer{bottom:17px;left:50%;transform:translateX(-50%);padding:11px 14px;width:max-content;max-width:calc(100% - 28px);gap:10px}
+#progress{flex:1;min-width:min(230px,25vw)}
+#note{font-size:.94rem}
+#plan{display:block;color:var(--muted);font-size:.78rem;margin-top:3px}
+#meter{display:flex;gap:4px;margin:6px 0 0}
+#meter span{height:7px;border-radius:4px;flex:1;background:#d9e2d3;overflow:hidden}
+#meter i{display:block;background:#229874;width:0;height:100%}
+#start{background:#ffda6d;color:#513911;box-shadow:0 3px #dba231}
+#stop{color:#a23824;background:#ffe8da}
+#credit{position:fixed;bottom:95px;right:12px;font:11px/1.2 system-ui,sans-serif;border-radius:6px;background:#fffdf1ed;color:#194839;padding:5px 8px}
+#credit span{text-decoration:underline;text-underline-offset:2px}
+dialog{color:inherit;width:min(860px,94vw);background:var(--milk);border:0;border-radius:24px;box-shadow:0 15px 65px #0f3a3038;padding:23px 26px;max-height:92vh;overscroll-behavior:contain}
+dialog::backdrop{background:#0f382f66}
+dialog h1{font-size:1.58rem;line-height:1.23;font-weight:400;letter-spacing:-.025em;margin:.28rem 0 .5rem}
+p{margin:.65em 0}
+small{font-size:.85em}
+dialog small{color:#206547}
+#metadata,dialog p,summary{color:#45665a;font-size:.9rem}
+table{width:100%;border-collapse:collapse;text-align:right;margin:12px 0;font-variant-numeric:tabular-nums;line-height:1.2}
+td,th{font-weight:400;padding:.37rem .32rem}
+th{font-size:.82rem;color:#537264}
+th:first-child,td:first-child{text-align:left}
+td{border-top:1px solid var(--line);font-size:.91rem}
+td:nth-child(2){color:#146a4c;font-size:1.1rem}
+td:last-child{font-size:.8rem}
+td small{display:block;color:var(--muted)}
+tr[data-low=true] td:nth-child(2){color:#ad4927}
+#controls{display:flex;gap:.55em;margin-top:14px;flex-wrap:wrap}
+#save{background:var(--green);color:white}
+#back{background:#eeeee4}
+#status{display:block;background:#e4f3dd;border-radius:13px;padding:.75em .9em}
+summary{cursor:pointer}
+pre{font:12px/1.5 monospace;white-space:pre-wrap;max-height:160px;overflow:auto;overflow-wrap:anywhere}
+[hidden]{display:none!important}
+@media(max-width:1000px){
+ :root{font-size:16px}
+ header,aside{top:10px}
+ header{left:10px}
+ aside{right:10px}
+ footer{gap:7px}
+ footer button,footer select{padding:.5em .62em}
+ #progress{min-width:180px}
+}
+@media(max-width:845px){
+ footer{flex-wrap:wrap;bottom:11px;gap:8px;justify-content:center;max-width:94%;width:570px}
+ #progress{flex-basis:100%;text-align:center}
+ #credit{bottom:142px}
+ footer.running{width:max-content;flex-wrap:nowrap}
+ footer.running #progress{min-width:230px}
+ footer.running+#credit{bottom:90px}
+}
+@media(max-width:575px){
+ header img{display:none}
+ header,aside{gap:7px;padding:8px 10px;border-radius:14px}
+ header{font-size:15px}header span{font-size:12px}
+ aside{display:block;text-align:right;font-size:14px}aside b{font-size:1rem}
+ aside>div:last-child{display:flex;gap:5px;align-items:center;justify-content:flex-end}
+ aside span{font-size:12px}
+ footer{font-size:14px;padding:9px;gap:7px}
+ footer button,footer select{flex:auto;padding:.4em .48em}
+ #preview{max-width:155px}
+ #credit{bottom:191px;right:8px;font-size:10px}
+ footer.running #progress{min-width:170px}
+ footer.running #stop{white-space:nowrap}
+ dialog{padding:15px}
+ dialog h1{font-size:1.33rem}
+ th,td,td:nth-child(2),td:last-child{padding:.4rem .14rem;font-size:.77rem}
+ th:nth-child(4),td:nth-child(4){display:none}
+ #metadata,dialog p,summary{font-size:.83rem}
+}
+@media(max-height:530px) and (min-width:575px){
+ footer{width:max-content;max-width:98%;padding:6px;gap:5px}
+ footer button,footer select{font-size:13px}
+ #progress{flex-basis:auto;min-width:150px;font-size:14px}
+ #credit{bottom:78px}
+ header,aside{padding:6px 10px}
+ header img{width:32px}
+}
+</style>
+</head>
+<body>
+<canvas id="stage" aria-label="교실과 학교 주변 900m의 3D 장면"></canvas>
+<header><img src="data:image/svg+xml;base64,%%MARK%%" alt=""><div>학교 기기 성능 측정<span>그로잉스타즈 2 · 오프라인</span></div></header>
+<aside><div id="number">처음 준비 중</div><div><div><b id="rate">―</b> <small>fps</small></div><span id="size"></span></div></aside>
+<footer>
+<div id="progress">
+<div id="note" aria-live="polite">동네와 교실을 불러오고 있어요</div>
+<span id="plan">가상 학생 24명 · 약 1분</span>
+<div id="meter" role="progressbar" aria-label="측정 진행률" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" hidden></div>
+</div>
+<select id="preview" aria-label="미리 볼 장면" title="장면 미리보기" disabled></select>
+<select id="layout" aria-label="교실 자리 배치" disabled><option value="pairs">짝꿍 자리</option><option value="groups">4인 모둠</option><option value="single">개별 자리</option><option value="u">ㄷ자 자리</option></select>
+<select id="season" aria-label="측정 계절" disabled><option value="spring">봄</option><option value="summer">여름</option><option value="autumn">가을</option><option value="winter">겨울</option></select>
+<button id="start" disabled>자동 측정</button><button id="stop" hidden>측정 중단</button><button id="report">측정 안내</button>
+</footer>
+<div id="credit" hidden>게임 지도 · <span>© OpenStreetMap contributors</span> · ODbL</div>
+<dialog id="panel" aria-labelledby="title">
+<small>그로잉스타즈 2　·　반경 900m 확장판</small>
+<h1 id="title">이 기기에서 24명이 모이면 어떨까요?</h1>
+<div id="status">교실에서 5명과 24명을 비교하고, 24명이 운동장과 동네를 함께 걷고 뛰는 모습을 측정합니다. 자동 측정을 누른 뒤 약 1분간 이 창을 맨 앞에 두세요.</div>
+<table id="table" hidden><thead><tr><th>장면</th><th>평균 fps</th><th>95% 간격</th><th>느린 프레임</th><th>내부 해상도</th></tr></thead><tbody id="rows"></tbody></table>
+<p id="metadata">각 장면을 2초 준비하고 8초씩 측정합니다. 창 크기를 바꾸거나 탭을 숨기면 중단됩니다. 문구점 거리와 8단지 상가는 아래 목록에서 따로 볼 수 있습니다. 두 곳의 미리보기는 자동 측정 6구간에 포함되지 않습니다.</p>
+<p>오프라인 가상 학생입니다. 실제 동시 접속, 통신, 전투와 게임 메뉴는 제외합니다. 학생 정보와 기기 식별 정보를 수집하지 않으며 결과는 저장 버튼을 누를 때만 파일로 받습니다.</p>
+<details><summary>측정 지표와 사용 자료</summary>
+<p>평균 fps는 초당 그린 프레임 수입니다. 95% 간격은 전체 프레임 간격을 짧은 순서대로 놓았을 때 95% 지점의 값입니다. 33.5ms를 넘긴 프레임을 느린 프레임으로 셉니다. 30fps의 한 프레임은 약 33.3ms입니다.</p>
+<p>본편과 같은 장면, 가벼운 친구 모델, 자동 해상도 조절을 씁니다. 한 화면에 모두 들어오도록 화면 비율에 맞춰 카메라 범위를 조절합니다. 내부 해상도가 바뀌면 가장 낮은 값과 높은 값을 함께 표시합니다. 기기의 전원 상태와 다른 탭이 수치에 영향을 줄 수 있습니다.</p>
+<p>측정판 %%HASH%% · 오프라인 3D 렌더링 확인용</p><pre>%%NOTICE%%</pre></details>
+<div id="controls"><button id="save" hidden>결과 파일 저장</button><button id="back">장면으로 돌아가기</button></div>
+</dialog>
+<script>%%APP%%</script>
+</body>
+</html>

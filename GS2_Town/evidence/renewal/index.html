@@ -1,0 +1,168 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>한빛마을 산책 · 그로잉스타즈 2</title>
+<link rel="icon" href="../../public/mark.svg">
+<link rel="stylesheet" href="review.css">
+<script defer src="review.js"></script>
+</head>
+<body>
+<div class="wrap">
+<header class="bar">
+ <div class="title"><img src="../../public/mark.svg" width="40" height="40" alt="">그로잉스타즈 2<i>운정초 주변 900m</i></div>
+ <div class="top">
+  <a class="toplink tour" href="final/street-tour.mp4" id="watch" aria-label="한빛마을 산책 영상 보기" aria-haspopup="dialog"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="4" width="20" height="16" rx="5"/><path fill="currentColor" stroke="none" d="M10 8l6 4-6 4Z"/></svg><span>산책 영상</span></a>
+  <a class="toplink" href="../../../그로잉스타즈2_건물지도.html" target="_blank" rel="noopener"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M3 5l6-2 6 3 6-2v15l-6 2-6-3-6 2zM9 3v15m6-12v15"/></svg>건물 지도</a>
+  <a class="toplink play" href="http://127.0.0.1:5302/student" target="_blank" rel="noopener"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M5 3v18l16-9z"/></svg>게임 열기</a>
+ </div>
+</header>
+<main>
+ <div class="head">
+  <h1>한빛마을 <span>산책</span></h1>
+  <nav aria-label="보고 싶은 주제"><button type="button" class="tab" aria-pressed="true" aria-controls="street">상점 거리</button>
+<button type="button" class="tab" aria-pressed="false" aria-controls="face">얼굴과 차림</button>
+<button type="button" class="tab" aria-pressed="false" aria-controls="town">길과 건물</button>
+<button type="button" class="tab" aria-pressed="false" aria-controls="field">필드 활동</button>
+<button type="button" class="tab" aria-pressed="false" aria-controls="editor">건물 편집</button>
+<button type="button" class="tab" aria-pressed="false" aria-controls="class">교실과 TV</button></nav>
+ </div>
+ <section class="viewer" aria-label="선택한 장면">
+  <figure class="photo">
+   <div id="stage" class="single">
+    <img id="chosen" src="final/walk/dojang.png" alt="8단지 상가에서 바라본 태권도장과 음악학원">
+    <img id="before" alt="">
+    <div class="compare">
+      <b>변경 전</b><b>지금</b><i aria-hidden="true"></i>
+      <input id="slide" aria-label="변경 전 사진의 비율" type="range" min="0" max="100" value="40">
+    </div>
+   </div>
+  </figure>
+  <article class="caption">
+   <div class="meta"><span id="type" class="mini">학생 화면</span><span id="seq"></span></div>
+   <h2 id="heading" aria-live="polite">8단지의 방과 후</h2>
+   <p id="note"></p>
+   <div class="switch" hidden><button id="pair" aria-pressed="true">나란히</button><button id="split" aria-pressed="false">겹쳐 보기</button></div>
+   <p class="hint" hidden>사진 위 손잡이를 좌우로 움직여 보세요.</p>
+   <a class="jump" hidden target="_blank" rel="noopener"></a>
+   <div class="actions">
+    <button class="enlarge" aria-label="사진 크게 보기"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10V4h6m4 0h6v6M4 14v6h6m4 0h6v-6"/></svg><span>크게 보기</span></button>
+    <div><button class="skip" data-move="-1" aria-label="이전 사진"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="m15 5-7 7 7 7"/></svg></button><button class="skip" data-move="1" aria-label="다음 사진"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="m9 5 7 7-7 7"/></svg></button></div>
+   </div>
+  </article>
+ </section>
+ <div id="street" role="group" aria-label="상점 거리 사진 목록" class="strip" >
+  <button class="shot" data-kind="학생 화면" data-note="태권도 도복과 피아노 건반을 진열창에 넣었습니다. 학교에서 북쪽으로 걸어 8단지 상가 사이에 선 학생 화면입니다." aria-pressed="true"><img data-full="final/walk/dojang.png" src="ui/photos/01.webp" alt=""><span>8단지의 방과 후</span></button>
+  <button class="shot" data-kind="학생 화면" data-note="한빛공원 정류장에서 걸어온 길입니다. 같은 상가에 있는 두 가게를 연달아 보이게 재구성했습니다. 가게 앞에서 E를 눌러도 입장하지 않습니다." aria-pressed="false"><img data-full="final/paper/shop.png" src="ui/photos/02.webp" alt=""><span>알파 문구와 김밥집</span></button>
+  <button class="shot" data-kind="입면 검수" data-note="꽃무늬 화분, 색연필과 공책이 보입니다. 어린이에게 익숙한 업종만 골라 실제 층과 관계없이 거리로 꺼냈습니다." aria-pressed="false"><img data-full="edition/paper.png" src="ui/photos/03.webp" alt=""><span>문구점 진열장</span></button>
+  <button class="shot" data-kind="입면 검수" data-note="매장 종류를 먼저 읽을 수 있도록 책등과 책 아이콘, 차양 색을 다르게 썼습니다." aria-pressed="false"><img data-full="edition/books.png" src="ui/photos/04.webp" alt=""><span>골목의 서점</span></button>
+  <button class="shot" data-kind="입면 검수" data-note="주변 건물과 창틀의 두께와 재질을 맞추고 진열품으로 가게의 성격을 구분했습니다." aria-pressed="false"><img data-full="edition/toy.png" src="ui/photos/05.webp" alt=""><span>완구점과 빵집</span></button>
+  <button class="shot" data-kind="입면 검수" data-note="붓과 팔레트, 그림 도구의 형태를 작은 아이콘으로 만들어 건물에 달았습니다." aria-pressed="false"><img data-full="edition/art.png" src="ui/photos/06.webp" alt=""><span>미술학원 앞</span></button>
+  <button class="shot" data-kind="입면 검수" data-note="아이스크림과 도넛은 간판만 읽어도 구분되도록 차양 색과 진열품을 다르게 만들었습니다." aria-pressed="false"><img data-full="edition/ice.png" src="ui/photos/07.webp" alt=""><span>아이스크림 가게</span></button>
+  <button class="shot" data-kind="입면 검수" data-note="제작 중에만 서쪽에서 바라봤습니다. 게임 카메라는 고정된 쿼터뷰를 유지합니다. 가려진 간판을 반대편에 다시 달지 않았습니다." aria-pressed="false"><img data-full="edition/shopsWest.png" src="ui/photos/08.webp" alt=""><span>서쪽을 향한 가게</span></button>
+  <button class="shot" data-kind="3D 장면" data-note="좁은 틈에서 이웃 건물 차양과 겹치던 가게를 같은 건물의 넓은 보도 쪽에 배치했습니다." aria-pressed="false"><img data-full="edition/artwalk.png" src="ui/photos/09.webp" alt=""><span>골목에서 큰길로</span></button>
+  <button class="shot" data-kind="부하 장면" data-note="학교 기기용 측정 화면의 문구점 거리입니다. 한 기기에서 24개 캐릭터를 그리는 자유 미리보기입니다." aria-pressed="false"><img data-full="hardware/paper.png" src="ui/photos/10.webp" alt=""><span>거리의 친구 24명</span></button>
+</div>
+<div id="face" role="group" aria-label="얼굴과 차림 사진 목록" class="strip" hidden>
+  <button class="shot" data-kind="인물 검수" data-note="약 4등신을 유지하며 유튜버365에서 참고한 턱선과 눈·코·입의 간격을 적용했습니다. 광대에서 턱으로 좁아지는 선과 옆얼굴을 함께 비교해 보세요." data-src="../face-refine/before/hero.png" aria-pressed="true"><img data-full="../face-refine/reference/hero.png" src="ui/photos/11.webp" alt=""><span>얼굴 윤곽과 눈매</span></button>
+  <button class="shot" data-kind="인물 검수" data-note="앞머리가 이마를 따라 흐르는 모양과 귀 앞 잔머리, 옆에서 본 코와 입의 깊이를 다듬었습니다." data-src="../face-refine/after/sides.png" aria-pressed="false"><img data-full="../face-refine/reference/sides.png" src="ui/photos/12.webp" alt=""><span>측면과 머리선</span></button>
+  <button class="shot" data-kind="인물 검수" data-note="표정에 따라 눈꺼풀과 눈썹, 입꼬리가 움직입니다. 밝은 살구색을 기본으로 얼굴과 손의 피부색을 맞췄습니다." aria-pressed="false"><img data-full="../face-refine/reference/expression.png" src="ui/photos/13.webp" alt=""><span>감정이 바뀔 때</span></button>
+  <button class="shot" data-kind="인물 검수" data-note="그림 카드로 얼굴과 눈매, 머리 모양을 고릅니다. 옷과 머리 색을 고른 뒤 Q와 R로 돌려 볼 수 있습니다." aria-pressed="false"><img data-full="../face-refine/reference/editor.png" src="ui/photos/14.webp" alt=""><span>내 모습 만들기</span></button>
+  <button class="shot" data-kind="학생 화면" data-note="노란 후드와 별 배낭을 착용한 학생입니다. 학생증과 필드에서도 고른 모습이 이어집니다." aria-pressed="false"><img data-full="../face-refine/new-game/class.png" src="ui/photos/15.webp" alt=""><span>교실에서 보는 얼굴</span></button>
+  <button class="shot" data-kind="학생 화면" data-note="등교할 때 고른 외모를 학생증에서 확인할 수 있습니다. I를 눌러 탐험 기록과 기념사진을 살펴보세요." aria-pressed="false"><img data-full="../face-refine/new-game/id.png" src="ui/photos/16.webp" alt=""><span>학생증</span></button>
+  <button class="shot" data-kind="인물 검수" data-note="멀리 있는 친구에게도 머리와 눈매, 옷의 색 조합이 남도록 그리는 세부 수준을 구분했습니다." aria-pressed="false"><img data-full="../face-refine/reference/crowd.png" src="ui/photos/17.webp" alt=""><span>한 반에 모인 얼굴</span></button>
+</div>
+<div id="town" role="group" aria-label="길과 건물 사진 목록" class="strip" hidden>
+  <button class="shot" data-kind="전후 비교" data-note="같은 위치에서 촬영한 장면입니다. 카메라에 가리는 동만 낮은 지붕으로 덮어 뒤쪽 벽과 빈 잔디가 드러나지 않게 했습니다." data-src="before/corner.png" aria-pressed="true"><img data-full="edition/corner.png" src="ui/photos/18.webp" alt=""><span>719동 모서리</span></button>
+  <button class="shot" data-kind="학생 화면" data-note="실제 학생의 보행 위치와 건물 외곽을 함께 표시합니다. 플레이어의 발밑과 보행로가 가려지지 않습니다." aria-pressed="false"><img data-full="final/walk/719-hud.png" src="ui/photos/19.webp" alt=""><span>미니맵과 지붕</span></button>
+  <button class="shot" data-kind="전후 비교" data-note="교실의 따뜻한 목재, 청록색 표지와 벽돌 색을 현관부터 거리까지 이어 썼습니다." data-src="before/school.png" aria-pressed="false"><img data-full="edition/school.png" src="ui/photos/20.webp" alt=""><span>운정초등학교 현관</span></button>
+  <button class="shot" data-kind="전후 비교" data-note="도로나 보도와 색이 어울리도록 나뭇잎, 지면의 무늬와 그림자를 조정했습니다." data-src="before/street.png" aria-pressed="false"><img data-full="edition/street.png" src="ui/photos/21.webp" alt=""><span>교문 밖 첫 길</span></button>
+  <button class="shot" data-kind="학생 화면" data-note="차도 옆에서 횡단보도 안내가 보이면 E로 선택합니다. Space를 누르는 동안 보행선으로 안내합니다." aria-pressed="false"><img data-full="final/road/east-guide.png" src="ui/photos/22.webp" alt=""><span>건널목 찾아가기</span></button>
+  <button class="shot" data-kind="학생 화면" data-note="게임에 표시한 횡단 지점은 84곳입니다. 건넌 뒤에는 원래 목적지 안내가 돌아옵니다. 실제 통학로와 다를 수 있습니다." aria-pressed="false"><img data-full="final/walk/crossing.png" src="ui/photos/23.webp" alt=""><span>흰 띠를 따라 건너기</span></button>
+  <button class="shot" data-kind="3D 장면" data-note="강 위의 보행로는 타일과 낮은 난간으로 수면과 경계를 표시했습니다. 난간 안에서 걸어야 합니다." aria-pressed="false"><img data-full="edition/riverWalk.png" src="ui/photos/24.webp" alt=""><span>소리천 보도</span></button>
+  <button class="shot" data-kind="학생 화면" data-note="소리천 정류장에서 북쪽으로 걸어왔습니다. 상판 높이에 맞춰 발, 길잡이 표시, 카메라와 가림 효과가 함께 움직입니다." aria-pressed="false"><img data-full="final/rail/north.png" src="ui/photos/25.webp" alt=""><span>철길 위를 건너서</span></button>
+  <button class="shot" data-kind="학생 화면" data-note="아래를 걷는 동안 바로 위 차도만 잠시 열립니다. 철길에 직접 내려서는 길은 없습니다." aria-pressed="false"><img data-full="final/rail/lower.png" src="ui/photos/26.webp" alt=""><span>다리 아래 산책로</span></button>
+  <button class="shot" data-kind="3D 장면" data-note="공개 지도에 있는 보행로를 따라 게임 안에서 경사로와 난간을 만들었습니다. 경사와 높이는 플레이에 맞춰 조정했습니다." aria-pressed="false"><img data-full="edition/railWide.png" src="ui/photos/27.webp" alt=""><span>야당과선교의 두 보도</span></button>
+  <button class="shot" data-kind="입면 검수" data-note="건물에 적힌 단지와 동 번호, 현관 위 캐노피와 창호로 큰 아파트를 구분합니다. 출입구는 게임을 위해 재구성했습니다." aria-pressed="false"><img data-full="apartments/hanbit-806.png" src="ui/photos/28.webp" alt=""><span>한빛마을 8단지</span></button>
+</div>
+<div id="field" role="group" aria-label="필드 활동 사진 목록" class="strip" hidden>
+  <button class="shot" data-kind="터치 시험" data-note="방해꾼에게 다가가 J로 선제공격합니다. 예고를 보고 K로 피한 뒤 U를 눌러 비법을 사용합니다. 오른쪽 터치 버튼으로도 같은 기술을 쓸 수 있습니다." aria-pressed="true"><img data-full="final/field/battle-skill.png" src="ui/photos/29.webp" alt=""><span>별빛 비법</span></button>
+  <button class="shot" data-kind="터치 시험" data-note="왼쪽 이동 스틱을 누른 채 오른쪽 회피 버튼을 눌렀습니다. 활동 구역을 벗어나면 곧바로 동네를 걸을 수 있습니다." aria-pressed="false"><img data-full="final/field/battle-dodge.png" src="ui/photos/30.webp" alt=""><span>달리면서 회피</span></button>
+  <button class="shot" data-kind="학생 화면" data-note="E로 관찰을 시작합니다. 나비가 꽃에 앉으면 Shift를 눌러 살금살금 다가가 멈춘 뒤 E로 포충망을 휘두릅니다." aria-pressed="false"><img data-full="final/field/life-net.png" src="ui/photos/31.webp" alt=""><span>꽃밭에 내려앉은 나비</span></button>
+  <button class="shot" data-kind="터치 시험" data-note="발판 근처에서 E나 행동 버튼을 누르고 화살표에 맞춰 방향을 고릅니다. 학용품은 현장에서 빌려 씁니다." aria-pressed="false"><img data-full="final/field/quest-open.png" src="ui/photos/32.webp" alt=""><span>접이식 자로 길 잇기</span></button>
+  <button class="shot" data-kind="학생 화면" data-note="다른 행동과 공격 예고를 가진 방해꾼들이 나타납니다. 비법의 범위 안으로 유인한 뒤 한 번에 맞힐 수 있습니다." aria-pressed="false"><img data-full="final/verified/arenas/arena5-magic.png" src="ui/photos/33.webp" alt=""><span>소리천 둔치의 방해꾼</span></button>
+  <button class="shot" data-kind="학생 화면" data-note="입질을 기다렸다가 E로 낚아챕니다. 초록 구간에 맞춰 줄을 감으세요. 게임 안의 체험 장소입니다." aria-pressed="false"><img data-full="final/verified/river/reel.png" src="ui/photos/34.webp" alt=""><span>소리천에서 낚시</span></button>
+  <button class="shot" data-kind="학생 화면" data-note="목적지 근처에서 길잡이가 멈추면 풍경을 보고 장소를 찾습니다. 가까이에서 E를 눌러 탐험 기록을 남깁니다." aria-pressed="false"><img data-full="final/verified/day/record-P2.png" src="ui/photos/35.webp" alt=""><span>놀이터 탐험</span></button>
+  <button class="shot" data-kind="학생 화면" data-note="하늘길 놀이터 안내가 끝나면 화면 위쪽으로 직접 걸어 갑니다. 나무가 있던 길은 낮은 풀로 열어 두었습니다." aria-pressed="false"><img data-full="final/verified/explore/location-P2.png" src="ui/photos/50.webp" alt=""><span>하늘길 놀이터 도착</span></button>
+  <button class="shot" data-kind="학생 화면" data-note="곤충 관찰을 마치면 작은 기록 알림만 뜹니다. 교실로 돌아가거나 창을 닫을 필요 없이 계속 돌아다닐 수 있습니다." aria-pressed="false"><img data-full="final/tour-activity/field-receipt.png" src="ui/photos/51.webp" alt=""><span>들판에서 나비 잡기</span></button>
+  <button class="shot" data-kind="학생 화면" data-note="R로 곤충 관찰 결과를 열면 교실로 돌아가거나 지금 있는 곳에서 계속 걸을 수 있습니다." aria-pressed="false"><img data-full="final/tour-activity/reward.png" src="ui/photos/52.webp" alt=""><span>관찰한 나비 살펴보기</span></button>
+</div>
+<div id="editor" role="group" aria-label="건물 편집 사진 목록" class="strip" hidden>
+  <button class="shot" data-kind="편집 지도" data-note="건물을 누르면 상호와 도로명, 동 번호, 층·높이, 출입구 등을 고칠 수 있습니다. 외곽 배경을 포함해 총 406개 도형이 있습니다." aria-pressed="true"><img data-full="editor84/map/desktop.png" src="ui/photos/36.webp" alt=""><span>아는 건물부터 하나씩</span></button>
+  <button class="shot" data-kind="편집 지도" data-note="실제 등록된 이름으로도 ‘알파 문구’처럼 짧게 적힌 간판 이름으로도 검색됩니다. 나란히 들어간 가게의 순서도 바꿀 수 있습니다." aria-pressed="false"><img data-full="editor84/choices/alias-summary.png" src="ui/photos/37.webp" alt=""><span>간판에는 짧은 이름</span></button>
+  <button class="shot" data-kind="편집 예시" data-note="게임 간판에서 직접 지정할 곳을 ‘표시’로 두고, 뺄 곳은 ‘생략’을 선택합니다. 선택을 시험한 예시 화면입니다." aria-pressed="false"><img data-full="editor84/choices/chosen.png" src="ui/photos/38.webp" alt=""><span>익숙한 곳만 골라 두기</span></button>
+  <button class="shot" data-kind="편집 지도" data-note="빠진 건물은 외곽을 그려 추가할 수 있습니다. 건물과 연결되지 않은 상호 후보는 위치 확인 목록에서 살펴보세요." aria-pressed="false"><img data-full="editor84/map/district.png" src="ui/photos/39.webp" alt=""><span>빈 곳과 불확실한 위치</span></button>
+  <button class="shot" data-kind="태블릿 시험" data-note="파일과 주소마다 자동 저장 위치가 다릅니다. ‘수정본 내보내기’에서 JSON을 내려받아 새 기기에서 불러오세요. 게임은 자동 변경되지 않습니다." aria-pressed="false"><img data-full="editor84/choices/tablet.png" src="ui/photos/40.webp" alt=""><span>다른 기기에서 이어서</span></button>
+</div>
+<div id="class" role="group" aria-label="교실과 TV 사진 목록" class="strip" hidden>
+  <button class="shot" data-kind="부하 장면" data-note="한 PC에서 가상 학생을 포함해 24명이 모두 착석한 장면입니다. 학교 실기기 동시 접속 시험은 따로 필요합니다." aria-pressed="true"><img data-full="final/verified/class24/sitting.png" src="ui/photos/41.webp" alt=""><span>스물네 명의 교실</span></button>
+  <button class="shot" data-kind="학생 창 24개" data-note="학생마다 별도의 Chrome 세션으로 등교해 내 책상에서 앉기를 선택했습니다. 한 PC의 24개 창 중 여덟 번째 학생 화면입니다." aria-pressed="false"><img data-full="final/pages24/seated.png" src="ui/photos/48.webp" alt=""><span>학생 24명 착석</span></button>
+  <button class="shot" data-kind="교사 화면" data-note="학생별 창 24개를 동시에 연 상태에서 확인한 자리표입니다. 시연용 캐릭터와 시험용 학급만 썼습니다." aria-pressed="false"><img data-full="final/pages24/teacher.png" src="ui/photos/49.webp" alt=""><span>24명이 있는 자리표</span></button>
+  <button class="shot" data-kind="학생 화면" data-note="완료한 활동의 소품을 책상에 올리고 따로 ‘반에 공유’를 선택했습니다. 학생이 공개한 전시물만 TV에 보입니다." aria-pressed="false"><img data-full="final/verified/day/complete-student.png" src="ui/photos/42.webp" alt=""><span>반 전시 · 학생</span></button>
+  <button class="shot" data-kind="교사 화면" data-note="같은 전시를 교사 화면에서 확인했습니다. 좌석과 활동 기록을 살펴보고 개별 활동 공개 여부도 조절할 수 있습니다." aria-pressed="false"><img data-full="final/verified/day/complete-teacher.png" src="ui/photos/43.webp" alt=""><span>반 전시 · 교사</span></button>
+  <button class="shot" data-kind="교실 TV" data-note="공유한 소품과 반의 활동 현황을 TV에 띄웁니다. 표시된 이름과 학급 자료는 시험용입니다." aria-pressed="false"><img data-full="final/verified/day/complete-tv.png" src="ui/photos/44.webp" alt=""><span>반 전시 · 교실 TV</span></button>
+  <button class="shot" data-kind="교사 화면" data-note="교실로 모이기를 누르면 10초간 정리 시간이 시작됩니다. 새 활동은 열 수 없습니다." aria-pressed="false"><img data-full="final/verified/day/return-teacher.png" src="ui/photos/45.webp" alt=""><span>수업 복귀 · 교사</span></button>
+  <button class="shot" data-kind="학생 화면" data-note="학생에게 정리 안내가 전달됩니다. 먼저 내 자리로 돌아갈 수도 있습니다." aria-pressed="false"><img data-full="final/verified/day/return-student.png" src="ui/photos/46.webp" alt=""><span>수업 복귀 · 학생</span></button>
+  <button class="shot" data-kind="교실 TV" data-note="TV에도 같은 남은 시간이 표시됩니다. 시간이 끝나면 학생들이 각자의 자리로 돌아갑니다." aria-pressed="false"><img data-full="final/verified/day/return-tv.png" src="ui/photos/47.webp" alt=""><span>수업 복귀 · 교실 TV</span></button>
+</div>
+ <details id="summary">
+  <summary><strong>무엇을 확인했나요?</strong><span>조작법 · 기기 측정 · 검증 기록</span></summary>
+  <div class="metrics">
+   <div class="metric"><b>42개 건물</b>가게 66칸을 43개 면에 배치</div>
+   <div class="metric"><b>84개 횡단 지점</b>상가 앞 109곳을 양방향으로 확인</div>
+   <div class="metric"><b>1,260프레임</b>세 활동 진입과 이탈 중 강제 이동 0회</div>
+   <div class="metric"><b data-fps>74.3 fps</b>한 화면에서 24명 달리기 평균</div>
+  </div>
+  <section class="notes">
+   <div><h3>동네에서 바로 놀기</h3><p>실행 도구를 켜고 <a href="http://127.0.0.1:5302/student" target="_blank" rel="noopener">학생 창</a>에서 체험 이어하기를 고르세요. WASD로 걷고 M으로 길을 찾습니다. 차도에 막히면 E로 가까운 건널목을 선택하고 Space를 길게 누르세요. J로 공격하고 K로 피하며 U로 비법을 씁니다.</p></div>
+   <div><h3>지도와 간판을 고칠 때</h3><p><a href="../../../그로잉스타즈2_건물지도.html" target="_blank" rel="noopener">건물 지도</a>에서 ‘간판’을 누르면 게임에 표시할 점포가 있는 건물이 남습니다. 576개 상호 후보 중 학생과 가까운 업종을 골랐습니다. ‘확인 완료’ 뒤에 ‘다음 미확인’을 누르면 이어서 볼 수 있습니다. 사용 중인 브라우저와 주소에 자동 저장되며 수정본 JSON을 따로 내려받을 수 있습니다. 편집 중인 내용은 게임에 자동으로 반영되지 않습니다.</p></div>
+   <div><h3>24명이 함께 쓰면</h3><p>한 화면에서 24명이 움직일 때의 렌더링, 학생 창 2개와 가상 접속 22개의 통신, 학생 창 24개와 교사·TV의 동시 동작을 각각 검사했습니다. 한 PC에서 학생 창 24개를 동시에 열었을 때 화면 갱신 빈도의 중앙값은 <span data-hz>22.9Hz</span>였습니다. 학교 기기에서는 <a href="devices/학교기기_한빛마을_성능측정.html" target="_blank" rel="noopener">성능 측정</a>을 실행해 TXT를 저장한 뒤 <a href="devices/학교기기_한빛마을_결과비교.html" target="_blank" rel="noopener">결과 비교</a>에 모을 수 있습니다. 실제 크롬북 성능은 미측정입니다.</p></div>
+   <div><h3>사진을 읽는 법</h3><p>학생 화면은 실제 게임 조작을 촬영했습니다. ‘입면 검수’는 건물 정면을 확인하기 위한 별도 카메라입니다. 건물·보도와 상호는 공개 지도를 토대로 게임에 맞춰 재구성했습니다. 현재 영업이나 실제 통학로를 판단하는 자료로 쓸 수 없습니다.</p></div>
+  </section>
+  <div class="data">
+   <a href="final/verified/results.json">전체 검사</a><a href="final/field/results.json">필드 연속성</a><a href="final/road/results.json">건널목 안내</a><a href="final/front-access.json">보행 경로</a><a href="final/walk/results.json">719동</a><a href="final/paper/results.json">문구점 거리</a><a href="final/rail/results.json">과선교</a>
+   <a href="editor84/map/results.json">지도 수정</a><a href="editor84/choices/result.json">간판 선택</a><a href="editor84/signs/results.json">42곳 간판 대조</a>
+   <a href="final/verified/perf/results.json">렌더링</a><a href="final/verified/class24/results.json">24명 통신</a><a href="final/pages24/results.json">학생 창 24개</a><a href="final/discovery-paths.json">탐험 도보 구간</a><a href="final/routes/views.json">동네 길찾기 전수 검사</a>
+   <a href="final/dodge-battle/results.json">두 손가락 회피</a><a href="final/dodge-arena1/results.json">키보드 회피</a><a href="final/tour-activity/results.json">관찰과 모험 완주</a><a href="final/street-tour.json">영상 기록</a>
+   <a href="hardware/results.json">기기 측정</a><a href="hardware/stores.json">상가 거리 24명</a><a href="compare/results.json">결과 비교</a><a href="portable.json">압축 해제 후 실행</a>
+  </div>
+ </details>
+</main>
+<footer><span>© <a href="https://www.openstreetmap.org/copyright/ko">OpenStreetMap 기여자</a> · <a href="../../public/licenses/places.txt">자료 출처</a> · <a href="ui/jua-license.txt">배민 주아체</a></span><small>GS2 · 31851d9e0cf1cd</small></footer>
+</div>
+<dialog id="zoom" aria-labelledby="bigTitle">
+ <div class="light">
+  <div class="ltop"><strong id="bigTitle"></strong><button id="close">닫기 ×</button></div>
+  <img id="big" alt="">
+  <div class="lbottom"><button data-move="-1">‹ 이전</button><a id="original" target="_blank" rel="noopener">원본 열기 ↗</a><button data-move="1">다음 ›</button></div>
+ </div>
+</dialog>
+<dialog id="film" aria-labelledby="filmTitle">
+ <div class="light">
+  <div class="ltop"><strong id="filmTitle">한빛마을 산책 <small>실제 플레이 · 무음</small></strong><button id="endFilm">닫기 ×</button></div>
+  <video id="tour" controls playsinline muted preload="none" aria-label="그로잉스타즈 2 거리와 필드 플레이"></video>
+  <div class="chapters" role="group" aria-label="장면으로 이동">
+   <button type="button" data-time="0.000"><b>00:00</b>8단지 상가</button>
+   <button type="button" data-time="5.800"><b>00:05</b>문구점</button>
+   <button type="button" data-time="10.800"><b>00:10</b>719동</button>
+   <button type="button" data-time="15.900"><b>00:15</b>횡단보도</button>
+   <button type="button" data-time="22.700"><b>00:22</b>과선교</button>
+   <button type="button" data-time="28.700"><b>00:28</b>곤충 관찰</button>
+   <button type="button" data-time="35.233"><b>00:35</b>학용품 모험</button>
+   <button type="button" data-time="41.833"><b>00:41</b>방해꾼</button>
+  </div>
+ </div>
+</dialog>
+</body>
+</html>

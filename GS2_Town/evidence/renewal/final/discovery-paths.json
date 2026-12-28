@@ -1,0 +1,423 @@
+{
+  "passed": true,
+  "samples": 26670,
+  "paths": [
+    {
+      "id": "P1",
+      "name": "두 친구 놀이터",
+      "start": {
+        "x": -118.24213562373095,
+        "z": -39.342135623730954
+      },
+      "distance": 20.000000000000004,
+      "lanes": [
+        {
+          "offset": 0,
+          "fail": 0
+        },
+        {
+          "offset": -0.13,
+          "fail": 0
+        },
+        {
+          "offset": 0.13,
+          "fail": 0
+        },
+        {
+          "offset": -0.27,
+          "fail": 0
+        },
+        {
+          "offset": 0.27,
+          "fail": 0
+        }
+      ],
+      "samples": 2350
+    },
+    {
+      "id": "P1",
+      "name": "두 친구 놀이터",
+      "start": {
+        "x": -84.1,
+        "z": -25.2
+      },
+      "distance": 20,
+      "lanes": [
+        {
+          "offset": 0,
+          "fail": 0
+        },
+        {
+          "offset": -0.13,
+          "fail": 0
+        },
+        {
+          "offset": 0.13,
+          "fail": 0
+        },
+        {
+          "offset": -0.27,
+          "fail": 0
+        },
+        {
+          "offset": 0.27,
+          "fail": 0
+        }
+      ],
+      "samples": 2350
+    },
+    {
+      "id": "P2",
+      "name": "하늘길 놀이터",
+      "start": {
+        "x": -63.8,
+        "z": -82.9
+      },
+      "distance": 16.970562748477143,
+      "lanes": [
+        {
+          "offset": 0,
+          "fail": 0
+        },
+        {
+          "offset": -0.13,
+          "fail": 0
+        },
+        {
+          "offset": 0.13,
+          "fail": 0
+        },
+        {
+          "offset": -0.27,
+          "fail": 0
+        },
+        {
+          "offset": 0.27,
+          "fail": 0
+        }
+      ],
+      "samples": 1970
+    },
+    {
+      "id": "P2",
+      "name": "하늘길 놀이터",
+      "start": {
+        "x": -61.657864376269046,
+        "z": -56.757864376269055
+      },
+      "distance": 20.000000000000004,
+      "lanes": [
+        {
+          "offset": 0,
+          "fail": 0
+        },
+        {
+          "offset": -0.13,
+          "fail": 0
+        },
+        {
+          "offset": 0.13,
+          "fail": 0
+        },
+        {
+          "offset": -0.27,
+          "fail": 0
+        },
+        {
+          "offset": 0.27,
+          "fail": 0
+        }
+      ],
+      "samples": 2350
+    },
+    {
+      "id": "P3",
+      "name": "바람 놀이터",
+      "start": {
+        "x": -118.19999999999999,
+        "z": 15.2
+      },
+      "distance": 20,
+      "lanes": [
+        {
+          "offset": 0,
+          "fail": 0
+        },
+        {
+          "offset": -0.13,
+          "fail": 0
+        },
+        {
+          "offset": 0.13,
+          "fail": 0
+        },
+        {
+          "offset": -0.27,
+          "fail": 0
+        },
+        {
+          "offset": 0.27,
+          "fail": 0
+        }
+      ],
+      "samples": 2350
+    },
+    {
+      "id": "P4",
+      "name": "오름 놀이터",
+      "start": {
+        "x": -117.95786437626904,
+        "z": -69.55786437626905
+      },
+      "distance": 20.000000000000004,
+      "lanes": [
+        {
+          "offset": 0,
+          "fail": 0
+        },
+        {
+          "offset": -0.13,
+          "fail": 0
+        },
+        {
+          "offset": 0.13,
+          "fail": 0
+        },
+        {
+          "offset": -0.27,
+          "fail": 0
+        },
+        {
+          "offset": 0.27,
+          "fail": 0
+        }
+      ],
+      "samples": 2350
+    },
+    {
+      "id": "P5",
+      "name": "새암공원 시비길",
+      "start": {
+        "x": -567,
+        "z": -55
+      },
+      "distance": 16,
+      "lanes": [
+        {
+          "offset": 0,
+          "fail": 0
+        },
+        {
+          "offset": -0.13,
+          "fail": 0
+        },
+        {
+          "offset": 0.13,
+          "fail": 0
+        },
+        {
+          "offset": -0.27,
+          "fail": 0
+        },
+        {
+          "offset": 0.27,
+          "fail": 0
+        }
+      ],
+      "samples": 1850
+    },
+    {
+      "id": "P6",
+      "name": "한빛공원 쉼터",
+      "start": {
+        "x": -517,
+        "z": -521
+      },
+      "distance": 16,
+      "lanes": [
+        {
+          "offset": 0,
+          "fail": 0
+        },
+        {
+          "offset": -0.13,
+          "fail": 0
+        },
+        {
+          "offset": 0.13,
+          "fail": 0
+        },
+        {
+          "offset": -0.27,
+          "fail": 0
+        },
+        {
+          "offset": 0.27,
+          "fail": 0
+        }
+      ],
+      "samples": 1850
+    },
+    {
+      "id": "P7",
+      "name": "오름공원 바람길",
+      "start": {
+        "x": -77,
+        "z": -660
+      },
+      "distance": 16,
+      "lanes": [
+        {
+          "offset": 0,
+          "fail": 0
+        },
+        {
+          "offset": -0.13,
+          "fail": 0
+        },
+        {
+          "offset": 0.13,
+          "fail": 0
+        },
+        {
+          "offset": -0.27,
+          "fail": 0
+        },
+        {
+          "offset": 0.27,
+          "fail": 0
+        }
+      ],
+      "samples": 1850
+    },
+    {
+      "id": "P8",
+      "name": "소리천 보행교",
+      "start": {
+        "x": 579,
+        "z": -551.5
+      },
+      "distance": 16,
+      "lanes": [
+        {
+          "offset": 0,
+          "fail": 0
+        },
+        {
+          "offset": -0.13,
+          "fail": 0
+        },
+        {
+          "offset": 0.13,
+          "fail": 0
+        },
+        {
+          "offset": -0.27,
+          "fail": 0
+        },
+        {
+          "offset": 0.27,
+          "fail": 0
+        }
+      ],
+      "samples": 1850
+    },
+    {
+      "id": "P9",
+      "name": "덕이도서관",
+      "start": {
+        "x": 53,
+        "z": 583
+      },
+      "distance": 16,
+      "lanes": [
+        {
+          "offset": 0,
+          "fail": 0
+        },
+        {
+          "offset": -0.13,
+          "fail": 0
+        },
+        {
+          "offset": 0.13,
+          "fail": 0
+        },
+        {
+          "offset": -0.27,
+          "fail": 0
+        },
+        {
+          "offset": 0.27,
+          "fail": 0
+        }
+      ],
+      "samples": 1850
+    },
+    {
+      "id": "P10",
+      "name": "덕이근린공원 축구장",
+      "start": {
+        "x": 103,
+        "z": 727
+      },
+      "distance": 16,
+      "lanes": [
+        {
+          "offset": 0,
+          "fail": 0
+        },
+        {
+          "offset": -0.13,
+          "fail": 0
+        },
+        {
+          "offset": 0.13,
+          "fail": 0
+        },
+        {
+          "offset": -0.27,
+          "fail": 0
+        },
+        {
+          "offset": 0.27,
+          "fail": 0
+        }
+      ],
+      "samples": 1850
+    },
+    {
+      "id": "P11",
+      "name": "야당역 앞",
+      "start": {
+        "x": 629,
+        "z": -551.6
+      },
+      "distance": 16,
+      "lanes": [
+        {
+          "offset": 0,
+          "fail": 0
+        },
+        {
+          "offset": -0.13,
+          "fail": 0
+        },
+        {
+          "offset": 0.13,
+          "fail": 0
+        },
+        {
+          "offset": -0.27,
+          "fail": 0
+        },
+        {
+          "offset": 0.27,
+          "fail": 0
+        }
+      ],
+      "samples": 1850
+    }
+  ],
+  "errors": []
+}

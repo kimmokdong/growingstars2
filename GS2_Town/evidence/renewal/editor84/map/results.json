@@ -1,0 +1,20 @@
+{
+  "version": "159.0.8154.113",
+  "views": 3,
+  "buildings": 406,
+  "after": 407,
+  "changed": 3,
+  "count": 9,
+  "geo": {
+    "unique": 406,
+    "addresses": 347,
+    "crossings": 84,
+    "points": 152,
+    "shops": 576,
+    "signs": 66
+  },
+  "bulk": 301,
+  "conflicts": "pass",
+  "errors": [],
+  "external": []
+}

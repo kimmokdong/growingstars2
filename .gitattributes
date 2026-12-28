@@ -1,0 +1,10 @@
+# 원본 지도 해시, 브라우저 검증 파일과 한글 실행기의 줄바꿈을 모든 OS에서 유지한다.
+* -text
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.webp binary
+*.glb binary
+*.woff2 binary
+*.pdf binary
+*.mp4 binary

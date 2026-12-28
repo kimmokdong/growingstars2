@@ -1,0 +1,5 @@
+export { seatsFor, displayPoint } from './layout.ts'
+export type { Layout, Point, SchoolData, SchoolSpot, SchoolZone, Seat, StudentSeat, Visitor } from './layout.ts'
+export { createSchool, prepareInterior } from './model.ts'
+export { souvenir } from './objects.ts'
+export { createTVClass } from './tv.ts'

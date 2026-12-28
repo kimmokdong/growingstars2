@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="ko">
+<meta charset="UTF-8">
+<title>학생 아바타 고정 조명 검수</title>
+<body style="margin:0">
+<canvas id="board"></canvas>
+<script type="module">
+import {WebGLRenderer,Scene,OrthographicCamera,Vector3} from 'three'
+import {createAvatar,defaultLook} from '/src/avatar/index.ts'
+import {idle} from '/src/avatar/options.ts'
+import {frame,sunlight} from '/src/avatar/portrait.ts'
+import {chair} from '/src/avatar/set.ts'
+const g=new WebGLRenderer({antialias:true,alpha:true})
+const scene=new Scene(),camera=new OrthographicCamera(-1,1,1,-1,.01,12)
+sunlight(scene)
+const board=document.querySelector('canvas')
+const ctx=board.getContext('2d')
+const checks=[]
+function draw(l,props={}){
+  const {yaw=0,span=.639,h=1.204,pitch=.036,x=0,pose=idle,mode='detail',save=false}=props
+  const start=performance.now()
+  const a=createAvatar(l,{studio:mode==='detail',lite:mode==='lite'})
+  const seat=pose.action==='sit'?chair():null
+  if(seat)a.root.add(seat)
+  a.root.rotation.y=yaw
+  a.pose({...idle,...pose})
+  scene.add(a.root)
+  const creation=performance.now()-start
+  if(props.hand){
+    const target=a.root.getObjectByName('손').getWorldPosition(new Vector3())
+    frame(camera,span,target.y-target.z*Math.tan(pitch),pitch,1,target.x)
+  }else if(props.gear){
+    const target=a.tip.getWorldPosition(new Vector3()).lerp(
+      a.root.getObjectByName('도구 손잡이').getWorldPosition(new Vector3()),.568)
+    frame(camera,span,target.y-target.z*Math.tan(pitch),pitch,1,target.x)
+  }else frame(camera,span,h,pitch,1,x)
+  g.render(scene,camera)
+  const mesh=a.root.children[0]
+  const record={mode,vertices:mesh.geometry.attributes.position.count,triangles:g.info.render.triangles,
+    drawCalls:g.info.render.calls,geometries:g.info.memory.geometries,texturesIncludingRig:g.info.memory.textures,
+    storedTriangles:mesh.geometry.index.count/3,bones:mesh.skeleton.bones.length,createMs:+creation.toFixed(3)}
+  a.dispose()
+  seat?.geometry.dispose()
+  seat?.material.dispose()
+  if(save)checks.push({...record,texturesAfter:g.info.memory.textures,geometriesAfter:g.info.memory.geometries})
+}
+const sample=defaultLook(),girl=defaultLook(1),round=defaultLook(2)
+const body={span:1.713,h:.739,pitch:.129}
+const frames={
+  hands:[3,362,[
+    ...[{}, {armed:true},{action:'attack',phase:.363},{action:'gather',phase:.45}].flatMap(pose=>
+      [-.712,.288,1.33].map(yaw=>[sample,{yaw,hand:true,span:.295,pitch:.182,pose}])
+    ),
+  ]],
+  hairFit:[4,402,[
+    ...[0,1,2,3].flatMap(bag=>[Math.PI,1.57,2.145,1.558].map((yaw,i)=>[
+      {...sample,hair:5,bag},{yaw,h:i===3?.881:1.008,span:1.213,pitch:.122,pose:{action:i===3?'sit':i===2?'run':'idle',move:i===2?1:0,phase:i===2?.155:0}}
+    ])),
+  ]],
+  faces:[4,432,[
+    ...[sample,{...girl,eyes:0,eyeColor:4,nose:1},round].flatMap(look=>[
+      [look],[look,{yaw:-.796,pose:{expression:'smile'}}],
+      [look,{yaw:1.571,span:.791,x:-.061,pose:{expression:'focus'}}],
+      [look,{pose:{expression:'joy'}}],
+    ]),
+  ]],
+  pleats:[3,472,[
+    ...[0,.738,1.623].map(yaw=>[girl,{yaw,h:.535,span:.699,pitch:.165,pose:{action:'sit'}}]),
+    ...[0,.867,1.571].map(yaw=>[girl,{yaw,h:.549,span:.734,pitch:.13,pose:{action:'idle'}}]),
+    ...[0,.785,1.451].map(yaw=>[girl,{yaw,h:.541,span:.867,pitch:.235,pose:{action:'run',phase:.851,move:1}}]),
+  ]],
+  tools:[3,498,[
+    ...[0,1].flatMap(weapon=>[-.806,-1.551,2.69].map(yaw=>[
+      {...sample,weapon},{yaw,gear:true,span:.785,pitch:.317,pose:{armed:true}}
+    ])),
+    ...[0,.619,1.76].map(yaw=>[sample,{yaw,gear:true,span:1.694,pitch:.418,pose:{action:'gather',phase:.451}}]),
+  ]],
+  portrait:[1,896,[[sample]]],
+  angles:[3,480,[
+    [sample],[sample,{yaw:-.717}],[sample,{yaw:1.571}],[girl],[girl,{yaw:-.717}],[girl,{yaw:1.571,span:.82,x:-.059}],
+    [round],[round,{yaw:-.717}],[round,{yaw:1.571}],
+  ]],
+  clothing:[3,488,[
+    [sample,{...body,pose:{armed:true}}],[sample,{...body,yaw:-.846,pose:{armed:true}}],[sample,{...body,yaw:2.81}],
+    [sample,{span:.68,h:.803,yaw:-.384}],[sample,{span:.697,h:.808,yaw:2.851,pitch:.28}],
+    [sample,{span:.551,h:.173,yaw:-.518,pitch:.389}],
+  ]],
+  silhouettes:[3,456,[
+    ...[0,1,2,3,4,5].map(i=>[{...sample,hair:i,hairColor:i%3},{yaw:-.346}]),
+    [sample,{...body,mode:'world',yaw:-.785,pitch:.833}],
+    [sample,{...body,mode:'world',yaw:2.355,pitch:.833}],
+    [girl,{...body,mode:'lite',yaw:.786,pitch:.833}],
+  ]],
+}
+function capture(name){
+  const [cols,px,cells]=frames[name]
+  board.width=cols*px
+  board.height=Math.ceil(cells.length/cols)*px
+  g.setSize(px,px,false)
+  cells.forEach(([look,props],i)=>{
+    const x=i%cols*px,y=Math.floor(i/cols)*px
+    const sky=ctx.createLinearGradient(0,y,0,y+px)
+    sky.addColorStop(0,'#bee8e7')
+    sky.addColorStop(1,'#f4f7df')
+    ctx.fillStyle=sky
+    ctx.fillRect(x,y,px,px)
+    draw(look,props)
+    ctx.drawImage(g.domElement,x,y)
+  })
+  return board.toDataURL('image/png')
+}
+function crowd(){
+  const width=1366,height=768
+  g.setSize(width,height,false)
+  board.width=width;board.height=height
+  const students=Array.from({length:24},(_,i)=>{
+    const actor=createAvatar(defaultLook(i),{lite:i!==0})
+    const row=Math.floor(i/6)
+    actor.root.position.set((i%6-2.5)*1.23+(row%2?.305:-.305),0,(row-1.5)*1.728)
+    actor.root.rotation.y=.415*(i%3-1)
+    actor.pose({...idle,action:i%3?'walk':'idle',move:1,time:i*.233,phase:(i*.183)%1})
+    scene.add(actor.root)
+    return actor
+  })
+  frame(camera,5.424,.704,.732,width/height)
+  g.render(scene,camera)
+  const sky=ctx.createLinearGradient(0,0,0,height)
+  sky.addColorStop(0,'#bee8e7')
+  sky.addColorStop(1,'#f4f7df')
+  ctx.fillStyle=sky
+  ctx.fillRect(0,0,width,height)
+  ctx.drawImage(g.domElement,0,0)
+  const record={students:students.length,standard:1,lite:23,width,height,drawCalls:g.info.render.calls,
+    triangles:g.info.render.triangles,geometries:g.info.memory.geometries,texturesIncludingRig:g.info.memory.textures}
+  for(const a of students)a.dispose()
+  return {png:board.toDataURL('image/png'),...record,geometriesAfter:g.info.memory.geometries,texturesAfter:g.info.memory.textures}
+}
+function numbers(){
+  for(const mode of ['detail','world','lite'])draw(defaultLook(),{mode,save:true})
+  return checks
+}
+window.review={capture,numbers,crowd}
+</script>
+</body></html>

@@ -1,0 +1,166 @@
+import { DataTexture, LinearFilter, LinearMipmapLinearFilter, MeshLambertMaterial, RepeatWrapping } from 'three'
+
+// 한 장의 256² 질감 지도에 직조 무늬, 방향성 머릿결, 미세 입자, 시보리를 따로 담는다.
+// 모든 학생이 공유하고 mipmap으로 축소하므로 쿼터뷰에서 무늬가 떨리지 않는다.
+function makeSwatch(){
+  const edge=256,bytes=new Uint8Array(edge*edge*4),tau=Math.PI*2
+  let seed=76317
+  const random=()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296}
+  const locks=Array.from({length:edge},()=>random()-.5)
+  const blend=(f:number)=>Math.round(255*Math.max(0,Math.min(1,.5+f)))
+  for(let j=0;j<edge;j++)for(let i=0;i<edge;i++){
+    const u=i/edge*tau,v=j/edge*tau,offset=(j*edge+i)*4
+    const n=random()-.5
+    // V자 코와 그 아래의 가는 실, 서로 섞인 가닥마다 조금씩 다른 농도.
+    const rib=Math.cos(u*32)
+    const bend=Math.sin(v*36-.96*rib)
+    bytes[offset]=blend(.189*rib+.157*bend+.073*Math.cos(v*64+u*32)+.173*n)
+    bytes[offset+1]=blend(.313*locks[i]+.117*Math.sin(u*13+Math.sin(v*2)*.48)
+      +.127*Math.cos(u*31+v)+.089*Math.sin(u*67+v*2)+.069*n)
+    bytes[offset+2]=blend(n*.716+.093*Math.cos(u*21+v*41))
+    bytes[offset+3]=blend(.268*Math.sin(u*44)+.129*Math.sin(u*88)+.084*bend+.063*n)
+  }
+  const map=new DataTexture(bytes,edge,edge)
+  map.name='학생 공용 원단과 머릿결'
+  map.wrapS=map.wrapT=RepeatWrapping
+  map.magFilter=LinearFilter
+  map.minFilter=LinearMipmapLinearFilter
+  map.generateMipmaps=true
+  map.needsUpdate=true
+  return map
+}
+
+const varyings=`
+  varying float vFinish;
+  varying vec4 gsBrush;
+  varying vec3 gsLocal;
+`
+const paint=`
+  uniform sampler2D gsSwatch;
+  float gsGlow(float d,float w){return exp(-(d*d)/(w*w));}
+  float gsDisc(vec2 p,vec2 center,vec2 radius){
+    float r=length((p-center)/radius);
+    float aa=clamp(fwidth(r),.026,.87);
+    return 1.-smoothstep(1.-aa,1.+aa,r);
+  }
+  vec3 gsIris(vec3 base,vec4 uv){
+    vec2 p=uv.xy;
+    float r=length(p);
+    float aa=clamp(fwidth(r),.008,.38);
+    float inside=1.-smoothstep(.992-aa,1.+aa,r);
+    float lift=1.-smoothstep(-.87,.62,p.y);
+    vec3 white=mix(vec3(1.,.956,.923),vec3(.64,.539,.56),smoothstep(.52,1.,uv.w));
+    vec3 limbus=mix(vec3(.017,.009,.025),base,.127);
+    vec3 core=mix(limbus,base*1.584+vec3(.037,.026,.013),lift);
+    float theta=atan(p.y,p.x+.000001);
+    float radial=texture2D(gsSwatch,vec2(theta*.15915,r*.341)).g-.5;
+    core*=1.+.402*radial;
+    vec3 gold=base*1.8+vec3(.299,.174,.084);
+    core+=gold*gsGlow(r-.738,.162)*lift*.575;
+    core=mix(limbus,core,1.-smoothstep(.815-aa*.5,.973+aa*.39,r));
+    vec3 pupil=mix(vec3(.009,.006,.024),base,.037);
+    core=mix(core,pupil,gsDisc(p,vec2(0.,.111),vec2(.574,.652)));
+    float arc=gsGlow(r-.778,.043)*smoothstep(.31,.737,-p.y)*smoothstep(-.73,.082,p.x);
+    core+=vec3(.373,.242,.128)*arc;
+    core+=vec3(.091,.102,.167)*gsGlow(p.y-.506+.281*p.x*p.x,.269)*(.811-.37*p.x);
+    core+=vec3(.101,.086,.071)*gsGlow(length(p-vec2(-.371,.423)),.336);
+    float spark=gsDisc(p,vec2(-.367,.407),vec2(.228,.175));
+    spark+=gsDisc(p,vec2(-.059,.57),vec2(.074,.058));
+    spark+=gsDisc(p,vec2(.378,-.312),vec2(.097,.074))*.861;
+    core=mix(core,vec3(1.,.993,.958),clamp(spark,0.,1.));
+    return mix(white,core,inside);
+  }
+  vec3 gsHair(vec3 base,vec3 original,vec3 n,float sun,float edge){
+    // 빗은 방향으로 휘어지는 가닥과 그 위를 가로지르는 넓고 부드러운 반사광.
+    vec2 uv=gsBrush.z>.5?gsBrush.xy:vec2(gsLocal.x*.84,gsLocal.y);
+    uv.x+=.0073*sin(uv.x*6.+uv.y*5.18)+.0017*sin(uv.y*12.42);
+    float grain=texture2D(gsSwatch,uv).g-.5;
+    float streak=texture2D(gsSwatch,uv*vec2(.37,.92)).g-.5;
+    float facing=smoothstep(.09,.84,n.z);
+    float falloff=clamp(.59+.61*sun+.127*n.y,.26,1.489);
+    vec3 baseLight=mix(original,base*falloff,.681);
+    float rim=pow(edge,2.11)*smoothstep(-.361,.424,n.y);
+    float h=clamp(dot(n,vec3(-.341,.564,.742)),0.,1.);
+    float gleam=pow(h,7.4);
+    float path=gsLocal.y-.773+.064*gsLocal.x*gsLocal.x+.034*gsLocal.x-.039*streak;
+    float band=gsGlow(path,.061+.048*gleam);
+    float sheen=band*(.046+.634*gleam)+.342*gleam;
+    float thread=(.436*grain+.319*streak)*(.593+sheen*.81);
+    vec3 colour=baseLight*(1.+thread);
+    vec3 glint=mix(vec3(.083,.108,.174),vec3(.231,.165,.132),smoothstep(-.034,.086,base.r-base.b));
+    colour+=glint*(sheen*(.768+1.175*streak+.789*grain)+.593*rim);
+    colour*=.753+.247*smoothstep(.011,.223,n.z);
+    colour+=base*.062*facing;
+    return max(vec3(.001),colour);
+  }
+  vec3 gsFabric(vec3 base,vec3 original,vec3 n,float daylight,float edge){
+    vec2 thread=vec2(gsLocal.x+.671*gsLocal.z,gsLocal.y-.357*gsLocal.z);
+    vec4 paper=texture2D(gsSwatch,thread*6.84);
+    float cloth=paper.r-.5;
+    float fluff=paper.b-.5;
+    float rib=paper.a-.5;
+    float rim=edge*edge*smoothstep(-.56,.42,n.y);
+    vec3 ambient=base*mix(vec3(.393,.405,.57),vec3(1.163,1.157,1.112),daylight);
+    vec3 colour=mix(original,ambient,.718);
+    colour*=.691+.309*smoothstep(.035,.42,n.z);
+    colour+=vec3(.078,.089,.124)*rim;
+    float diffuse=cloth*.249+fluff*.072;
+    if(vFinish>5.5&&vFinish<6.5)diffuse=rib*.332+cloth*.091;
+    if(vFinish>6.5&&vFinish<7.5)diffuse=fluff*.163+cloth*.273;
+    if(vFinish>7.5||vFinish>3.5&&vFinish<4.5)diffuse=fluff*.049;
+    colour*=1.+diffuse;
+    if(vFinish>3.5&&vFinish<4.5){
+      float hs=clamp(dot(n,vec3(-.347,.558,.754)),0.,1.);
+      colour+=vec3(.592,.526,.488)*(pow(hs,38.)+.24*pow(hs,6.));
+    }
+    return colour;
+  }
+`
+
+let sharedMaterial:MeshLambertMaterial|undefined
+export function skinMaterial(){
+  if(sharedMaterial)return sharedMaterial
+  const swatch=makeSwatch()
+  const mat=new MeshLambertMaterial({vertexColors:true})
+  mat.name='학생 공용 셰이딩'
+  mat.customProgramCacheKey=()=> 'gs2-student-fabric'
+  mat.onBeforeCompile=shader=>{
+    shader.uniforms.gsSwatch={value:swatch}
+    shader.vertexShader='attribute float finishType; attribute vec4 brush;'+varyings+shader.vertexShader
+      .replace('#include <skinbase_vertex>',`
+        vFinish=finishType;
+        gsBrush=brush;
+        gsLocal=position;
+        mat4 joint=bindMatrixInverse*getBoneMatrix(skinIndex.x);
+      `)
+      .replace('#include <skinnormal_vertex>',`
+        mat3 axes=mat3(joint);
+        vec3 sq=vec3(dot(axes[0],axes[0]),dot(axes[1],axes[1]),dot(axes[2],axes[2]));
+        objectNormal=axes*(objectNormal/max(sq,vec3(1e-9)));
+      `)
+      .replace('#include <skinning_vertex>', 'transformed=(joint*vec4(transformed,1.)).xyz;')
+    shader.fragmentShader=varyings+paint+shader.fragmentShader
+      .replace('#include <opaque_fragment>',`
+        float sun=dot(normal,vec3(-.537,.528,.658));
+        float edge=1.-clamp(normal.z,0.,1.);
+        float daylight=smoothstep(-.37,.746,sun);
+        if(vFinish>.5&&vFinish<1.5){
+          vec3 skin=diffuseColor.rgb*mix(vec3(.757,.537,.562),vec3(1.089,1.061,1.073),daylight);
+          outgoingLight=mix(outgoingLight,skin,.827);
+          outgoingLight*=mix(.796,1.,smoothstep(.021,.348,normal.z));
+          outgoingLight+=vec3(.092,.061,.048)*edge*edge*smoothstep(-.28,.41,normal.y);
+        }else if(vFinish>1.5&&vFinish<2.5){
+          outgoingLight=diffuseColor.rgb;
+        }else if(vFinish>2.5&&vFinish<3.5){
+          outgoingLight=gsHair(diffuseColor.rgb,outgoingLight,normal,sun,edge);
+        }else if(vFinish>4.5&&vFinish<5.5){
+          outgoingLight=gsIris(diffuseColor.rgb,gsBrush);
+        }else{
+          outgoingLight=gsFabric(diffuseColor.rgb,outgoingLight,normal,daylight,edge);
+        }
+        #include <opaque_fragment>
+      `)
+  }
+  sharedMaterial=mat
+  return mat
+}

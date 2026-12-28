@@ -1,0 +1,11 @@
+const {fs,root,save,path,browserJob,bundle,read}=require('./common.cjs')
+const {pathToFileURL}=require('node:url')
+browserJob(async page=>{
+ await page.goto(pathToFileURL(path.join(root,'index.html')).href)
+ await page.waitForFunction(()=>!!window.art)
+ await page.evaluate(()=>art.set({view:'bank'}))
+ await page.addScriptTag({content:bundle('tiles.js')})
+ const result=await page.evaluate(list=>window.tiles(window.GS2_MODELS,list),JSON.parse(read('models/manifest.json')))
+ for(const [name,s]of Object.entries(result))save('tiles/'+name+'.webp',Buffer.from(s,'base64'))
+ console.log('GLB 미리보기',Object.keys(result).length)
+}).catch(e=>{console.error(e.message.slice(0,410));process.exitCode=1})

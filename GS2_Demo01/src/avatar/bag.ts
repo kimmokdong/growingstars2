@@ -1,0 +1,158 @@
+import { Bone, Vector3 } from 'three'
+import { bagColors, type Look } from './options.ts'
+import { CANVAS,HARD,METAL,Tailor,mixTone,tone,type XYZ } from './shape.ts'
+import { piping,stitch,tau } from './fabric.ts'
+import { size } from './shirt.ts'
+
+const navy='#243e58',brass='#ffbd4a',cream='#fff1c8'
+const softSquare=(x:number)=>Math.sign(x)*Math.abs(x)**.428
+
+function shoulder(t:Tailor,s:number,c:string,hood:boolean){
+  const edge=tone(c,.473),outline=tone(c,.323)
+  const rise=hood?.022:0
+  const path:XYZ[]=[
+    [s*.099,.345,-.129],[s*.113,.414+rise,-.091],[s*.125,.438+rise,-.061],
+    [s*.13,.45+rise,-.022],[s*.13,.448+rise,.021],[s*.127,.434+rise,.068],
+    [s*.118,.411+rise*.54,.103],[s*.114,.364,.118],[s*.114,.312,.118],
+    [s*.118,.274,.111],[s*.142,.223,.094],[s*.169,.178,.042],
+    [s*.174,.141,-.051],[s*.157,.117,-.104],[s*.11,.095,-.177],
+  ]
+  const at=(u:number,v:number):XYZ=>{
+    const k=Math.min(path.length-2,Math.floor(v*(path.length-1)))
+    const a=path[Math.max(k-1,0)],b=path[k],d=path[k+1],e=path[Math.min(k+2,path.length-1)]
+    const f=v*(path.length-1)-k
+    const sample=(j:number)=>b[j]+.5*f*(d[j]-a[j]+f*(2*a[j]-5*b[j]+4*d[j]-e[j]+f*(-a[j]+3*b[j]-3*d[j]+e[j])))
+    const delta=(j:number)=>d[j]-a[j]+f*(e[j]-b[j]-d[j]+a[j])
+    const y=delta(1),z=delta(2),l=Math.max(.001,Math.hypot(y,z))
+    const angle=(u-.5)*tau
+    const depth=.011*softSquare(Math.cos(angle))
+    return [sample(0)-.0227*softSquare(Math.sin(angle)),sample(1)+depth*z/l,sample(2)-depth*y/l]
+  }
+  t.material=CANVAS
+  const steps=(path.length-1)*(t.studio?2:1)
+  t.surface(u=>Math.cos((u-.5)*tau)>.53?edge:outline,t.low?4:t.studio?12:8,steps,at)
+  if(t.low)return
+  const trim=mixTone(c,'#fffddd',.163)
+  for(const u of [.403,.597]){
+    stitch(t,trim,.31,.614,16,v=>{
+      const [x,y,z]=at(u,v)
+      return [x,y+.0008,z+.0016]
+    },.00089)
+  }
+  // 조절 버클도 어깨끈과 같은 곡면의 중심에 맞춘다.
+  const x=.115*s
+  t.material=HARD
+  t.rows(navy,[[.264,.023,.008,.121,x],[.269,.029,.012,.121,x],
+    [.304,.029,.012,.126,x],[.31,.022,.011,.126,x]],t.studio?12:8,.24)
+  t.material=CANVAS
+  t.rows(c,[[.273,.018,.003,.133,x],[.302,.018,.003,.138,x]],8,.143)
+  t.material=HARD
+  t.link(navy,[x-.023,.285,.137],[x+.023,.285,.137],.004,.004,5)
+  if(t.studio){
+    t.material=METAL
+    t.link('#f4c789',[x-.018,.335,.13],[x+.018,.335,.13],.002,.002,5)
+  }
+}
+
+function sling(t:Tailor,c:string){
+  const edge=tone(c,.537)
+  t.material=CANVAS
+  piping(t,edge,[[-.132,.373,-.157],[-.126,.439,-.071],[-.126,.455,.016],[-.121,.437,.074],
+    [-.104,.391,.112],[-.057,.343,.137],[.037,.254,.144],[.102,.197,.122],
+    [.153,.163,.083],[.177,.157,.013],[.177,.154,-.089],[.151,.155,-.159]],.022,[0,.75,.557],.537)
+  piping(t,edge,[[-.132,.373,-.152],[-.058,.33,-.148],[.042,.275,-.163],[.116,.24,-.179]],.02)
+  if(t.low)return
+  t.material=HARD
+  t.link(navy,[-.086,.371,.136],[-.063,.346,.14],.026,.026,8)
+  t.material=METAL
+  t.link(brass,[-.072,.33,.158],[-.054,.352,.159],.004,.004,6)
+}
+
+function starPocket(t:Tailor,c:string,l:number,w:number,m:number){
+  const edge=tone(c,.486),lit=tone(c,1.192)
+  t.material=CANVAS
+  t.rows(edge,[[-l+.023,w*.721,.032,-.104],[-l+.039,w*.88,.046,-.106],
+    [-.151,w*.875,.046,-.106],[-.129,w*.761,.029,-.105]],m,.469)
+  t.rows(c,[[-l+.028,w*.68,.031,-.121],[-l+.044,w*.832,.039,-.119],[-.158,w*.839,.039,-.121],
+    [-.137,w*.73,.028,-.119]],m,.416)
+  const cy=-.226
+  if(!t.low){
+    t.rows(lit,[[-.165,w*.839,.041,-.121],[-.156,w*.838,.04,-.121]],m,.416)
+    t.rows(edge,[[-.151,w*.855,.041,-.12],[-.143,w*.823,.039,-.118]],m,.435)
+    t.material=METAL
+    t.link(brass,[-.125,-.144,-.151],[-.122,-.153,-.167],.008,.009,8)
+    t.link('#ffb731',[-.122,-.152,-.167],[-.115,-.193,-.169],.007,.012,8)
+    t.material=CANVAS
+    // 가운데 별 자수에 받침, 테두리와 원형 박음질을 넣는다.
+    t.oval(edge,[0,cy,-.156],[.102,.097,.014],t.studio?28:16,5)
+    t.oval(navy,[0,cy,-.16],[.096,.092,.015],t.studio?28:16,6)
+    stitch(t,cream,0,tau,33,a=>[.088*Math.sin(a),cy+.084*Math.cos(a),-.168],.0011)
+    t.material=HARD
+    t.rows('#f9fbf2',[[-.228,.028,.028,-.056,w+.012],[-.168,.032,.032,-.056,w+.012],
+      [-.116,.032,.032,-.056,w+.012],[-.105,.023,.023,-.056,w+.012]],10)
+    t.rows('#f79552',[[-.108,.026,.026,-.056,w+.012],[-.087,.027,.027,-.056,w+.012]],10)
+    t.rows('#2c778c',[[-.127,.033,.033,-.056,w+.012],[-.121,.033,.033,-.056,w+.012]],10)
+    t.material=CANVAS
+    t.rows(edge,[[-.296,.026,.047,-.056,w],[-.274,.051,.063,-.056,w],[-.179,.054,.064,-.056,w]],12)
+    t.rows(lit,[[-.188,.054,.065,-.056,w],[-.169,.055,.066,-.056,w]],12)
+    // 가방을 여는 금속 고리와 천 손잡이.
+    piping(t,edge,[[-.053,-.014,-.029],[-.046,.012,-.034],[-.033,.028,-.04],
+      [.033,.028,-.04],[.046,.012,-.034],[.053,-.014,-.029]],.011)
+    t.material=HARD
+    t.rows(cream,[[-.103,.057,.013,-.122],[-.068,.057,.013,-.122]],10,.227)
+    t.rows('#267e75',[[-.09,.032,.006,-.13],[-.082,.032,.006,-.13]],8,.127)
+  }
+  t.material=HARD
+  t.star('#db8415',0,cy-.003,-.174,.088,-1)
+  t.star('#ffd240',0,cy+.002,-.18,.081,-1)
+  if(!t.low)t.oval('#fff7b1',[.013,cy+.019,-.193],[.01,.011,.004],8,4)
+}
+
+function satchel(t:Tailor,c:string,w:number,l:number,m:number){
+  t.material=CANVAS
+  const f=tone(c,1.133)
+  t.rows(tone(c,.63),[[-l*.661,w*.779,.022,-.107],[-l*.519,w*.976,.03,-.104],[-.021,w*.893,.033,-.085]],m,.473)
+  t.rows(f,[[-l*.637,w*.797,.021,-.118],[-l*.536,w*.952,.03,-.113],[-.04,w*.969,.033,-.097],[-.013,w*.78,.024,-.079]],m,.448)
+  t.material=HARD
+  t.rows('#623c35',[[-l*.819,.013,.014,-.118],[-l*.767,.024,.016,-.129],
+    [-l*.645,.024,.018,-.141],[-l*.397,.024,.013,-.146]],10,.453)
+  if(!t.low){
+    t.material=METAL
+    t.oval('#ffcc63',[0,-l*.624,-.159],[.017,.017,.007],12,6)
+    t.oval('#ad6f28',[0,-l*.624,-.166],[.006,.006,.003],9,4)
+    for(const s of [-1,1]){
+      const st=(p:number):XYZ=>[s*w*p,-l*(.561-.04*p),-.143+.003*p]
+      stitch(t,cream,.21,.763,9,st,.0014)
+    }
+  }
+}
+
+export function bag(t:Tailor,look:Look,pelvis:Bone,spine:Bone){
+  const m=t.low?7:t.studio?26:12
+  const c=bagColors[look.bagColor],edge=tone(c,.479)
+  const small=look.bag===2,flap=look.bag===1
+  const straps=t.joint('어깨끈',spine)
+  const base=-(size.torso*.78+.019)
+  const anchor=small?new Vector3(.124,.281,base):new Vector3(0,.392,base)
+  const pack=t.joint('책가방',pelvis,anchor.x,anchor.y,anchor.z)
+  const hook=t.joint('의자 걸이',pack)
+  if(look.bag===3)return {anchor,pack,hook,straps}
+  t.at(straps)
+  if(small)sling(t,c)
+  else for(const s of [-1,1])shoulder(t,s,c,look.top===0)
+  t.at(hook)
+  t.material=CANVAS
+  const loop:XYZ[]=[[-.031,-.022,.021],[-.025,.018,.124],[.025,.018,.124],[.031,-.022,.021]]
+  for(let i=1;i<loop.length;i++)t.link(edge,loop[i-1],loop[i],.012,.012,t.low?4:7)
+  t.at(pack)
+  const w=small?.126:flap?.181:.172,l=small?.191:flap?.299:.346
+  const p=flap?.356:small?.597:.467
+  t.rows(edge,[[-l,w*.731,.051],[-l+.021,w*.951,.077],[-l+.061,w,.085],
+    [-.053,w,.082],[-.019,w*.897,.071],[.002,w*.621,.046]],m,p)
+  t.rows(c,[[-l+.004,w*.719,.054,-.037],[-l+.027,w*.964,.079,-.037],[-l+.047,w,.084,-.039],
+    [-.064,w,.081,-.044],[-.036,w*.943,.079,-.041],[-.009,w*.817,.059,-.038],
+    [.001,w*.58,.046,-.033]],m,p)
+  if(small||flap)satchel(t,c,w,l,m)
+  else starPocket(t,c,l,w,m)
+  return {anchor,pack,hook,straps}
+}

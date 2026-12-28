@@ -1,0 +1,51 @@
+/* 학생의 도감에서 이미 만난 모형만 크게 꺼낸다. */
+.fb-caption,.fb-caption strong,.a-records .fb-seen i,.fb-controls,.fb-controls button,.fb-index,.fb-index button,.fb-log,.fb-place,.fb-help{display:flex;align-items:center;gap:.42em}
+.fb-caption{justify-content:space-between;flex-wrap:wrap;line-height:1.4;padding:.48em .3em .1em}
+.fb-caption strong{color:#286553;font-size:1.2em;font-weight:400}
+.a-records .fb-seen{background:#f4f9f1;border-color:#c8dfc6}
+.a-records .fb-seen i{margin-left:auto;font-size:.85em;font-style:normal;color:#166850;background:#dcefd8;border-radius:.82em;padding:.51em .62em;flex:none}
+.a-records .fb-seen i svg{width:1.01em;height:1.01em}
+.fb-modal #s-panel{width:min(53em,94vw)}
+.fb-modal #s-panel>header{background:#edf2df;padding:.84em 1.29em}
+.fb-sheet{display:grid;grid-template-columns:minmax(0,1.23fr) minmax(17em,1fr);gap:1.35em}
+.fb-object,.fb-notes{display:flex;flex-direction:column;min-width:0;gap:.81em}
+.fb-scene{min-height:0;position:relative;flex:1;background:#fff6e0;border-radius:1.26em;box-shadow:inset 0 0 0 2px #eddfc1;overflow:hidden}
+.fb-scene canvas,.fb-scene img{position:absolute;inset:0;display:block;width:100%;height:100%;object-fit:contain;touch-action:none;border-radius:inherit}
+.fb-scene canvas:focus-visible{outline-offset:-3px;outline-color:#dba84a}
+.fb-controls,.fb-index{justify-content:center;gap:.54em}
+.fb-controls button,.fb-index button{justify-content:center;background:#f5f7ea;color:#356757;border:1px solid #d3dfce;min-height:2.86em;min-width:3.24em;border-radius:.94em}
+.fb-index button{min-width:2.5em;min-height:2.5em;border-radius:50%}
+.fb-controls button:hover,.fb-index button:hover{background:#ffefb9;color:#875822}
+.fb-controls button:nth-child(2){flex:1;color:#67421d;background:#ffdc89;border-color:#ebb566;box-shadow:0 .16em #eaba60}
+.fb-controls button:last-child svg{transform:scaleX(-1)}
+.fb-index{justify-content:space-between;color:#5b7d64;min-height:2.5em}
+.fb-notes{min-height:20em;gap:.85em;justify-content:center}
+.fb-notes p{flex:1;padding:.42em 0}
+.fb-modal #s-panel .fb-notes h3{color:#124e40;font-size:1.84em;line-height:1.08}
+.fb-place{font-size:.95em;color:#587a64}
+.fb-log{line-height:1.3;background:#eef5df;border-radius:.85em;padding:.77em .78em;color:#246556}
+.fb-log svg,.fb-place svg{width:1.2em;height:1.2em;flex:none}
+.fb-links{display:grid;grid-template-columns:1fr 1.28fr;gap:.63em}
+.fb-links button{justify-content:center;white-space:nowrap;padding:.37em .47em}
+.fb-help{justify-content:center;line-height:1.4}
+.fb-help svg{flex:none}
+@media(max-width:670px) and (min-height:515px),(max-aspect-ratio:4/5){
+ .fb-modal #s-panel{width:min(33em,94vw);max-height:95dvh}
+ .fb-modal .s-body{padding:1em 1.1em}
+ .fb-sheet{grid-template-columns:1fr;gap:.87em}
+ .fb-scene{flex:none;height:clamp(160px,30dvh,320px)}
+ .fb-notes{min-height:0;gap:.6em}
+ .fb-modal #s-panel .fb-notes h3{font-size:1.53em}
+ .fb-notes p{padding:0}
+}
+@media(max-height:514px) and (min-aspect-ratio:4/5){
+ .fb-modal #s-panel{max-height:96dvh;width:min(56em,96vw)}
+ .fb-modal #s-panel>header{padding:.42em 1.11em;font-size:.92em}
+ .fb-modal .s-body{padding:.64em .9em .77em}
+ .fb-sheet{gap:.88em}
+ .fb-notes{gap:.44em;min-height:0}
+ .fb-notes p{padding:0}
+ .fb-log{padding:.44em .6em}
+ .fb-modal #s-panel .fb-notes h3{font-size:1.43em}
+ .fb-help{display:none}
+}

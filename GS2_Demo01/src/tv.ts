@@ -1,0 +1,131 @@
+import './tv.css'
+import {Link} from './sync'
+import {icon,picture} from './icons'
+import {className,byId,clock,dateText,left,lessonLabel,timetable,items,labels,categories,esc,toast,query,type Public,type Exhibit} from './data'
+import {createTVClass} from './school'
+
+type Screen='home'|'lesson'|'recall'|'exhibit'|'break'
+function screen(s:Public):Screen{
+ if(s.mode==='recall')return 'recall'
+ if(s.mode==='lesson'||s.program==='lesson')return 'lesson'
+ if(s.program!=='auto')return s.program
+ return s.until||s.count?'break':'home'
+}
+const phrases={home:'오늘의 교실',lesson:'수업 중',recall:'교실 복귀',exhibit:'우리 반 전시',break:'자유 활동'}
+const artwork=(p:Exhibit)=>p.photo?`<img alt="공유한 동네 풍경" src="${p.photo}">`:picture(p.item)
+const works=(list:Exhibit[],start=0,amount=4)=>{
+ const sel=list.map((_,i)=>list[(i+start)%list.length]).slice(0,amount)
+ return sel.map((p,i)=>`<figure style="--r:${[2,-2,1.2,-1][i%4]}deg">${artwork(p)}<figcaption>${items[p.item]}</figcaption></figure>`).join('')
+}
+export async function start(){
+ const preview=query.has('preview')
+ const link=new Link<Public>('tv')
+ await link.ready
+ const app=byId('app')
+ app.className='tv-screen'
+ app.innerHTML=`<header class="v-head"><img src="/mark.svg" alt=""><h1>${className}</h1><span id="v-mode"></span><span id="v-date"></span><time id="v-clock"></time><button id="v-full">${icon('expand')} 전체 화면</button></header>
+ <div id="v-main">
+  <section class="v-left">
+    <div id="v-now"></div>
+    <div id="v-next"></div>
+    <div id="v-info"></div>
+  </section>
+  <section class="v-scene">
+    <canvas id="v-room" aria-label="우리 반 3D 교실"></canvas>
+    <div id="v-flat" hidden></div>
+    <div id="v-corner"></div>
+    <div id="v-banner"></div>
+    <div id="v-exhibits"></div>
+  </section>
+  <section id="v-plan"></section>
+  <section id="v-goal"></section>
+ </div>
+ <section id="v-bottom" role="status" aria-live="polite"></section>`
+ const el=(id:string)=>byId('v-'+id)
+ let model:ReturnType<typeof createTVClass>|undefined
+ let prev='',minute='',workPage=-1,lastSection:Screen='home',lastRev=-1
+ const full=el('full')
+ full.hidden=preview
+ function fullState(){
+  full.innerHTML=document.fullscreenElement?icon('minimize')+' 나가기':icon('expand')+' 전체 화면'
+  app.classList.toggle('is-full',!!document.fullscreenElement)
+ }
+ full.onclick=async()=>{
+  try{
+   if(document.fullscreenElement)await document.exitFullscreen()
+   else await document.documentElement.requestFullscreen()
+  }catch{toast('브라우저에서 F11을 눌러 전체 화면을 켜세요.')}
+ }
+ document.addEventListener('fullscreenchange',fullState)
+ let idle=0
+ function wake(){
+  clearTimeout(idle);app.classList.remove('idle')
+  idle=window.setTimeout(()=>app.classList.add('idle'),4000)
+ }
+ document.addEventListener('pointermove',wake);document.addEventListener('keydown',wake);wake()
+ function drawSchool(s:Public){
+  const data={seats:s.seats,shares:s.shares,board:s.board,layout:s.layout,me:''}
+  if(!model&&!query.has('flat')){
+   try{model=createTVClass(byId<HTMLCanvasElement>('v-room'),data)}catch{ /* 2D 좌석도 사용 */ }
+  }
+  if(model){model.update(data);return}
+  el('room').hidden=true;el('flat').hidden=false
+  el('flat').dataset.layout=s.layout
+  el('flat').innerHTML=s.seats.map((p,n)=>`<span class="${p.online?'online':''}" style="${s.layout==='u'?'grid-column:'+(n<8?1:n<16?n-7:8)+';grid-row:'+(n<8?n+1:n<16?9:24-n):''}">${p.name}${p.display?icon('star'):''}</span>`).join('')
+ }
+ function schedule(s:Public,t:number,kind:Screen){
+  const {current,cur,next,name,idx,after}=timetable(t,s.timetable)
+  const lesson=kind==='lesson'
+  const subject=lesson&&cur?cur:next
+  const caption=lesson&&cur?'이번 시간':idx<0?'다음 등교일':idx===0?'오늘 첫 시간':'다음 시간'
+  el('plan').innerHTML=`<div>${icon('clock')}시간표<small>예시</small></div>`+s.timetable.map((r,i)=>`<div class="${current===i?'v-current':idx===i?'v-next':''}"><small>${lessonLabel(i)} · ${r.start}</small><b data-long="${r.subject.length>5}">${esc(r.subject)}</b></div>`).join('')
+  el('next').innerHTML=`<div><span>${caption}</span><strong data-long="${subject.subject.length>6}">${esc(subject.subject)}</strong><time>${subject.start}</time></div><p data-long="${subject.bring.length>20}">${icon('bag')}<b>${esc(subject.bring)}</b></p>`
+  if(kind==='break'){
+   el('info').innerHTML=`<div class="v-participants">${icon('users')} 지금 참여 중 <strong>${s.count}명</strong></div><div class="v-activities">${categories.map(k=>`<div>${picture(k)}<span>${labels[k]}</span><b>${s.doing[k]}</b></div>`).join('')}</div>`
+  }else{
+   el('info').innerHTML=`<div class="v-food"><span>${icon('food')} 오늘 급식 <small>예시</small></span><b data-long="${s.menu.length>36}">${esc(s.menu)}</b></div><div class="v-weather"><span>${icon('sun')} 날씨 <small>예시</small></span><b data-long="${s.weather.length>16}">${esc(s.weather)}</b></div>`
+  }
+  const isBreak=kind==='break', recall=kind==='recall'
+  el('now').innerHTML=`<span>${recall?'정리할 시간':isBreak?s.until?'남은 자유 시간':'지금은 자유 활동':name}</span><strong id="v-number"></strong>${recall?'<small>초 후에 교실로 돌아가요</small>':''}`
+  el('banner').innerHTML=kind==='lesson'?`<span>${icon('board')} 선생님 안내</span><p data-words="${s.board.length>58?'many':s.board.length>30?'medium':'few'}">${esc(s.board)}</p>`:kind==='recall'?`${icon('bell')}<strong>교실로 모여요</strong><p>하던 일을 정리하고<br>‘내 자리로’를 눌러 주세요.</p>`:''
+ }
+ function showWorks(s:Public,kind:Screen,t:number){
+  const n=s.shares.length,isGallery=kind==='exhibit',limit=isGallery?4:3
+  const pager=n>limit?Math.floor(t/9000)%n:0
+  if(workPage===pager)return
+  workPage=pager
+  const out=el('exhibits')
+  out.hidden=!isGallery&&(kind!=='break'||!n)
+  out.innerHTML=isGallery?(n?`<div class="v-gallery">${works([...s.shares].reverse(),pager,4)}</div>`:`<div class="v-invite">${picture('explore')}<strong>첫 작품을 기다려요</strong><span>내 책상에 기념품을 놓고 ‘반에 공유’를 눌러 보세요.</span></div>`):`<div class="v-ribbon">${works([...s.shares].reverse(),pager,3)}</div>`
+ }
+ function refresh(){
+  const s=link.state,t=link.now(),kind=screen(s)
+  const newRev=prev!==s.epoch||lastRev!==s.rev
+  if(newRev){
+   prev=s.epoch;lastRev=s.rev;workPage=-1
+   app.dataset.view=kind;app.dataset.live=String(!!s.broadcast)
+   el('mode').textContent=phrases[kind]
+   drawSchool(s)
+   el('corner').innerHTML=icon('users')+' '+s.count+'명'
+   const msg=s.broadcast?.text??s.board
+   const quiet=kind==='recall'||kind==='lesson'
+   el('bottom').hidden=quiet&&!s.broadcast
+   el('bottom').dataset.words=msg.length>63?'many':msg.length>34?'medium':'few'
+   el('bottom').innerHTML=`<span>${icon(s.broadcast?'broadcast':'board')}${s.broadcast?'선생님 방송':'오늘의 안내'}</span><p>${esc(msg)}</p>`
+   const n=s.shares.length
+   el('goal').innerHTML=`<div><span>${n>4?'목표 달성':'우리 반 전시'}</span><strong>${n}<small>${n>4?'점':'/4'}</small></strong></div><div class="v-stars">${Array.from({length:4},(_,i)=>`<span class="${i<n?'filled':''}">${icon('star')}</span>`).join('')}</div>`
+  }
+  if(newRev||minute!==clock(t)||kind!==lastSection){
+   minute=clock(t);lastSection=kind
+   el('date').textContent=dateText(t);el('clock').textContent=minute
+   schedule(s,t,kind)
+  }
+  const recall=kind==='recall',timed=kind==='break'&&!!s.until
+  const value=recall?String(Math.max(0,Math.ceil((s.returnAt-t)/1000))):timed?left(s.until,t):minute
+  if(el('number').textContent!==value)el('number').textContent=value
+  showWorks(s,kind,t)
+ }
+ link.watch(refresh)
+ setInterval(refresh,250)
+ window.addEventListener('pagehide',e=>{if(!e.persisted)model?.dispose()})
+}

@@ -1,0 +1,164 @@
+[
+  {
+    "name": "class",
+    "zone": "class",
+    "look": {
+      "type": 0,
+      "face": 0,
+      "eyes": 0,
+      "brows": 0,
+      "nose": 0,
+      "mouth": 0,
+      "hair": 0,
+      "skin": 1,
+      "hairColor": 0,
+      "eyeColor": 0,
+      "top": 0,
+      "bottom": 0,
+      "shoes": 0,
+      "bag": 0,
+      "weapon": 0,
+      "topColor": 0,
+      "bagColor": 0
+    },
+    "hero": {
+      "x": -4.29,
+      "z": -2.47,
+      "yaw": 0.7853981633974483,
+      "action": "idle",
+      "phase": 0,
+      "move": 0,
+      "speed": 0,
+      "hp": 100,
+      "step": 0,
+      "combo": 0,
+      "armed": false,
+      "sit": false
+    },
+    "stats": {
+      "calls": 61,
+      "triangles": 106808,
+      "geo": 56,
+      "textures": 44,
+      "actors": 5,
+      "scale": 1,
+      "frames": [
+        14.2
+      ]
+    }
+  },
+  {
+    "name": "id",
+    "zone": "class",
+    "look": {
+      "type": 0,
+      "face": 0,
+      "eyes": 0,
+      "brows": 0,
+      "nose": 0,
+      "mouth": 0,
+      "hair": 0,
+      "skin": 1,
+      "hairColor": 0,
+      "eyeColor": 0,
+      "top": 0,
+      "bottom": 0,
+      "shoes": 0,
+      "bag": 0,
+      "weapon": 0,
+      "topColor": 0,
+      "bagColor": 0
+    },
+    "hero": {
+      "x": -4.29,
+      "z": -2.47,
+      "yaw": 0.7853981633974483,
+      "action": "idle",
+      "phase": 0,
+      "move": 0,
+      "speed": 0,
+      "hp": 100,
+      "step": 0,
+      "combo": 0,
+      "armed": false,
+      "sit": false
+    },
+    "stats": {
+      "calls": 61,
+      "triangles": 106808,
+      "geo": 56,
+      "textures": 44,
+      "actors": 5,
+      "scale": 1,
+      "frames": [
+        14.2,
+        49.3
+      ]
+    }
+  },
+  {
+    "name": "field",
+    "zone": "town",
+    "look": {
+      "type": 0,
+      "face": 0,
+      "eyes": 0,
+      "brows": 0,
+      "nose": 0,
+      "mouth": 0,
+      "hair": 0,
+      "skin": 1,
+      "hairColor": 0,
+      "eyeColor": 0,
+      "top": 0,
+      "bottom": 0,
+      "shoes": 0,
+      "bag": 0,
+      "weapon": 0,
+      "topColor": 0,
+      "bagColor": 0
+    },
+    "hero": {
+      "x": 33.425024800210295,
+      "z": 73.11515698597165,
+      "yaw": 0.7853981633974483,
+      "action": "idle",
+      "phase": 0.2836226139147442,
+      "move": 0,
+      "speed": 0,
+      "hp": 100,
+      "step": 73.28362261391474,
+      "combo": 0,
+      "armed": false,
+      "sit": false
+    },
+    "stats": {
+      "calls": 73,
+      "triangles": 90079,
+      "geo": 232,
+      "textures": 69,
+      "actors": 1,
+      "scale": 1,
+      "frames": [
+        75,
+        75,
+        74.9,
+        75,
+        74.9,
+        75,
+        75,
+        74.9,
+        75,
+        75,
+        75,
+        62.8,
+        74.9,
+        75,
+        75,
+        75,
+        75,
+        75
+      ]
+    }
+  }
+]

@@ -1,0 +1,19 @@
+<!doctype html><html lang="ko"><meta charset="utf-8"><title>시연 학급 연결 검사</title><body><div id="connection" hidden></div><div id="toast" hidden></div><output></output><script type="module">
+import {Link} from '/src/sync.ts'
+import {Meadow} from '/src/activities/life.ts'
+const role = new URLSearchParams(location.search).get('as'),link=new Link(role)
+link.watch(s=>document.querySelector('output').textContent=JSON.stringify(s))
+window.link=link
+let field,position={x:0,z:2.1},last=performance.now()
+const frame=t=>{if(field)field.tick((t-last)/1000,position,0);last=t;requestAnimationFrame(frame)}
+requestAnimationFrame(frame)
+window.onkeydown=async e=>{
+ if(e.repeat)return
+ if(e.key==='ArrowUp')position.z-=.4
+ if(e.key==='Enter'){await link.send('start',{item:'life'});field=new Meadow({x:0,z:0})}
+ if(e.key==='e'&&field){
+  const result=field.attempt(position,Math.PI,0)
+  if(result.ok){await link.send('finish',{run:link.state.me.activity.id});field=null}
+ }
+}
+</script></body></html>

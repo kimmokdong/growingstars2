@@ -1,0 +1,35 @@
+.river-gauge.trial-widget{background:#12464bf5;border-bottom:.27em solid #68d6cb;padding:.75em 1em;min-width:min(21em,47vw);display:grid;gap:.57em}
+.river-gauge.trial-widget:is([data-phase=bite],[data-fight=true]){background:#97472a;border-bottom-color:#ffbf70}
+.river-gauge.trial-widget[data-phase=watch]{background:#235240;border-bottom-color:#ffdd7e}
+.river-gauge header,.river-gauge nav,.river-gauges>div{display:flex;align-items:center;gap:.54em}
+.river-gauge header b{font-size:1.19em}
+.river-gauge header .gs-icon{width:1.63em;height:1.63em;color:#94efec}
+.river-gauge header span{margin-left:auto;color:#ffde80;font-size:1.08em}
+.river-gauge nav{gap:.34em}
+@media(min-aspect-ratio:11/10){
+ .student[data-long-notice=true]:is([data-broadcast=true],[data-recall=true]) .trial-widget.river-gauge{
+   width:clamp(169px,23vw,252px);min-width:0;max-width:none;padding:.72em .8em
+ }
+ .student[data-long-notice=true] .river-gauge nav{display:grid;grid-template-columns:1fr 1fr}
+ .student[data-long-notice=true] .river-gauge nav button{min-height:3.5em;min-width:0;padding:.43em .27em}
+ .student[data-long-notice=true] .river-gauge header{gap:.35em}
+ .student[data-long-notice=true] .river-gauge header b{font-size:1.05em}
+}
+.river-gauge nav button{flex:1;white-space:nowrap;color:#ecfffa;background:#376669;min-width:4.55em;padding:.64em .64em}
+.river-gauge nav button[aria-pressed=true]{background:#ffe28c;color:#59401d}
+.river-gauges>div{display:grid;grid-template-columns:3.28em auto 3em}
+.river-gauges>div+div{margin-top:.3em}
+.river-gauges>div>div{height:.72em;background:#082b2d96;overflow:hidden;border-radius:.39em}
+.river-gauges i{display:block;min-height:100%;border-radius:inherit;background:#69ebba}
+.river-gauges>div+div i{background:#ff965e}
+.river-gauges b{text-align:right;font:800 1em 'Nunito Variable'}
+.river-cue{position:absolute;display:grid;place-items:center;min-width:1.42em;min-height:1.42em;border-radius:2em;transform:translate(-50%,-100%);font:1000 1.9em var(--round);padding:0 .34em;background:#fff4ac;color:#af3e25;border:.09em solid #f67535;box-shadow:0 .12em .4em #143e383d}
+#s-hud:has(.river-gauge[data-fight=true]) #s-interact{background:#ed6f46;color:white;border-color:#ffd28e;box-shadow:0 .22em #af4d2b,var(--float)}
+#s-hud:has(.river-gauge[data-fight=true]) #s-interact .gs-icon{color:#b13b1b}
+#s-hud[data-phase=fish] #s-hint{max-width:48vw}
+@media(pointer:coarse),(hover:none){.river-gauge header span{font-size:1.05em}.river-gauge nav button{min-height:3.25em}}
+@media(max-aspect-ratio:1/1),(max-width:759px){
+ .river-gauge.trial-widget{top:max(8em,var(--notice-edge));min-width:21em}
+ #s-hud[data-phase=fish] #s-hint{bottom:20%;max-width:92vw;width:max-content}
+}
+@media(max-height:499px) and (min-aspect-ratio:1/1){.river-gauge.trial-widget{font-size:.88em;top:max(.6em,var(--notice-edge))}.river-gauge nav button{min-width:4em;padding:.5em .35em}.river-gauge header b{font-size:1.08em}#s-hud[data-phase=fish] #s-hint{bottom:2%;font-size:.94em}}

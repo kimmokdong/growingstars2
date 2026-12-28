@@ -1,0 +1,82 @@
+/* 안내 책자의 모든 목적지는 키보드와 터치로 같은 순서로 찾을 수 있다. */
+.a-tabs,.a-heading,.a-controls,.a-intro>div,.a-stops button,.a-sights article button:last-child,.a-hunts button,.a-records button,.a-heading h3{display:flex;align-items:center}
+.a-tabs{gap:.39em;padding:.22em;background:#e9f0dd;border:1px solid #dce6d3;border-radius:1.05em}
+.a-tabs button{flex:1;border-radius:.86em;display:flex;align-items:center;justify-content:center;gap:.44em;min-height:2.7em;color:#466152;white-space:nowrap}
+.a-tabs .gs-icon{width:1.14em}
+.a-tabs [aria-pressed=true]{background:#226e59;color:#fffced;box-shadow:0 2px 0 #124b3e}
+.a-tabs button:hover:not([aria-pressed=true]){background:white}
+#s-overlay.a-guide #s-panel{width:min(58em,94vw)}
+.a-guide .s-body{padding:1em 1.3em 1.24em;gap:.73em}
+.a-guide #s-map{display:block;width:min(100%,51dvh);height:auto;max-height:none;margin:0 auto .46em;box-shadow:0 0 0 .28em #edf1df}
+.a-guide .s-atlas,.a-regions{display:grid;grid-template-columns:1.25fr 1fr;gap:1.32em;align-items:center}
+.a-guide .s-atlas>div:first-child,.a-regions>div{text-align:center;line-height:1.34}
+.a-guide .s-atlas .s-dest{display:grid;grid-template-columns:1fr 1fr;gap:.47em}
+.a-guide .s-dest>button{height:3.65em;gap:.32em;line-height:1.2;padding:.43em;font-size:1.035em}
+.a-guide .s-dest>button:nth-of-type(5),.a-guide .s-dest>button:last-child,.a-guide .s-dest h3{grid-column:1/-1}
+.a-guide .s-dest>button:last-child{height:2.7em;justify-content:center}
+.a-guide .s-dest button svg:first-child{width:1.57em;height:1.57em;flex:none}
+#s-panel .a-guide small,.a-regions small{display:block;line-height:1.4}
+.a-regions>section{display:flex;flex-direction:column;gap:.53em}
+.a-stops{display:grid;gap:.37em}
+.a-stops button,.a-hunts button,.a-sights article,.a-records button{border:1px solid #dce4cc;border-radius:1.01em;background:#f4f7ec;text-align:left;min-width:0;overflow:hidden}
+.a-stops button{padding:.38em .78em;gap:.74em}
+.a-stops button>i{background:#286956;color:#fffaea;border-radius:50%;display:grid;place-items:center;width:1.79em;height:1.79em;font:900 1em 'Nunito Variable';flex:none}
+.a-stops button>.gs-icon,.a-stops button>em,.a-hunts button>.gs-icon,.a-records button>.gs-icon,.a-sights article .gs-icon{margin-left:auto;color:#388369}
+.a-stops .a-best,.a-stops button:enabled:hover,.a-hunts button:enabled:hover,.a-sights button:enabled:hover,.a-records button:enabled:hover{background:#fff0bc;border-color:#eaba60}
+.a-stops .a-best i,.a-stops .a-best em{background:#a44b1d;color:white}
+.a-stops .a-best em{font-size:.86em;border-radius:.67em;padding:.33em .64em;font-style:normal}
+.a-heading{justify-content:space-between;gap:.5em;flex-wrap:wrap;padding:.14em}
+.a-heading h3{gap:.44em}
+.a-sights,.a-hunts,.a-records{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.75em}
+.a-sights article{display:flex;flex-direction:column}
+.a-sights article>div,.a-sights article>button:first-child{aspect-ratio:1.66;width:100%;display:grid;justify-items:center;align-content:center;color:#406355;gap:.39em}
+.a-sights article>button:first-child{overflow:hidden}
+.a-sights article>div{padding:.66em;font-size:.9em;text-align:center;background:linear-gradient(145deg,#cadaac,#e1efd5 58%,#c6e2dc)}
+.a-sights article>div .gs-icon{width:1.94em;height:1.94em;margin:auto}
+.a-sights article>button:last-child{padding:.66em .72em;line-height:1.25;text-align:left;flex:1}
+.a-sights article img{width:100%;height:100%;object-fit:cover}
+.a-sights article small,.a-records small,.a-hunts strong{display:block;line-height:1.5}
+.a-hunts,.a-records{grid-template-columns:1fr 1fr}
+.a-hunts button,.a-records button{gap:.68em;padding:.67em .82em .67em .49em;line-height:1.5}
+.a-hunts strong,.a-records strong{font-size:1.19em;font-weight:400;color:#204a3a}
+.a-hunts button>span:nth-child(2){color:#526f60}
+.a-cast,.a-hunts button>svg:first-child{width:6.06em;height:6.06em;flex:none;display:flex;align-items:center;justify-content:center;position:relative}
+.a-cast img,.a-records img,.a-intro img{display:block;object-fit:contain;border-radius:.95em;mix-blend-mode:multiply}
+.a-cast img{width:100%}
+.a-cast img:nth-last-child(2){position:absolute;width:83%;top:0;left:-.43em}
+.a-cast img+img{position:absolute;width:65%;bottom:-.17em;right:-.4em}
+.a-records img{width:4.38em;height:4.38em;flex:none}
+.a-records .a-hidden img{filter:grayscale(1) contrast(.47);opacity:.55}
+.a-intro,.a-controls{padding:.82em;background:#f4efdd;border-radius:1em;text-align:center}
+.a-intro>div{justify-content:center;margin-bottom:.47em}
+.a-intro figure{margin:0;width:40%}
+.a-intro figure img{width:100%}
+.a-intro figcaption{font-size:.94em;white-space:nowrap}
+.a-intro>div:has(figure:nth-child(4)) figcaption{font-size:.8em}
+.a-intro p{margin-top:.42em;text-align:left}
+.a-controls{justify-content:space-around;gap:.45em;background:#e8f1dd;flex-wrap:wrap}
+.a-controls svg{width:2.88em;height:2.88em}
+.a-done>div img{width:min(8.4em,25%);aspect-ratio:1}
+.a-done>div img:only-child{width:min(10em,47%)}
+.a-done p{text-align:center}
+#s-location{pointer-events:none;left:50%;top:18%;transform:translate(-50%,-50%);padding:.58em 1.24em;border-radius:3em;display:flex;align-items:center;gap:.6em;background:#124739e8;color:#fffcf4;box-shadow:var(--float);font-size:1.13em;white-space:nowrap}
+#s-location .gs-icon{color:#ffdb7b}
+#s-hud[data-phase=fish] #s-helpbox{display:none}
+.s-open,.s-bag{grid-template-columns:repeat(5,minmax(0,1fr))}
+.s-bag>button{overflow-wrap:normal;word-break:keep-all;line-height:1.2}
+@media (max-width:860px),(max-height:680px){
+ .a-guide .s-body{font-size:.94em;padding:.85em}
+ .a-regions{gap:1em}.a-stops button{padding:.27em .63em}
+ .a-guide .s-dest>button{height:3em}
+ .a-guide .s-atlas,.a-regions{grid-template-columns:1.02fr 1fr;gap:1em}
+ .a-hunts button,.a-records button{padding:.43em .54em}.a-cast,.a-hunts button>svg:first-child{height:4.72em;width:4.72em}
+}
+@media(max-aspect-ratio:1/1){
+ .a-guide .s-atlas,.a-regions{grid-template-columns:1fr}.a-guide #s-map{width:min(100%,34dvh)}
+ .a-guide .s-dest>button{height:3.05em}
+ .a-stops,.a-sights{grid-template-columns:1fr 1fr}.a-stops button{gap:.49em}
+ .a-hunts,.a-records{grid-template-columns:1fr}.a-tabs .gs-icon{display:none}
+ .a-hunts button{padding:.42em .71em}
+ #s-location{top:26%}
+}
+@media(max-width:530px){.a-stops{grid-template-columns:1fr}.a-tabs{gap:0;font-size:.92em}.a-guide .s-dest>button{font-size:.94em}.s-bag{grid-template-columns:repeat(3,1fr)}}

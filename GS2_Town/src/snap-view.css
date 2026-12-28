@@ -1,0 +1,78 @@
+/* 실제 지형을 한 장씩 찍는 사진 화면. 카메라와 포즈에 직접 닿는 버튼만 둔다. */
+#s-overlay.snap-modal{background:rgba(18,48,36,.7)}
+.snap-modal #s-panel{width:min(68em,95vw,145dvh);max-height:95dvh}
+.snap-modal #s-panel>header{padding:.78em 1.3em;background:#e9f3df}
+.snap-modal .s-body{padding:1.14em 1.24em .85em;gap:.82em}
+.snap-layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(14.3em,28%);gap:1.14em;align-items:stretch}
+.snap-layout button,.snap-place small,.snap-place>div,.snap-tune{display:flex;align-items:center;gap:.43em;justify-content:center}
+.snap-layout button{background:#f2f6e9;color:#265a49;min-height:2.75em;min-width:2.75em;padding:.43em .65em;border-radius:.92em;border:1px solid #d0dec8;box-shadow:0 .14em #d5dfc8;white-space:nowrap}
+.snap-layout button:hover{background:#fff2c4;border-color:#edc670}
+.snap-layout button:active{transform:translateY(2px)}
+.snap-layout button[aria-pressed=true]{background:#267d62;color:#fffef3;box-shadow:0 .14em #0e563f;border-color:#267d62}
+.snap-layout .gs-icon{flex:none;width:1.28em;height:1.28em}
+.snap-window,.snap-live,.snap-save,.snap-palette{display:flex;flex-direction:column;gap:.89em;min-width:0;justify-content:center}
+.snap-paper{position:relative;background:#e1efdd;border:1px solid #d9e0cb;border-radius:1.02em;overflow:hidden;display:flex;justify-content:center;align-items:center;min-width:0}
+.snap-paper canvas{display:block;width:100%;max-height:60dvh;object-fit:contain;touch-action:none;cursor:grab;border-radius:inherit}
+.snap-paper canvas:active{cursor:grabbing}
+.snap-paper canvas:focus-visible{outline-offset:-3px}
+.snap-done .snap-paper canvas{cursor:default;box-shadow:0 0 0 1px #ceb79c;touch-action:pan-y;animation:s-appear .16s ease-out}
+.snap-loading{position:absolute;inset:0;display:grid;place-items:center;color:#407761}
+.snap-palette{justify-content:space-between;gap:.94em}
+.snap-tune{gap:.58em}
+.snap-tune button{flex:1}
+.snap-tune [data-shot=left],.snap-tune [data-shot=right]{flex:.44}
+.snap-tune [data-shot=right] svg{transform:scaleX(-1)}
+.snap-place{border-radius:1.11em;background:#eaf3de;padding:.71em .57em .62em;text-align:center;display:grid;gap:.48em}
+.snap-place strong{font-size:1.23em;line-height:1.17;font-weight:400;color:#16563e;flex:1}
+.snap-place span{color:#2d755c}
+.snap-place button{border-radius:50%;min-height:2.37em;min-width:2.37em;line-height:1;padding:0}
+.snap-place>div{min-height:2.36em}
+.snap-poses{display:grid;grid-template-columns:1fr 1fr;gap:.72em}
+.snap-poses button{flex-direction:column;padding:.76em .25em;gap:.47em}
+.snap-poses button svg{width:1.8em;height:1.8em}
+.snap-live,.snap-save{flex:1;justify-content:space-evenly;gap:.82em;text-align:center}
+.snap-save p{padding:0 .3em}
+.snap-modal #s-panel .snap-palette h3{font-size:1.18em}
+.snap-copy{text-align:center}
+.snap-layout [data-shot=take],.snap-layout [data-shot=download]{background:#ffdc83;color:#583810;border-color:#efb946;box-shadow:0 .18em #d0982c;font-size:1.15em}
+.snap-layout [data-shot=take]:hover,.snap-layout [data-shot=download]:hover{background:#ffe6a7}
+.snap-layout .snap-live small{line-height:1.36}
+@media(max-aspect-ratio:1/1),(max-width:738px) and (min-height:530px){
+ .snap-modal #s-panel{width:min(42em,95vw,81dvh)}
+ .snap-layout{grid-template-columns:1fr;gap:1em}
+ .snap-place{display:flex;justify-content:space-evenly;gap:.74em;align-items:center;padding:.47em .96em}
+ .snap-place>div{flex:1}
+ .snap-place strong{font-size:1.08em}
+ .snap-poses{grid-template-columns:repeat(4,minmax(0,1fr))}
+ .snap-tune{font-size:.92em;gap:.45em}
+ .snap-tune button{padding:.33em .38em}
+ .snap-modal .s-body{padding:1em .86em .9em}
+ .snap-poses button{font-size:.94em;padding:.54em .16em}
+ .snap-poses button svg{width:1.51em;height:1.51em}
+ .snap-live h3{display:none}
+ .snap-modal .snap-window{gap:.67em}
+ .snap-save{display:grid;grid-template-columns:1fr 1fr;align-items:center}
+ .snap-save p,.snap-save h3{grid-column:1/-1}
+ .snap-save p{font-size:.9em}
+ .snap-paper canvas{max-height:40dvh}
+}
+@media(max-height:530px) and (min-aspect-ratio:1/1){
+ .snap-modal #s-panel{width:min(74em,97vw,193dvh);max-height:97dvh}
+ .snap-modal #s-panel>header{font-size:.9em;padding:.36em 1.09em}
+ .snap-modal .s-body{padding:.6em .83em .87em;gap:.5em}
+ .snap-layout{gap:.86em;grid-template-columns:minmax(0,1fr) 18.6em}
+ .snap-window{gap:.58em}
+ .snap-paper canvas{max-height:62dvh}
+ .snap-place{padding:.47em .63em;gap:.3em}
+ .snap-live,.snap-palette{gap:.5em}
+ .snap-poses{gap:.49em}
+ .snap-poses button{flex-direction:row;padding:.32em .24em}
+ .snap-poses button svg{width:1.42em;height:1.42em}
+ .snap-tune{gap:.38em;font-size:.92em}
+ .snap-tune button{min-height:2.59em;padding:.21em .37em}
+ .snap-copy,.snap-live small{display:none}
+}
+@media(max-width:360px){
+ .snap-tune button:nth-last-child(-n+2) svg{display:none}
+ .snap-place small{font-size:.77em}
+}

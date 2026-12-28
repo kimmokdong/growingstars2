@@ -1,0 +1,209 @@
+{
+  "version": "159.0.8154.113",
+  "views": [
+    {
+      "width": 1366,
+      "height": 768,
+      "subject": "street"
+    },
+    {
+      "width": 1366,
+      "height": 768,
+      "subject": "face"
+    },
+    {
+      "width": 1366,
+      "height": 768,
+      "subject": "town"
+    },
+    {
+      "width": 1366,
+      "height": 768,
+      "subject": "field"
+    },
+    {
+      "width": 1366,
+      "height": 768,
+      "subject": "editor"
+    },
+    {
+      "width": 1366,
+      "height": 768,
+      "subject": "class"
+    },
+    {
+      "width": 1024,
+      "height": 768,
+      "subject": "street"
+    },
+    {
+      "width": 1024,
+      "height": 768,
+      "subject": "face"
+    },
+    {
+      "width": 1024,
+      "height": 768,
+      "subject": "town"
+    },
+    {
+      "width": 1024,
+      "height": 768,
+      "subject": "field"
+    },
+    {
+      "width": 1024,
+      "height": 768,
+      "subject": "editor"
+    },
+    {
+      "width": 1024,
+      "height": 768,
+      "subject": "class"
+    },
+    {
+      "width": 768,
+      "height": 1024,
+      "subject": "street"
+    },
+    {
+      "width": 768,
+      "height": 1024,
+      "subject": "face"
+    },
+    {
+      "width": 768,
+      "height": 1024,
+      "subject": "town"
+    },
+    {
+      "width": 768,
+      "height": 1024,
+      "subject": "field"
+    },
+    {
+      "width": 768,
+      "height": 1024,
+      "subject": "editor"
+    },
+    {
+      "width": 768,
+      "height": 1024,
+      "subject": "class"
+    },
+    {
+      "width": 390,
+      "height": 844,
+      "subject": "street"
+    },
+    {
+      "width": 390,
+      "height": 844,
+      "subject": "face"
+    },
+    {
+      "width": 390,
+      "height": 844,
+      "subject": "town"
+    },
+    {
+      "width": 390,
+      "height": 844,
+      "subject": "field"
+    },
+    {
+      "width": 390,
+      "height": 844,
+      "subject": "editor"
+    },
+    {
+      "width": 390,
+      "height": 844,
+      "subject": "class"
+    },
+    {
+      "width": 360,
+      "height": 720,
+      "subject": "street"
+    },
+    {
+      "width": 360,
+      "height": 720,
+      "subject": "face"
+    },
+    {
+      "width": 360,
+      "height": 720,
+      "subject": "town"
+    },
+    {
+      "width": 360,
+      "height": 720,
+      "subject": "field"
+    },
+    {
+      "width": 360,
+      "height": 720,
+      "subject": "editor"
+    },
+    {
+      "width": 360,
+      "height": 720,
+      "subject": "class"
+    }
+  ],
+  "missing": [],
+  "links": 141,
+  "images": 52,
+  "errors": [],
+  "outbound": [],
+  "pass": true,
+  "build": "31851d9e0cf1cd",
+  "film": {
+    "frames": 1381,
+    "chapters": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7
+    ],
+    "views": [
+      {
+        "width": 1366,
+        "height": 768,
+        "overflow": 0,
+        "viewHeight": 612,
+        "close": true,
+        "controls": true
+      },
+      {
+        "width": 390,
+        "height": 844,
+        "overflow": 0,
+        "viewHeight": 209.25,
+        "close": true,
+        "controls": true
+      },
+      {
+        "width": 812,
+        "height": 375,
+        "overflow": 0,
+        "viewHeight": 277,
+        "close": true,
+        "controls": true
+      },
+      {
+        "width": 360,
+        "height": 640,
+        "overflow": 0,
+        "viewHeight": 192.375,
+        "close": true,
+        "controls": true
+      }
+    ]
+  }
+}

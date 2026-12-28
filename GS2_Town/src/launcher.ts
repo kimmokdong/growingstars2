@@ -1,0 +1,88 @@
+import {icon} from './icons'
+import {className} from './data'
+import './launcher.css'
+
+const roles=[
+ ['student','pupil','학생 게임','내 모습으로 등교하고 동네를 탐험해요.','처음 등교 · 체험 이어하기'],
+ ['teacher','teacher','교사 관리자','자리를 바꾸고 반 전체에 방송을 보내요.','방송 보내기 · 교실로 모이기'],
+ ['tv','screen','교실 TV','시간표와 우리 반의 전시를 함께 봐요.','교실 화면 · 전체 화면'],
+]
+const tours=[
+ ['creature-eraser','첫 등교','교사와 TV를 먼저 열고 학생 게임에서 <b>처음 등교</b>를 고르세요. 머리와 옷을 정한 뒤 <b>Space</b>를 길게 누르고 문 앞에서 <b>E</b>를 누르면 복도로 나가요.'],
+ ['fish-sunny','소리천 낚시','학생 화면에서 <b>M → 소리천 낚시</b>를 고르세요. 안내를 따라 게임 셔틀을 타고 물가로 가요. 찌가 잠길 때 <b>E</b>로 낚아채고, 초록일 때만 꾹 눌러요.'],
+ ['creature-owl','방해꾼 전투','<b>M → 도전</b>에서 첫걸음부터 골라 보세요. <b>J</b>로 두 번 공격하고 <b>K</b>로 회피해요. 방해꾼이 모이면 <b>U</b>로 비법을 써요.'],
+ ['action-butterfly-0','풍경 엽서','<b>M → 풍경</b>에서 장소를 정하세요. 안내가 끝나면 주변에서 단서와 닮은 곳을 직접 찾아요. 카메라 표시가 보이면 <b>E</b>로 엽서를 만들어요.'],
+ ['school-gift-fish','반 전시관','<b>Home</b>으로 돌아가 책상에서 기념품을 고르고 <b>반에 공유</b>를 누르세요. <b>M → 전시대 · 전시관</b>을 따라가면 반 친구들의 작품이 기다려요.']
+]
+const extra=[
+ ['student?who=s06','둘째 학생 솔빛','users'],
+ ['student?room=neighbor','다른 반 학생','student'],
+ ['teacher?room=neighbor','다른 반 교사','teacher'],
+ ['student?room=studio&crowd=1','24명 그래픽 시험','users'],
+ ['tv?flat=1','가벼운 TV 좌석도','tv']
+]
+export function start(){
+ document.title='그로잉스타즈 2 · 한빛마을'
+ const app=document.querySelector('#app')!
+ app.className='hub'
+ app.innerHTML=`<div class="start-hub">
+  <header>
+   <img src="/mark.svg" width="44" height="44" alt=""><h1>그로잉스타즈 <em>2</em></h1>
+   <span>운정초 ${className}</span>
+   <nav><button id="how">${icon('keyboard')}조작 안내</button>
+   <a target="_blank" href="/assets-lab" rel="noopener">${icon('book')}3D 에셋 도감</a></nav>
+  </header>
+  <main>
+   <section class="hub-cover">
+    <div class="hub-sky"><i></i><i></i><i></i><i></i><i></i></div>
+    <div class="hub-copy">
+     <small>${icon('pin')} 파주 운정초 · 900m 확장판</small>
+     <h2>우리 반과 함께<br><em>한빛마을</em>로 떠나요!</h2>
+    </div>
+    <img src="/launch/friends.webp" width="1552" height="680" alt="한별과 보라, 통통 지우개와 책장 올빼미">
+   </section>
+   <div class="launch-links">${roles.map(([key,art,title,intro,note])=>`
+    <a href="/${key}" target="_blank" rel="noopener">
+     <div class="hub-card"><h3>${title}</h3><p>${intro}</p></div>
+     <img width="500" height="500" alt="" src="/launch/${art}.webp">
+     <span>${note}<i>${icon('arrow')}</i></span>
+    </a>`).join('')}</div>
+   <section class="hub-tour">
+    <h3>${icon('compass')} 체험 길잡이</h3>
+    <div role="group" aria-label="체험 순서">${tours.map(([,name],i)=>`<button data-tour="${i}" aria-pressed="${!i}">${name}</button>`).join('')}</div>
+    <aside aria-live="polite"><img width="80" height="80" alt=""><p></p></aside>
+   </section>
+  </main>
+  <footer>
+   <p>${icon('home')} 가상 학급 · 이 PC에서만 실행하며 서버를 끄면 초기화돼요.</p>
+   <button id="more">${icon('users')} 친구 접속과 부하 시험 ${icon('arrow')}</button>
+  </footer>
+  <dialog><header><h2></h2><button aria-label="닫기">${icon('close')}</button></header><article></article></dialog>
+ </div>`
+ const choice=Array.from(app.querySelectorAll<HTMLButtonElement>('[data-tour]'))
+ function tour(i:number){
+   choice.forEach((b,j)=>b.setAttribute('aria-pressed',String(i===j)))
+   const [art,,how]=tours[i]
+   app.querySelector('aside img')!.setAttribute('src','/catalog/'+art+'.webp')
+   app.querySelector('aside p')!.innerHTML=how
+ }
+ choice.forEach((b,i)=>b.onclick=()=>tour(i))
+ tour(0)
+ const d=app.querySelector('dialog')!
+ const show=(title:string,body:string)=>{
+   d.querySelector('h2')!.textContent=title
+   d.querySelector('article')!.innerHTML=body
+   d.showModal()
+ }
+ d.querySelector('button')!.onclick=()=>d.close()
+ d.onclick=e=>{if(e.target===d)d.close()}
+ app.querySelector<HTMLButtonElement>('#how')!.onclick=()=>show('키보드와 터치',`
+  <div class="hub-keys">${[['WASD · 방향키','걸어가기'],['Shift','천천히 걷기'],['M','지도와 도감'],['Space 꾹','길 따라 걷기'],['E','문과 물건 사용'],['Home','내 자리로'],['J','연속 공격'],['K','회피'],['U','비법'],['B · I','가방 · 학생증'],['G','친구 인사'],['Esc','메뉴와 닫기']].map(([key,label])=>`<span><kbd>${key}</kbd>${label}</span>`).join('')}</div>
+  <p><b>I → 기념사진</b>에서 내 캐릭터와 풍경을 찍어요. 손 모양 버튼이나 <b>G</b>로 가까운 친구에게 인사해요.</p>
+  <p>태블릿은 왼쪽 스틱과 오른쪽 행동 버튼을 함께 써요. ‘길 따라 걷기’를 길게 누르면 안내선을 따라가요.</p>
+  <p>화면의 길과 셔틀은 게임용으로 구성했어요. 실제 길 찾기에는 사용하지 마세요.</p>`)
+ app.querySelector<HTMLButtonElement>('#more')!.onclick=()=>show('추가 화면 열기',`
+  <p>첫 학생과 둘째 학생을 같은 방에서 만나게 하거나 다른 반과 방송이 구분되는지 볼 수 있어요.</p>
+  <nav>${extra.map(([path,text,i])=>`<a href="/${path}" target="_blank" rel="noopener">${icon(i)}${text}${icon('arrow')}</a>`).join('')}</nav>
+  <p>24명 그래픽 시험은 별도 학급에서 캐릭터 24명을 한 화면에 그려요. 기기 24대의 접속 성능은 따로 측정해야 해요.</p>`)
+}

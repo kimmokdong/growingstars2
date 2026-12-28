@@ -1,0 +1,56 @@
+{
+  "errors": [],
+  "warnings": [],
+  "calls": [
+    {
+      "time": 1798411602859,
+      "name": "student",
+      "type": "join",
+      "data": {
+        "look": {
+          "type": 0,
+          "face": 0,
+          "eyes": 0,
+          "brows": 0,
+          "nose": 0,
+          "mouth": 0,
+          "hair": 0,
+          "skin": 1,
+          "hairColor": 0,
+          "eyeColor": 0,
+          "top": 0,
+          "bottom": 0,
+          "shoes": 0,
+          "bag": 0,
+          "weapon": 0,
+          "topColor": 0,
+          "bagColor": 0
+        }
+      }
+    },
+    {
+      "time": 1798411608146,
+      "name": "student",
+      "type": "zone",
+      "data": {
+        "zone": "hall"
+      }
+    },
+    {
+      "time": 1798411609094,
+      "name": "student",
+      "type": "zone",
+      "data": {
+        "zone": "yard"
+      }
+    },
+    {
+      "time": 1798411613965,
+      "name": "student",
+      "type": "zone",
+      "data": {
+        "zone": "town"
+      }
+    }
+  ]
+}

@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="ko">
+<meta charset="utf-8">
+<title>운정초 · 실행 화면용 3D 조형</title>
+<body style="background:#d2f4da;margin:0">
+<script type="module">
+import * as T from 'three'
+import {createAvatar,defaultLook} from '/src/avatar/index.ts'
+import {makeCreature} from '/src/creatures'
+import {insect,flowers,groundShade,mesh} from '/src/activities/art.ts'
+import {schoolAssets} from '/src/school/catalog.ts'
+import {townAssets} from '/src/town/catalog.ts'
+import '@fontsource/jua/korean-400.css'
+
+await document.fonts.load('33px Jua','학교와 친구')
+await document.fonts.ready
+const gfx=new T.WebGLRenderer({alpha:true,antialias:true,preserveDrawingBuffer:true})
+const outputs={},models=[...townAssets,...schoolAssets]
+let world
+function setup(){
+  world=new T.Scene()
+  const sun=new T.DirectionalLight(0xffefdc,1.86);sun.position.set(-4,7,6)
+  const rim=new T.DirectionalLight(0xe7faff,1.11);rim.position.set(5,4,-5)
+  world.add(new T.HemisphereLight(0xfaffff,0xffdebb,1.9),sun,rim)
+}
+function render(id,w,h,span,aim,az=.2,el=.24){
+ const half=span/2,right=half*w/h
+ const cam=new T.OrthographicCamera(-right,right,half,-half,.1,56)
+ cam.position.set(Math.sin(az)*Math.cos(el),Math.sin(el),Math.cos(az)*Math.cos(el)).multiplyScalar(21).add(new T.Vector3(0,aim,0))
+ cam.lookAt(0,aim,0)
+ gfx.setSize(w,h)
+ gfx.render(world,cam)
+ outputs[id]=gfx.domElement.toDataURL('image/webp',.952)
+ const img=new Image();img.src=outputs[id];img.width=w/2;document.body.append(img)
+}
+function place(o,x,y,z,scale,yaw){
+ o.rotation.y=yaw;o.scale.setScalar(scale);o.position.set(x,y,z)
+ world.add(o)
+ return o
+}
+function shade(x,z,rx,rz,y=.008){
+ const g=mesh(world,new T.PlaneGeometry(rx,rz).rotateX(-Math.PI/2),groundShade(),x,y,z)
+ return g
+}
+async function prop(id,x,y,z,scale=1,angle=0){
+ const m=await models.find(v=>v.id===id).create()
+ return place(m,x,y,z,scale,angle)
+}
+function actor(i,x,z,dir,pose,scale=1,mods={}){
+ const h=createAvatar({...defaultLook(i),...mods},{studio:true})
+ h.pose({action:'idle',phase:0,time:.39,move:0,combo:0,expression:'smile',...pose})
+ place(h.root,x,0,z,scale,dir)
+ shade(x,z,scale*1.1,scale*.7)
+ return h
+}
+function friend(id,x,y,z,yaw,s,phase='watch',p=.1){
+ const a=makeCreature(id)
+ a.pose({phase,progress:p,time:.42,hit:0,speed:0})
+ place(a.root,x,y,z,s,yaw)
+ shade(x,z,1.48*s,1.12*s,-.492+.51*Math.sqrt(1-x*x/12-z*z/4.2))
+}
+function wing(id,x,y,z,angle,size=.86){
+ const bug=insect(id)
+ bug.flap(.65)
+ place(bug.root,x,y,z,size,angle)
+ bug.root.rotateX(.62)
+ bug.root.rotateZ(-.37)
+}
+setup()
+const turf=mesh(world,new T.SphereGeometry(1,64,42),new T.MeshLambertMaterial({color:0xbdd86e}),.1,-.495,0)
+turf.scale.set(3.46,.494,2.05)
+for(const [x,z]of [[-2.32,-.05],[-1.44,.53],[.45,.87],[1.74,.32],[2.22,.16],[-.6,.98]]){
+ place(flowers([{x:0,z:0}]),x,-.514+.50*Math.sqrt(Math.max(0,1-x*x/12-z*z/4.2)),z,.65,1-x)
+}
+await prop('town-oak',2.11,-.22,-1.23,.541,-.5)
+await prop('town-birch',-1.96,-.194,-1.15,.481,.84)
+const fence=await prop('town-bench',1.44,-.11,-.85,.68,-.43)
+actor(0,-.37,.24,.08,{action:'run',phase:.868,move:1,expression:'smile'},1.12)
+actor(1,.615,.057,-.29,{action:'happy',phase:.424,expression:'joy'},1.055)
+friend('eraser',1.56,-.047,.36,-.64,.774)
+friend('owl',-1.35,.313,-.02,.41,.669,'signal',.47)
+wing(0,-.97,1.802,.21,.193,.812)
+wing(1,1.51,1.39,.23,-.53,.67)
+render('friends',1552,680,2.592,1.08,.01,.163)
+setup()
+actor(0,0,0,-.29,{action:'happy',phase:.424,expression:'smile'})
+wing(1,.57,1,.14,-.66,.64)
+render('pupil',500,500,1.96,.886,.15,.153)
+setup()
+await prop('school-teacher',-.04,.03,0,.94,-.48)
+await prop('school-plant',.662,.01,-.14,.879,-.34)
+await prop('school-clock',-.512,1.133,-.33,.946,.065)
+shade(.06,.09,2.1,1.17)
+render('teacher',500,500,2.106,.795,.055,.285)
+setup()
+await prop('school-screen',.05,.23,-.1,.89,-.321)
+await prop('school-gift-books',-.451,.04,.308,2.43,.26)
+await prop('school-gift-star',.55,.05,.456,1.7,-.38)
+shade(.074,.125,2,.986)
+render('screen',500,500,1.96,.698,.044,.237)
+window.ready=outputs
+</script></body></html>

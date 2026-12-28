@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="ko">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; font-src data:; connect-src data: blob:; object-src 'none'; base-uri 'none'">
+<title>그로잉스타즈 2 · 우리 교실 성능 측정</title>
+<link rel="icon" href="data:image/svg+xml;base64,%%MARK%%">
+<style>
+@font-face{font-family:Jua;src:url(data:font/woff2;base64,%%FONT%%) format('woff2');font-display:swap}
+:root{font:18px/1.35 Jua,sans-serif;color:#183d35;background:#c1dfc9;--green:#136451;--milk:#fffdf0}
+*{box-sizing:border-box}body{margin:0}button,select{font:inherit;color:inherit;border:none;min-height:44px;padding:.5em .85em;background:#e8f2e7;border-radius:13px;cursor:pointer}button:focus-visible,select:focus-visible,summary:focus-visible{outline:3px solid #1cb7e7;outline-offset:3px}button:disabled{opacity:.65;cursor:default}
+canvas{position:fixed;inset:0;width:100%;height:100%;background:#b2dba9}header,footer,article{position:fixed;display:flex;align-items:center;gap:12px;border-radius:20px;background:var(--milk);box-shadow:0 5px 0 #183d3520,0 9px 24px #1b422f20}header{top:16px;left:16px;padding:12px 17px}header img{width:42px}header span{font-size:14px;color:#4d7064;display:block}article{right:16px;top:16px;padding:10px 16px;background:#134e41;color:#f9fff5}article span{display:block;font-size:.77rem}article b{font-family:Jua,sans-serif;color:#ffdc76;font-weight:400;font-size:1.75rem;font-variant-numeric:tabular-nums}article small{font-size:14px}footer{bottom:17px;left:50%;transform:translateX(-50%);padding:12px 15px;width:max-content;max-width:calc(100% - 28px)}#progress{flex:1;min-width:min(280px,34vw)}#progress i{display:block;background:#dddcca;border-radius:8px;overflow:hidden;margin-top:7px}#bar{background:#239a74;display:block;width:0;height:7px;transition:width .3s}
+#start{background:#ffda6d;color:#513911;box-shadow:0 3px #d19b32}#back{background:#f1eee4}
+dialog{color:inherit;width:min(575px,94vw);background:var(--milk);border:0;border-radius:24px;box-shadow:0 15px 65px #0f3a3038;padding:24px;max-height:90vh}dialog::backdrop{background:#0f382f59}dialog h1{font-size:1.58rem;line-height:1.23;font-weight:400;margin:.4rem 0 .6rem}p{margin:.7em 0}small{font-size:.85em}#metadata,dialog p,summary{color:#43665b;font-size:.92rem}table{width:100%;border-collapse:collapse;text-align:right;margin:16px 0}td,th{font-weight:400;padding:.48rem .3rem}th{font-size:.85rem;color:#60796e}th:first-child,td:first-child{text-align:left}td{border-top:1px solid #dfdfce}td:nth-child(2){color:#146a4c;font-size:1.25rem}#controls{display:flex;gap:.55em;margin-top:18px;flex-wrap:wrap}#controls button:first-child{background:var(--green);color:white}#status{display:block;background:#e4f3dd;border-radius:13px;padding:.9em}summary{cursor:pointer}pre{font:12px/1.5 monospace;white-space:pre-wrap;max-height:170px;overflow:auto}#link{display:none}#result-text{display:none}
+[hidden]{display:none!important}
+@media(max-width:820px){:root{font-size:16px}header,article{top:10px}header{left:10px}article{right:10px}footer{flex-wrap:wrap;bottom:10px;gap:.55em;justify-content:center;max-width:94%;width:520px}#progress{flex-basis:100%}}
+@media(max-width:525px){header img,header span,article small{display:none}header,article{gap:6px;padding:8px 10px}article b{font-size:1.2rem}footer{font-size:14px;padding:9px}button,select{padding:.4em .58em}dialog{padding:15px}}
+#progress #bar{background:#239a74;margin-top:0}
+</style>
+<body>
+<canvas id="stage" aria-label="그로잉스타즈 2 실제 3D 교실"></canvas>
+<header><img src="data:image/svg+xml;base64,%%MARK%%" alt=""><div>우리 교실 성능 측정<span>그로잉스타즈 2　·　오프라인 전용</span></div></header>
+<article><span id="number">교실 준비 중</span><b id="rate">―</b><small>fps</small></article>
+<footer>
+<div id="progress"><span id="note" aria-live="polite">교실과 학생을 불러오고 있어요</span><i><i id="bar"></i></i></div>
+<select id="layout" aria-label="자리 배치" disabled><option value="pairs">짝꿍 자리</option><option value="groups">4인 모둠</option><option value="single">개별 자리</option><option value="u">ㄷ자 자리</option></select>
+<button id="start" disabled>두 장면 측정</button><button id="report">측정 안내</button>
+</footer>
+<dialog id="panel" aria-labelledby="title">
+<small>그로잉스타즈 2　·　교실 그래픽 측정</small><h1 id="title">이 기기에서 학급 전체를 볼 수 있을까요?</h1>
+<div id="status">버튼 한 번으로 5명과 24명이 있는 교실을 각각 준비하고 12초씩 측정합니다. 약 30초 동안 이 창을 맨 앞에 두세요.</div>
+<table id="table" hidden><thead><tr><th>교실</th><th>평균 fps</th><th>95% 시간</th><th>내부 해상도</th></tr></thead><tbody id="rows"></tbody></table>
+<p id="metadata">본편의 학생 모델과 교실, 카메라 및 자동 해상도 조절을 사용합니다. 화면 크기가 달라지거나 다른 탭으로 전환하면 측정을 중단합니다.</p>
+<p>실제 동시 접속과 동네 이동은 이 측정에서 제외됩니다. 기기마다 열린 탭과 전원 상태에 따라 결과가 달라질 수 있습니다. 학생 정보와 기기 식별 정보는 수집하지 않습니다.</p>
+<details><summary>측정 방식과 사용 자료</summary><p>초당 화면 수는 그린 프레임 간 간격으로 계산합니다. 95% 시간은 짧은 순서로 95% 지점의 프레임 간격입니다. 30fps를 유지하려면 약 33.3ms 안에 다음 화면을 그려야 합니다. 속도 숫자는 조작 중 보이는 장면에 한정됩니다. 교실 빌드 %%HASH%%</p><pre>%%NOTICE%%</pre></details>
+<div id="controls"><button id="save" hidden>결과 파일 저장</button><button id="back">교실 보기</button></div>
+</dialog>
+<script>%%APP%%</script>
+</body>
+</html>

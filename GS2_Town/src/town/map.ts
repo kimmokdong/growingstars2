@@ -1,0 +1,260 @@
+import {gameCrossings,gateWalks} from './crossings.ts'
+
+/** 수평 좌표 1칸 = 1m. X는 동쪽, Z는 남쪽. 관찰 좌표를 등록 시설점과 구분한다. */
+export type Point = { x: number; z: number }
+export const TOWN_RADIUS=900
+export const WATER_LEVEL=-.21
+/** 남쪽 간선도로와 공사 구역 너머의 별도 게임 권역. 현장 도로 판별에는 사용하지 않는다. */
+export const isSouth=(p:Point)=>p.z>142
+export type Landmark = Point & {
+  id:string;name:string;radius:number;face?:number;photo?:Point
+  /** 게임용 안내가 끝나는 지점과 관찰 단서. 촬영 각도만 도 단위이다. */
+  trail?:Point;hint?:string;span?:number;azimuth?:number;elevation?:number;stop?:string;aimHeight?:number
+}
+export type Pair = [number, number]
+export type Bounds = [number, number, number, number]
+export type Polyline = { xy: Pair[]; bounds: Bounds; width: number }
+export type Trail = Polyline & { id: string }
+export type Feature = Polyline & {
+  id: number; kind: string; layer: 'building'|'node'|'path'|'road'|'pitch'|'parcel'|'campus'|'green'|'playground'|'park'|'water'|'rail'|'wall'|'parking'
+  closed: boolean; inside: boolean; levels: number; base: number; height: number
+  number: string; sidewalk: boolean; lanes: string; name: string; source: string
+  holes?:Pair[][];member?:number;crossing?:string;tunnel?:boolean;bridge?:boolean;restricted?:boolean
+}
+export type Pad = {
+  id: string; x: number; z: number; area: number; floor: string; xy: Pair[]; bounds: Bounds
+  raw: Pair; move: number; reason: string
+}
+export type MapData = { features: Feature[]; pads: Pad[]; trails: Trail[];core?:MapData;outer?:MapData }
+
+function viewpoint(id:string, name:string, x:number, z:number, tx:number, tz:number): Landmark {
+  return {id,name,x,z,radius:2.9,face:Math.atan2(tx-x,tz-z),photo:{x:tx,z:tz}}
+}
+
+function sight(id:string,name:string,x:number,z:number,tx:number,tz:number,u:number,v:number,
+  hint:string,stop:string,span:number,azimuth:number,elevation:number):Landmark{
+  return {...viewpoint(id,name,x,z,tx,tz),trail:{x:u,z:v},hint,stop,span,azimuth,elevation}
+}
+function bus(id:string,name:string,x:number,z:number):Landmark {
+  return {id,name,x,z,radius:2.1,face:Math.PI/4,stop:id}
+}
+
+export const landmarks: Landmark[] = [
+  {id:'entrance',name:'학교 현관',x:29,z:-3,radius:1.6,face:0},
+  {id:'gate',name:'운정초 교문',x:50,z:4,radius:2,face:Math.PI/2},
+  viewpoint('P0','모래 놀이터',18.1,7.6,14.8,5.8),
+  // 아파트 사이로 놀이기구가 보이는 실제 시야. 관찰 지점·보행 경로는 그대로 둔다.
+  {...viewpoint('P1','두 친구 놀이터',-104.1,-25.2,-108,-26.7),span:7.85,azimuth:248,elevation:32},
+  {...viewpoint('P2','하늘길 놀이터',-75.8,-70.9,-79,-73.13),span:8.9,azimuth:267,elevation:30,aimHeight:1.12},
+  {...viewpoint('P3','바람 놀이터',-138.2,15.2,-141.4,12.99),span:9.8,azimuth:76,elevation:36},
+  {...viewpoint('P4','오름 놀이터',-132.1,-83.7,-135.25,-86.2),span:12.8,azimuth:174,elevation:30},
+  {id:'life',name:'산책길 꽃밭',x:60.7,z:27,radius:4},
+  {id:'quest',name:'잔디 마당',x:33,z:69.5,radius:6},
+  {id:'battle',name:'숲 가장자리',x:-8,z:69.5,radius:6},
+  sight('P5','새암공원 시비길',-583,-55,-586,-58,-567,-55,'꽃밭 사이에 시가 새겨진 곳','bus1',8.25,36,32),
+  sight('P6','한빛공원 쉼터',-517,-537,-520,-540,-517,-521,'기와지붕 아래 그늘이 진 곳','bus2',12,37,34),
+  sight('P7','오름공원 바람길',-61,-660,-61,-664,-77,-660,'커다란 바람개비가 도는 곳','bus3',9,19,31),
+  sight('P8','소리천 보행교',579,-567.5,597.5,-573.5,579,-551.5,'물 위를 건너는 다리가 있는 곳','bus5',23,-28,31),
+  sight('P9','덕이도서관',37,583,29,574,53,583,'책을 펼친 모습의 조형물이 있는 곳','bus6',18,21,34),
+  sight('P10','덕이근린공원 축구장',103,743,123.8,742,103,727,'초록 잔디에 골대가 서 있는 곳','bus6',34,-59,49),
+  sight('P11','야당역 앞',629,-567.6,640,-566,629,-551.6,'파란 지붕 아래 역 이름이 보이는 곳','bus5',19,-72,28),
+  {id:'water',name:'소리천 체험 데크',x:584.6,z:-133,radius:2.35,face:Math.PI/2,stop:'bus4'},
+  {id:'arena1',name:'한빛 숲길',x:137,z:69.5,radius:6,stop:'bus0'},
+  {id:'arena2',name:'새암 숲터',x:-553,z:-151,radius:6,stop:'bus1'},
+  {id:'arena3',name:'오름 마당',x:-129,z:-639,radius:6,stop:'bus3'},
+  {id:'arena4',name:'덕이 풀밭',x:101,z:698,radius:6,stop:'bus6'},
+  {id:'arena5',name:'소리천 둔치',x:561,z:-187,radius:6,stop:'bus4'},
+  bus('bus0','운정초',62.8,39),bus('bus1','새암공원',-559,31),
+  bus('bus2','한빛공원',-507,-516),bus('bus3','오름공원',-110,-665),
+  bus('bus4','소리천',578,-101),bus('bus5','야당역',579,-523),
+  bus('bus6','덕이근린공원',71,565)
+]
+
+export const at = (id: string) => landmarks.find(p=>p.id===id)!
+export const feature = (data: MapData,id:number) => data.features.find(f=>f.id===id)!
+// 화면의 8방향 키로 곧장 걸을 수 있는 열린 쪽에서 단서를 건넨다.
+export function trailEnd(mark:Landmark,from:Point):Point {
+ const diagonal=20*Math.SQRT1_2
+ switch(mark.id){
+  case 'P1':return from.x<mark.x?{x:mark.x-diagonal,z:mark.z-diagonal}:{x:mark.x+20,z:mark.z}
+  case 'P2':return from.x<mark.x?{x:mark.x+12,z:mark.z-12}:{x:mark.x+diagonal,z:mark.z+diagonal}
+  case 'P3':return {x:mark.x+20,z:mark.z}
+  case 'P4':return {x:mark.x+diagonal,z:mark.z+diagonal}
+  default:return mark.trail??mark
+ }
+}
+
+/** 단서를 받은 뒤 스스로 찾는 마지막 길. 차도와 보도는 바꾸지 않고 조경만 비워 둔다. */
+export function discoveryPaths(){
+  return landmarks.flatMap(mark=>{
+    if(!mark.photo||mark.id==='P0')return []
+    const left=trailEnd(mark,{x:mark.x-1,z:mark.z}),right=trailEnd(mark,mark)
+    return (left.x===right.x&&left.z===right.z?[left]:[left,right]).map(start=>({mark,start}))
+  })
+}
+
+export const hypot = Math.hypot
+export const TAU = 2*Math.PI
+export const dist = (p:Point,q:Point) => hypot(p.x-q.x,p.z-q.z)
+export const lerp = (a:number,b:number,t:number) => a+(b-a)*t
+export function random(seed:number) {
+  return () => {
+    seed = (Math.imul(1664525, seed) + 1013904223) >>> 0
+    return seed / 4294967296
+  }
+}
+
+export function inside(points: Pair[], x: number, z: number) {
+  let on = false
+  for (let i=0,j=points.length-1;i<points.length;j=i++) {
+    const a=points[i], b=points[j]
+    if ((a[1]>z)!==(b[1]>z) && x<(b[0]-a[0])*(z-a[1])/(b[1]-a[1])+a[0]) on=!on
+  }
+  return on
+}
+
+export function segments(path:Pair[], closed:boolean, fn:(a:Pair,b:Pair,i:number)=>void) {
+  for(let i=0,n=path.length-(closed?0:1);i<n;i++) fn(path[i], path[(i+1)%path.length], i)
+}
+
+/** 소리천변의 산책로 중심선과 야당과선교 중심선이 만나는 세 지점이다.
+ * 실제 개구부의 크기나 출입 가능 여부는 알 수 없어서 게임에서는 보도 폭만 열어 둔다. */
+export function underpasses(data:MapData,add:(x:number,z:number,yaw:number,width:number,depth:number)=>void){
+  const over=feature(data,402146075)
+  if(!over)return
+  for(const id of [768068062,879946507]){
+    const route=feature(data,id)
+    if(!route)continue
+    segments(route.xy,false,(a,b)=>{
+      const dx=b[0]-a[0],dz=b[1]-a[1]
+      segments(over.xy,false,(c,d)=>{
+        const u=d[0]-c[0],v=d[1]-c[1],det=dx*v-dz*u
+        if(Math.abs(det)<.00001)return
+        const s=((c[0]-a[0])*v-(c[1]-a[1])*u)/det
+        const t=((c[0]-a[0])*dz-(c[1]-a[1])*dx)/det
+        if(s<0||s>=1||t<0||t>=1)return
+        const sign=Math.sign(dz)
+        add(a[0]+s*dx,a[1]+s*dz,Math.atan2(sign*dx,sign*dz),route.width,over.width)
+      })
+    })
+  }
+}
+
+export function fenceSegments(data:MapData, fn:(a:Pair,b:Pair,i:number)=>void) {
+  const fence = feature(data,641490972).xy
+  // 실제 도로 회차부와 학교 동쪽 경계의 굴곡 사이 개구부는 게임용 추정이다.
+  segments(fence,true,(a,b,i)=>{
+    if(i===3) fn(a,[51.06,6.46],i)
+    else if(i===4) fn([51.06,1.44],b,i)
+    else fn(a,b,i)
+  })
+}
+
+export function squaredToSegment(x:number,z:number,ax:number,az:number,bx:number,bz:number) {
+  const u=bx-ax,v=bz-az
+  const t=Math.max(0,Math.min(1,((x-ax)*u+(z-az)*v)/(u*u+v*v || 1)))
+  return (x-ax-u*t)**2+(z-az-v*t)**2
+}
+
+let active: MapData | undefined
+export async function getData() {
+  if (active) return active
+  const read=async (name:string)=>{
+    const res=await fetch(import.meta.env.BASE_URL+'map/'+name+'.json')
+    if(!res.ok)throw Error('운정초 지도 파일을 불러오지 못했습니다. '+name+' '+res.status)
+    return res.json()
+  }
+  const [core,land,links]=await Promise.all([read('town'),read('outer'),read('links')]) as [MapData,MapData,MapData]
+  if (!core.features.some(f=>f.id===641490972) || core.pads.length!==5 || !land.features.some(f=>f.id===469324159))
+    throw Error('운정초 지도 구성이 잘못되었습니다.')
+  const outer={features:land.features,pads:[],trails:links.trails}
+  active={core,outer,features:core.features.concat(outer.features),trails:core.trails.concat(outer.trails),pads:core.pads}
+  return active
+}
+
+export function drawMap(c:CanvasRenderingContext2D,p:Point,size:number,meters:number) {
+  c.save()
+  c.fillStyle='#cce0b7'
+  c.fillRect(0,0,size,size)
+  const data=active
+  if (!data) { c.restore();return }
+  c.beginPath()
+  c.rect(0,0,size,size)
+  c.clip()
+  const k=size/meters
+  c.translate(size/2,size/2)
+  c.scale(k,k)
+  c.translate(-p.x,-p.z)
+  c.lineJoin=c.lineCap='round'
+  const r=meters*.5+9
+  const visible=([x,z,u,v]:Bounds)=>x<=p.x+r&&u>=p.x-r&&z<=p.z+r&&v>=p.z-r
+  const line=(pts:Pair[],color:string,w:number,closed=false,fill='')=>{
+    c.beginPath()
+    c.moveTo(pts[0][0],pts[0][1])
+    for (let i=1;i<pts.length;i++) c.lineTo(pts[i][0],pts[i][1])
+    if(closed)c.closePath()
+    if(fill){ c.fillStyle=fill; c.fill() }
+    if(w>0){ c.lineWidth=Math.max(w,1/k); c.strokeStyle=color; c.stroke() }
+  }
+  const disk=(x:number,z:number,r:number,color:string)=>{
+    c.beginPath(); c.arc(x,z,r,0,TAU);c.fillStyle=color; c.fill()
+  }
+  const view=data.features.filter(f=>visible(f.bounds))
+  for(const f of view) {
+    if(f.layer==='green' && f.closed) line(f.xy,'',0,true,'#a2c68d')
+    else if(f.layer==='park') line(f.xy,'#76a46f',.5,true,'#8fcb8d')
+    else if(f.layer==='parking')line(f.xy,'',0,true,'#bebfbe')
+    else if(f.layer==='campus') line(f.xy,'#889a91',.5,true,'#eee5c5')
+    else if(f.layer==='parcel' && f.kind==='construction') line(f.xy,'',0,true,'#cbbfad')
+  }
+  for (const f of view) {
+    if(f.layer==='pitch') line(f.xy,'',0,true,f.kind==='basketball'?'#7ab8b1':'#f0cd8e')
+    if(f.layer==='playground') line(f.xy,'#b0765d',.5,true,'#e9a283')
+    if(f.layer==='road') {
+      if(f.sidewalk&&!f.tunnel) line(f.xy,'#edeadd',f.width+4.5)
+      line(f.xy,f.tunnel?'#aab6ac':'#92a2a7',f.width)
+    }
+    if(f.kind==='turning_circle') disk(f.xy[0][0],f.xy[0][1],f.width/2,'#92a2a7')
+  }
+  for(const f of view)if(f.layer==='rail')line(f.xy,'#757286',f.width)
+  for(const f of view)if(f.layer==='water')line(f.xy,'#44abcd',f.width)
+  for(const f of view)if(f.layer==='path'&&!f.restricted&&f.crossing!=='unmarked')
+    line(f.xy,f.bridge?'#bd7a50':f.crossing?'#fffef5':'#fff3cd',f.width)
+  for(const path of data.trails)if(visible(path.bounds))line(path.xy,'#fff3cd',path.width)
+  if(meters<560){
+    for(const path of gateWalks)line(path,'#fff3cd',1.81)
+    for(const {a,b,width,span} of gameCrossings){
+      const x=(a[0]+b[0])*.5,z=(a[1]+b[1])*.5
+      if(Math.abs(x-p.x)>r+span||Math.abs(z-p.z)>r+span)continue
+      const dx=b[0]-a[0],dz=b[1]-a[1]
+      const w=Math.max(width,6/k),length=Math.max(span,7/k)
+      c.save();c.translate(x,z);c.rotate(Math.atan2(dz,dx))
+      c.fillStyle='#406978';c.fillRect(-length/2,-w/2,length,w)
+      const n=Math.max(3,Math.min(Math.round(length*k/3.6),8))
+      c.fillStyle='#fffdf3'
+      for(let i=0;i<n;i++)c.fillRect(-length/2+(i+.22)*length/n,-w*.42,length/n*.55,w*.84)
+      c.fillStyle='#ffd36b'
+      for(const j of [-1,1])c.fillRect(j*length/2-.255,-w*.51,.51,w*1.02)
+      c.restore()
+    }
+  }
+  for(const f of data.pads)if(visible(f.bounds))line(f.xy,'#b77948',.42,true,({
+    sand:'#f9db87',mint:'#7dcab7',tangerine:'#ef9962',sky:'#8cc5d9',apricot:'#f3ac84'
+  } as Record<string,string>)[f.floor])
+  for(const f of view)if(f.layer==='building'){
+    const palette=f.kind==='school'?'#81aba2':f.kind==='apartments'?'#97afba':'#bab4a6'
+    if(meters<155){
+      line(f.xy,'#536f76',.56,true,palette)
+      c.save();c.clip();line(f.xy,'#f1ead4',1.18,true);line(f.xy,'#526f77',.25,true)
+      c.restore()
+    }else line(f.xy,'#597086',.47,true,palette)
+    if(f.holes)for(const ring of f.holes)line(ring,'#597086',.47,true,'#eee5c5')
+  }
+  for(const id of ['life','quest','battle','arena1','arena2','arena3','arena4','arena5']) {
+    const a=at(id)
+    disk(a.x,a.z,a.radius,'#89bd81')
+  }
+  fenceSegments(data,(a,b)=>line([a,b],'#797f78',.5))
+  c.beginPath(); c.arc(0,0,TOWN_RADIUS,0,TAU); c.lineWidth=1/k;c.strokeStyle='#809781';c.stroke()
+  c.restore()
+}

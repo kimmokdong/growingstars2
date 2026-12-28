@@ -1,0 +1,373 @@
+{
+  "build": "31851d9e0cf1cd",
+  "version": "159.0.8154.113",
+  "viewport": {
+    "width": 1024,
+    "height": 768
+  },
+  "room": "class24",
+  "hardware": "한 컴퓨터에서 격리된 Chrome 세션",
+  "logical": 0,
+  "phases": [
+    {
+      "count": 2,
+      "minHz": 69,
+      "medianHz": 69,
+      "maxHz": 69,
+      "freeMiB": 14405,
+      "sessions": [
+        {
+          "actors": 2,
+          "calls": 47,
+          "triangles": 89690,
+          "hz": 69,
+          "p95ms": 13.7
+        },
+        {
+          "actors": 2,
+          "calls": 47,
+          "triangles": 87586,
+          "hz": 69,
+          "p95ms": 13.8
+        }
+      ]
+    },
+    {
+      "count": 6,
+      "minHz": 66.9,
+      "medianHz": 69,
+      "maxHz": 69,
+      "freeMiB": 11764,
+      "sessions": [
+        {
+          "actors": 6,
+          "calls": 55,
+          "triangles": 106702,
+          "hz": 69,
+          "p95ms": 13.4
+        },
+        {
+          "actors": 6,
+          "calls": 55,
+          "triangles": 104598,
+          "hz": 69,
+          "p95ms": 13.5
+        },
+        {
+          "actors": 6,
+          "calls": 55,
+          "triangles": 104088,
+          "hz": 69,
+          "p95ms": 13.5
+        },
+        {
+          "actors": 6,
+          "calls": 51,
+          "triangles": 103490,
+          "hz": 68.2,
+          "p95ms": 13.5
+        },
+        {
+          "actors": 6,
+          "calls": 50,
+          "triangles": 104882,
+          "hz": 67.3,
+          "p95ms": 13.7
+        },
+        {
+          "actors": 6,
+          "calls": 48,
+          "triangles": 102834,
+          "hz": 66.9,
+          "p95ms": 26.7
+        }
+      ]
+    },
+    {
+      "count": 12,
+      "minHz": 57.1,
+      "medianHz": 57.1,
+      "maxHz": 57.4,
+      "freeMiB": 8500,
+      "sessions": [
+        {
+          "actors": 12,
+          "calls": 67,
+          "triangles": 131098,
+          "hz": 57.1,
+          "p95ms": 26.8
+        },
+        {
+          "actors": 12,
+          "calls": 67,
+          "triangles": 128994,
+          "hz": 57.1,
+          "p95ms": 26.7
+        },
+        {
+          "actors": 12,
+          "calls": 67,
+          "triangles": 128484,
+          "hz": 57.1,
+          "p95ms": 26.7
+        },
+        {
+          "actors": 12,
+          "calls": 63,
+          "triangles": 127886,
+          "hz": 57.1,
+          "p95ms": 26.8
+        },
+        {
+          "actors": 12,
+          "calls": 62,
+          "triangles": 129278,
+          "hz": 57.1,
+          "p95ms": 26.8
+        },
+        {
+          "actors": 12,
+          "calls": 60,
+          "triangles": 127230,
+          "hz": 57.1,
+          "p95ms": 26.8
+        },
+        {
+          "actors": 12,
+          "calls": 65,
+          "triangles": 128334,
+          "hz": 57.2,
+          "p95ms": 26.8
+        },
+        {
+          "actors": 12,
+          "calls": 67,
+          "triangles": 128828,
+          "hz": 57.1,
+          "p95ms": 26.8
+        },
+        {
+          "actors": 12,
+          "calls": 68,
+          "triangles": 129698,
+          "hz": 57.1,
+          "p95ms": 26.8
+        },
+        {
+          "actors": 12,
+          "calls": 67,
+          "triangles": 126568,
+          "hz": 57.1,
+          "p95ms": 26.8
+        },
+        {
+          "actors": 12,
+          "calls": 67,
+          "triangles": 128500,
+          "hz": 57.4,
+          "p95ms": 26.7
+        },
+        {
+          "actors": 12,
+          "calls": 59,
+          "triangles": 127568,
+          "hz": 57.1,
+          "p95ms": 26.7
+        }
+      ]
+    },
+    {
+      "count": 24,
+      "minHz": 22.7,
+      "medianHz": 22.9,
+      "maxHz": 22.9,
+      "freeMiB": 5674,
+      "sessions": [
+        {
+          "actors": 24,
+          "calls": 88,
+          "triangles": 180568,
+          "hz": 22.9,
+          "p95ms": 66.7
+        },
+        {
+          "actors": 24,
+          "calls": 90,
+          "triangles": 178468,
+          "hz": 22.9,
+          "p95ms": 66.7
+        },
+        {
+          "actors": 24,
+          "calls": 90,
+          "triangles": 177958,
+          "hz": 22.9,
+          "p95ms": 66.7
+        },
+        {
+          "actors": 24,
+          "calls": 87,
+          "triangles": 177362,
+          "hz": 22.7,
+          "p95ms": 66.7
+        },
+        {
+          "actors": 24,
+          "calls": 85,
+          "triangles": 178752,
+          "hz": 22.9,
+          "p95ms": 66.7
+        },
+        {
+          "actors": 24,
+          "calls": 80,
+          "triangles": 173192,
+          "hz": 22.7,
+          "p95ms": 66.7
+        },
+        {
+          "actors": 24,
+          "calls": 88,
+          "triangles": 177808,
+          "hz": 22.9,
+          "p95ms": 66.7
+        },
+        {
+          "actors": 24,
+          "calls": 91,
+          "triangles": 178304,
+          "hz": 22.9,
+          "p95ms": 66.7
+        },
+        {
+          "actors": 24,
+          "calls": 92,
+          "triangles": 179174,
+          "hz": 22.9,
+          "p95ms": 66.7
+        },
+        {
+          "actors": 24,
+          "calls": 91,
+          "triangles": 176044,
+          "hz": 22.9,
+          "p95ms": 66.7
+        },
+        {
+          "actors": 24,
+          "calls": 91,
+          "triangles": 177976,
+          "hz": 22.7,
+          "p95ms": 66.7
+        },
+        {
+          "actors": 24,
+          "calls": 82,
+          "triangles": 177042,
+          "hz": 22.7,
+          "p95ms": 66.7
+        },
+        {
+          "actors": 24,
+          "calls": 86,
+          "triangles": 179872,
+          "hz": 22.7,
+          "p95ms": 66.7
+        },
+        {
+          "actors": 24,
+          "calls": 90,
+          "triangles": 177504,
+          "hz": 22.9,
+          "p95ms": 66.7
+        },
+        {
+          "actors": 24,
+          "calls": 90,
+          "triangles": 177266,
+          "hz": 22.9,
+          "p95ms": 66.7
+        },
+        {
+          "actors": 24,
+          "calls": 91,
+          "triangles": 176952,
+          "hz": 22.7,
+          "p95ms": 66.7
+        },
+        {
+          "actors": 24,
+          "calls": 90,
+          "triangles": 180536,
+          "hz": 22.9,
+          "p95ms": 66.7
+        },
+        {
+          "actors": 24,
+          "calls": 87,
+          "triangles": 176860,
+          "hz": 22.9,
+          "p95ms": 66.7
+        },
+        {
+          "actors": 24,
+          "calls": 86,
+          "triangles": 173582,
+          "hz": 22.9,
+          "p95ms": 66.7
+        },
+        {
+          "actors": 24,
+          "calls": 87,
+          "triangles": 178224,
+          "hz": 22.9,
+          "p95ms": 66.7
+        },
+        {
+          "actors": 24,
+          "calls": 88,
+          "triangles": 179094,
+          "hz": 22.9,
+          "p95ms": 66.7
+        },
+        {
+          "actors": 24,
+          "calls": 87,
+          "triangles": 175946,
+          "hz": 22.9,
+          "p95ms": 66.7
+        },
+        {
+          "actors": 24,
+          "calls": 88,
+          "triangles": 177880,
+          "hz": 22.7,
+          "p95ms": 66.7
+        },
+        {
+          "actors": 24,
+          "calls": 85,
+          "triangles": 177052,
+          "hz": 22.9,
+          "p95ms": 66.7
+        }
+      ]
+    }
+  ],
+  "sessions": 24,
+  "errors": [],
+  "warnings": [],
+  "passed": true,
+  "late": 12,
+  "seated": 24,
+  "notice": {
+    "delivered": 25,
+    "p50ms": 129,
+    "p95ms": 129,
+    "maxMs": 277
+  },
+  "recall": {
+    "elapsed": 10374,
+    "students": 24
+  }
+}

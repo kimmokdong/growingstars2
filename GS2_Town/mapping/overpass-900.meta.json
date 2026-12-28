@@ -1,0 +1,11 @@
+{
+  "source": "https://overpass-api.de/api/interpreter",
+  "query": "mapping/Unjeong_900m.overpassql",
+  "basis": "mapping/Unjeong_300m.overpassql",
+  "retrieved": "2026-12-27T17:33:32.104793+00:00",
+  "status": 200,
+  "osm3s": {
+    "timestamp_osm_base": "2026-12-27T17:32:36Z",
+    "copyright": "The data included in this document is from www.openstreetmap.org. The data is made available under ODbL."
+  }
+}

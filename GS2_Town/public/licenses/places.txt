@@ -1,0 +1,22 @@
+그로잉스타즈 2 · 운정초 주변 건물과 가게
+
+건물·도로·학교 구역·일부 상호의 위치
+© OpenStreetMap contributors. Open Database License 1.0
+https://www.openstreetmap.org/copyright/ko
+https://opendatacommons.org/licenses/odbl/1-0/
+2026년 12월 27일 공개 지도 스냅샷을 운정초 기준 미터 좌표로 가공했습니다. 게임용 추정 보행 연결과 간판은 실제 모습·통행·영업 여부를 보증하지 않습니다.
+
+상가정보
+소상공인시장진흥공단 상가(상권)정보, 2026년 9월 30일
+https://www.data.go.kr/data/15083033/fileData.do
+상호와 업종, 지점명, 개방 좌표의 건물 일치 여부를 대조했습니다. 상점의 노출과 배치는 게임용으로 선별·축약했습니다. 로고는 사용하지 않았습니다.
+파주시 안심사업장 목록
+https://www.paju.go.kr/www/www_02/industry/industry_company/industry_company_09/industry_company_09_01.jsp
+
+편집 지도에 사용한 단지·학교 정보
+경기도 파주시 공동주택현황, 2026년 9월 18일
+https://www.data.go.kr/data/15022129/fileData.do
+전국초중등학교위치표준데이터, 2026년 10월 1일
+https://www.data.go.kr/data/15021148/standard.do
+
+지도 편집은 선생님용 별도 도구입니다. 학생 개인 정보, 개인 주소와 동호수는 입력하지 마세요. 좌표가 건물에 속해도 실제 입점이나 운영을 나타내지는 않습니다.

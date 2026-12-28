@@ -1,0 +1,121 @@
+import { DirectionalLight, HemisphereLight, OrthographicCamera, Scene, SkinnedMesh, Vector3, WebGLRenderer } from 'three'
+import { SKIN } from './shape.ts'
+import { createAvatar } from './model.ts'
+import { fixedLook, idle, type Look, type Part } from './options.ts'
+
+// 미리보기, 학생증, 카드에 같은 광원을 쓴다. 게임 월드의 조명·카메라는 만지지 않는다.
+export function sunlight(scene:Scene){
+  const hemi=new HemisphereLight(0xfffbef,0xfadbbd,1.82)
+  const key=new DirectionalLight(0xfff9e8,2.08)
+  key.position.set(-4,7,5)
+  const rim=new DirectionalLight(0xc3f7ff,.69)
+  rim.position.set(2,3,-5)
+  scene.add(hemi,key,rim)
+}
+
+export function frame(camera:OrthographicCamera, span:number, height:number, pitch:number, aspect=1, shift=0){
+  const half=span*.5
+  camera.left=-half*aspect; camera.right=half*aspect
+  camera.bottom=-half; camera.top=half
+  camera.position.set(shift,height+4*Math.sin(pitch),4*Math.cos(pitch))
+  camera.rotation.set(-pitch,0,0)
+  camera.updateProjectionMatrix()
+}
+
+type Format = Part | 'portrait' | 'preset'
+type Crop = [span:number,height:number,yaw?:number,pitch?:number,x?:number]
+const crops: Record<Format,Crop>={
+  portrait:[.614,1.202,-.081,.019],
+  preset:[.649,1.178,0,.037],
+  type:[.646,1.186,0,.034],
+  face:[.548,1.253],
+  eyes:[.319,1.22],
+  brows:[.322,1.276],
+  nose:[.213,1.174,-1.248,.003,-.189],
+  mouth:[.187,1.15],
+  hair:[.693,1.204,-.466],
+  top:[.649,.769,-.192,.086],
+  bottom:[.688,.377,-.259,.12],
+  shoes:[.471,.148,-.44,.336,-.019],
+  bag:[.67,.78,Math.PI-.298,.137,.033],
+  weapon:[.719,.744,-.457,.137],
+}
+
+// 옷걸이 카드에는 실제 장착된 부위만 남긴다. 새 모델을 따로 만들거나 이미지를 덧씌우지 않는다.
+const apparel:Partial<Record<Format,string[]>>={
+  top:['상체','소매','팔꿈치'],bottom:['허리','주름치마','허벅지','종아리'],
+  bag:['책가방'],shoes:['운동화'],weapon:['혜성 연필','파도 자'],
+}
+function isolate(mesh:SkinnedMesh,look:Look,names:string[],yaw:number,pitch:number):Crop{
+  const g=mesh.geometry,index=g.index!
+  const a=g.attributes
+  const visible=mesh.skeleton.bones.map(b=>names.includes(b.name)&&(b.name!=='종아리'||look.bottom===1))
+  const next:number[]=[],p=new Vector3()
+  let left=Infinity,bottom=Infinity,right=-Infinity,top=-Infinity
+  for(let i=0;i<index.count;i++){
+    const vertex=index.getX(i),joint=a.skinIndex.getX(vertex)
+    if(!visible[joint]||a.finishType.getX(vertex)===SKIN)continue
+    next.push(vertex)
+    p.fromBufferAttribute(a.position,vertex).applyMatrix4(mesh.skeleton.bones[joint].matrixWorld)
+    const y=p.y*Math.cos(pitch)-p.z*Math.sin(pitch)
+    left=Math.min(left,p.x);right=Math.max(right,p.x)
+    bottom=Math.min(bottom,y);top=Math.max(top,y)
+  }
+  g.setIndex(next)
+  return [Math.max(right-left,top-bottom)*1.138,(bottom+top)*.5/Math.cos(pitch),yaw,pitch,(left+right)*.5]
+}
+
+function photoBooth(){
+  const renderer=new WebGLRenderer({antialias:true,alpha:true})
+  const scene=new Scene(),camera=new OrthographicCamera(-1,1,1,-1,.01,10)
+  renderer.setClearColor(0x000000,0)
+  renderer.setSize(288,288,false)
+  sunlight(scene)
+  // 이 캐시는 작은 PNG만 보유한다. 카드에 썼던 메시·본 텍스처는 매번 즉시 해제한다.
+  const images=new Map<string,string>()
+  const draw=(look:Look,format:Format)=>{
+    const include=look.weapon===2&&format==='weapon'||look.bag===3&&format==='bag'
+    const names=include?undefined:apparel[format]
+    const key=format+'|'+JSON.stringify(names?[look[format as Part],format==='top'?look.topColor:format==='bag'?look.bagColor:0]:look)
+    const cached=images.get(key)
+    if(cached)return cached
+    let [span,height,yaw=0,pitch=0,x=0]=crops[format]
+    if(look.hair===6){
+      if(format==='portrait')span=.711
+      if(format==='hair'){span=.751;yaw=-.244}
+    }
+    if(names&&format==='weapon'){yaw=-.764;pitch=.12}
+    const actor=createAvatar(look,{studio:true})
+    try {
+      actor.root.rotation.y=yaw
+      actor.pose({...idle,armed:format==='weapon'&&look.weapon!==2})
+      scene.add(actor.root)
+      if(names){
+        actor.root.updateMatrixWorld(true)
+        ;[span,height,,,x=0]=isolate(actor.root.children[0] as SkinnedMesh,look,names,yaw,pitch)
+      }
+      frame(camera,span,height,pitch,1,x)
+      renderer.render(scene,camera)
+      const png=renderer.domElement.toDataURL('image/png')
+      if(images.size>=64)images.delete(images.keys().next().value!)
+      images.set(key,png)
+      return png
+    } finally {
+      actor.dispose()
+      renderer.renderLists.dispose()
+    }
+  }
+  const stats=()=>({geometry:renderer.info.memory.geometries,textures:renderer.info.memory.textures,
+    students:scene.children.filter(o=>o.type==='Group').length,cached:images.size})
+  return {draw,stats}
+}
+
+let booth:ReturnType<typeof photoBooth>|undefined
+export function cardImage(look:Look,format:Format){
+  booth??=photoBooth()
+  return booth.draw(fixedLook(look),format)
+}
+export function boothStats(){return booth?.stats()}
+export async function portrait(look:Look):Promise<string>{
+  return cardImage(look,'portrait')
+}

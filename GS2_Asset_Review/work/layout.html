@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="ko">
+<head>
+ <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no,viewport-fit=cover">
+ <title>D안 자연물 비교실 · 그로잉스타즈 2</title>
+ <style>
+ :root{font-family:"Malgun Gothic", "Apple SD Gothic Neo",sans-serif;color:#223f3b;background:#b2d48c;font-size:14px;--ink:#194337;--jade:#187453;--paper:#fffef4f7;--line:#1838291c;--s:0 4px 18px #16311a30,0 1px 3px #162f3026}
+ *{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden}
+ #game{position:absolute;inset:0;display:block;width:100%;height:100%;touch-action:none;cursor:grab;outline:none}
+ #game:active{cursor:grabbing}
+ button,a{font:inherit;cursor:pointer;text-decoration:none;color:inherit;touch-action:manipulation;user-select:none}
+ button{border:0;background:transparent;line-height:1.3;white-space:nowrap;display:inline-flex;gap:7px;align-items:center;justify-content:center;font-weight:700;font-size:13px;min-height:40px;border-radius:12px;padding:0 14px;letter-spacing:-.04em}
+ button:hover,a:hover{background:#e9f4d9}button:focus-visible,a:focus-visible{outline:3px solid #ffbd3c;outline-offset:1px}button[aria-pressed=true]{background:var(--jade);color:white}
+ button:active{transform:translateY(1px)}
+ .surface{background:var(--paper);box-shadow:var(--s);border-radius:16px;display:flex;align-items:center;padding:4px;gap:4px;border:1px solid #ffffffd6}
+ #ui{position:absolute;inset:0;pointer-events:none;user-select:none}
+ #ui>*{pointer-events:auto}
+ #brand{position:absolute;top:20px;left:22px;padding:10px 17px 10px 11px;gap:10px}
+ #brand i{background:#185b45;color:#ffeb86;border-radius:12px;display:grid;place-items:center;width:35px;height:35px}
+ #brand b{font-size:16px;letter-spacing:-.055em;line-height:1.22}
+ #brand small{display:block;font-size:10px;font-weight:800;color:#61816c;letter-spacing:.05em;margin-bottom:2px}
+ #mode{position:absolute;top:20px;left:50%;transform:translateX(-50%);padding:6px}
+ #mode button{font-size:14px}
+ kbd{display:inline-grid;place-items:center;background:#143c2311;color:#567365;min-width:19px;height:20px;border-radius:5px;font:800 12px Arial,sans-serif}button[aria-pressed=true] kbd{background:#ffffff33;color:#fff9d9}
+ #tools{position:absolute;right:22px;top:20px}
+ #tools button{padding:0 10px}
+ #tools a{display:flex;gap:6px;font-size:13px;align-items:center;font-weight:700;min-height:40px;padding:0 13px;border-radius:12px}
+ #places{position:absolute;bottom:23px;left:50%;transform:translateX(-50%)}
+ #places button{min-height:42px}
+ #zooms{position:absolute;right:22px;bottom:23px}
+ #zooms button{font-family:Arial,sans-serif;font-size:21px;width:38px;padding:0}
+ #zooms output{min-width:41px;font-size:12px;text-align:center;font-weight:800;font-variant-numeric:tabular-nums}
+ svg{width:19px;height:19px;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round;fill:none;stroke-width:1.9;vertical-align:middle}
+ #stats{position:absolute;top:86px;right:22px;display:block;min-width:210px;padding:15px 17px;border-radius:16px;background:#102e2bed;color:#f9fff2;box-shadow:var(--s);font-variant-numeric:tabular-nums}
+ #stats h3{display:flex;justify-content:space-between;align-items:center;gap:20px;font-size:13px;color:#e1f5e7;margin:0 0 6px}
+ #stats strong{color:#fff0a2;font:800 16px Arial,sans-serif}
+ #stats div{display:flex;justify-content:space-between;gap:15px;font-size:12px;margin:6px 0}
+ #stats b{font-weight:700}#stats span,#stats small{color:#c3dccf}#stats small{font-size:10px}
+ #stats hr{border:0;border-top:1px solid #ffffff2e;margin:11px 0}
+ #stats [data-test-ui]{display:grid;gap:6px;margin:11px 0 0}
+ #stats button{background:#284c40;color:#fff;min-height:34px;border:1px solid #ffffff28;padding:4px 10px}
+ #stats #compare{background:#d7efad;color:#153a30}
+ #stats button:disabled{opacity:.5;cursor:default}
+ #stats #summary{margin:8px 0 0;font-size:11px;color:#d7e8d1;line-height:1.6;white-space:pre-wrap}
+ #stats #summary:empty{display:none}
+ #stats {max-height:calc(100dvh - 100px);overflow:auto}
+ #ui.testing>*:not(#stats){opacity:0;pointer-events:none}
+ #ui.testing #stats{top:12px;right:12px}
+ #caption{position:absolute;left:22px;bottom:21px;display:flex;align-items:center;gap:9px;padding:7px 12px;color:white;background:#123d35d6;border-radius:11px;font-size:11px;line-height:1.55;box-shadow:var(--s)}
+ #caption b{font-size:12px}#caption span{opacity:.85}
+ #caption button{padding:0;width:28px;min-height:30px}
+ #caption button:hover{background:#ffffff22}
+ #restore{position:absolute;opacity:0;top:16px;right:16px;background:#142b2a9e;color:white;transition:opacity .2s}
+ #restore:hover,#restore:focus-visible{opacity:1}
+ #busy{position:absolute;inset:0;background:#193934e6;color:#fffdec;display:grid;place-content:center;text-align:center;gap:10px}
+ #busy b{font-size:20px}
+ [hidden],#ui[hidden],#stats[hidden],#busy[hidden]{display:none!important}
+ @media(max-width:1060px){#brand{left:12px;top:12px;padding:8px 12px}#brand i{display:none}#brand b{font-size:14px}#brand small{font-size:9px}#mode{top:12px}#mode button{font-size:13px;padding:0 10px}#tools{top:12px;right:12px}#tools a{padding:0 10px}#tools a span{display:none}#caption{left:12px;bottom:15px}#caption span{display:none}#places,#zooms{bottom:15px}#zooms{right:12px}#places button{padding:0 11px}#stats{right:12px;top:77px}}
+ @media(max-width:815px){#caption{bottom:79px}#places{left:12px;transform:none}#places button{font-size:12px;min-height:40px;padding:0 10px}#tools button{padding:0 8px}#tools button span{display:none}#mode kbd{display:none}#mode button{padding:0 10px}#mode{padding:4px}#brand{padding:7px 10px}}
+ @media(max-width:620px){#mode{top:76px}#places{left:50%;transform:translateX(-50%);gap:1px}#places button{font-size:12px;min-height:40px;padding:0 8px}#zooms{bottom:79px}#caption{padding:4px 9px}#stats{top:139px}#brand i{display:grid}}
+ @media(max-height:475px){#brand{display:none}#mode{left:12px;transform:none;top:10px}#places{bottom:10px}#zooms{bottom:10px}#tools{top:10px}#stats{top:69px;padding:11px 13px}#stats div{margin:3px 0}#caption{display:none}}
+ </style>
+</head>
+<body>
+ <canvas id="game" aria-label="그로잉스타즈 2의 3D 자연물 비교 장면. 드래그 또는 방향키로 이동"></canvas>
+ <div id="ui">
+  <div id="brand" class="surface"><i><svg viewBox="0 0 24 24" style="width:27px;height:27px"><path d="M12 21v-6C5 15 3 11 3 6c6 0 9 4 9 9Zm0 2v-10C13 5 17 4 22 4c0 5-3 10-10 10"/></svg></i><div><small>그로잉스타즈 2　/　D안</small><b>자연물 비교실</b></div></div>
+  <div id="mode" class="surface" role="group" aria-label="자연물 표현">
+   <button data-mode="raw" title="카탈로그 원본 모델"><kbd>1</kbd>원본</button>
+   <button data-mode="plain" title="경량화한 몸체만 표시"><kbd>2</kbd>경량</button>
+   <button data-mode="d" title="경량화한 몸체와 잎 묶음을 함께 표시" aria-pressed="true"><kbd>3</kbd>경량 + 리프 카드</button>
+  </div>
+  <div id="tools" class="surface">
+   <button id="meter" aria-pressed="false" title="측정값 열기 (F)" aria-label="성능 수치"><svg viewBox="0 0 24 24"><path d="M4 19v-6m6 6V4m6 15V9m5 10V6"/></svg><span>성능</span></button>
+   <button id="photo" title="화면 정리 (H) · 다시 누르거나 화면을 탭하면 복귀" aria-label="화면 정리"><svg viewBox="0 0 24 24"><path d="M4 9V5h5m6 0h5v4m0 6v4h-5M9 19H4v-4"/></svg></button>
+   <a href="./catalog.html" title="모델 도감" aria-label="모델 도감"><svg viewBox="0 0 24 24"><path d="M3 5q5-2 9 1v14q-4-3-9-1zM21 5q-5-2-9 1v14q4-3 9-1z"/></svg><span>모델 도감</span></a>
+  </div>
+  <section id="stats" hidden>
+   <h3>현재 장면 <strong id="fps">— FPS</strong></h3>
+   <div><span>전체 삼각형</span><b id="tris">–</b></div><div><span>전체 그리기 호출</span><b id="calls">–</b></div><div><span>화면 안 학생</span><b id="pupils">–</b></div><hr>
+   <div><span>자연물 8종 삼각형</span><b id="part">–</b></div><div><span>나무 · 돌 인스턴스</span><b id="instances">–</b></div>
+   <div><span>리프 카드</span><b id="leaves">–</b></div>
+   <small id="res"></small>
+   <div data-test-ui><button id="power">해상도 100% · 절전 전환</button><button id="compare">학생 24명 자동 비교</button></div>
+   <p id="summary" role="status"></p>
+  </section>
+  <div id="places" class="surface" role="group" aria-label="시점 선택">
+    <button data-view="bank" aria-pressed="true">개울가</button><button data-view="trail">숲길</button><button data-view="study">바위 가까이</button><button data-view="school">교문</button><button data-view="class">학생 24명</button>
+  </div>
+  <div id="zooms" class="surface"><button id="out" aria-label="축소">−</button><output id="zoom">100%</output><button id="in" aria-label="확대">+</button><button id="reset" title="시점 복귀 (R)" aria-label="시점 복귀"><svg viewBox="0 0 24 24"><path d="M3 10a9 9 0 1 1 1.5 7M3 4v6h6"/></svg></button></div>
+  <div id="caption"><div><b>드래그 · 방향키 이동</b><br><span>휠 확대　/　모델 출처 dogfooter</span></div></div>
+ </div>
+ <button id="restore" aria-label="메뉴 복귀">메뉴 열기</button>
+ <div id="busy"><b>그로잉스타즈 2</b><span>숲과 개울을 불러오는 중…</span></div>
+ <script>/*DATA*/</script><script>/*APP*/</script>
+</body></html>

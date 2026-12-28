@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>소장 모델 도감 · 그로잉스타즈 2</title>
+<style>
+*{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:20px}
+:root{--green:#205b46;--deep:#173b32;--text:#203c33;--muted:#5d7269;--hair:#d9e2d9;--paper:#f6f7ef;--lime:#e1f3b4}
+body{margin:0;color:var(--text);font:15px/1.65 "Malgun Gothic","Apple SD Gothic Neo",sans-serif;background:var(--paper);letter-spacing:-.025em;word-break:keep-all}
+main,header,footer{max-width:1240px;width:93%;margin:auto}
+h1,h2,h3,p{margin:0}h1,h2,h3,b,strong{font-weight:800;letter-spacing:-.055em}
+h1{font-size:clamp(31px,4vw,51px);line-height:1.24}h2{font-size:clamp(24px,2.6vw,32px);line-height:1.3}h3{font-size:18px}
+a{color:var(--green);text-underline-offset:4px;font-weight:700}
+button,.cta{cursor:pointer;color:inherit;text-decoration:none;border:1px solid var(--hair);background:#fff;font:inherit;line-height:1.5;font-weight:700;letter-spacing:-.04em;display:inline-flex;align-items:center;justify-content:center;padding:9px 15px;border-radius:12px;font-size:14px}
+button[aria-pressed=true],.cta{background:var(--green);color:#fff;border-color:var(--green)}
+button:hover,.cta:hover{box-shadow:0 3px 12px #204d381f;filter:brightness(.97)}
+button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid #fdbb43;outline-offset:2px}
+header{min-height:80px;display:flex;align-items:center;justify-content:space-between;gap:20px;border-bottom:1px solid var(--hair)}
+header strong{display:flex;align-items:center;gap:10px;font-size:19px}
+header i{font:900 14px Arial;color:#fff3a8;background:#21694a;display:inline-grid;place-content:center;width:37px;height:37px;border-radius:12px}
+header nav,.buttons{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+header nav{gap:26px}header nav>a{color:var(--muted);font-size:14px;text-decoration:none}
+.lead{display:grid;grid-template-columns:1fr minmax(280px,46%);align-items:end;gap:28px;padding:44px 0 28px}
+.lead small,.kicker{display:block;font-size:12px;margin:0 0 8px;color:#377355;font-weight:800;letter-spacing:.11em}
+.lead p{color:#4c675c;font-size:16px}
+#hero{position:relative;overflow:hidden;border-radius:23px;box-shadow:0 6px 22px #103c3012;background:#dfe8c7;aspect-ratio:16/8.1;--pos:42%;isolation:isolate}
+#hero img{display:block;position:absolute;inset:0;width:100%;height:100%;object-fit:cover;user-select:none;pointer-events:none}
+#hero #before{clip-path:inset(0 calc(100% - var(--pos)) 0 0)}
+#hero output{display:block;position:absolute;inset:0 auto 0 var(--pos);width:3px;background:white;box-shadow:0 0 8px #12252236}
+#hero output::before{content:"‹   ›";position:absolute;inset:50% auto auto 50%;transform:translate(-50%,-50%);width:49px;height:49px;border-radius:50%;place-content:center;display:grid;color:var(--green);font:700 26px/1 Arial;white-space:pre;background:white;box-shadow:0 3px 14px #0003}
+#hero b{position:absolute;top:20px;left:20px;background:#123e35df;color:white;padding:7px 15px;border-radius:11px;font-size:14px}
+#hero #dBadge{right:20px;left:auto;background:var(--lime);color:#183b31}
+#drag{position:absolute;inset:0;cursor:ew-resize;width:100%;height:100%;opacity:0;margin:0;touch-action:pan-y}
+#hero:focus-within{outline:3px solid #daa04d}
+.controls,.section-title,.twocol{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}
+.controls{padding-top:15px}.controls small,.muted,.section-title p{color:var(--muted);font-size:14px}.controls button,.buttons button{font-size:13px;padding:8px 13px}
+.metrics{margin:24px 0 8px;border-radius:20px;display:grid;grid-template-columns:repeat(4,1fr);background:var(--deep);color:white;overflow:hidden;padding:23px 0}
+.metrics div{display:grid;gap:3px;text-align:center;border-right:1px solid #ffffff2e}.metrics div:last-child{border:0}.metrics b{color:var(--lime);font-size:clamp(19px,2.2vw,27px);font-variant-numeric:tabular-nums}
+.metrics span{font-size:13px;color:#d9ebdd}
+section{margin-top:62px}
+.section-title{margin:0 0 18px;align-items:end}.section-title p{margin-top:8px}
+.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:17px}
+article{border:1px solid var(--hair);overflow:hidden;border-radius:20px;background:#fff;display:flex;flex-direction:column;min-width:0}
+.frame{height:210px;background:radial-gradient(ellipse at 50% 82%,#b0c6aa66 2%,transparent 38%),linear-gradient(140deg,#eef4df,#deebd9);position:relative;display:grid;place-items:center;overflow:hidden}
+.stone .frame{background:radial-gradient(ellipse at 50% 76%,#a4b5af55,transparent 42%),linear-gradient(140deg,#e5efeb,#e0e5e3)}
+.frame img{width:100%;height:100%;max-height:209px;object-fit:contain;transition:transform .23s}
+article:hover .frame img{transform:scale(1.06)}
+.frame .tag{position:absolute;top:11px;left:12px;background:#ffffffdf;padding:3px 9px;border-radius:8px;font-size:11px;font-weight:800;color:#27533f}
+.info{display:flex;flex:1;flex-direction:column;padding:16px 18px 17px;gap:8px;min-width:0}
+.info p{color:#4b6458;font-size:13px;line-height:1.68;flex:1}
+.info .numbers{font-size:13px;font-weight:700;color:#37654a;letter-spacing:-.01em;font-variant-numeric:tabular-nums}
+.info small{font-size:11px;color:var(--muted);overflow-wrap:anywhere;word-break:break-word;line-height:1.45}
+.info .links{display:flex;border-top:1px solid #e8ede6;gap:14px;align-items:center;padding-top:11px;flex-wrap:wrap}
+.links a{font-size:12px}.links a:last-child{margin-left:auto}
+.info .unconfirmed{color:#a45020}
+#extra .frame{height:166px;background:linear-gradient(140deg,#f9f6ef,#eeeeea)}
+#extra .frame img{max-height:166px}
+#extra .info{gap:7px}#extra h3{font-size:17px}
+#filters{margin-bottom:16px}#allnum{font-size:13px;color:var(--muted)}
+.bench{background:white;border:1px solid var(--hair);padding:20px;border-radius:19px;overflow:auto}
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums;white-space:nowrap;font-size:14px}
+td,th{padding:12px 14px;text-align:right;border-bottom:1px solid #e5ece6}
+td:nth-child(-n+2),th:nth-child(-n+2){text-align:left}tr.mark td{font-weight:800;color:#17583c;background:#edf5db}
+th{font-size:13px;color:#53736a}tr:last-child td{border:0}
+.notes{display:grid;grid-template-columns:1fr 1fr;gap:15px;margin-top:16px}
+.notes div{padding:19px 22px;border-radius:16px;background:#e9efe4}
+.notes p,.notes li,.fine,.rights p{font-size:14px;color:#4b6659}
+.notes h3{font-size:17px;margin-bottom:6px}
+.fine{margin:14px 0 0}.rights{display:grid;gap:10px}.rights h2{margin:0 0 5px}
+footer{margin-top:46px;padding:23px 0 44px;border-top:1px solid var(--hair);font-size:13px;color:#5c7366;display:flex;gap:18px;flex-wrap:wrap}
+footer a:last-child{margin-left:auto}
+@media(max-width:1024px){.grid{grid-template-columns:repeat(3,minmax(0,1fr))}.lead{grid-template-columns:1fr;gap:12px}.metrics{grid-template-columns:repeat(2,1fr);row-gap:17px}.metrics div:nth-child(2){border-right:0}header nav{gap:15px}}
+@media(max-width:760px){header nav>a:not(.cta){display:none}header{min-height:67px}.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}header strong{font-size:16px}.cta{font-size:12px;padding:8px 11px}.lead{padding:30px 0 19px}.lead p{font-size:14px}#hero{aspect-ratio:1.48}#hero b{left:10px;top:10px;font-size:11px;padding:5px 9px}#hero #dBadge{right:10px}.notes{grid-template-columns:1fr}section{margin-top:38px}.metrics span{font-size:12px}.controls small{font-size:12px}.frame{height:174px}.frame img{max-height:174px}.info{padding:12px}.links a:last-child{margin-left:0}}
+@media(max-width:490px){.grid{grid-template-columns:1fr 1fr;gap:9px}article{border-radius:15px}.info h3,#extra h3{font-size:15px}.info p,.info .numbers{font-size:12px}.info .links{gap:7px}.frame,#extra .frame{height:130px}.frame img,#extra .frame img{max-height:128px}.frame .tag{left:7px;top:6px;font-size:9px;padding:2px 6px}.metrics b{font-size:16px}.metrics span{font-size:11px}.info{padding:10px}.info .links a{font-size:11px}header strong i{display:none}.buttons{gap:5px}.buttons button{font-size:12px;padding:8px 10px}.bench{padding:8px}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.frame img{transition:none}}
+</style>
+</head>
+<body>
+<header><strong><i>G2</i> 그로잉스타즈 2　·　모델 도감</strong><nav><a href="#core">적용 모델</a><a href="#candidates">후보</a><a href="#test">성능</a><a class="cta" href="./index.html">3D 비교실 열기 ↗</a></nav></header>
+<main>
+<div class="lead">
+ <div><small>그로잉스타즈 2　 /　 D안 자연물</small><h1>학교 앞 개울과 숲길</h1></div>
+ <p>나무는 가지가 뻗는 방향과 잎 사이의 틈을 살리고, 바위는 깨진 모서리와 이끼가 보이도록 다듬었습니다. 같은 카메라에서 가운데 선을 움직여 두 모습을 비교해 보세요.</p>
+</div>
+<div id="hero">
+ <img id="after" alt="경량 모델과 리프 카드가 함께 적용된 장면" src="./shots/bank-d.png">
+ <img id="before" alt="원본 모델을 적용한 장면" src="./shots/bank-raw.png">
+ <b id="rawBadge">원본 GLB</b><b id="dBadge">D안 · 리프 카드</b><output></output>
+ <input type="range" id="drag" min="0" max="100" value="42" aria-label="왼쪽 화면의 너비">
+</div>
+<div class="controls">
+ <div class="buttons" id="views"><button data-v="bank" aria-pressed="true">개울가</button><button data-v="trail">숲길</button><button data-v="study">바위 가까이</button><button data-v="class">학생 24명</button></div>
+ <div class="buttons"><small>왼쪽 화면</small><button data-b="raw" aria-pressed="true">원본 GLB</button><button data-b="plain">경량 몸체</button></div>
+</div>
+<div class="metrics" id="metrics"></div>
+<p class="fine">위 숫자는 여덟 종류의 모델을 하나씩 더한 값입니다. 화면에 실제로 그린 총량은 아래 <a href="#test">성능 측정표</a>에 따로 표시했습니다.</p>
+<section id="core">
+ <div class="section-title"><div><span class="kicker">01　 /　 적용 모델</span><h2>나무 네 종, 바위 네 종</h2><p>같은 모델을 손질하기 전과 후로 전환할 수 있습니다. 삼각형 수에는 잎 카드도 포함됩니다.</p></div>
+ <div class="buttons"><button data-t="raw">원본</button><button data-t="plain">경량 몸체</button><button data-t="d" aria-pressed="true">경량 + 리프 카드</button></div></div>
+ <div id="selected" class="grid"></div>
+ <div class="notes"><div><h3>잎은 가까이서도 납작해 보이지 않게</h3><p>줄기와 가지, 잎이 모인 큰 덩어리는 입체로 남겼습니다. 가지 방향에 따라 투명한 잎 묶음을 기울여 붙이고, 겹친 가장자리는 알파 테스트로 잘라 냈습니다. 수피와 잎결은 공용 128×128, 잎 묶음 네 가지는 공용 256×256 이미지를 씁니다.</p></div>
+ <div><h3>돌은 멀리서도 각이 보이게</h3><p>원본의 위·아래와 옆면 네 방향 색을 돌마다 256×256 한 장에 구웠습니다. 납작한 판석은 층이 잘 남도록 면을 더 주고, 큰 돌 사이에는 다른 크기와 방향의 작은 돌을 섞었습니다.</p></div></div>
+</section>
+<section id="candidates">
+ <div class="section-title"><div><span class="kicker">02　 /　 소장품</span><h2>다음에 써 볼 후보 20종</h2><p>소장 카탈로그의 이름과 미리보기를 바탕으로 추렸습니다. 여기는 원본 수치이며 비교 장면에 포함되지 않은 후보입니다.</p></div><a class="cta" href="./후보_목록.csv" download>목록 28종 받기 ↓</a></div>
+ <div class="twocol" id="filters"><div class="buttons" id="cats"></div><span id="allnum"></span></div>
+ <div id="extra" class="grid"></div>
+ <p class="fine">원본 폴더와 팩 문서 링크는 이 컴퓨터의 <a href="../../3d%20assets/index.html">3D 에셋 카탈로그</a>를 가리킵니다. 파일은 소장 위치에 그대로 두었습니다. 썸네일이 자홍색인 파일은 외부 텍스처 연결을 먼저 확인해야 합니다.</p>
+</section>
+<section id="test">
+ <div class="section-title"><div><span class="kicker">03　 /　 브라우저 실측</span><h2>같은 장소, 같은 카메라에서 측정</h2><p>Windows · Chrome 159 헤드리스 · Radeon RX 6750 XT · 1280×720 · 조건별 200프레임</p></div><a href="./test/performance.json">원시 측정 기록 ↗</a></div>
+ <div class="bench"><table><thead><tr><th>장면</th><th>모델</th><th>자연물 삼각형</th><th>전체 삼각형</th><th>그리기 호출</th><th>GPU 중앙값</th><th>평균 FPS</th></tr></thead><tbody id="bench"></tbody></table></div>
+ <div class="notes"><div><h3>잎 표현과 렌더링 비용</h3><p id="budget"></p></div><div><h3>실제 교실에서 확인할 점</h3><p>데스크톱에서는 세 방식의 평균 FPS가 비슷했습니다. 크롬북과 실물 태블릿은 미측정입니다. <a href="./index.html#class">비교실에서 성능 → 학생 24명 자동 비교</a>를 누르면 세 방식을 두 번씩 측정합니다. 절전 버튼 또는 L 키로 렌더 해상도를 75%로 낮춰 다시 비교할 수 있습니다.</p></div></div>
+ <p class="fine">학생은 제자리에서 대기 동작을 수행하며 물과 물고기도 움직입니다. 전투·네트워크 부하는 제외했습니다. 각 조건에서 24프레임을 예열하고 100프레임씩 순서와 역순으로 두 번 기록했습니다. 평균 FPS는 브라우저 프레임 간격, GPU 시간은 유효한 WebGL 타이머 쿼리의 중앙값입니다. 모델 전환 때 한 번 계산한 고정 그림자는 반복 측정에서 제외했습니다.</p>
+</section>
+<section class="rights"><span class="kicker">04　 /　 출처와 사용 조건</span><h2>소장 폴더의 문서를 기준으로 구분했습니다</h2>
+ <p><b>장면에 사용한 원본 8종</b>　<a href="../../3d%20assets/LICENSE.txt">dogfooter · kArchive 3D Models</a>에서 프로젝트 사용과 수정을 허용합니다. 출처는 dogfooter로 유지하고 AI 학습에는 사용할 수 없습니다. 이 검토용 자료는 로컬에서 확인하는 용도입니다.</p>
+ <p><b>TerraToon, Stylized Rock, LumaGrove</b>　동봉 문서에 수정과 게임·앱 내 포함이 명시돼 있습니다. 모델 단독 다운로드나 에셋 팩 형태의 재배포는 금지됩니다. NatureForge 계열은 소장 문서에서 프로젝트 사용과 단독 재배포 제한을 확인했습니다. 수정·웹 배포 방식은 별도 확인이 필요합니다.</p>
+ <p><b>기타 소품</b>　RG Poly 문서에는 교육용 사용 허용과 단독 재배포 제한이 함께 적혀 있습니다. ‘사용 조건 미확인’은 해당 팩의 허가 문구를 소장 문서에서 찾지 못한 경우입니다. 배포 후보를 정할 때 구매처 약관을 확인하세요.</p>
+ <p><b>기술</b>　Three.js, meshoptimizer. 기존 비교용 프로젝트의 B안 학생과 C안 잔디·수면·교량을 이 검토 화면에서 불러왔습니다. <a href="./models/NOTICE.txt">저작권 표시 및 원문</a> · <a href="./models/manifest.json">모델 변환 기록</a></p>
+</section>
+</main>
+<footer><span id="inventory"></span><a href="./index.html">3D 비교실 열기</a><a href="#">맨 위로 ↑</a></footer>
+<script>/*DATA*/</script>
+<script>/*CATALOG*/</script>
+</body>
+</html>

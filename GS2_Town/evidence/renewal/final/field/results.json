@@ -1,0 +1,162 @@
+{
+  "browser": "159.0.8154.113",
+  "viewport": {
+    "width": 1024,
+    "height": 768
+  },
+  "device": "Chrome 태블릿 터치 에뮬레이션 + 키보드",
+  "health": {
+    "app": "gs2-town",
+    "dev": false,
+    "build": "2027.2.3",
+    "port": 61956
+  },
+  "room": "test",
+  "errors": [],
+  "activities": [
+    {
+      "item": "life",
+      "site": {
+        "x": 60.7,
+        "z": 27
+      },
+      "start": {
+        "x": 63.25666000458844,
+        "z": 26.225254544064114
+      },
+      "events": [
+        "start",
+        "cancel"
+      ],
+      "entered": {
+        "x": 63.25666000458844,
+        "z": 26.225254544064114
+      },
+      "input": "WASD",
+      "exit": {
+        "x": 63.25666000458844,
+        "z": 34.236106544032204
+      },
+      "after": {
+        "x": 63.25666000458844,
+        "z": 35.65335454406392
+      },
+      "continued": 1.4172480000317194,
+      "frames": 413,
+      "maxJump": 0.0909719999682892,
+      "phases": [],
+      "actions": [
+        "idle",
+        "gather"
+      ],
+      "interruptions": {
+        "transfers": 0,
+        "indoor": 0,
+        "paused": 0,
+        "overlay": 0,
+        "fixedCamera": 0
+      }
+    },
+    {
+      "item": "quest",
+      "site": {
+        "x": 33,
+        "z": 69.5
+      },
+      "start": {
+        "x": 32.72336759355646,
+        "z": 72.4127616700722
+      },
+      "events": [
+        "start",
+        "cancel"
+      ],
+      "entered": {
+        "x": 32.72336759355646,
+        "z": 72.4127616700722
+      },
+      "input": "touch",
+      "exit": {
+        "x": 25.21867259353678,
+        "z": 72.41276295589391
+      },
+      "after": {
+        "x": 23.941872593536786,
+        "z": 72.41276317465524
+      },
+      "continued": 1.276800000000013,
+      "frames": 547,
+      "maxJump": 0.07714000000000111,
+      "phases": [
+        "direction",
+        "opening",
+        "crossing",
+        "retry",
+        "returning"
+      ],
+      "actions": [
+        "idle",
+        "tool",
+        "hurt"
+      ],
+      "interruptions": {
+        "transfers": 0,
+        "indoor": 0,
+        "paused": 0,
+        "overlay": 0,
+        "fixedCamera": 0
+      }
+    },
+    {
+      "item": "battle",
+      "site": {
+        "x": -8,
+        "z": 69.5
+      },
+      "start": {
+        "x": -7.207850366325808,
+        "z": 70.64902632735254
+      },
+      "events": [
+        "start",
+        "cancel"
+      ],
+      "entered": {
+        "x": -7.203209354785723,
+        "z": 70.63622228030209
+      },
+      "input": "touch",
+      "exit": {
+        "x": -7.154697562020994,
+        "z": 77.9785740511499
+      },
+      "after": {
+        "x": -7.1546977927230735,
+        "z": 79.3250660511182
+      },
+      "continued": 1.3464919999683131,
+      "frames": 300,
+      "maxJump": 0.1270698957052919,
+      "phases": [],
+      "actions": [
+        "idle",
+        "attack",
+        "skill",
+        "dodge"
+      ],
+      "interruptions": {
+        "transfers": 0,
+        "indoor": 0,
+        "paused": 0,
+        "overlay": 0,
+        "fixedCamera": 0
+      }
+    }
+  ],
+  "passed": true,
+  "flags": {
+    "shown": 56,
+    "overlap": 0,
+    "hidden": 120
+  }
+}

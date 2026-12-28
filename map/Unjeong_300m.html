@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>운정초 주변 300m · 위치 참고도</title>
+<style>
+*{box-sizing:border-box}
+:root{--ink:#17364a;--soft:#4b6574;--teal:#096755;--border:#d4e0e4}
+body{background:#f1f5f6;color:var(--ink);font:15px/1.55 system-ui,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;word-break:keep-all;overflow-wrap:anywhere;margin:0}
+main{max-width:1320px;margin:auto;padding:28px 4vw 22px}
+header{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;margin-bottom:19px}
+h1,h2,p{margin:0}
+h1{font-size:clamp(22px,3vw,30px);letter-spacing:-1.1px}
+.kicker{font-size:12px;font-weight:800;letter-spacing:2px;color:var(--teal);margin-bottom:3px}
+.note,footer{font-size:13px;color:var(--soft)}
+.layout{display:grid;grid-template-columns:minmax(0,1.65fr) minmax(320px,1fr);gap:18px;align-items:start}
+.panel{border:1px solid var(--border);border-radius:18px;background:white;overflow:hidden;box-shadow:0 3px 12px #142e4506}
+#chart{width:100%;display:block;user-select:none}
+.legend{display:flex;flex-wrap:wrap;gap:7px 15px;padding:15px 18px 0;font-size:13px}
+.legend span{display:flex;align-items:center;gap:6px}
+.dot{width:10px;height:10px;border-radius:50%;display:inline-block}
+.fig{padding:10px 18px 14px;border-top:1px solid #e6eef1;color:var(--soft);font-size:13px}
+aside{display:grid;gap:14px}
+#detail{background:#123448;color:white;padding:18px 20px}
+#detail h2{font-size:19px;letter-spacing:-.5px;margin:6px 0}
+#desc{color:#d6e9f2;font-size:14px}
+#pos,#coords{font-size:13px;font-variant-numeric:tabular-nums;color:#dfedf3}
+#pos{margin-top:14px}
+#coords{margin:3px 0 9px}
+#sid{font-weight:800;letter-spacing:1px;font-size:13px;color:#92ead1}
+a{color:var(--teal);text-underline-offset:3px}
+#ref{font-size:13px;color:#aaf2df}
+.listtitle{display:flex;justify-content:space-between;padding:14px 17px;align-items:center}
+.listtitle h2{font-size:16px}
+#list{max-height:53vh;overflow:auto;scrollbar-width:thin}
+button{width:100%;font:inherit;text-align:left;cursor:pointer;color:inherit;border:none;border-top:1px solid #e9eff1;background:white;display:grid;align-items:center;grid-template-columns:46px 1fr auto;gap:8px;padding:11px 15px;min-height:49px;font-size:14px}
+button:hover{background:#f3f7fa}
+button[aria-pressed=true]{background:#e4f5ef;box-shadow:inset 4px 0 var(--teal);font-weight:700}
+button:focus-visible{outline:3px solid #287eb2;outline-offset:-3px}
+.badge{color:white;font-size:13px;text-align:center;font-weight:800;padding:3px 2px;border-radius:7px}
+small{font-size:12px;font-variant-numeric:tabular-nums;color:var(--soft)}
+.tag{cursor:pointer;outline:none}
+.tag:focus-visible rect{stroke:#111827;stroke-width:5}
+footer{margin-top:14px}
+@media(max-width:800px){
+main{padding:14px 11px}
+.layout{grid-template-columns:1fr;gap:10px}
+aside{gap:10px}
+header{margin-bottom:11px;gap:5px}
+#detail{padding:13px 16px}
+#detail h2{font-size:17px;margin:3px 0}
+#pos{margin-top:7px}
+.legend{padding:10px 12px 0;font-size:12px}
+.fig{padding:8px 13px}
+#list{max-height:none}
+}
+@media print{body{background:white}main{padding:0}.layout{display:block}#chart{max-height:65vh}#list{max-height:none}#detail,.panel{break-inside:avoid}*{print-color-adjust:exact}}
+</style>
+</head>
+<body>
+<main>
+<header><div><p class="kicker">파주 · 운정초등학교</p><h1>학교 주변 300m 위치 참고도</h1></div><p class="note">북쪽이 위 · 기준점에서 잰 직선거리<br>지도 번호나 목록을 선택해 보세요.</p></header>
+<div class="layout">
+<section class="panel" aria-label="좌표 참고도">
+<div class="legend" id="legend"></div>
+<svg id="chart" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 760" role="group" aria-label="운정초등학교 주변 시설 분포와 100m 간격의 거리 원"></svg>
+<p class="fig">작은 점이 등록 좌표이고 번호표는 겹침을 피해 옮겼습니다. 선은 번호표와 점을 연결합니다. 건물 윤곽이나 도로, 통행 경로는 표시하지 않습니다.</p>
+</section>
+<aside>
+<section class="panel" id="detail" aria-live="polite" aria-atomic="true"><p id="sid"></p><h2 id="title"></h2><p id="desc"></p><p id="pos"></p><p id="coords"></p><a id="ref" target="_blank" rel="noopener noreferrer">자료 출처 열기 ↗</a></section>
+<section class="panel"><div class="listtitle"><h2>시설 목록</h2><span id="count" class="note"></span></div><div id="list"></div></section>
+</aside>
+</div>
+<footer>등록 좌표의 정확도와 실제 시설 위치는 다를 수 있습니다. 거리 원은 100m, 격자는 50m 간격입니다. 각 지점의 자료 출처는 상세 정보에서 확인할 수 있습니다. <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">© OpenStreetMap contributors</a></footer>
+</main>
+<script>
+const DATA = {"type": "FeatureCollection", "name": "GS2 Unjeong Elementary 300m", "attribution": "© OpenStreetMap contributors (ODbL 1.0), 행정안전부 어린이놀이시설 정보 및 피처별 출처 참조", "properties": {"axes": "WGS84 longitude,latitude / X east, Z south in meters", "east_per_degree": 88179.67606599018, "north_per_degree": 110990.95688413501, "origin": [126.75402, 37.70792], "radius_m": 300, "as_of": "2026-12-27", "scope": "연구 경계와 기준점. 도로·건물 윤곽 레이어는 별도 수집."}, "features": [{"type": "Feature", "geometry": {"type": "Polygon", "coordinates": [[[126.757422145, 37.70792], [126.757421626, 37.707967173], [126.757420072, 37.708014331], [126.757417482, 37.70806146], [126.757413857, 37.708108546], [126.757409198, 37.708155575], [126.757403507, 37.708202532], [126.757396785, 37.708249403], [126.757389035, 37.708296174], [126.757380258, 37.70834283], [126.757370458, 37.708389358], [126.757359638, 37.708435742], [126.757347799, 37.708481969], [126.757334948, 37.708528025], [126.757321086, 37.708573896], [126.757306219, 37.708619568], [126.757290351, 37.708665027], [126.757273487, 37.708710258], [126.757255632, 37.708755249], [126.757236791, 37.708799986], [126.75721697, 37.708844454], [126.757196176, 37.708888641], [126.757174413, 37.708932533], [126.757151691, 37.708976116], [126.757128014, 37.709019378], [126.75710339, 37.709062305], [126.757077827, 37.709104883], [126.757051333, 37.709147101], [126.757023915, 37.709188945], [126.756995583, 37.709230403], [126.756966344, 37.709271461], [126.756936207, 37.709312108], [126.756905182, 37.709352331], [126.756873278, 37.709392117], [126.756840506, 37.709431455], [126.756806874, 37.709470333], [126.756772393, 37.709508738], [126.756737073, 37.70954666], [126.756700926, 37.709584086], [126.756663963, 37.709621005], [126.756626194, 37.709657405], [126.756587631, 37.709693277], [126.756548286, 37.709728608], [126.756508171, 37.709763389], [126.756467298, 37.709797608], [126.756425679, 37.709831255], [126.756383328, 37.70986432], [126.756340257, 37.709896793], [126.756296479, 37.709928663], [126.756252008, 37.709959922], [126.756206856, 37.709990559], [126.756161039, 37.710020566], [126.756114569, 37.710049932], [126.756067462, 37.71007865], [126.75601973, 37.710106711], [126.75597139, 37.710134105], [126.755922455, 37.710160825], [126.755872941, 37.710186862], [126.755822862, 37.710212209], [126.755772234, 37.710236857], [126.755721072, 37.7102608], [126.755669392, 37.71028403], [126.75561721, 37.710306539], [126.755564541, 37.710328322], [126.755511402, 37.710349371], [126.755457808, 37.71036968], [126.755403777, 37.710389243], [126.755349324, 37.710408054], [126.755294466, 37.710426106], [126.75523922, 37.710443396], [126.755183602, 37.710459917], [126.75512763, 37.710475664], [126.75507132, 37.710490632], [126.755014691, 37.710504818], [126.754957758, 37.710518216], [126.75490054, 37.710530823], [126.754843053, 37.710542635], [126.754785316, 37.710553647], [126.754727346, 37.710563858], [126.75466916, 37.710573263], [126.754610776, 37.710581859], [126.754552213, 37.710589645], [126.754493487, 37.710596618], [126.754434617, 37.710602776], [126.754375621, 37.710608116], [126.754316516, 37.710612637], [126.754257322, 37.710616339], [126.754198054, 37.710619219], [126.754138733, 37.710621276], [126.754079376, 37.710622511], [126.75402, 37.710622923], [126.753960624, 37.710622511], [126.753901267, 37.710621276], [126.753841946, 37.710619219], [126.753782678, 37.710616339], [126.753723484, 37.710612637], [126.753664379, 37.710608116], [126.753605383, 37.710602776], [126.753546513, 37.710596618], [126.753487787, 37.710589645], [126.753429224, 37.710581859], [126.75337084, 37.710573263], [126.753312654, 37.710563858], [126.753254684, 37.710553647], [126.753196947, 37.710542635], [126.75313946, 37.710530823], [126.753082242, 37.710518216], [126.753025309, 37.710504818], [126.75296868, 37.710490632], [126.75291237, 37.710475664], [126.752856398, 37.710459917], [126.75280078, 37.710443396], [126.752745534, 37.710426106], [126.752690676, 37.710408054], [126.752636223, 37.710389243], [126.752582192, 37.71036968], [126.752528598, 37.710349371], [126.752475459, 37.710328322], [126.75242279, 37.710306539], [126.752370608, 37.71028403], [126.752318928, 37.7102608], [126.752267766, 37.710236857], [126.752217138, 37.710212209], [126.752167059, 37.710186862], [126.752117545, 37.710160825], [126.75206861, 37.710134105], [126.75202027, 37.710106711], [126.751972538, 37.71007865], [126.751925431, 37.710049932], [126.751878961, 37.710020566], [126.751833144, 37.709990559], [126.751787992, 37.709959922], [126.751743521, 37.709928663], [126.751699743, 37.709896793], [126.751656672, 37.70986432], [126.751614321, 37.709831255], [126.751572702, 37.709797608], [126.751531829, 37.709763389], [126.751491714, 37.709728608], [126.751452369, 37.709693277], [126.751413806, 37.709657405], [126.751376037, 37.709621005], [126.751339074, 37.709584086], [126.751302927, 37.70954666], [126.751267607, 37.709508738], [126.751233126, 37.709470333], [126.751199494, 37.709431455], [126.751166722, 37.709392117], [126.751134818, 37.709352331], [126.751103793, 37.709312108], [126.751073656, 37.709271461], [126.751044417, 37.709230403], [126.751016085, 37.709188945], [126.750988667, 37.709147101], [126.750962173, 37.709104883], [126.75093661, 37.709062305], [126.750911986, 37.709019378], [126.750888309, 37.708976116], [126.750865587, 37.708932533], [126.750843824, 37.708888641], [126.75082303, 37.708844454], [126.750803209, 37.708799986], [126.750784368, 37.708755249], [126.750766513, 37.708710258], [126.750749649, 37.708665027], [126.750733781, 37.708619568], [126.750718914, 37.708573896], [126.750705052, 37.708528025], [126.750692201, 37.708481969], [126.750680362, 37.708435742], [126.750669542, 37.708389358], [126.750659742, 37.70834283], [126.750650965, 37.708296174], [126.750643215, 37.708249403], [126.750636493, 37.708202532], [126.750630802, 37.708155575], [126.750626143, 37.708108546], [126.750622518, 37.70806146], [126.750619928, 37.708014331], [126.750618374, 37.707967173], [126.750617855, 37.70792], [126.750618374, 37.707872827], [126.750619928, 37.707825669], [126.750622518, 37.70777854], [126.750626143, 37.707731454], [126.750630802, 37.707684425], [126.750636493, 37.707637468], [126.750643215, 37.707590597], [126.750650965, 37.707543826], [126.750659742, 37.70749717], [126.750669542, 37.707450642], [126.750680362, 37.707404258], [126.750692201, 37.707358031], [126.750705052, 37.707311975], [126.750718914, 37.707266104], [126.750733781, 37.707220432], [126.750749649, 37.707174973], [126.750766513, 37.707129742], [126.750784368, 37.707084751], [126.750803209, 37.707040014], [126.75082303, 37.706995546], [126.750843824, 37.706951359], [126.750865587, 37.706907467], [126.750888309, 37.706863884], [126.750911986, 37.706820622], [126.75093661, 37.706777695], [126.750962173, 37.706735117], [126.750988667, 37.706692899], [126.751016085, 37.706651055], [126.751044417, 37.706609597], [126.751073656, 37.706568539], [126.751103793, 37.706527892], [126.751134818, 37.706487669], [126.751166722, 37.706447883], [126.751199494, 37.706408545], [126.751233126, 37.706369667], [126.751267607, 37.706331262], [126.751302927, 37.70629334], [126.751339074, 37.706255914], [126.751376037, 37.706218995], [126.751413806, 37.706182595], [126.751452369, 37.706146723], [126.751491714, 37.706111392], [126.751531829, 37.706076611], [126.751572702, 37.706042392], [126.751614321, 37.706008745], [126.751656672, 37.70597568], [126.751699743, 37.705943207], [126.751743521, 37.705911337], [126.751787992, 37.705880078], [126.751833144, 37.705849441], [126.751878961, 37.705819434], [126.751925431, 37.705790068], [126.751972538, 37.70576135], [126.75202027, 37.705733289], [126.75206861, 37.705705895], [126.752117545, 37.705679175], [126.752167059, 37.705653138], [126.752217138, 37.705627791], [126.752267766, 37.705603143], [126.752318928, 37.7055792], [126.752370608, 37.70555597], [126.75242279, 37.705533461], [126.752475459, 37.705511678], [126.752528598, 37.705490629], [126.752582192, 37.70547032], [126.752636223, 37.705450757], [126.752690676, 37.705431946], [126.752745534, 37.705413894], [126.75280078, 37.705396604], [126.752856398, 37.705380083], [126.75291237, 37.705364336], [126.75296868, 37.705349368], [126.753025309, 37.705335182], [126.753082242, 37.705321784], [126.75313946, 37.705309177], [126.753196947, 37.705297365], [126.753254684, 37.705286353], [126.753312654, 37.705276142], [126.75337084, 37.705266737], [126.753429224, 37.705258141], [126.753487787, 37.705250355], [126.753546513, 37.705243382], [126.753605383, 37.705237224], [126.753664379, 37.705231884], [126.753723484, 37.705227363], [126.753782678, 37.705223661], [126.753841946, 37.705220781], [126.753901267, 37.705218724], [126.753960624, 37.705217489], [126.75402, 37.705217077], [126.754079376, 37.705217489], [126.754138733, 37.705218724], [126.754198054, 37.705220781], [126.754257322, 37.705223661], [126.754316516, 37.705227363], [126.754375621, 37.705231884], [126.754434617, 37.705237224], [126.754493487, 37.705243382], [126.754552213, 37.705250355], [126.754610776, 37.705258141], [126.75466916, 37.705266737], [126.754727346, 37.705276142], [126.754785316, 37.705286353], [126.754843053, 37.705297365], [126.75490054, 37.705309177], [126.754957758, 37.705321784], [126.755014691, 37.705335182], [126.75507132, 37.705349368], [126.75512763, 37.705364336], [126.755183602, 37.705380083], [126.75523922, 37.705396604], [126.755294466, 37.705413894], [126.755349324, 37.705431946], [126.755403777, 37.705450757], [126.755457808, 37.70547032], [126.755511402, 37.705490629], [126.755564541, 37.705511678], [126.75561721, 37.705533461], [126.755669392, 37.70555597], [126.755721072, 37.7055792], [126.755772234, 37.705603143], [126.755822862, 37.705627791], [126.755872941, 37.705653138], [126.755922455, 37.705679175], [126.75597139, 37.705705895], [126.75601973, 37.705733289], [126.756067462, 37.70576135], [126.756114569, 37.705790068], [126.756161039, 37.705819434], [126.756206856, 37.705849441], [126.756252008, 37.705880078], [126.756296479, 37.705911337], [126.756340257, 37.705943207], [126.756383328, 37.70597568], [126.756425679, 37.706008745], [126.756467298, 37.706042392], [126.756508171, 37.706076611], [126.756548286, 37.706111392], [126.756587631, 37.706146723], [126.756626194, 37.706182595], [126.756663963, 37.706218995], [126.756700926, 37.706255914], [126.756737073, 37.70629334], [126.756772393, 37.706331262], [126.756806874, 37.706369667], [126.756840506, 37.706408545], [126.756873278, 37.706447883], [126.756905182, 37.706487669], [126.756936207, 37.706527892], [126.756966344, 37.706568539], [126.756995583, 37.706609597], [126.757023915, 37.706651055], [126.757051333, 37.706692899], [126.757077827, 37.706735117], [126.75710339, 37.706777695], [126.757128014, 37.706820622], [126.757151691, 37.706863884], [126.757174413, 37.706907467], [126.757196176, 37.706951359], [126.75721697, 37.706995546], [126.757236791, 37.707040014], [126.757255632, 37.707084751], [126.757273487, 37.707129742], [126.757290351, 37.707174973], [126.757306219, 37.707220432], [126.757321086, 37.707266104], [126.757334948, 37.707311975], [126.757347799, 37.707358031], [126.757359638, 37.707404258], [126.757370458, 37.707450642], [126.757380258, 37.70749717], [126.757389035, 37.707543826], [126.757396785, 37.707590597], [126.757403507, 37.707637468], [126.757409198, 37.707684425], [126.757413857, 37.707731454], [126.757417482, 37.70777854], [126.757420072, 37.707825669], [126.757421626, 37.707872827], [126.757422145, 37.70792]]]}, "properties": {"id": "R300", "kind": "study_area", "name": "운정초 기준 반경 300m", "radius_m": 300, "source": "기준점의 WGS84 국소 타원체 근사 원", "game_limit": true}}, {"type": "Feature", "geometry": {"type": "Point", "coordinates": [126.75402, 37.70792]}, "properties": {"id": "S", "name": "운정초등학교", "kind": "school", "detail": "와석순환로 35-34 · 학교 부지 대표점. 반경의 원점이며 건물 입구 좌표가 아님.", "source": "https://mapcarta.com/ko/W641490972", "east_m": 0.0, "north_m": 0.0, "distance_m": 0.0, "accuracy": "공개 대표점, 실측 아님", "osm_way": 641490972, "other_source": "https://unjeong-e.goepj.kr/unjeong-e/lm/location/locationMapView.do?mi=7753"}}, {"type": "Feature", "geometry": {"type": "Point", "coordinates": [126.753956, 37.7079383]}, "properties": {"id": "P0", "name": "운정초 운동장 놀이터", "kind": "playground", "detail": "112㎡ · 모래 · 오르기 1 · 미끄럼틀 1", "source": "https://life.ttpk.co.kr/playground/206432", "east_m": -5.64, "north_m": 2.03, "distance_m": 6.0, "accuracy": "공개 대표점, 실측 아님", "surface": "모래", "equipment": "오르기 1 · 미끄럼틀 1", "area_m2": 112, "placement": "기구 모양·색·배치 재확인"}}, {"type": "Feature", "geometry": {"type": "Point", "coordinates": [126.7526632, 37.708186]}, "properties": {"id": "P1", "name": "707동 앞 유아놀이터", "kind": "playground", "detail": "200.1㎡ · 포설도포바닥재 · 흔들기구 2 · 조합놀이대 1", "source": "https://life.ttpk.co.kr/playground/207293", "east_m": -119.64, "north_m": 29.52, "distance_m": 123.2, "accuracy": "공개 대표점, 실측 아님", "surface": "포설도포바닥재", "equipment": "흔들기구 2 · 조합놀이대 1", "area_m2": 200.1, "placement": "기구 모양·색·배치 재확인"}}, {"type": "Feature", "geometry": {"type": "Point", "coordinates": [126.7529099, 37.7087664]}, "properties": {"id": "P2", "name": "705동 옆 어린이놀이터 2", "kind": "playground", "detail": "696.25㎡ · 포설도포바닥재 · 흔들기구 4 · 그네 1 · 조합놀이대 1 · 공중놀이기구 1", "source": "https://life.ttpk.co.kr/playground/207296", "east_m": -97.89, "north_m": 93.94, "distance_m": 135.7, "accuracy": "공개 대표점, 실측 아님", "surface": "포설도포바닥재", "equipment": "흔들기구 4 · 그네 1 · 조합놀이대 1 · 공중놀이기구 1", "area_m2": 696.25, "placement": "기구 모양·색·배치 재확인", "other_source": "https://woori-chunsa.com/playgrounds/538649"}}, {"type": "Feature", "geometry": {"type": "Point", "coordinates": [126.7524164, 37.707803]}, "properties": {"id": "P3", "name": "708동 앞 어린이놀이터 1", "kind": "playground", "detail": "696.67㎡ · 포설도포바닥재 · 그네 1 · 조합놀이대 1", "source": "https://life.ttpk.co.kr/playground/207295", "east_m": -141.4, "north_m": -12.99, "distance_m": 142.0, "accuracy": "공개 대표점, 실측 아님", "surface": "포설도포바닥재", "equipment": "그네 1 · 조합놀이대 1", "area_m2": 696.67, "placement": "기구 모양·색·배치 재확인", "other_source": "https://woori-chunsa.com/playgrounds/538651"}}, {"type": "Feature", "geometry": {"type": "Point", "coordinates": [126.7522984, 37.7086444]}, "properties": {"id": "P4", "name": "716동 앞 어린이놀이터 3", "kind": "playground", "detail": "489.49㎡ · 포설도포바닥재 · 흔들기구 2 · 그네 1 · 조합놀이대 1 · 오르기 1", "source": "https://life.ttpk.co.kr/playground/207299", "east_m": -151.81, "north_m": 80.4, "distance_m": 171.8, "accuracy": "공개 대표점, 실측 아님", "surface": "포설도포바닥재", "equipment": "흔들기구 2 · 그네 1 · 조합놀이대 1 · 오르기 1", "area_m2": 489.49, "placement": "기구 모양·색·배치 재확인"}}, {"type": "Feature", "geometry": {"type": "Point", "coordinates": [126.75235, 37.7089]}, "properties": {"id": "A7", "name": "한빛마을 7단지", "kind": "area", "detail": "단지 전체의 대표점. 이 점에 건물을 세우지 말 것. 개별 동 윤곽은 별도 취득.", "source": "https://mapcarta.com/ko/W641490971", "east_m": -147.26, "north_m": 108.77, "distance_m": 183.1, "accuracy": "공개 대표점, 실측 아님", "osm_way": 641490971}}, {"type": "Feature", "geometry": {"type": "Point", "coordinates": [126.7556316, 37.707956]}, "properties": {"id": "M", "name": "운정중학교", "kind": "school", "detail": "동쪽의 별도 학교 · 파주시 소개에 두 동을 잇는 H자형으로 소개. 현황 재확인.", "source": "https://life.ttpk.co.kr/school/1757", "east_m": 142.11, "north_m": 4.0, "distance_m": 142.2, "accuracy": "공개 대표점, 실측 아님", "other_source": "https://www.paju.go.kr/news/user/BD_newsView.do?newsSeq=41&q_ctgCd=1002"}}, {"type": "Feature", "geometry": {"type": "Point", "coordinates": [126.7541646, 37.7063036]}, "properties": {"id": "D1", "name": "동서대로 696", "kind": "landmark", "detail": "남쪽 도로변 주소점 · 일반 상가형 배경 후보. 상호 생략.", "source": "https://findby.co.kr/details/10904-414802206001-st-652c10a9f27008be2c633b67", "east_m": 12.75, "north_m": -179.41, "distance_m": 179.9, "accuracy": "공개 대표점, 실측 아님"}}, {"type": "Feature", "geometry": {"type": "Point", "coordinates": [126.7548773, 37.7060503]}, "properties": {"id": "D2", "name": "동서대로 700", "kind": "landmark", "detail": "남동쪽 도로변 주소의 시설 대표점 · 실외 놀이터가 아님.", "source": "https://life.ttpk.co.kr/playground/254919", "east_m": 75.6, "north_m": -207.52, "distance_m": 220.9, "accuracy": "공개 대표점, 실측 아님"}}, {"type": "Feature", "geometry": {"type": "Point", "coordinates": [126.75417, 37.71003]}, "properties": {"id": "N", "name": "충만한교회", "kind": "landmark", "detail": "북쪽 스카이라인 기준 · 외부 실루엣만 참조.", "source": "https://mapcarta.com/ko/W878663716", "east_m": 13.23, "north_m": 234.19, "distance_m": 234.6, "accuracy": "공개 대표점, 실측 아님", "osm_way": 878663716}}, {"type": "Feature", "geometry": {"type": "Point", "coordinates": [126.75615, 37.7097833]}, "properties": {"id": "T", "name": "한빛마을4·8단지 정류장", "kind": "landmark", "detail": "정류장 31624 · 북동측 보행로 대조점. 맞은편 정류장과 구별.", "source": "https://theholygrail.kr/transport/bus/routes/gbis/gbis/n-229000286", "east_m": 187.82, "north_m": 206.81, "distance_m": 279.4, "accuracy": "공개 대표점, 실측 아님"}}, {"type": "Feature", "geometry": {"type": "Point", "coordinates": [126.7530486, 37.7104683]}, "properties": {"id": "W", "name": "와석초등학교 주소점", "kind": "school", "detail": "반경 끝에 가까운 주소 대표점. 학교 부지와 원의 교차를 별도로 판단.", "source": "https://ko.findby.co.kr/details/10907-414803206133-st-652c10a9f27008be2c63397a", "east_m": -85.66, "north_m": 282.84, "distance_m": 295.5, "accuracy": "공개 대표점, 실측 아님"}}]};
+const $=id=>document.getElementById(id),root=$('chart'),C=380,R=320,K=R/300;
+const kinds={school:['학교','#2554a1'],playground:['놀이터','#08735b'],landmark:['주요 지점','#9d4823'],area:['구역','#75509a']};
+const pts=DATA.features.filter(f=>f.geometry?.type==='Point').map(f=>{
+ const p=f.properties;
+ const [label,color]=kinds[p.kind]||['기타','#496272'];
+ return {...p,id:String(p.id),coord:f.geometry.coordinates,x:C+Number(p.east_m)*K,y:C-Number(p.north_m)*K,label,color};
+}).sort((a,b)=>a.distance_m-b.distance_m);
+function add(el,tag,props={},t){const n=document.createElementNS(root.namespaceURI,tag);for(const [k,v] of Object.entries(props))n.setAttribute(k,v);if(t!=null)n.textContent=t;el.appendChild(n);return n}
+function html(el,tag,c,t){const n=document.createElement(tag);n.className=c;n.textContent=t;el.appendChild(n);return n}
+function txt(x,y,text,size=18,fill='#486779'){return add(root,'text',{x,y,'font-size':size,'text-anchor':'middle','font-weight':650,fill},text)}
+for(const v of new Set(pts.map(p=>p.label))){
+ const s=html($('legend'),'span','','');html(s,'i','dot','').style.background=pts.find(p=>p.label===v).color;s.append(v)
+}
+const clip=add(add(root,'defs'),'clipPath',{id:'bounds'});add(clip,'circle',{cx:C,cy:C,r:R});
+const grid=add(root,'g',{'clip-path':'url(#bounds)'});
+add(grid,'rect',{width:760,height:760,fill:'#f3f8f8'});
+for(let q=-300;q<=300;q+=50){
+ const x=C+q*K;add(grid,'path',{d:'M'+x+' 0V760M0 '+x+'H760',stroke:q?'#dce7e9':'#97b0bb','stroke-width':q?1:1.6});
+}
+for(let m=100;m<=300;m+=100){add(root,'circle',{cx:C,cy:C,r:m*K,fill:'none',stroke:m===300?'#436a79':'#90adb7','stroke-width':m===300?2.3:1.6,'stroke-dasharray':m===300?'none':'6 5'});txt(C,C-m*K+22,m+'m',16)}
+for(let i=0;i<360;i+=15)add(root,'path',{d:'M380 60v-'+(i%45?5:10),transform:'rotate('+i+' 380 380)',stroke:'#587987','stroke-width':2});
+txt(380,32,'북',21);txt(380,744,'남',20);txt(27,388,'서',20);txt(733,388,'동',20);
+add(root,'path',{d:'M661 44l-15 40 15-8 15 8Z',fill:'#1b4556'});txt(661,32,'N',17);
+add(root,'path',{d:'M41 701v10h'+(100*K)+'v-10M'+(41+K*50)+' 701v10',stroke:'#23475b','stroke-width':3,fill:'none'});
+txt(41+50*K,736,'100 m',17);
+const taken=[100,200,300].map(m=>({x:C,y:C-m*K+16,w:64,h:21}));
+const lines=add(root,'g'),halo=add(root,'g'),marks=add(root,'g'),labels=add(root,'g');
+const active=add(halo,'circle',{r:15,fill:'#fbc451','fill-opacity':.4,stroke:'#b8540c','stroke-width':2});
+function place(p){
+ const w=Math.max(55,16+14*p.id.length),h=38;
+ const a=Math.atan2(p.y-C,p.x-C);let best,score=Infinity;
+ for(let r=38;r<=328;r+=10)for(let j=0;j<24;j++){
+  const t=a+j*Math.PI/12,x=p.x+r*Math.cos(t),y=p.y+r*Math.sin(t);
+  if(Math.hypot(x-C,y-C)>R-21||Math.abs(x-C)+w/2>R+4)continue;
+  if(taken.some(b=>Math.abs(x-b.x)<(b.w+w)/2+6&&Math.abs(y-b.y)<(b.h+h)/2+5))continue;
+  if(pts.some(b=>Math.abs(x-b.x)<w/2+12&&Math.abs(y-b.y)<h/2+12))continue;
+  let cost=r+(1-Math.cos(t-a))*10;
+  for(const b of taken){const n=Math.max(0,Math.min(1,((b.x-p.x)*(x-p.x)+(b.y-p.y)*(y-p.y))/(r*r)));if(Math.hypot(p.x+(x-p.x)*n-b.x,p.y+(y-p.y)*n-b.y)<b.h/2+4)cost+=85}
+  if(cost<score){best={x,y,w,h};score=cost}
+ }
+ if(!best)for(let y=40;y<730&&!best;y+=44)for(let x=95;x<675;x+=w+8){if(!taken.some(b=>Math.abs(x-b.x)<(b.w+w)/2+5&&Math.abs(y-b.y)<(b.h+h)/2+4)&&!pts.some(b=>Math.abs(x-b.x)<w/2+10&&Math.abs(y-b.y)<h/2+10)){best={x,y,w,h};break}}
+ if(best)taken.push(best);return best;
+}
+function choose(p,origin){
+ for(const q of pts){const yes=q===p;q.button.setAttribute('aria-pressed',yes);if(q.tag){q.tag.setAttribute('aria-pressed',yes);q.box.setAttribute('stroke',yes?'#ffb330':'#ffffff');q.box.setAttribute('stroke-width',yes?5:2);q.wire.setAttribute('stroke-width',yes?3:1.6)}}
+ active.setAttribute('cx',p.x);active.setAttribute('cy',p.y);marks.append(p.point);
+ $('sid').textContent=p.id+' · '+p.label+' · '+Number(p.distance_m).toFixed(1)+'m';
+ $('title').textContent=p.name;$('desc').textContent=p.detail||'세부 정보 없음';
+ const dist=(v,plus,minus)=>(Number(v)<0?minus:plus)+' '+Math.abs(+v).toFixed(1)+'m';
+ $('pos').textContent='기준점에서 '+dist(p.east_m,'동쪽','서쪽')+' · '+dist(p.north_m,'북쪽','남쪽');
+ $('coords').textContent='위도 '+Number(p.coord[1]).toFixed(7)+' · 경도 '+Number(p.coord[0]).toFixed(7);
+ $('ref').hidden=!/^https:\/\//i.test(p.source||'');if(!$('ref').hidden)$('ref').href=p.source;
+ if(origin==='button'&&matchMedia('(max-width:800px)').matches)$('detail').scrollIntoView({block:'end'});
+ if(origin==='map'&&!matchMedia('(max-width:800px)').matches){const l=$('list');l.scrollTop+=p.button.getBoundingClientRect().top-l.getBoundingClientRect().top-l.clientHeight/2+24}
+}
+for(const p of pts){
+ const b=place(p);
+ p.point=add(marks,'circle',{cx:p.x,cy:p.y,r:6,fill:p.color,stroke:'white','stroke-width':1.7,cursor:'pointer'});p.point.onclick=()=>choose(p,'map');
+ if(b){
+ p.wire=add(lines,'line',{x1:p.x,y1:p.y,x2:b.x,y2:b.y,stroke:p.color});
+ p.tag=add(labels,'g',{class:'tag',role:'button',tabindex:0,'aria-label':p.id+' '+p.name});
+ p.box=add(p.tag,'rect',{x:b.x-b.w/2,y:b.y-b.h/2,width:b.w,height:b.h,rx:11,fill:p.color});
+ add(p.tag,'text',{x:b.x,y:b.y+7,'font-weight':800,'font-size':22,'text-anchor':'middle',fill:'white'},p.id);
+ p.tag.onclick=()=>choose(p,'map');p.tag.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();choose(p,'map')}};
+ }
+ p.button=html($('list'),'button','','');html(p.button,'span','badge',p.id).style.background=p.color;html(p.button,'span','',p.name);html(p.button,'small','',Math.round(+p.distance_m)+'m');p.button.onclick=()=>choose(p,'button');
+}
+$('count').textContent=pts.length+'곳 · 가까운 순';if(pts.length)choose(pts.find(p=>p.id==='S')||pts[0]);
+</script>
+</body>
+</html>

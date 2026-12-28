@@ -1,0 +1,240 @@
+{
+  "build": "31851d9e0cf1cd",
+  "node": "v24.18.0",
+  "checked": 246,
+  "tests": [
+    {
+      "label": "unit",
+      "exit": 0,
+      "seconds": 8.46,
+      "total": 93
+    },
+    {
+      "label": "sights",
+      "exit": 0,
+      "seconds": 201.615,
+      "script": "31b9cf85619ad014b1d90bd6db33a43df489c094b3be0e960f95fad6ca51cc80",
+      "validated": true
+    },
+    {
+      "label": "day",
+      "exit": 0,
+      "seconds": 312.042,
+      "script": "9c9eec59f69a80e085821d4fa6f24cb0d227355bb84355047f65461864b2c238",
+      "validated": true
+    },
+    {
+      "label": "arenas",
+      "exit": 0,
+      "seconds": 394.429,
+      "script": "42588b1081723c4f6ef42b3660c4e18824a5cec0358be8734a5da61e0683673a",
+      "validated": true
+    },
+    {
+      "label": "seating",
+      "exit": 0,
+      "seconds": 107.513,
+      "script": "afd8ccd12c41e521cc503a517be2906b6041a6bf6c7d6ab03fcbd5162554c2f9",
+      "validated": true
+    },
+    {
+      "label": "recall",
+      "exit": 0,
+      "seconds": 219.691,
+      "script": "284ac636779385e770c03a7a85fc1f5603341d6217f6164dfd5f4df4a0320aaf",
+      "validated": true
+    },
+    {
+      "label": "tablet",
+      "exit": 0,
+      "seconds": 80.417,
+      "script": "1963b1d7c616e6c621b6cab94dcbd461c7eb9a3fa65ff8ddc98f321fcbf787d4",
+      "validated": true
+    },
+    {
+      "label": "river",
+      "exit": 0,
+      "seconds": 115.902,
+      "script": "47d7eb669a366c3b6b62b5e6b4a459aa761b311a980f0dea7cf155b095337b00",
+      "validated": true
+    },
+    {
+      "label": "course",
+      "exit": 0,
+      "seconds": 92.746,
+      "script": "96decb05c1707665d4ae6c4c5e32f221e3ab5b390e01e34899058be563e38f89",
+      "validated": true
+    },
+    {
+      "label": "souvenir",
+      "exit": 0,
+      "seconds": 56.772,
+      "script": "e66088f366142fd8313ff2cbdd9da43cdbf41e984aa0f35015dff9003444f12c",
+      "validated": true
+    },
+    {
+      "label": "battle",
+      "exit": 0,
+      "seconds": 60.534,
+      "script": "4d0169f92860293696838cb959415bc06de1b636af9d9c4c5752fdb3943b1b7e",
+      "validated": true
+    },
+    {
+      "label": "river-touch",
+      "exit": 0,
+      "seconds": 55.618,
+      "script": "5ea9bc200dc0a4184a5a315cd8e46c255399ac85f7ff021f9c282961ac3b2b93",
+      "validated": true
+    },
+    {
+      "label": "explore",
+      "exit": 0,
+      "seconds": 117.158,
+      "script": "252c79da9ebbc439ba8536d4cc84824ec3c42fb82138311b2721b23707ac4c75",
+      "validated": true
+    },
+    {
+      "label": "gallery",
+      "exit": 0,
+      "seconds": 64.749,
+      "script": "9388979a515927376c783a5744959019dd1a84eac5abc8c5004f42f3963628a9",
+      "validated": true
+    },
+    {
+      "label": "recovery",
+      "exit": 0,
+      "seconds": 30.272,
+      "script": "47a991a627585b1414e4141fd7acd87b318fa90fa05f1bddb5a0907312b3bc23",
+      "validated": true
+    },
+    {
+      "label": "atlas",
+      "exit": 0,
+      "seconds": 41.454,
+      "script": "aef48dad24315f9f2264c4d5d036e22dafb6cfc53b4aca9017f88d315be9bd87",
+      "validated": true
+    },
+    {
+      "label": "classroom",
+      "exit": 0,
+      "seconds": 53.36,
+      "script": "96784606c12792987312cfd1445b041378e85bd7061ab72ab1be479c2fe59edb",
+      "validated": true
+    },
+    {
+      "label": "entrypoints",
+      "exit": 0,
+      "seconds": 12.054,
+      "script": "da629727d3a4e4d508cebe08aab02be5ef86ba1cfd232670333303da5782b7e8",
+      "validated": true
+    },
+    {
+      "label": "roundtrip",
+      "exit": 0,
+      "seconds": 75.517,
+      "script": "d32e3c8e2e3336696467f558c6387c8ce618d676d4d1248f70105915a77bf1bc",
+      "validated": true
+    },
+    {
+      "label": "tv-day",
+      "exit": 0,
+      "seconds": 11.099,
+      "script": "473ab22cb8a6ec17656dcacf8e3759b70676ad8827e6cd49bbe991a0910e585c",
+      "validated": true
+    },
+    {
+      "label": "shared",
+      "exit": 0,
+      "seconds": 25.345,
+      "script": "e6112063bd9636ceed1eb1279e41df212861aa6e62e95fbe1f38629abd1c48cd",
+      "validated": true
+    },
+    {
+      "label": "catalog",
+      "exit": 0,
+      "seconds": 19.122,
+      "script": "21246ec2ecd4c668616c9d1a77bb831c21930356c4f71c5d747a62127427be05",
+      "validated": true
+    },
+    {
+      "label": "restart",
+      "exit": 0,
+      "seconds": 8.121,
+      "script": "1d09dc44ba9e5884f7c524628d74b4bf29e84bd0e08efc3f894cd4f4c1acc367",
+      "validated": true
+    },
+    {
+      "label": "duplicate",
+      "exit": 0,
+      "seconds": 43.392,
+      "script": "b186637440ab6d68de4b273c8a658a93a81ddbdb600819e99a99ff32f9ef2584",
+      "validated": true
+    },
+    {
+      "label": "hub",
+      "exit": 0,
+      "seconds": 5.265,
+      "script": "058f1daa19b64fc37f43f7f258a3de637e10b6d20fd75b3607f67f31dc344ac4",
+      "validated": true
+    },
+    {
+      "label": "seasons",
+      "exit": 0,
+      "seconds": 35.776,
+      "script": "12eb633b9f4e54f1c2be7fd133a0b4e58814999dae66a25cd9ebb02453af7d85",
+      "validated": true
+    },
+    {
+      "label": "greeting",
+      "exit": 0,
+      "seconds": 30.519,
+      "script": "5976339f5714180f1196591bf28194899cda233678805d2a71e45a764c93595c",
+      "validated": true
+    },
+    {
+      "label": "notice",
+      "exit": 0,
+      "seconds": 13.171,
+      "script": "46f0de16f707f4738101a820372122193888a3ba42d6c55b9fd3f606d5e44fd9",
+      "validated": true
+    },
+    {
+      "label": "screens",
+      "exit": 0,
+      "seconds": 8.243,
+      "script": "232906f0eae7a4d4aadfdb23032a173b57a11107001d5672ff2f5365f1f4b610",
+      "validated": true
+    },
+    {
+      "label": "perf",
+      "exit": 0,
+      "seconds": 64.831,
+      "script": "6b0102c11704ec73a5dfc7cba0e94ad13f5023275b1e8fec185d6aa8fe94e218",
+      "validated": true
+    },
+    {
+      "label": "class24",
+      "exit": 0,
+      "seconds": 47.028,
+      "script": "2a159fe8141b2bcfa9e6e524740f7d63a9d6f0071e41aa71f077902ece12c5b3",
+      "validated": true
+    }
+  ],
+  "passed": true,
+  "environment": [
+    "248103f1c53b1bb9adede6788512880dd78171b9f60d2feed4912f1338f91d13",
+    "7f5126107de12a3a6ec2955fef2d1dd94fa1bd0575e5718effc711e1d009fec6",
+    "e105778c4bbb02218a45d8254cd781263e77e110abd5e9557976e0ded077256c",
+    "1c9ad79734193ff75f7ff66f5405edaf33c3c10d13e73bb95039aef23ac88ffc",
+    "36ec22fbf9654cb4d6b993cec80a438111adf05cb9ab8e71b9f01aed93c2365e",
+    "20adb5f85475156c682428e8a5a0a1306665f1b4b1fdc4de9a9562a6f040b1b8",
+    "2789353ea3e4d5d05899bf5034fba30b6d487d851870ef4b98db8955adba66f0"
+  ],
+  "base": "http://127.0.0.1:58633",
+  "independent": [
+    "http://127.0.0.1:58633",
+    "http://127.0.0.1:58635",
+    "http://127.0.0.1:58637"
+  ],
+  "seconds": 954.841
+}

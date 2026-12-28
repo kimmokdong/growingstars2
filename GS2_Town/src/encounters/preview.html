@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+  <title>학용품 도전 연습 · 그로잉스타즈 2</title>
+  <link rel="icon" href="/mark.svg">
+  <style>
+    #s-top-right button.trial-select[aria-pressed=true]{background:#ffe072;color:#544114}
+    #s-top-right button.trial-select[aria-pressed=false]{background:#fffdf5;color:#183e38}
+    #s-top-right button.trial-select{font:900 1.12em/1 'Nunito Variable',sans-serif;width:2.6em;min-width:2.6em;height:2.6em;padding:0}
+    #s-top-right{gap:.32em}
+    #s-stop{display:flex}
+    @media (max-width:900px){#s-top-right{font-size:.85em}}
+    @media (max-width:650px){#s-top-right{font-size:.7em;gap:.19em}}
+  </style>
+</head>
+<body>
+  <main id="app" class="student">
+    <canvas id="s-world" tabindex="-1" aria-label="전투 연습"></canvas>
+    <section id="s-hud" hidden></section>
+    <section id="s-overlay" hidden>
+      <div role="dialog" aria-labelledby="preview-title" id="s-panel"></div>
+    </section>
+    <div id="loading" class="s-boot">한빛마을을 준비하고 있어요.</div>
+  </main>
+  <div id="toast" hidden role="status"></div>
+  <script type="module" src="./preview.ts"></script>
+</body>
+</html>

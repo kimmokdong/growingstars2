@@ -1,0 +1,93 @@
+{
+  "build": "31851d9e0cf1cd",
+  "clips": [
+    {
+      "id": "academy",
+      "title": "한빛마을 8단지",
+      "chapter": "00:00",
+      "start": 0,
+      "frames": 174,
+      "sourceFrames": 256,
+      "sourceMs": 7282,
+      "fromMs": 1482
+    },
+    {
+      "id": "paper",
+      "title": "문구점 거리",
+      "chapter": "00:05",
+      "start": 174,
+      "frames": 150,
+      "sourceFrames": 380,
+      "sourceMs": 10377,
+      "fromMs": 5377
+    },
+    {
+      "id": "apartment",
+      "title": "719동 모퉁이",
+      "chapter": "00:10",
+      "start": 324,
+      "frames": 153,
+      "sourceFrames": 201,
+      "sourceMs": 5335,
+      "fromMs": 235
+    },
+    {
+      "id": "crossing",
+      "title": "학교 옆 건널목",
+      "chapter": "00:15",
+      "start": 477,
+      "frames": 204,
+      "sourceFrames": 322,
+      "sourceMs": 8950,
+      "fromMs": 1548
+    },
+    {
+      "id": "rail",
+      "title": "야당과선교",
+      "chapter": "00:22",
+      "start": 681,
+      "frames": 180,
+      "sourceFrames": 320,
+      "sourceMs": 8750,
+      "fromMs": 715
+    },
+    {
+      "id": "butterfly",
+      "title": "꽃밭에서 곤충 관찰",
+      "chapter": "00:28",
+      "start": 861,
+      "frames": 196,
+      "sourceFrames": 215,
+      "sourceMs": 6522,
+      "fromMs": 0
+    },
+    {
+      "id": "footsteps",
+      "title": "학용품 모험",
+      "chapter": "00:35",
+      "start": 1057,
+      "frames": 198,
+      "sourceFrames": 475,
+      "sourceMs": 13018,
+      "fromMs": 0
+    },
+    {
+      "id": "battle",
+      "title": "종이 방해꾼",
+      "chapter": "00:41",
+      "start": 1255,
+      "frames": 126,
+      "sourceFrames": 119,
+      "sourceMs": 4215,
+      "fromMs": 0
+    }
+  ],
+  "frames": 1381,
+  "width": 1600,
+  "height": 900,
+  "fps": 30,
+  "silent": true,
+  "sha256": "a03dac550007782e4c22ba8137d6272b992df5d4974b45226030e0eed01177b2",
+  "bytes": 31356697,
+  "passed": true
+}

@@ -1,0 +1,13 @@
+{
+  "build": "31851d9e0cf1cd",
+  "version": "159.0.8154.113",
+  "passed": true,
+  "errors": [],
+  "attempts": 2,
+  "seconds": 52.771,
+  "items": [
+    "life",
+    "quest"
+  ],
+  "zone": "town"
+}

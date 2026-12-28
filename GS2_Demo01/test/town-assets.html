@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>그로잉스타즈 2 동네 에셋 검수</title>
+<style>
+html,body{margin:0;background:#f2f1e9}
+canvas{display:block}
+</style>
+</head>
+<body>
+<canvas id="sheet"></canvas>
+<script type="module">
+import * as THREE from 'three'
+import {townAssets} from '/src/town/catalog.ts'
+import '@fontsource/jua/korean-400.css'
+await document.fonts.load('22px Jua','운정초등학교')
+const result=[],errors=[]
+const renderer=new THREE.WebGLRenderer({antialias:true,alpha:true,preserveDrawingBuffer:true})
+const w=310,h=205,col=5,pad=15,height=288
+const sheet=document.querySelector('#sheet')
+sheet.width=col*(w+pad)+pad
+sheet.height=Math.ceil(townAssets.length/col)*height+200
+const c=sheet.getContext('2d',{willReadFrequently:true})
+c.fillStyle='#f5f3ec';c.fillRect(0,0,sheet.width,sheet.height)
+c.fillStyle='#244a50';c.font='44px Jua';c.fillText('운정초와 한빛마을  ·  '+townAssets.length+'종',25,60)
+c.fillStyle='#5b7679';c.font='22px Jua';c.fillText('카탈로그에 연결된 실제 모델을 네 방향에서 검사했습니다. 장면에 없는 횡단보도는 확장용 견본입니다.',25,105)
+renderer.setSize(w,h,false)
+const scene=new THREE.Scene(),cam=new THREE.OrthographicCamera(-1,1,1,-1,.01,1500)
+const sun=new THREE.DirectionalLight(0xfff0cf,1.82)
+sun.position.set(-4.75,14,6.9)
+scene.add(sun,new THREE.HemisphereLight(0xe8f4ff,0xc6cec9,1.92))
+const seen=new Set()
+for(const [i,entry] of townAssets.entries()){
+  if(seen.has(entry.id))errors.push({id:entry.id,error:'중복 ID'})
+  seen.add(entry.id)
+  try{
+    const root=await entry.create()
+    scene.add(root)
+    root.updateMatrixWorld(true)
+    const bounds=new THREE.Box3().setFromObject(root),size=bounds.getSize(new THREE.Vector3()),center=bounds.getCenter(new THREE.Vector3())
+    if(bounds.isEmpty()||!size.toArray().every(Number.isFinite)||Math.abs(bounds.min.y)>.002||Math.abs(center.x)+Math.abs(center.z)>.004)
+      errors.push({id:entry.id,error:'치수 또는 피벗 오류',bounds})
+    const materials=new Set(),textures=new Set()
+    let tri=0,meshes=0
+    root.traverse(m=>{
+      if(!m.isMesh)return
+      const b=m.geometry
+      tri+=(b.index?.count||b.getAttribute('position').count)/3
+      meshes++
+      for(const material of Array.isArray(m.material)?m.material:[m.material]) {
+        materials.add(material)
+        for(const f of Object.values(material))if(f?.isTexture)textures.add(f)
+      }
+    })
+    if(!meshes||!tri)errors.push({id:entry.id,error:'비어 있음'})
+    const cx=pad+i%col*(w+pad),cy=143+Math.floor(i/col)*height
+    const ink=[]
+    const k=entry.id.startsWith('town-set')?53:entry.group==='건축'?25:31
+    for(let j=0;j<4;j++){
+      const a=(j*90+(entry.group==='놀이기구'?25:entry.group==='건축'?27:35))*Math.PI/180,b=k*Math.PI/180
+      cam.position.set(Math.sin(a)*Math.cos(b),Math.sin(b),Math.cos(a)*Math.cos(b)).multiplyScalar(340).add(center)
+      cam.lookAt(center);cam.updateMatrixWorld()
+      const frame=bounds.clone().applyMatrix4(cam.matrixWorldInverse)
+      const hoff=Math.max(frame.max.y,frame.max.x*h/w)*1.104+.006
+      cam.top=hoff;cam.bottom=-hoff;cam.left=-hoff*w/h;cam.right=-cam.left
+      cam.updateProjectionMatrix()
+      renderer.render(scene,cam)
+      const gl=renderer.getContext()
+      const pixels=new Uint8Array(w*h*4)
+      gl.readPixels(0,0,w,h,gl.RGBA,gl.UNSIGNED_BYTE,pixels)
+      let count=0
+      for(let z=3;z<pixels.length;z+=4)if(pixels[z])count++
+      ink.push(count)
+      if(!j){
+        c.fillStyle='#fffdf7';c.beginPath();c.roundRect(cx,cy,w,height-14,15);c.fill()
+        const fade=c.createLinearGradient(0,cy,0,cy+h)
+        fade.addColorStop(0,'#dfedec');fade.addColorStop(1,'#f2f2df')
+        c.fillStyle=fade;c.beginPath();c.roundRect(cx,cy,w,h,[15,15,0,0]);c.fill()
+        c.drawImage(renderer.domElement,cx,cy)
+        c.fillStyle='#23494a';c.font='22px Jua';c.fillText(entry.name,cx+12,cy+h+28,w-20)
+        c.fillStyle='#677d7b';c.font='16px Jua';c.fillText(entry.group+'  ·  '+tri.toLocaleString('ko-KR')+'면  ·  '+size.x.toFixed(2)+' × '+size.y.toFixed(2)+' × '+size.z.toFixed(2)+' m',cx+12,cy+h+54,w-20)
+      }
+    }
+    if(Math.min(...ink)<10)errors.push({id:entry.id,error:'빈 시야',ink})
+    const {id,name,source,notes,group}=entry
+    const {pivot,attachment,collision,lod,module}=root.userData
+    result.push({id,name,group,source,notes,pivot,attachment,collision,lod,module,meshes,triangles:tri,
+      size:size.toArray().map(v=>+v.toFixed(4)),materials:materials.size,textures:textures.size,pixels:ink})
+    scene.remove(root)
+    root.userData.assetDispose()
+    if(i%6===0)await new Promise(resolve=>requestAnimationFrame(resolve))
+  }catch(e) {errors.push({id:entry.id,error:e.message})}
+}
+c.fillStyle='#466a70';c.font='19px Jua'
+c.fillText('조경 모델  ·  dogfooter  /  건물 외곽  ·  © OpenStreetMap contributors · ODbL · openstreetmap.org/copyright  /  그 외 자체 제작',25,sheet.height-28)
+window.catalogReport={result,errors,remaining:renderer.info.memory}
+</script>
+</body>
+</html>

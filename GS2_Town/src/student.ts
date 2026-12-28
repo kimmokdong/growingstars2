@@ -1,0 +1,611 @@
+import {directory,labelCard,library} from './gallery-view'
+import './student.css'
+import {detail} from './fieldbook'
+import {greetPanel,greetings,greetingsLayer} from './greetings'
+import type {Greeting} from './data'
+import {photoFrame,attachCamera,type Lens} from './snap-view'
+import type {SpecimenView} from './specimen'
+import {guide,atlasCanvas,isAtlas,record} from './atlas'
+import {trip,stopNotes} from './expeditions'
+import {encounter} from './encounters'
+import {Link} from './sync'
+import {Stage,crowd} from './stage'
+import {Controls,Effects,type Intent} from './controls'
+import {Game,fields,type Prompt,type Prize} from './game'
+import {Course} from './activities/course'
+import {Battle} from './activities/battle'
+import {Fishing} from './river'
+import './activities/play.css'
+import {icon,picture} from './icons'
+import {openEditor,portrait,type Look} from './avatar'
+import {mapView,place,outside,nearestBus,observationNotes,type Travel} from './navigation'
+import {distance} from './activities/life'
+import {getData} from './town/map'
+import {byId,esc,toast,left,items,activities,labels,zones,className,who,type Student,type Item} from './data'
+import {action,albumHTML,boardHTML,controlsHTML,deskHTML,drawerHTML,exhibitHTML,hudHTML,infoHTML,introHTML,menuHTML,photoHTML,prizeHTML,profileHTML,routesHTML} from './student-view'
+
+export async function start(){
+ fields.quest=g=>new Course(g)
+ fields.fish=g=>new Fishing(g)
+ fields.battle=g=>{
+   const id=g.me.activity!.site
+   return trip(id)?encounter(g,id,place(id)):new Battle(g)
+ }
+ const app=byId('app')
+ app.className='student'
+ app.innerHTML=`<div class="s-boot"><img src="/mark.svg" width="70" alt="">교실로 가는 중이에요</div>`
+ const link=new Link<Student>('student')
+ const data=await link.ready
+ app.innerHTML=`<canvas id="s-world" tabindex="-1" aria-label="3D 학교와 동네"></canvas>
+ <section id="s-title">${introHTML(data)}</section>
+ <section id="s-hud" hidden>${hudHTML()}</section>
+ <div id="s-overlay" hidden><section role="dialog" aria-modal="true" aria-labelledby="s-panel-title" id="s-panel"></section></div>
+ <div id="s-editor" hidden></div>
+ <div id="s-messages"><div id="s-broadcast" hidden aria-live="polite"></div><div id="s-recall" hidden aria-live="assertive"></div></div>`
+ const el=<T extends HTMLElement=HTMLElement>(id:string)=>byId<T>('s-'+id)
+ const canvas=el<HTMLCanvasElement>('world'),hud=el('hud'),front=el('title'),overlay=el('overlay'),panel=el('panel'),studio=el('editor')
+ const stage=new Stage(canvas,data),fx=new Effects()
+ // 짧은 복귀 안내와 긴 방송의 높이를 따로 재서 진행 표시를 바로 아래로 보낸다.
+ const notices=el('messages')
+ const measureNotices=()=>{
+   const bottom=notices.getBoundingClientRect().bottom
+   app.style.setProperty('--notice-edge',Math.ceil(bottom+9)+'px')
+   app.dataset.longNotice=String(bottom>innerHeight*.14)
+ }
+ new ResizeObserver(measureNotices).observe(notices)
+ window.addEventListener('resize',measureNotices)
+ const $=(s:string)=>app.querySelector<HTMLElement>(s)
+ const changed=(e:HTMLElement,t:string)=>{
+  if(e.dataset.content!==t){e.dataset.content=t;e.innerHTML=t}
+ }
+ let editing:ReturnType<typeof openEditor>|undefined
+ let screen='',selected=-1,face='',faceKey='',renderKey='',lastMenu='',lastMask='',updateMap=0,lastSignal=0
+ let focusBack:HTMLElement|null=null
+ let stack:string[]=[]
+ let model:SpecimenView|undefined
+ let pageId=''
+ let shooting:Lens|undefined
+ let boarding='',viewing=''
+ const game=new Game(link,stage,fx,{
+  prompt:showPrompt,
+  frame:draw,
+  clear:dismiss,
+  room:spot=>{
+   if(spot.kind==='mirror'){editor('face',false);return}
+   if(spot.kind==='desk')selected=spot.index!
+   menu(spot.kind)
+  },
+  result:showReceipt,
+
+  shuttle:from=>{boarding=from;menu('ride')},
+  see:id=>{viewing=id;menu(id==='library'?'library':'view')},
+  sound:float
+ })
+ const input=new Controls(hud,()=>game.unlocked,intent)
+ game.controls=input
+ const state=()=>link.state
+ const button=(key:string)=>app.querySelector<HTMLButtonElement>('[data-pick="'+key+'"]')
+ const drawGreetings=greetingsLayer(el('world-text'))
+ const currentDesk=()=>game.s.seats.findIndex(p=>p.id===who)
+ function showTitle(){
+  front.hidden=false;hud.hidden=true;canvas.hidden=false;studio.hidden=true
+  front.innerHTML=introHTML(state());button('first')?.focus({preventScroll:true})
+ }
+ let pendingJoin:{look?:Look;first:boolean}|undefined
+ link.onOccupied=joining=>{
+   if(!joining&&!game.playing)return
+   if(game.playing){
+    editing?.dispose();editing=undefined;game.editor=false
+    dismiss();game.stopPlaying(state());showTitle()
+   }
+   const peer=who==='s01'?'솔빛으로':'한별로'
+   display('occupied','다른 창에서 활동 중이에요','student',
+    `<p><b>${esc(state().me.name)}</b>의 원래 창을 닫으면 이곳에서 이어 할 수 있어요. 함께 놀려면 다른 학생을 선택하세요.</p>
+    ${action('retry-join','이 창에서 다시 시도','revert','s-major')}
+    ${action('other-student',peer+' 들어가기','student')}
+    ${action('close','처음으로','back')}`)
+ }
+ function updateFace(){
+  const look=stage.currentLook!
+  const key=JSON.stringify(look)
+  if(faceKey===key)return
+  faceKey=key
+  void portrait(look).then(url=>{
+   if(key!==faceKey)return
+   face=url;el('portrait').innerHTML=`<img src="${url}" alt="">`
+   if(screen==='profile')menu('profile',true)
+  }).catch(()=>{faceKey=''})
+ }
+ async function attend(look?:Look,first=false){
+  if(game.busy)return
+  dismiss()
+  const initial=state().epoch
+  pendingJoin={look,first}
+  if(!await game.join(look,first)||initial!==state().epoch)return
+  pendingJoin=undefined
+  front.hidden=true;hud.hidden=false;canvas.focus({preventScroll:true})
+  updateFace();status()
+  // 길 찾기용 지도를 먼저 읽고, 실제 3D 동네는 교실에서 여유가 생길 때 준비한다.
+  void getData().catch(()=>{})
+ }
+ function editor(step:'face'|'outfit',first:boolean,look=stage.currentLook!){
+  if(game.active||game.editor||game.busy||game.hero.live&&game.hero.action!=='happy'){
+   toast('동작을 마친 뒤 바꿀 수 있어요.');return
+  }
+  dismiss();game.editor=true;input.clear();studio.hidden=false;hud.hidden=true;front.hidden=true
+  const epoch=state().epoch
+  const leave=()=>{
+    game.editor=false;studio.hidden=true;editing=undefined
+    hud.hidden=!game.playing;front.hidden=game.playing
+    if(game.playing)canvas.focus({preventScroll:true})
+    game.controls.clear()
+  }
+  editing=openEditor(studio,{look:{...look},step,first,
+   onCancel:()=>{leave();if(first)menu('first');else menu(step==='face'?'profile':'bag')},
+   onApply:async next=>{
+    leave()
+    if(epoch!==state().epoch)return
+    if(first){await attend(next,true);return}
+    if(await link.send('look',{look:next})){
+      updateFace();fx.play('catch');toast('새 모습을 적용했어요.')
+    }
+   }})
+ }
+ function souvenir(id:string){
+   const s=state()
+   if(s.me.activity||s.mode!=='free')return
+   display('souvenir','기념사진','camera',photoFrame(s),'snap-modal')
+   game.observing=true
+   const target=panel.querySelector<HTMLCanvasElement>('[data-shot-view]')!
+   void stage.readyTown().then(()=>{
+     if(!target.isConnected)return
+     shooting=attachCamera(target,stage,state(),id,()=>fx.play('shutter'))
+   }).catch(()=>{
+     if(target.isConnected){dismiss();toast('풍경을 불러오지 못했어요. 다시 열어 주세요.')}
+   })
+ }
+ function stopPage(){
+   shooting?.dispose();shooting=undefined
+   model?.dispose();model=undefined
+   game.observing=false
+ }
+ function inspect(id:string){
+   const body=detail(state(),id)
+   if(!body)return
+   display('specimen','내 관찰 수첩','book',body,'fb-modal')
+   pageId=id
+   game.observing=true
+   const target=panel.querySelector<HTMLCanvasElement>('[data-specimen]')!
+   // 장면은 멈추고 도감에 필요한 작은 모형만 그린다. 닫은 뒤 끝난 요청은 버린다.
+   void import('./specimen').then(({mountSpecimen})=>{
+     if(!target.isConnected)return
+     model=mountSpecimen(target,id)
+     target.dataset.ready='yes'
+   }).catch(()=>{
+     if(!target.isConnected)return
+     const still=new Image()
+     still.alt='관찰 자료'
+     still.src='/catalog/'+id+'.webp'
+     target.replaceWith(still)
+     panel.querySelectorAll<HTMLButtonElement>('.fb-controls button').forEach(b=>b.disabled=true)
+     const help=panel.querySelector<HTMLElement>('.fb-help')
+     if(help)help.innerText='모형을 지금 열 수 없어 사진으로 보여 줘요.'
+     button('backbook')?.focus()
+   })
+ }
+ function backbook(){
+   if(stack.at(-1)==='journal')stack.pop()
+   menu('journal',true)
+   const focus=button('specimen:'+pageId)
+   focus?.focus({preventScroll:true});focus?.scrollIntoView({block:'nearest'})
+ }
+ function dismiss(){
+  stopPage()
+  input.clear();screen='';stack=[]
+  game.paused=false;overlay.hidden=true;panel.innerHTML='';stage.deskFocus=-1;stage.galleryFocus=undefined
+  if(game.playing)canvas.focus({preventScroll:true})
+  else if(focusBack?.isConnected)focusBack.focus({preventScroll:true})
+ }
+ function display(key:string,heading:string,i:string,body:string,variant='',keep=false){
+  const old=screen,active=document.activeElement as HTMLElement|null
+  stopPage()
+  if(!old)focusBack=active
+  const pick=keep?active?.dataset.pick:''
+  const scroll=keep?panel.querySelector('.s-body')?.scrollTop??0:0
+  if(!keep&&old&&old!==key&&!(isAtlas(key)&&isAtlas(old))&&!['result','desk','first'].includes(old))stack.push(old)
+  if(!keep&&old&&old!==key&&['result','desk','first'].includes(old))stack=[]
+  game.paused=true;input.clear();screen=key
+  overlay.hidden=false;overlay.className=variant
+  stage.deskFocus=key==='desk'?selected:-1
+  stage.galleryFocus=key==='view'?stage.gallery?.spots.find(p=>p.id===viewing):undefined
+  panel.innerHTML=`<header><h2 id="s-panel-title">${icon(i)}${heading}</h2><button class="s-cross" aria-label="닫기" data-pick="close">${icon('close')}</button></header><div class="s-body">${body}</div>`
+  const preferred=pick?panel.querySelector<HTMLButtonElement>('[data-pick="'+pick+'"]:not(:disabled)'):null
+  const focus=preferred??panel.querySelector<HTMLElement>('.s-body [autofocus]:not(:disabled)')??panel.querySelector<HTMLButtonElement>('.s-body button:not(:disabled)')??panel.querySelector('button')
+  focus?.focus({preventScroll:true});panel.querySelector('.s-body')!.scrollTop=scroll
+  if(!keep&&focus?.hasAttribute('autofocus'))focus.scrollIntoView({block:'nearest'})
+ }
+ function menu(key:string,keep=false){
+  const s=state()
+  const view=(title:string,i:string,body:string,v='')=>display(key,title,i,body,v,keep)
+  switch(key){
+   case 'first':
+    view('우리 반 확인','student',`<div class="s-intro-id"><img src="/mark.svg" alt=""><div><span>운정초 · 가상 학급</span><h3>${className}　${s.me.name}</h3></div></div><p>얼굴과 머리를 먼저 고르고, 다음에 옷과 가방을 맞춰요. 등교 후에도 다시 바꿀 수 있어요.</p>${action('setup','내 모습 만들기','arrow','s-major')+action('close','뒤로','back')}`)
+    break
+   case 'menu':view('잠깐 쉬기','menu',menuHTML(fx.enabled,!!game.active,!game.active&&s.mode==='free'));break
+   case 'greet':{
+    if(s.mode!=='free'||game.active){toast('자유 활동 때 잠깐 멈춰서 인사해요.');return}
+    view('친구에게 인사하기','wave',greetPanel())
+    break
+   }
+   case 'help':view('조작 방법','keyboard',controlsHTML());break
+   case 'board':view('오늘의 칠판','board',boardHTML(s));break
+   case 'desk':view(selected===currentDesk()?'내 책상':s.seats[selected].name+'의 자리','desk',deskHTML(s,selected),'s-desk-panel');break
+   case 'shelf':view('우리 반 전시','star',exhibitHTML(s));break
+   case 'library':view('도서관 앞','album',library(s));break
+   case 'view':{
+    const lens=stage.gallery?.spots.find(p=>p.id===viewing)
+    if(!lens){dismiss();return}
+    view(lens.label,'album',labelCard(s,lens),'s-desk-panel g-focus')
+    break
+   }
+   case 'bag':view('내 가방','bag',drawerHTML(s,stage.currentLook!));break
+   case 'profile':view('내 학생증','student',profileHTML(s,face));break
+   case 'album':view('탐험 기록','album',albumHTML(s));break
+   case 'map':case 'districts':case 'hunts':case 'scenes':case 'journal':case 'ride':{
+    if(s.me.zone==='gallery'){view('우리 반 작은 전시관','album',directory(s,game.galleryGoal));break}
+    const at=game.outdoors?game.hero:place('entrance')
+    const ride=key==='ride'
+    view(ride?place(boarding).name+' 정류장':'동네 안내',ride?'bus':'map',guide(s,key,game.nav,at,ride?boarding:''),'s-large a-guide')
+    const map=el<HTMLCanvasElement>('map')
+    if(map)void getData().then(()=>{
+      if(map.isConnected)atlasCanvas(map.getContext('2d')!,key,at,game.hero.yaw,state(),game.nav,ride?boarding:'')
+    }).catch(()=>toast('지도를 다시 열어 주세요.'))
+    break
+   }
+   case 'home':case 'cancel':
+    if(!game.active){if(key==='home')void game.cancel(true);else dismiss();break}
+    view(key==='home'?'내 자리로 갈까요?':'활동을 그만할까요?','home',`<p>지금 하는 ${activities[game.active]}만 마무리하지 않고 떠나요. 이미 얻은 기념품은 그대로 있어요.</p>${action('close','계속하기','play')+action(key==='home'?'return':'end',key==='home'?'내 자리로':'그만하기','check','s-major')}`)
+    break
+  }
+ }
+ let receipt:Prize|undefined,receiptUntil=0
+ const card=el<HTMLButtonElement>('receipt')
+ function showReceipt(r:Prize){
+   receipt=r
+   receiptUntil=stage.time+21
+   const name=r.point?place(r.point).name:r.arena?trip(r.arena)?.title:r.fish?'물고기 관찰 · '+r.length+' cm':items[r.item]
+   const detail=r.point?'풍경 기록':r.arena?'방해꾼을 물리쳤어요':r.fish?'관찰하고 놓아줬어요':r.fresh?'가방에 담았어요':'활동 기록을 남겼어요'
+   card.innerHTML=`<span>${r.photo?'<img alt="" src="'+r.photo+'">':picture(r.item)}</span><span><small>${icon('check')}${detail}</small><b>${esc(name??'새 기록')}</b></span><kbd>R</kbd>${icon('arrow')}`
+   card.hidden=false
+ }
+ function hideReceipt(){receipt=undefined;card.hidden=true;card.replaceChildren()}
+ function viewReceipt(){
+   if(!receipt||!game.unlocked||game.active||card.hidden)return
+   const r=receipt
+   hideReceipt()
+   reward(r)
+ }
+ card.addEventListener('click',viewReceipt)
+ function reward(r:Prize){
+   if(r.arena||r.fish)return display('result',r.fish?'관찰하고 놓아줬어요':'도전을 마쳤어요',r.fish?'fish':'star',record(game.s,r),'s-reward')
+   display('result',r.item==='life'?'곤충 관찰 카드':r.item==='explore'?'발견 도장 꾹!':'활동 성공','star',prizeHTML(r),'s-reward')
+ }
+ function intent(value:Intent){
+  if(!game.unlocked)return
+  if(['menu','profile','map','bag','home','cancel','greet'].includes(value)){menu(value);return}
+  game.intent(value)
+ }
+ async function click(key:string){
+  const [cmd,a,b]=key.split(':')
+  const item=a as Item
+  const s=state()
+  if(game.busy)return
+  if(cmd!=='close')fx.play('tap')
+  switch(cmd){
+   case 'close':dismiss();return
+   case 'specimen':inspect(a);return
+   case 'souvenir':souvenir(a??'entrance');return
+   case 'backbook':backbook();return
+   case 'turn':model?.turn(+a);return
+   case 'motion':model?.play();return
+   case 'salute':{
+     if(screen!=='greet'||game.active||s.mode!=='free'||!Object.hasOwn(greetings,a))return
+     dismiss()
+     if(!await link.greet(s.me.zone,a as Greeting)&&game.playing&&state().mode==='free')toast('잠시 뒤 다시 인사해요.',1300)
+     return
+   }
+   case 'continue':return attend()
+   case 'retry-join':return attend(pendingJoin?.look,pendingJoin?.first)
+   case 'other-student':{
+    const url=new URL(location.href)
+    url.searchParams.set('who',who==='s01'?'s06':'s01')
+    location.replace(url);return
+   }
+   case 'setup':return editor('face',true)
+   case 'outfit':case 'face':return editor(cmd,false)
+   case 'sound':fx.enabled=!fx.enabled;fx.play('tap');menu('menu',true);return
+   case 'end':case 'return':return game.cancel(cmd==='return')
+
+    case 'visit':dismiss();return game.portalTo('gallery')
+   case 'ride':return game.ride(boarding,a)
+   case 'onfoot':game.nav.walkInstead();dismiss();return
+   case 'go':game.choose(a as Travel);return
+   case 'item':return display('item',activities[item],'bag',infoHTML(s,item))
+   case 'photo':return display('photo','동네 엽서','camera',photoHTML(s,a))
+   case 'sit':await link.send('sit',{value:!s.me.sit});dismiss();return
+   case 'put':case 'take':{
+     if(await link.send('display',{item:cmd==='put'?item:null,point:item==='explore'?b:undefined,variant:item==='explore'?undefined:b})){
+       if(screen==='desk')menu('desk',true)
+       if(cmd==='put'){fx.play('catch');stage.hero.play('happy',.85)}
+       toast(cmd==='put'?items[item]+'을 책상에 놓았어요.':'가방으로 옮겼어요.')
+     }
+     return
+   }
+   case 'share':{
+     if(!s.me.display||s.me.shared.includes(s.me.display as Item))return
+     if(await link.send('share',{item:s.me.display})){
+       if(screen==='desk')menu('desk',true)
+       fx.play('catch');stage.hero.play('happy',.9);toast('우리 반 전시대와 TV에 올라갔어요.')
+     }
+     return
+   }
+   default:menu(cmd)
+  }
+ }
+ let processing=false
+ app.addEventListener('click',async e=>{
+   const button=(e.target as Element).closest<HTMLButtonElement>('[data-pick]')
+   if(!button||processing||button.disabled)return
+   processing=true
+   try{await click(button.dataset.pick!)}finally{processing=false}
+ })
+ overlay.addEventListener('pointerdown',e=>{if(e.target===overlay)dismiss()})
+ window.addEventListener('keydown',e=>{
+   if(game.editor||e.defaultPrevented||e.altKey||e.metaKey||e.ctrlKey)return
+   // 키 하나를 길게 눌러도 '책상에 올리기'에서 '반에 공유'까지 이어지지 않게 한다.
+   if(e.repeat&&(e.key==='Enter'||e.code==='Space')&&(screen||!game.playing)){e.preventDefault();return}
+   // 활동 결과와 책상에서도 안내표의 귀환·지도 키가 바로 이어진다.
+   // 공유는 사용자가 버튼을 직접 고른 경우에만 처리한다.
+   if((screen==='result'||screen==='desk')&&game.playing&&!game.active&&!e.isComposing){
+     const home=e.code==='Home'&&screen==='result'
+     if(home||e.code==='KeyM'){
+       e.preventDefault()
+       if(!e.repeat&&!processing&&!game.busy)menu(home?'home':'map')
+       return
+     }
+   }
+   if(!screen&&game.playing){
+    if(e.code==='KeyR'&&!e.repeat&&!e.isComposing&&receipt){e.preventDefault();viewReceipt();return}
+    if(e.code==='Enter'&&document.activeElement===canvas&&!e.repeat){e.preventDefault();game.intent('interact')}
+    return
+   }
+   const root=screen?panel:front
+   const choices=Array.from(root.querySelectorAll<HTMLElement>('button:not(:disabled),[data-desk-focus],canvas[data-specimen],canvas[data-shot-view][tabindex="0"]')).filter(node=>node.getClientRects().length>0)
+   if(!choices.length)return
+   const i=choices.findIndex(b=>b===document.activeElement)
+   if(e.code==='Escape'&&!e.repeat&&screen){
+     e.preventDefault()
+     if(screen==='specimen'){backbook();return}
+     const prior=stack.pop()
+     if(prior&&(isAtlas(prior)||['menu','bag','album','profile'].includes(prior)))menu(prior,true)
+     else dismiss()
+   }else if(e.code==='Tab'||e.code.startsWith('Arrow')){
+     e.preventDefault()
+     const amount=e.code==='ArrowLeft'||e.code==='ArrowUp'||e.shiftKey?-1:1
+     choices[(i+amount+choices.length)%choices.length]?.focus()
+   }else if(e.code==='Enter'&&!e.repeat&&i<0){e.preventDefault();choices[0]?.click()}
+ })
+ function showPrompt(p:Prompt|null){
+  const btn=el<HTMLButtonElement>('interact')
+  const ready=!!p&&p.item==='battle'&&!game.active
+  btn.hidden=!p||ready
+  const abilities=el('abilities')
+  const armed=game.active==='battle'||ready
+  abilities.hidden=!armed||game.retrying||game.sending
+  if(!abilities.hidden&&ready){
+    const cooldown=$('#s-skill i')!
+    if(!cooldown.hidden)cooldown.hidden=true
+  }
+  if(p&&!ready){
+   const label=p.text
+   if(btn.dataset.text!==label){
+    btn.dataset.text=label
+    btn.innerHTML=`<span>${p.item==='life'&&game.active?picture('net'):icon(p.icon)}</span><b>${esc(label)}</b><kbd>E</kbd>`
+   }
+  }
+ }
+ function status(){
+  const s=state()
+  hud.dataset.mode=s.mode;hud.dataset.phase=game.active??'roam'
+  el('name').textContent=s.me.name
+  el('crowd').hidden=!crowd
+  const district=s.me.zone==='town'&&stage.active==='town'?nearestBus(game.hero):undefined
+  const zoneName=game.active==='fish'?'소리천 체험 데크':trip(s.me.activity?.site??'')?place(s.me.activity!.site).name:
+    district&&district.id!=='bus0'?district.name+' 일대':zones[s.me.zone]
+  changed(el('zone'),icon('pin')+zoneName)
+  el('minimap').hidden=!outside(s.me.zone)||game.active==='fish'
+  el('credit').hidden=!outside(s.me.zone)
+  el('greet').hidden=s.mode!=='free'||!!game.active
+  updateActionButtons()
+  const notice=el('broadcast')
+  notice.hidden=!s.broadcast
+  if(s.broadcast)changed(notice,icon('broadcast')+'<span>'+esc(s.broadcast.text)+'</span>')
+  const ret=el('recall')
+  ret.hidden=s.mode!=='recall'
+  if(!ret.hidden){
+   changed(ret,`${icon('bell')}<span>교실로 모여요</span><b id="s-sec"></b>${game.playing&&!game.editor?'<button data-pick="home">지금 복귀</button>':''}`)
+  }
+  app.dataset.broadcast=String(!!s.broadcast)
+  app.dataset.recall=String(s.mode==='recall')
+  measureNotices()
+  updateClock()
+ }
+ function updateClock(){
+  const s=state(),t=link.now()
+  const label=s.mode==='lesson'?'수업 중':s.mode==='recall'?'복귀 중':s.until?left(s.until,t):'자유 활동'
+  if(el('time').textContent!==label)el('time').textContent=label
+  if(s.mode==='recall'&&document.getElementById('s-sec'))el('sec').textContent=Math.max(0,Math.ceil((s.returnAt-t)/1000))+'초'
+ }
+ function marker(id:string,text:string,x:number,y:number,z:number){
+  const elmt=el(id)
+  const at=stage.screen(x,y,z)
+  elmt.hidden=!at.inside||!text
+  if(elmt.hidden)return
+  changed(elmt,text)
+  elmt.style.transform='translate(-50%,-100%) translate('+Math.round(at.x)+'px,'+Math.round(at.y)+'px)'
+ }
+ function float(msg:string,x:number,y:number,z:number,color?:string){
+  const note=document.createElement('div'),loc=stage.screen(x,y,z)
+  note.textContent=msg;note.className='s-pop'
+  note.style.left=loc.x+'px';note.style.top=loc.y+'px';note.style.color=color??'#ffe15b'
+  el('world-text').append(note)
+  setTimeout(()=>note.remove(),940)
+ }
+ function updateActionButtons(){
+  el('abilities').hidden=game.active!=='battle'&&game.prompt?.item!=='battle'||game.retrying||game.sending
+  el('stop').hidden=!game.active||game.sending
+ }
+ function draw(){
+  const s=state(),h=game.hero,nav=game.nav,t=stage.time
+  if(receipt&&(t>receiptUntil||!game.outdoors||game.active||!game.playing||s.mode!=='free'))hideReceipt()
+  if(!game.playing||screen||game.editor)return
+  drawGreetings(stage,s)
+  const hp=Math.max(0,Math.round(h.hp))
+  const key=[game.zone,hp,s.mode,game.active,game.s.rev,game.retrying,game.sending].join()
+  if(renderKey!==key){
+   updateActionButtons()
+   renderKey=key
+   el('hp').textContent=hp+' / 100';el('health').style.width=hp+'%'
+  }
+  const showMini=!el('minimap').hidden
+  if(showMini&&updateMap<=t){
+    const map=el<HTMLCanvasElement>('mini')
+    mapView(map.getContext('2d')!,h,h.yaw,56,true,s,nav)
+    const region=nearestBus(h)
+    const text=game.zone==='yard'?zones.yard:region.id==='bus0'?zones.town:region.name+' 일대'
+    changed(el('zone'),icon('pin')+text)
+    updateMap=t+.14
+  }
+  const dest=nav.target,steps=nav.path.length
+  let note=game.progress,mark=false
+  const walk=el('route')
+  walk.hidden=!dest||!steps||!!game.active||s.me.sit
+  if(dest){
+    const d=nav.remaining(h)
+    const label=icon('compass')+'<b>'+dest.label+'</b><small>'+Math.ceil(d)+' m</small>'
+    changed(el('where'),label)
+    if(showMini)el('distance').textContent=steps?dest.label:'도착'
+    if(steps&&distance(h,dest)<6.15&&!game.active){
+     // 학생과 화면 조작부에 겹치는 작은 깃발만 접는다. 바닥 경로와 방향·거리 안내는 유지한다.
+     const target=stage.screen(dest.x,1.33,dest.z)
+     const foot=stage.screen(h.x,0,h.z)
+     const head=stage.screen(h.x,1.88,h.z)
+     const overlap=Math.abs(foot.x-target.x)<92&&target.y>head.y-15&&target.y<foot.y+42
+     if(!overlap&&target.inside){
+       marker('spotmark',icon('flag')+dest.label,dest.x,1.33,dest.z);mark=true
+       const flag=el('spotmark'),box=flag.getBoundingClientRect()
+       const clipped=box.left<5||box.top<5||box.right>innerWidth-5||box.bottom>innerHeight-10
+       flag.hidden=clipped||[el('top-left'),el('top-right'),el('minimap'),notices,el('helpbox'),el('interact').parentElement!].some(node=>{
+         const r=node.getBoundingClientRect()
+         return r.width>0&&r.height>0&&box.left<r.right+6&&box.right>r.left-6&&box.top<r.bottom+6&&box.bottom>r.top-10
+       })
+     }
+    }
+  }else if(showMini)el('distance').textContent='지도 보기'
+  const arrival=game.welcome
+  const welcome=el('location')
+  welcome.hidden=!game.outdoors||!arrival.endsWith('정류장')||!!game.active||s.mode!=='free'
+  if(!welcome.hidden)changed(welcome,icon('bus')+arrival+' 도착')
+  el('schoolnote').hidden=true
+  if(!stage.greetings.size&&arrival&&!game.outdoors&&game.zone==='class'&&distance(stage.currentSeat,h)<2&&!s.me.sit){
+    const p=stage.currentSeat
+    marker('schoolnote',icon('star')+'내 자리',p.x,1.18,p.z)
+  }
+  if(game.active==='life'){
+    const bug=game.garden.close.bug
+    if(!game.garden.locked&&game.garden.meadow.caught===null){
+      marker('spotmark',icon('leaf')+(bug.landed?'앉았어요':'날아가는 중'),bug.x,bug.h+.4,bug.z);mark=true
+    }
+    note='천천히 다가가 곤충 쪽을 보고, 꽃에 앉았을 때 채집해요.'
+  }else if(game.trial)note=game.trial.hint
+  else if(s.me.sit)note='내 책상을 눌러 일어나거나 기념품을 놓아요.'
+  else if(game.zone==='gallery'){
+    if(!game.prompt&&!dest)note='전시대 가까이 걸어가요. 길 찾기에서 볼 작품을 고를 수도 있어요.'
+    else if(game.prompt?.id?.startsWith('see:'))note='작품을 가까이에서 살펴보세요.'
+  }
+  else if(nav.clue&&game.outdoors&&!game.prompt){
+    const p=nav.clue,dx=p.x-h.x,dz=p.z-h.z
+    const compass=['오른쪽','오른쪽 아래','아래','왼쪽 아래','왼쪽','왼쪽 위','위','오른쪽 위']
+    note=compass[(Math.round(Math.atan2(dx+dz,dx-dz)*4/Math.PI)+8)%8]+'에서 '+(p.hint??observationNotes[p.id])+'을 찾아요.'
+  }else if(game.prompt?.id==='bus'){
+    note=nav.busTo?nav.busTo.name+' 정류장으로 가는 셔틀을 타세요.':stopNotes[game.prompt.place!.id]
+  }else if(game.prompt?.item==='fish')note='체험 데크에서 물고기를 관찰하고 놓아줘요.'
+  else if(game.prompt?.item==='battle'){
+    const nearby=game.paper.near(h,1.96)||game.roaming.near(h,1.96)
+    const title=trip(game.prompt.place?.id??'')?.title??'숲 가장자리의 구깃이'
+    note=nearby?'지금 공격하면 맞힐 수 있어요.':'가까이 다가가 공격해요. 그냥 지나가도 괜찮아요.'
+    if(!mark&&game.prompt.place){
+      const b=game.prompt.place
+      if(distance(b,h)>3.4){marker('spotmark',icon('shield')+title,b.x,1.74,b.z);mark=true}
+    }
+  }else if(game.prompt?.item==='quest')note='별 발판에서 접이식 자를 펼쳐요.'
+  else if(game.roadTip&&!game.active&&game.outdoors)note=game.roadTip
+  else if(game.prompt?.place&&game.prompt?.item==='explore'){
+    const p=game.prompt.place
+    marker('spotmark',icon('camera')+p.name,p.x,1.9,p.z);mark=true
+  }else if(game.zone==='class'&&arrival&&s.mode==='free'&&!game.active)note='내 책상을 살펴보거나 복도로 나가요. 길 찾기에서 목적지를 고를 수 있어요.'
+  else if(s.mode==='lesson'&&!game.active)note='수업 시간이에요. 오늘의 칠판을 확인해 보세요.'
+  else if(game.prompt?.item==='life'&&!game.active)note='꽃밭에서 곤충을 관찰해요.'
+  if(game.active==='battle'||game.active==='quest'){
+    const site=place(game.me.activity!.site)
+    if(distance(site,h)>6.65&&!game.sending)note='조금 더 걸어가면 활동을 마치고 산책을 이어가요.'
+  }
+  if(game.progress)note=game.progress+'　'+stage.townProgress+'%'
+  if(game.retrying)note='기록이 도착하지 않았어요. 연결 후 E나 행동 버튼으로 다시 보내세요.'
+  if(!mark)el('spotmark').hidden=true
+  const hint=el('hint')
+  if(game.progress){
+   hint.dataset.progress='on'
+   hint.style.setProperty('--loaded',stage.townProgress+'%')
+  }else if(hint.dataset.progress)delete hint.dataset.progress
+  hint.hidden=!note||s.mode==='recall'
+  if(note&&hint.textContent!==note)hint.textContent=note
+  if(game.trial&&game.active==='battle'){
+    const cd=game.trial.cooldown??0,b=$('#s-skill i')!
+    if(cd>0)b.textContent=cd.toFixed(1)
+    b.hidden=cd<=0
+  }
+ }
+ function receive(s:Student,prev?:Student){
+  if(prev&&(s.epoch!==prev.epoch||prev.me.returnNo!==s.me.returnNo||prev.me.zone!==s.me.zone))el('world-text').querySelectorAll('.s-pop').forEach(n=>n.remove())
+  game.sync(s,prev)
+  if(screen==='occupied'&&prev?.me.online&&!s.me.online){
+    dismiss();button('continue')?.focus({preventScroll:true});toast('이제 이 창에서 이어 할 수 있어요.')
+  }
+  if(prev&&s.epoch!==prev.epoch){
+    hideReceipt();pendingJoin=undefined
+    editing?.dispose();editing=undefined;game.editor=false
+    dismiss();showTitle();toast('선생님이 시연을 처음부터 시작했어요.')
+  }
+  if(s.me.online&&game.playing)updateFace()
+  if(prev&&s.broadcast&&s.broadcast.at!==prev.broadcast?.at)fx.play('alert')
+  status()
+  if(!prev||!game.playing)return
+  if(!game.active&&prev.me.activity&&screen==='cancel')dismiss()
+  if(screen==='greet'&&(s.mode!=='free'||game.active))dismiss()
+  if(screen==='menu'&&(s.mode!==prev.mode||game.active!==prev.me.activity?.item))menu('menu',true)
+  if(screen==='library'&&s.mode!=='free')dismiss()
+  if(screen==='souvenir'){
+    if(s.mode!=='free'||s.me.activity||prev?.me.look&&JSON.stringify(prev.me.look)!==JSON.stringify(s.me.look))dismiss()
+    else shooting?.update(s)
+  }
+  if(screen==='specimen'){
+    if(s.mode!=='free')dismiss()
+    else if(prev&&Object.keys(s.enabled).some(k=>prev.enabled[k as Item]!==s.enabled[k as Item]))inspect(pageId)
+  }
+  if(screen==='ride'&&s.mode!=='free')dismiss()
+  if(isAtlas(screen)||['profile','board','desk','shelf','view','library','ride','bag'].includes(screen))menu(screen,true)
+ }
+ showTitle();link.watch(receive);setInterval(updateClock,230)
+ game.loop()
+}

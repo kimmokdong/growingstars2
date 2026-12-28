@@ -1,0 +1,27 @@
+{
+  "name": "growing-stars-2-demo01",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "scripts": {
+    "start": "node server/main.mjs",
+    "dev": "node server/main.mjs --dev",
+    "build": "tsc --noEmit && node tools/build.mjs",
+    "preview": "node server/main.mjs",
+    "test": "node --test test/*.test.mjs",
+    "verify": "node test/validate.mjs",
+    "verify:full": "node test/validate.mjs --full"
+  },
+  "dependencies": {
+    "@fontsource-variable/nunito": "^5.2.6",
+    "@fontsource/jua": "^5.2.5",
+    "three": "^0.183.0"
+  },
+  "devDependencies": {
+    "@playwright/cli": "^0.1.0",
+    "@types/three": "^0.183.0",
+    "playwright": "^1.57.0",
+    "typescript": "~5.9.3",
+    "vite": "^7.3.0"
+  }
+}

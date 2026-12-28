@@ -1,0 +1,197 @@
+import * as THREE from 'three'
+import type {TownArt} from './art'
+import {WATER_LEVEL, hypot, random, segments, type Feature, type Pair} from './map'
+import {Paint, corners, point, shade, sun, type V} from './paint'
+
+function banks(f:Feature) {
+  const n=(a:Pair,b:Pair):Pair=>{
+    const x=b[0]-a[0],z=b[1]-a[1],d=hypot(x,z)||1
+    return [-z/d,x/d]
+  }
+  return f.xy.map((p,i)=>{
+    const a=i?n(f.xy[i-1],p):n(p,f.xy[1])
+    const b=i+1<f.xy.length?n(p,f.xy[i+1]):a
+    const k=f.width*.5/Math.max(.59,1+a[0]*b[0]+a[1]*b[1])
+    const at=(s:number):Pair=>[p[0]+s*(a[0]+b[0])*k,p[1]+s*(a[1]+b[1])*k]
+    return [at(1),at(-1),at(1+.47/f.width),at(-1-.47/f.width)]
+  })
+}
+
+/** 두 수계는 지면을 실제로 잘라 내고 그 아래에 수면과 수변 사면을 둔다. */
+export function makeWater(art:TownArt,features:Feature[]) {
+  const holes:Pair[][]=[]
+  const streams=features.filter(f=>f.layer==='water')
+  const clock={value:0}
+  const water=new THREE.ShaderMaterial({
+    side:THREE.DoubleSide,
+    uniforms:{clock,deep:{value:new THREE.Color(0x409fb5)},edge:{value:new THREE.Color(0x79cbb8)},sun:{value:new THREE.Color(0xe2fff7)}},
+    vertexShader:[
+      'varying vec2 flow;',
+      'varying float bank;',
+      'void main(){',
+      'flow=position.xz;',
+      'bank=uv.x;',
+      'gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);',
+      '}'
+    ].join('\n'),
+    fragmentShader:[
+      'varying vec2 flow;',
+      'varying float bank;',
+      'uniform float clock;',
+      'uniform vec3 deep,edge,sun;',
+      'float hash(vec2 p){',
+      'vec3 q=fract(p.xyx*vec3(.1031,.103,.0973));',
+      'q+=dot(q,q.yzx+33.33);',
+      'return fract((q.x+q.y)*q.z);',
+      '}',
+      'float noise(vec2 p){',
+      'vec2 j=floor(p),f=fract(p);',
+      'f=f*f*(3.-2.*f);',
+      'return mix(mix(hash(j),hash(j+vec2(1,0)),f.x),mix(hash(j+vec2(0,1)),hash(j+vec2(1)),f.x),f.y);',
+      '}',
+      'void main(){',
+      'vec2 p=flow;',
+      'float side=abs(bank*2.-1.);',
+      'float tide=noise(p*.83+vec2(.018,-.13)*clock);',
+      'vec2 uv=vec2(p.x-p.y,p.x+p.y);',
+      'float rip=noise(uv*vec2(2.,9.2)+vec2(.41,-.39)*clock+tide*.71);',
+      'float streak=noise(uv*vec2(1.65,13.1)+vec2(.43,.62)*clock+tide*.93);',
+      'float fade=1.-smoothstep(.04,.28,max(fwidth(p.x),fwidth(p.y)));',
+      'float bankLight=smoothstep(.26,.96,side+tide*.16-.1);',
+      'vec3 color=mix(deep,edge,bankLight*.91);',
+      'color*=.9+.19*tide+(.17*rip-.05)*fade;',
+      'color=mix(color,sun,fade*(smoothstep(.78,.93,rip)*.39+smoothstep(.82,.95,streak)*.51));',
+      'float shore=smoothstep(.937,.986,side+.025*rip-.025*tide);',
+      'color=mix(color,vec3(.099,.315,.25),shore*.43);',
+      'color=mix(color,sun,.52*fade*(1.-smoothstep(.003,.013,abs(side-.956-.027*rip))));',
+      'gl_FragColor=vec4(color,1.);',
+      '#include <tonemapping_fragment>',
+      '#include <colorspace_fragment>',
+      '}'
+    ].join('\n')
+  })
+  for(const f of streams) {
+    const bank=banks(f)
+    const ring=[...bank.map(p=>p[0]),...bank.map(p=>p[1]).reverse()]
+    holes.push(ring)
+    const surface=new Paint(0,true),cliff=art.brush(f.xy[0][0],f.xy[0][1],'bare',50)
+    const h=WATER_LEVEL
+    for(let i=0;i<bank.length-1;i++){
+      const a=bank[i],b=bank[i+1]
+      surface.quad(point(a[0],h),point(a[1],h),point(b[1],h),point(b[0],h),0xffffff,[[0,0],[1,0],[1,1],[0,1]])
+      for(const j of [0,1]){
+        cliff.quad(point(a[j],h-.15),point(b[j],h-.15),point(b[j+2],-.016),point(a[j+2],-.016),0x7e8469,undefined,
+          [0x475f51,0x475f51,0xa7ad7e,0xb3b27f])
+        cliff.quad(point(a[j],h-.1),point(a[j],-.042),point(b[j],-.042),point(b[j],h-.1),0x879078)
+      }
+    }
+    cliff.sides(ring,h-.14,-.048,0x767e60,0x494a38)
+    const m=new THREE.Mesh(surface.build(),water)
+    m.name=f.name||'남서쪽 작은 물길'
+    art.add(m)
+  }
+  art.animators.push(t=>{clock.value=t%9000})
+  // 원본 하천 중심선이 지도 바깥으로 이어지므로 대지 끝도 더 멀리 둔다.
+  art.brush(0,0,'grass',900).poly(corners(0,0,4610,4610),-.047,0xb0d18c,holes)
+}
+
+const z=-133
+const wood=[0xc7925c,0xc58c52,0xd39e67,0xb78659]
+const frame=0x675042
+
+export function riverDeck(art:TownArt) {
+  const solid=art.walk.solid
+  const d=art.brush(581,z)
+  const plank=art.brush(581,z,'timber')
+  d.box(581.12,-.167,z,9,.272,6.48,0x81604c)
+  const rng=random(715)
+  for(let j=0;j<36;j++){
+    const x=576.745+j*.25
+    d.box(x,-.039,z,.241,.059,6.34,wood[j%4],0,frame)
+    const u=(j*3+Math.floor(j/8))%8/8,v=j%3===0?1:0
+    plank.floor(x,-.0067,z,.241,6.341,sun(wood[j%4],.065),0,
+      [[u+.001,v],[u+.124,v],[u+.124,1-v],[u+.001,1-v]])
+  }
+  for(const s of [-1,1]) {
+    const v=z+s*3.06
+    d.box(581.12,-.008,v,9.23,.08,.215,0xe6bc86)
+    for(const y of [.29,.53,.78])d.box(581.12,y,v,8.79,y===.78?.134:.068,y===.78?.185:.05,y===.78?0xaf7445:0x55656a,0,y===.78?0x784832:0x3c4454)
+    d.box(581.12,.842,v-s*.083,8.77,.016,.019,0xe2ad76)
+    plank.floor(581.12,.849,v,8.79,.177,0xd8a273,0,[[.014,.028],[.014,.972],[.113,.972],[.113,.028]])
+    solid.segment([576.68,v],[585.55,v],.11)
+    for(let j=0;j<=6;j++){
+      const x=576.78+j*1.442
+      d.box(x,.25,v,.175,1.226,.183,0x865942,0,0x4e4032)
+      d.box(x,.819,v,.24,.116,.238,0xcf975b,0,0x885341)
+      d.box(x,.899,v,.187,.052,.189,0xf3cd75,0,0xc68537)
+      d.box(x,.128,v,.226,.231,.233,0x426e72,0,0x234655)
+      d.box(x,.253,v,.214,.033,.226,0xb2854d)
+      d.box(x,.694,v,.197,.038,.211,0x6a4a36)
+      for(const y of [.141,.787]){
+        const pv=v-s*(y>.5?.121:.118)
+        d.rod([x,y,pv],[x,y,pv-s*.013],.034,0x544a3c,6)
+        d.rod([x,y,pv-s*.013],[x,y,pv-s*.026],.024,0xe3ba71,6)
+      }
+      art.shadow(x,v-s*.08,.211,.251)
+      if(j<6)for(let k=1;k<=3;k++)d.box(x+k*.36,.423,v,.047,.73,.053,0x5f706b)
+    }
+    const x=585.421
+    d.post(x,v,-.248,1.356,.158,0x6e594a,10)
+    d.post(x,v,1.096,.088,.172,0x3f5955,10)
+    d.post(x,v,1.18,.235,.115,0xffe9ac,8)
+    d.post(x,v,1.415,.16,.209,0x39736c,8,.037)
+    d.box(x,.33,v,.275,.16,.29,0xe6cc89)
+    solid.dot(x,v,.16)
+  }
+  d.box(585.53,.009,z,.139,.065,6.35,0xf5c78b)
+  for(let i=0;i<6;i++)d.floor(585.53,.043,z+(i-2.5)*1.04,.029,.6,0x926b4c)
+  // 4~6m 전방은 찌와 물고기를 위한 빈 수면으로 남긴다.
+  for(const s of [-1,1])for(let j=0;j<12;j++){
+    const x=585.61+rng()*.63,v=z+s*(3.67+rng()*3.31)
+    const p=art.brush(x,v)
+    p.ellipsoid(x,-.123,v,.16+rng()*.5,.18+rng()*.21,.23+rng()*.27,j%2?0x85917b:0xa2a793,7,4,j)
+    for(let n=0;n<3;n++){
+      const u=x-.31+rng()*.33
+      const h=.36+rng()*.44
+      p.beam([u,-.15,v],[u+.056,h,v],.021,.022,0x7c9b52)
+      p.post(u+.054,v,h-.08,.21,.028,j%2?0x9d6e38:0xa56833,6,.025)
+    }
+  }
+}
+
+export function soriBridge(art:TownArt){
+  const p=art.brush(598,-574)
+  const v=-573.5,mid=598.84,half=17.81
+  const teal=0x358187,blue=0x33646f,gold=0xedbc64,ivory=0xfff1cb
+  p.box(mid,-.17,v,half*2+.3,.265,3.41,blue)
+  for(let j=0;j<122;j++) {
+    const x=mid-half+(j+.5)*2*half/122
+    p.box(x,-.035,v,half*2/122-.009,.053,3.33,wood[j%4])
+  }
+  for(const s of [-1,1]){
+    const z=v+s*1.609
+    p.box(mid,.012,z,half*2+.31,.12,.204,teal)
+    p.box(mid,.954,z,half*2,.134,.179,ivory)
+    p.box(mid,.432,z,half*2,.052,.062,blue)
+    art.walk.solid.segment([mid-half,z],[mid+half,z],.083)
+    for(let j=0;j<=22;j++){
+      const x=mid-half+half*j/11
+      p.box(x,.49,z,.103,1.063,.122,teal)
+      p.post(x,z,1.025,.098,.113,gold,8)
+      if(j<22)for(let k=1;k<4;k++)p.box(x+k*half/44,.47,z,.037,.93,.05,blue)
+    }
+    const arch=(i:number):V=>[mid-half+2*half*i/42,.008+3.89*Math.sin(Math.PI*i/42),z+s*.219]
+    for(let i=0;i<42;i++){
+      const a=arch(i),b=arch(i+1)
+      p.beam(a,b,.227,.243,teal)
+      p.beam([a[0],a[1]+.145,a[2]],[b[0],b[1]+.145,b[2]],.251,.06,ivory)
+      if(i%2===1)p.beam([a[0],0,a[2]],a,.037,.04,blue)
+    }
+    for(const d of [-1,1]){
+      const x=mid+d*half
+      p.box(x,.55,z,.481,1.41,.421,0xd7b798)
+      p.box(x,1.181,z,.52,.135,.52,teal)
+      p.ellipsoid(x,1.395,z,.135,.171,.135,gold,8,5)
+    }
+  }
+}

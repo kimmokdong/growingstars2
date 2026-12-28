@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="ko"><meta charset="utf-8">
+<title>탐험 엽서 · 놀이기구와 지붕의 가림 확인</title>
+<style>html,body{margin:0;background:#f2efdf;overflow:hidden}canvas{display:block;width:100vw;height:100vh}</style>
+<canvas></canvas>
+<script type="module">
+import {Stage} from '/src/stage.ts'
+import {place} from '/src/navigation.ts'
+import '@fontsource/jua/korean-400.css'
+// 공개 테스트 반의 초기 상태를 읽는다. 장면을 만든 후 학생 입력, 출석과 공유는 전송하지 않는다.
+await document.fonts.load('32px Jua','학교 소리천')
+const state=await (await fetch('/api/state?as=student&room=test2&who=s01')).json()
+const stage=new Stage(document.querySelector('canvas'),state)
+await stage.readyTown()
+stage.intro=false
+stage.enter('town',0)
+stage.time=1.7
+const originals=new Map()
+const sites=Array.from({length:11},(_,i)=>'P'+(i+1))
+for(const site of sites)originals.set(site,{...place(site)})
+let mode='spring'
+window.shootStamp=(id,setting={},season='spring')=>{
+ const mark=place(id),old=originals.get(id)
+ if(mode!==season){stage.town.setSeason(mode=season)}
+ Object.assign(mark,old,setting)
+ const h=stage.hero
+ h.place(mark,mark.face);h.play('tool',.56);h.update(.31)
+ stage.subject(stage.time)
+ stage.town.tick(stage.time,h)
+ stage.refocus();stage.cameraFrame(.016)
+ const previous=stage.camera.projectionMatrix.clone()
+ const pos=stage.camera.position.clone(),began=performance.now()
+ let src
+ try{src=stage.snapshot(id)}
+ finally{
+   for(const key in setting)if(!(key in old))delete mark[key]
+   Object.assign(mark,old)
+ }
+ return {src,ms:performance.now()-began,restored:stage.floor.visible&&stage.camera.projectionMatrix.equals(previous)&&stage.camera.position.distanceTo(pos)<.0001}
+}
+window.stampList=sites
+</script></html>

@@ -1,0 +1,52 @@
+# 그로잉스타즈 2
+
+초등학교 6학년 학급을 위한 Three.js 생활·성장 액션 RPG입니다. **현재 개발 위치는 [GS2_Town](GS2_Town/)** 입니다. 학교와 한빛마을에서 학생이 직접 걸어 탐험하고, 곤충을 관찰하고, 학용품으로 모험하고, 방해꾼과 싸웁니다.
+
+![8단지 상가를 지나는 학생](GS2_Town/evidence/renewal/final/walk/dojang.png)
+
+## 다른 PC에서 이어서 개발하기
+
+Git과 **Node.js 24**를 준비합니다. 검증에 사용한 버전은 Node.js 24.18.0입니다. 최초 의존성 설치에는 인터넷 연결이 필요합니다.
+
+```sh
+git clone https://github.com/kimmokdong/growingstars2.git
+cd growingstars2
+```
+
+Windows에서는 **[다른PC_개발준비.cmd](다른PC_개발준비.cmd)** 를 실행합니다. 준비가 끝나면 [그로잉스타즈2_실행.cmd](그로잉스타즈2_실행.cmd)를 열어 빌드된 게임과 교사·TV를 확인합니다. 개발 중에는 터미널에서 아래 명령을 사용합니다.
+
+```sh
+cd GS2_Town
+npm ci
+npm run build
+npm test
+npm run dev
+```
+
+준비 스크립트를 이미 실행했다면 `GS2_Town`에서 `npm run dev`만 실행하면 됩니다. 잠금 파일이 변경됐을 때는 `npm ci`로 설치를 갱신합니다. 개발 서버의 터미널에 표시되는 주소를 사용하세요. 기본 개발 포트는 5303, 빌드된 게임은 5302입니다.
+
+| 화면 | 빌드된 게임의 기본 주소 |
+| --- | --- |
+| 학생 | [학생 게임](http://127.0.0.1:5302/student) |
+| 교사 | [교사 화면](http://127.0.0.1:5302/teacher) |
+| 교실 | [교실 TV](http://127.0.0.1:5302/tv) |
+| 지도 | [건물 편집기](http://127.0.0.1:5302/building-map.html) |
+
+학생 창에서 **체험 이어하기**를 고릅니다. WASD 또는 방향키로 움직이고 E로 관찰하거나 발판을 사용합니다. J로 공격하고 K로 피하며 U로 비법을 씁니다. M으로 목적지를 찾아 Space를 누른 채 이동할 수 있습니다. 태블릿은 왼쪽 스틱과 오른쪽 행동 버튼을 사용합니다.
+
+## 개발 자료
+
+- [현재 게임 안내](GS2_Town/README.md) · [시연 순서](아침에_먼저_보기.md) · [개발 기록](PROGRESS.md)
+- [게임 설계](GS2_01_GamePlan.md) · [검수 기준](GS2_03_Acceptance.md) · [후속 설계안](05_Final_Plan.md)
+- [한빛마을 검수 화면](GS2_Town/evidence/renewal/index.html) · [플레이 영상](GS2_Town/evidence/renewal/final/street-tour.mp4) · [얼굴 비교](GS2_Town/evidence/face-refine/compare.html)
+- [지도 재생성 방법](GS2_Town/mapping/README.md) · [자연물 입력 모델](GS2_Asset_Review/models/) · [학교 기기 오프라인 측정 도구](GS2_Town/evidence/renewal/devices/)
+
+검수 HTML은 복제한 폴더에서 Chrome으로 직접 열어 사용합니다. 실제 조작을 검사할 때는 Chrome 설치 후 `GS2_Town`에서 `npm run verify -- --smoke`를 실행합니다. 전체 검사는 `npm run verify:full -- --parallel --neighborhood`입니다. 지도 재생성에는 Python 3, 검수 영상과 미리보기 재생성에는 FFmpeg가 필요합니다.
+
+본게임의 지도 입력 자료와 조경 모델, 현재 검수 화면이 읽는 파일을 함께 관리합니다. 이전 버전 소스는 [300m 시연판](GS2_Demo01/)과 [쿼터뷰 실험판](GS2_QuarterView_Lab/)에 있습니다. 이전 시연 기록에 등장하는 중간 캡처, 백업 ZIP과 외부 에셋 카탈로그는 개발 PC의 별도 자료입니다. 과거 작업 지시서와 일정은 당시의 설계 기록입니다.
+
+## 다른 PC로 옮길 때
+
+**개인이 편집한 지도는 원래 브라우저에서 별도로 내보내야 합니다.** [건물 지도](그로잉스타즈2_건물지도.html)의 **수정본 내보내기 → 수정본 JSON 내려받기**로 저장한 파일을 새 PC의 지도에서 불러옵니다. 기본 지도는 저장소에 포함됩니다. 학급은 시연 서버 메모리에서 동작합니다. 개인 지도 수정본, 학생 정보, 운영 계정 또는 인증 파일은 커밋하지 마세요.
+
+지도는 [OpenStreetMap](https://www.openstreetmap.org/copyright/ko)과 공개 자료를 게임용으로 가공했습니다. 실제 통학로나 영업 여부를 판단하는 자료로 사용할 수 없습니다. [지도 자료 출처](GS2_Town/public/licenses/places.txt) · [자연물 모델 출처와 이용 조건](GS2_Town/public/licenses/nature.txt) · [라이브러리 고지](GS2_Town/public/licenses/libraries.txt)

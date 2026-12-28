@@ -1,0 +1,29 @@
+{
+  "note": "2026년 12월에 대조한 자료다. 대용량 원본은 실행본에 넣지 않는다. 출처의 자료가 바뀌면 파일 지문과 날짜를 갱신하고 미배정 후보를 다시 확인한다.",
+  "inputs": [
+    {
+      "name": "소상공인시장진흥공단 상가(상권)정보",
+      "date": "2026-09-30",
+      "url": "https://www.data.go.kr/data/15083033/fileData.do",
+      "source": "shops-data.zip",
+      "sha256": "c83b30e7a1d1144864a91d0e1818abf360f565972878d6e3c88d75ceafe2286a",
+      "output": "shops-sbiz.json"
+    },
+    {
+      "name": "파주시 공동주택현황",
+      "date": "2026-09-18",
+      "url": "https://www.data.go.kr/data/15022129/fileData.do",
+      "source": "paju-complex.zip",
+      "sha256": "2bd1ff520959855cb5192a0286b51a528d02a65ee69c5f0a47534b981b66fd5b",
+      "output": "places-public.json"
+    },
+    {
+      "name": "전국초중등학교위치표준데이터",
+      "date": "2026-10-01",
+      "url": "https://www.data.go.kr/data/15021148/standard.do",
+      "source": "public-schools.csv",
+      "sha256": "527c6999960537c482f47739ffea59f6edd71a68594e7d9035210607a178cf51",
+      "output": "places-public.json"
+    }
+  ]
+}

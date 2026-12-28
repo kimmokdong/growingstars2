@@ -1,0 +1,5 @@
+export { defaultLook } from './options.ts'
+export { createAvatar } from './model.ts'
+export { portrait } from './portrait.ts'
+export { openEditor } from './editor.ts'
+export type { Look, Pose, Action, Expression, Avatar, EditorOptions } from './options.ts'

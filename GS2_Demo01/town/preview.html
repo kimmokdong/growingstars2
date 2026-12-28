@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>운정초 야외 검수</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+body{margin:0;background:#b7d7f3;overflow:hidden}canvas{display:block}
+small{position:fixed;right:12px;bottom:10px;color:#14312f;background:#fffcebde;padding:5px 9px;border-radius:5px;font:12px system-ui}
+small a{color:inherit;text-underline-offset:2px}
+</style>
+</head>
+<body>
+<small>게임 내 가상 보행로 · <a href="https://www.openstreetmap.org/copyright">© OpenStreetMap contributors · ODbL</a></small>
+<script type="module">
+import * as THREE from 'three'
+import {createTown, landmarks} from '/src/town/index.ts'
+import {createAvatar,defaultLook} from '/src/avatar/index.ts'
+import {idle} from '/src/avatar/options.ts'
+import '@fontsource/jua/korean-400.css'
+const params = new URLSearchParams(location.search)
+await document.fonts.load('64px Jua','운정초등학교')
+const renderer=new THREE.WebGLRenderer({antialias:true,preserveDrawingBuffer:true})
+renderer.setSize(innerWidth,innerHeight)
+document.body.append(renderer.domElement)
+const scene=new THREE.Scene()
+scene.background=new THREE.Color(0xc4dfea)
+const camera=new THREE.OrthographicCamera()
+camera.near=.1
+camera.far=2200
+const sun=new THREE.DirectionalLight(0xfff0cf,1.82)
+sun.position.set(-4.75,14,6.9)
+scene.add(sun,new THREE.HemisphereLight(0xe8f4ff,0xc6cec9,1.92))
+const start=performance.now()
+const town=await createTown()
+const elapsed=performance.now()-start
+const avatar=createAvatar(defaultLook(0))
+const foot=new THREE.Mesh(new THREE.CircleGeometry(.35,28),new THREE.MeshBasicMaterial({color:0x544639,transparent:true,opacity:.29,depthWrite:false}))
+foot.rotation.x=-Math.PI/2
+foot.scale.y=.74
+scene.add(town.root,avatar.root,foot)
+// 개발용 전경에서 플레이 경계와 버퍼를 구별한다. 게임 장면에는 그리지 않는다.
+const radius=new THREE.Mesh(new THREE.RingGeometry(298.95,301.05,256),new THREE.MeshBasicMaterial({color:0x147a69,transparent:true,opacity:.76,depthTest:false,depthWrite:false}))
+radius.rotation.x=-Math.PI/2
+radius.renderOrder=9
+scene.add(radius)
+const positions=Object.fromEntries(landmarks.map(l=>[l.id,l]))
+Object.assign(positions,{A7:{x:-130,z:-9},M:{x:119,z:17},D:{x:45,z:185},S:{x:28,z:29},W:{x:0,z:0}})
+function show(name='entrance',span=8.5,elevation=48,azimuth=45,hero=true,second=1.23,aim=null){
+  const p=typeof name==='string'?positions[name]:name
+  const pos=typeof aim==='object'&&aim!==null?aim:p
+  const h=span/2,w=h*innerWidth/innerHeight
+  camera.left=-w;camera.right=w;camera.top=h;camera.bottom=-h
+  camera.updateProjectionMatrix()
+  const center=new THREE.Vector3(pos.x,span<15?1.38:span>130?0:2,pos.z)
+  const r=span>90?600:span>20?110:30,a=azimuth*Math.PI/180,k=elevation*Math.PI/180
+  camera.position.set(Math.sin(a)*Math.cos(k),Math.sin(k),Math.cos(a)*Math.cos(k)).multiplyScalar(r).add(center)
+  camera.lookAt(center)
+  town.setRange(Math.max(1,span/17))
+  radius.visible=span>=600
+  town.tick(second,p)
+  if(!hero)town.tick(second,{x:p.x+0.01,z:p.z+0.01})
+  avatar.root.visible=foot.visible=hero
+  avatar.root.position.set(p.x,0,p.z)
+  avatar.root.rotation.y=p.face??.58
+  avatar.pose({...idle,time:second})
+  foot.position.set(p.x+.04,.012,p.z+.015)
+  renderer.render(scene,camera)
+  return {...renderer.info.render,constructionMs:Math.round(elapsed),memory:{...renderer.info.memory},point:p}
+}
+function verify(){
+  const reports=[],errors=[]
+  const t0=performance.now()
+  for(const p of landmarks)for(const q of landmarks)if(p!==q){
+    let last=p,distance=0,gates=0,samples=0
+    const t=performance.now()
+    const raw=town.route(p,q)
+    const dt=performance.now()-t
+    if(raw.length===0)errors.push(p.id+' → '+q.id+' 경로 없음')
+    for(const target of raw){
+      const dx=target.x-last.x,dz=target.z-last.z,l=Math.hypot(dx,dz)
+      const n=Math.max(1,Math.ceil(l/.07))
+      for(let i=0;i<n;i++) {
+        const x=last.x+i*dx/n,z=last.z+i*dz/n
+        if(!town.walkable(x,z,.22)){
+          errors.push({from:p.id,to:q.id,x,z})
+          break
+        }
+        if(Math.hypot(50-x,4-z)<3.8)gates++
+        samples++
+      }
+      last=target
+      distance+=l
+    }
+    if(Math.hypot(last.x-q.x,last.z-q.z)>.01)errors.push(p.id+' → '+q.id+' 종점 오차')
+    if(town.inYard(p)!==town.inYard(q)&&gates===0)errors.push(p.id+' → '+q.id+' 교문 누락')
+    reports.push({from:p.id,to:q.id,length:Math.round(distance*100)/100,bends:raw.length-1,ms:Math.round(dt*100)/100,samples,raw})
+  }
+  const follow=[]
+  for(const q of landmarks)if(q.id!=='entrance'){
+    const p=positions.entrance
+    const plan=town.route(p,q)
+    let last=p,n=0,back=0,miss=0,blocked=0
+    for(const dest of plan){
+      const dx=dest.x-last.x,dz=dest.z-last.z,len=Math.hypot(dx,dz)
+      const steps=Math.ceil(len/.64)
+      for(let i=0;i<steps;i++){
+        const x=last.x+dx*i/steps,z=last.z+dz*i/steps
+        const path=town.route({x,z},q),next=path[0]
+        n++
+        if(!next){miss++;continue}
+        const u=next.x-x,v=next.z-z
+        if(u*dx+v*dz<-.1*len&&Math.hypot(u,v)>.6)back++
+        const sampleCount=Math.max(1,Math.ceil(Math.hypot(u,v)/.12))
+        for(let j=1;j<=sampleCount;j++)if(!town.walkable(x+u*j/sampleCount,z+v*j/sampleCount,.22)){
+          blocked++;break
+        }
+      }
+      last=dest
+    }
+    follow.push({to:q.id,samples:n,back,miss,blocked})
+    if(miss||blocked||back)errors.push({to:q.id,back,miss,blocked})
+  }
+  const spaces={}
+  for(const [id,r] of [['life',4],['quest',6],['battle',6]]) {
+    let blocked=0,tested=0
+    const p=positions[id]
+    for(let i=-r*5;i<=r*5;i++)for(let j=-r*5;j<=r*5;j++){
+      if(id!=='quest'&&i*i+j*j>r*r*25)continue
+      tested++
+      if(!town.walkable(p.x+i*.2,p.z+j*.2,.22))blocked++
+    }
+    spaces[id]={tested,blocked}
+    if(blocked)errors.push(id+' 활동 반경 내 충돌 '+blocked)
+  }
+  const excluded=[[0,-13],[66.7,3.7],[52,9],[67.7,-48],[0,96],[300,0],[75,33],[-107,-53]]
+  for(const [x,z] of excluded)if(town.walkable(x,z,.22))errors.push({x,z,reason:'비보행 구역 진입 가능'})
+  return {errors,reports,spaces,follow,elapsedMs:performance.now()-t0}
+}
+window.view={town,verify,positions,show,renderer,scene,camera}
+window.frame=show(params.get('p')||'entrance',+(params.get('h')||8.5),+(params.get('e')||48),+(params.get('a')||45),!params.has('hide'))
+</script>
+</body>
+</html>

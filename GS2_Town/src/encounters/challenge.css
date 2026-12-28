@@ -1,0 +1,66 @@
+.trial-widget.book-battle {
+  padding: .55em 1.05em .69em;
+  overflow:hidden;
+  border: 1px solid #fffbe23d;
+  box-shadow: 0 .16em .5em #1f342b29;
+  z-index:1;
+}
+.book-battle .encounter {font-size:1.07em}
+.book-battle .battle-cue-text {padding-top:.3em;margin-top:.26em}
+.book-battle[data-bonus=true] .encounter strong {color:#9dffdf}
+.book-battle>i {
+  display:block;
+  position:absolute;
+  inset:auto 0 0;
+  height:.27em;
+  background:#ffe28a;
+  transform-origin:left;
+}
+.book-bar {pointer-events:none}
+.book-points {
+  position:absolute;
+  pointer-events:none;
+  font:1000 1.51em/1 'Nunito Variable',sans-serif;
+  text-shadow:0 .105em .06em #342c45;
+  paint-order:stroke fill;
+  -webkit-text-stroke:.14em #3e344e;
+  transform:translate(-50%,-70%);
+  animation:book-points .46s ease-out forwards;
+}
+@keyframes book-points {
+  0% {transform:translate(-50%,-30%) scale(.61)}
+  24% {transform:translate(-50%,-77%) scale(1.13)}
+  76% {opacity:1}
+  100% {transform:translate(-50%,-140%);opacity:0}
+}
+.book-bar[data-kind=owl]>span {width:5.6em}
+.book-bar[data-danger=true]>span {border-color:#ffda7d;background:#582319}
+.book-bar[data-danger=true] i {background:#ffbe4d}
+.book-bar[data-danger=true]::after {
+  content:'!';
+  position:absolute;
+  right:-1.2em;
+  top:-.28em;
+  display:grid;
+  place-items:center;
+  width:1.24em;
+  height:1.24em;
+  color:#732a1b;
+  background:#ffe08a;
+  border-radius:50%;
+  box-shadow:0 .08em .2em #67351366;
+  font:900 .95em 'Nunito Variable',sans-serif;
+}
+#s-hud[data-phase=battle]:has(.book-battle) #s-hint {bottom:2.25%}
+@media (max-aspect-ratio:1/1) {
+  .trial-widget.book-battle {top:14%;font-size:1.06em}
+  .student:is([data-broadcast=true],[data-recall=true]) .trial-widget.book-battle {top:max(14%,var(--notice-edge,20%))}
+  #s-hud[data-phase=battle]:has(.book-battle) #s-hint {bottom:16%}
+}
+@media (max-height:650px) and (min-aspect-ratio:11/10) {
+  .trial-widget.book-battle {font-size:.87em}
+}
+@media (prefers-reduced-motion:reduce) {
+  .book-bar i {transition:none}
+  .book-points {animation:none!important}
+}

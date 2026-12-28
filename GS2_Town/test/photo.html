@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="ko"><meta charset="utf-8">
+<title>기념사진 · 렌즈와 구도 검사</title>
+<style>html,body{margin:0;background:#f6f2e5}canvas{display:block;width:100%;height:auto}</style>
+<canvas></canvas>
+<script type="module">
+import * as T from 'three'
+import {photoLens,initialShot,placesForPhotos} from '/src/postcard.ts'
+import {defaultLook} from '/src/avatar/index.ts'
+import {createTown} from '/src/town'
+import '@fontsource/jua/korean-400.css'
+await document.fonts.load('33px Jua','학교와 친구')
+await document.fonts.ready
+const canvas=document.querySelector('canvas')
+const renderer=new T.WebGLRenderer({antialias:true,alpha:false})
+const town=await createTown()
+const root=new T.Scene();root.add(town.root)
+const lenses=new Map()
+window.sites=placesForPhotos
+window.draw=(site,opt={},setting)=>{
+ const t=performance.now()
+ const n=opt.look||0
+ if(!lenses.has(n)){
+   const look=defaultLook(n)
+   if(n===9)Object.assign(look,{hair:6,top:4,bag:4})
+   lenses.set(n,photoLens(renderer,town,look))
+ }
+ town.setSeason(opt.season||'spring')
+ const ret=lenses.get(n).draw(canvas,{...initialShot(site),...opt},setting)
+ return {...ret,ms:performance.now()-t,restored:town.root.parent===root&&!renderer.getRenderTarget(),image:canvas.toDataURL('image/jpeg',.94)}
+}
+window.cleanup=()=>{
+ for(const lens of lenses.values())lens.dispose()
+ town.dispose()
+ renderer.dispose()
+}
+</script></html>

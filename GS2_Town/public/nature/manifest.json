@@ -1,0 +1,82 @@
+[
+  {
+    "id": "oak",
+    "file": "gs2-oak.glb",
+    "source": "angular/angular-common-nature-broadleaf-tree-mature.glb",
+    "author": "dogfooter",
+    "license": "../licenses/nature.txt",
+    "triangles": 1224,
+    "bytes": 196956,
+    "leafCards": 0
+  },
+  {
+    "id": "birch",
+    "file": "gs2-birch.glb",
+    "source": "angular/angular-common-nature-birch-tree-mature.glb",
+    "author": "dogfooter",
+    "license": "../licenses/nature.txt",
+    "triangles": 1171,
+    "bytes": 189952,
+    "leafCards": 0
+  },
+  {
+    "id": "apple",
+    "file": "gs2-apple.glb",
+    "source": "angular/angular-common-nature-fruit-tree-mature-fruiting.glb",
+    "author": "dogfooter",
+    "license": "../licenses/nature.txt",
+    "triangles": 1260,
+    "bytes": 201736,
+    "leafCards": 0
+  },
+  {
+    "id": "sapling",
+    "file": "gs2-sapling.glb",
+    "source": "angular/angular-common-nature-broadleaf-tree-young.glb",
+    "author": "dogfooter",
+    "license": "../licenses/nature.txt",
+    "triangles": 804,
+    "bytes": 141532,
+    "leafCards": 0
+  },
+  {
+    "id": "slate",
+    "file": "gs2-slate.glb",
+    "source": "angular/angular-common-nature-flat-slate-rock-cluster-cottage-normal.glb",
+    "author": "dogfooter",
+    "license": "../licenses/nature.txt",
+    "triangles": 561,
+    "bytes": 195688,
+    "leafCards": 0
+  },
+  {
+    "id": "granite",
+    "file": "gs2-granite.glb",
+    "source": "angular/angular-common-nature-rounded-granite-boulder-cottage-normal.glb",
+    "author": "dogfooter",
+    "license": "../licenses/nature.txt",
+    "triangles": 352,
+    "bytes": 160820,
+    "leafCards": 0
+  },
+  {
+    "id": "river",
+    "file": "gs2-river.glb",
+    "source": "angular/angular-common-nature-smooth-river-boulder-cottage-normal.glb",
+    "author": "dogfooter",
+    "license": "../licenses/nature.txt",
+    "triangles": 310,
+    "bytes": 154828,
+    "leafCards": 0
+  },
+  {
+    "id": "split",
+    "file": "gs2-split.glb",
+    "source": "angular/angular-common-nature-rock-cluster-split-boulder.glb",
+    "author": "dogfooter",
+    "license": "../licenses/nature.txt",
+    "triangles": 320,
+    "bytes": 143844,
+    "leafCards": 0
+  }
+]

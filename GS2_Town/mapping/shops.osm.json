@@ -1,0 +1,2003 @@
+{
+  "source": "https://overpass-api.de/api/interpreter",
+  "query": "mapping/shops.overpassql",
+  "retrieved": "2026-12-27T22:34:39.065178+00:00",
+  "osm3s": {
+    "timestamp_osm_base": "2026-12-27T22:33:35Z",
+    "copyright": "The data included in this document is from www.openstreetmap.org. The data is made available under ODbL."
+  },
+  "elements": [
+    {
+      "id": 3071421415,
+      "type": "node",
+      "lat": 37.7103659,
+      "lon": 126.7450893,
+      "tags": {
+        "name": "E-Mart",
+        "name:ko": "이마트",
+        "shop": "supermarket"
+      }
+    },
+    {
+      "id": 4643694684,
+      "type": "node",
+      "lat": 37.6998999,
+      "lon": 126.7462085,
+      "tags": {
+        "amenity": "hospital",
+        "healthcare": "hospital",
+        "name": "일산중심병원"
+      }
+    },
+    {
+      "id": 5447528441,
+      "type": "node",
+      "lat": 37.7103847,
+      "lon": 126.7600234,
+      "tags": {
+        "name": "GS25",
+        "name:ko": "GS25",
+        "shop": "convenience"
+      }
+    },
+    {
+      "id": 5447528442,
+      "type": "node",
+      "lat": 37.7104935,
+      "lon": 126.7571134,
+      "tags": {
+        "name": "GS25",
+        "name:ko": "GS25",
+        "shop": "convenience"
+      }
+    },
+    {
+      "id": 5447528443,
+      "type": "node",
+      "lat": 37.7139378,
+      "lon": 126.7598879,
+      "tags": {
+        "name": "GS25",
+        "name:ko": "GS25",
+        "shop": "convenience"
+      }
+    },
+    {
+      "id": 5447534864,
+      "type": "node",
+      "lat": 37.7137099,
+      "lon": 126.7598272,
+      "tags": {
+        "amenity": "restaurant",
+        "cuisine": "regional;감자탕",
+        "name": "이바돔감자탕 이바돔외식패밀리 운정점"
+      }
+    },
+    {
+      "id": 6678381685,
+      "type": "node",
+      "lat": 37.7038553,
+      "lon": 126.7596975,
+      "tags": {
+        "amenity": "restaurant",
+        "name": "양촌리민물장어"
+      }
+    },
+    {
+      "id": 8185369120,
+      "type": "node",
+      "lat": 37.7130076,
+      "lon": 126.7624139,
+      "tags": {
+        "name": "CU",
+        "shop": "convenience"
+      }
+    },
+    {
+      "id": 8187836503,
+      "type": "node",
+      "lat": 37.7102411,
+      "lon": 126.7628155,
+      "tags": {
+        "name": "이마트24",
+        "name:ko": "이마트24",
+        "shop": "convenience"
+      }
+    },
+    {
+      "id": 8653045903,
+      "type": "node",
+      "lat": 37.7139828,
+      "lon": 126.764065,
+      "tags": {
+        "name": "GS25",
+        "shop": "convenience"
+      }
+    },
+    {
+      "id": 8653069831,
+      "type": "node",
+      "lat": 37.7129712,
+      "lon": 126.7625132,
+      "tags": {
+        "amenity": "restaurant",
+        "cuisine": "steak_house",
+        "name": "노는돼지 락돈"
+      }
+    },
+    {
+      "id": 8653510821,
+      "type": "node",
+      "lat": 37.7148567,
+      "lon": 126.7627218,
+      "tags": {
+        "amenity": "restaurant",
+        "cuisine": "noodle",
+        "name": "기절고기국수"
+      }
+    },
+    {
+      "id": 8663772117,
+      "type": "node",
+      "lat": 37.7131329,
+      "lon": 126.7622793,
+      "tags": {
+        "shop": "florist"
+      }
+    },
+    {
+      "id": 9093008928,
+      "type": "node",
+      "lat": 37.7138001,
+      "lon": 126.7599452,
+      "tags": {
+        "amenity": "restaurant",
+        "cuisine": "korean",
+        "name": "제주도야지판 파주운정점"
+      }
+    },
+    {
+      "id": 9093008929,
+      "type": "node",
+      "lat": 37.7128703,
+      "lon": 126.7597048,
+      "tags": {
+        "amenity": "restaurant",
+        "cuisine": "korean",
+        "name": "족발야시장 야당점"
+      }
+    },
+    {
+      "id": 9093008940,
+      "type": "node",
+      "lat": 37.7103234,
+      "lon": 126.7517545,
+      "tags": {
+        "amenity": "restaurant",
+        "cuisine": "korean",
+        "name": "죠스떡볶이(파주운정점)"
+      }
+    },
+    {
+      "id": 9093008944,
+      "type": "node",
+      "lat": 37.7114035,
+      "lon": 126.7458555,
+      "tags": {
+        "amenity": "restaurant",
+        "cuisine": "korean",
+        "name": "용만이네김밥"
+      }
+    },
+    {
+      "id": 9093008947,
+      "type": "node",
+      "lat": 37.7121288,
+      "lon": 126.745122,
+      "tags": {
+        "amenity": "restaurant",
+        "cuisine": "korean",
+        "name": "죽이야기파주운정점"
+      }
+    },
+    {
+      "id": 9093008952,
+      "type": "node",
+      "lat": 37.713169,
+      "lon": 126.7599061,
+      "tags": {
+        "amenity": "restaurant",
+        "name": "키누카누 파주운정점"
+      }
+    },
+    {
+      "id": 9093008954,
+      "type": "node",
+      "lat": 37.7065357,
+      "lon": 126.7571132,
+      "tags": {
+        "amenity": "restaurant",
+        "cuisine": "korean",
+        "name": "또오리"
+      }
+    },
+    {
+      "id": 9156887822,
+      "type": "node",
+      "lat": 37.7159876,
+      "lon": 126.7631986,
+      "tags": {
+        "amenity": "cafe"
+      }
+    },
+    {
+      "id": 11958457331,
+      "type": "node",
+      "lat": 37.7123966,
+      "lon": 126.7595379,
+      "tags": {
+        "name": "Olive Young",
+        "name:ko": "올리브영",
+        "shop": "cosmetics"
+      }
+    },
+    {
+      "id": 11958457572,
+      "type": "node",
+      "lat": 37.714395,
+      "lon": 126.759827,
+      "tags": {
+        "amenity": "pharmacy",
+        "healthcare": "pharmacy",
+        "name": "강산약국"
+      }
+    },
+    {
+      "id": 11958469241,
+      "type": "node",
+      "lat": 37.7104281,
+      "lon": 126.7597166,
+      "tags": {
+        "name": "name=리더헤어",
+        "shop": "hairdresser"
+      }
+    },
+    {
+      "id": 13027988216,
+      "type": "node",
+      "lat": 37.7145184,
+      "lon": 126.7600866,
+      "tags": {
+        "name": "다비치안경 파주야당역점",
+        "shop": "optician"
+      }
+    },
+    {
+      "id": 13065332420,
+      "type": "node",
+      "lat": 37.7145944,
+      "lon": 126.7600269,
+      "tags": {
+        "name": "다비치안경 파주 야당역점",
+        "shop": "optician"
+      }
+    },
+    {
+      "id": 13295811199,
+      "type": "node",
+      "lat": 37.7089128,
+      "lon": 126.7457276,
+      "tags": {
+        "name": "Joo Hair",
+        "shop": "hairdresser"
+      }
+    },
+    {
+      "id": 13503110502,
+      "type": "node",
+      "lat": 37.7034412,
+      "lon": 126.759662,
+      "tags": {
+        "amenity": "cafe",
+        "cuisine": "coffee_shop",
+        "name": "스타벅스"
+      }
+    },
+    {
+      "id": 13513856901,
+      "type": "node",
+      "lat": 37.703575,
+      "lon": 126.7560233,
+      "tags": {
+        "amenity": "restaurant",
+        "cuisine": "chinese",
+        "name": "정선생"
+      }
+    },
+    {
+      "id": 13513857301,
+      "type": "node",
+      "lat": 37.7035768,
+      "lon": 126.7560694,
+      "tags": {
+        "amenity": "restaurant",
+        "cuisine": "ramen",
+        "name": "오렌지김밥"
+      }
+    },
+    {
+      "id": 13536824456,
+      "type": "node",
+      "lat": 37.7120373,
+      "lon": 126.7444817,
+      "tags": {
+        "amenity": "fast_food",
+        "cuisine": "chicken",
+        "name": "교촌치킨"
+      }
+    },
+    {
+      "id": 13536824460,
+      "type": "node",
+      "lat": 37.7120829,
+      "lon": 126.7444844,
+      "tags": {
+        "amenity": "cafe",
+        "cuisine": "coffee_shop",
+        "name": "스타벅스"
+      }
+    },
+    {
+      "id": 13536824472,
+      "type": "node",
+      "lat": 37.7122942,
+      "lon": 126.7596404,
+      "tags": {
+        "amenity": "cafe",
+        "cuisine": "coffee_shop",
+        "name": "스타벅스"
+      }
+    },
+    {
+      "id": 13536824478,
+      "type": "node",
+      "lat": 37.7115738,
+      "lon": 126.759533,
+      "tags": {
+        "amenity": "cafe",
+        "cuisine": "ice_flake;coffee_shop",
+        "name": "설빙"
+      }
+    },
+    {
+      "id": 13536824489,
+      "type": "node",
+      "lat": 37.7103924,
+      "lon": 126.7452431,
+      "tags": {
+        "amenity": "ice_cream",
+        "name": "배스킨라빈스"
+      }
+    },
+    {
+      "id": 13536824499,
+      "type": "node",
+      "lat": 37.7138448,
+      "lon": 126.7598762,
+      "tags": {
+        "amenity": "ice_cream",
+        "name": "배스킨라빈스"
+      }
+    },
+    {
+      "id": 13536833507,
+      "type": "node",
+      "lat": 37.7121353,
+      "lon": 126.7452444,
+      "tags": {
+        "amenity": "fast_food",
+        "cuisine": "burger;chicken",
+        "name": "맘스터치"
+      }
+    },
+    {
+      "id": 13536833525,
+      "type": "node",
+      "lat": 37.7115811,
+      "lon": 126.745445,
+      "tags": {
+        "amenity": "fast_food",
+        "cuisine": "chicken",
+        "name": "60계치킨"
+      }
+    },
+    {
+      "id": 13536833544,
+      "type": "node",
+      "lat": 37.7125734,
+      "lon": 126.7601659,
+      "tags": {
+        "amenity": "fast_food",
+        "cuisine": "burger",
+        "name": "버거킹"
+      }
+    },
+    {
+      "id": 13536833549,
+      "type": "node",
+      "lat": 37.7115032,
+      "lon": 126.7595169,
+      "tags": {
+        "amenity": "restaurant",
+        "cuisine": "congee",
+        "name": "본죽&비빔밥"
+      }
+    },
+    {
+      "id": 13536833561,
+      "type": "node",
+      "lat": 37.7103887,
+      "lon": 126.7454322,
+      "tags": {
+        "amenity": "cafe",
+        "cuisine": "coffee_shop",
+        "name": "스타벅스"
+      }
+    },
+    {
+      "id": 13536833563,
+      "type": "node",
+      "lat": 37.7110914,
+      "lon": 126.7443906,
+      "tags": {
+        "amenity": "ice_cream",
+        "name": "요아정"
+      }
+    },
+    {
+      "id": 13536833570,
+      "type": "node",
+      "lat": 37.7149842,
+      "lon": 126.7602422,
+      "tags": {
+        "amenity": "fast_food",
+        "cuisine": "burger",
+        "name": "롯데리아"
+      }
+    },
+    {
+      "id": 13536833576,
+      "type": "node",
+      "lat": 37.7121188,
+      "lon": 126.7458448,
+      "tags": {
+        "amenity": "restaurant",
+        "name": "샐러디운정점"
+      }
+    },
+    {
+      "id": 13536833581,
+      "type": "node",
+      "lat": 37.7088676,
+      "lon": 126.7593306,
+      "tags": {
+        "amenity": "cafe",
+        "cuisine": "coffee_shop",
+        "name": "백억커피"
+      }
+    },
+    {
+      "id": 13536833613,
+      "type": "node",
+      "lat": 37.7106587,
+      "lon": 126.7593506,
+      "tags": {
+        "amenity": "cafe",
+        "cuisine": "coffee_shop",
+        "name": "투썸플레이스"
+      }
+    },
+    {
+      "id": 13536833631,
+      "type": "node",
+      "lat": 37.7115058,
+      "lon": 126.745441,
+      "tags": {
+        "amenity": "fast_food",
+        "cuisine": "chicken",
+        "name": "기영이숯불두마리치킨"
+      }
+    },
+    {
+      "id": 13536833638,
+      "type": "node",
+      "lat": 37.7073694,
+      "lon": 126.7598093,
+      "tags": {
+        "amenity": "fast_food",
+        "cuisine": "chicken",
+        "name": "호식이두마리치킨"
+      }
+    },
+    {
+      "id": 13536833647,
+      "type": "node",
+      "lat": 37.711083,
+      "lon": 126.7449509,
+      "tags": {
+        "amenity": "restaurant",
+        "cuisine": "congee",
+        "name": "본죽&비빔밥"
+      }
+    },
+    {
+      "id": 13536833665,
+      "type": "node",
+      "lat": 37.7139637,
+      "lon": 126.7485611,
+      "tags": {
+        "amenity": "cafe",
+        "name": "더벤티"
+      }
+    },
+    {
+      "id": 13536833684,
+      "type": "node",
+      "lat": 37.7132029,
+      "lon": 126.7600863,
+      "tags": {
+        "amenity": "cafe",
+        "cuisine": "coffee_shop",
+        "name": "컴포즈커피"
+      }
+    },
+    {
+      "id": 13536833685,
+      "type": "node",
+      "lat": 37.713975,
+      "lon": 126.7488047,
+      "tags": {
+        "amenity": "cafe",
+        "cuisine": "coffee_shop",
+        "name": "메가MGC커피"
+      }
+    },
+    {
+      "id": 13536833691,
+      "type": "node",
+      "lat": 37.7117465,
+      "lon": 126.7444484,
+      "tags": {
+        "amenity": "restaurant",
+        "name": "본도시락"
+      }
+    },
+    {
+      "id": 13536833712,
+      "type": "node",
+      "lat": 37.7112612,
+      "lon": 126.7452422,
+      "tags": {
+        "amenity": "restaurant",
+        "name": "귀락국밥"
+      }
+    },
+    {
+      "id": 13536833718,
+      "type": "node",
+      "lat": 37.7114039,
+      "lon": 126.7458517,
+      "tags": {
+        "amenity": "cafe",
+        "cuisine": "coffee_shop",
+        "name": "컴포즈커피"
+      }
+    },
+    {
+      "id": 13536833731,
+      "type": "node",
+      "lat": 37.7148528,
+      "lon": 126.7614609,
+      "tags": {
+        "amenity": "restaurant",
+        "name": "이게램"
+      }
+    },
+    {
+      "id": 13536833749,
+      "type": "node",
+      "lat": 37.7136613,
+      "lon": 126.7599976,
+      "tags": {
+        "amenity": "restaurant",
+        "name": "투파인드피터"
+      }
+    },
+    {
+      "id": 13536833761,
+      "type": "node",
+      "lat": 37.7110755,
+      "lon": 126.7594643,
+      "tags": {
+        "amenity": "restaurant",
+        "name": "한빛양꼬치"
+      }
+    },
+    {
+      "id": 13536833810,
+      "type": "node",
+      "lat": 37.715773,
+      "lon": 126.7601753,
+      "tags": {
+        "amenity": "restaurant",
+        "name": "후라토식당"
+      }
+    },
+    {
+      "id": 13536833812,
+      "type": "node",
+      "lat": 37.7102699,
+      "lon": 126.7452579,
+      "tags": {
+        "name": "던킨도너츠",
+        "shop": "bakery"
+      }
+    },
+    {
+      "id": 13536833814,
+      "type": "node",
+      "lat": 37.7158511,
+      "lon": 126.7613013,
+      "tags": {
+        "amenity": "restaurant",
+        "name": "어반그린스"
+      }
+    },
+    {
+      "id": 13536833815,
+      "type": "node",
+      "lat": 37.7103215,
+      "lon": 126.7517596,
+      "tags": {
+        "amenity": "cafe",
+        "cuisine": "coffee_shop",
+        "name": "빽다방"
+      }
+    },
+    {
+      "id": 13536833816,
+      "type": "node",
+      "lat": 37.7131106,
+      "lon": 126.7600944,
+      "tags": {
+        "amenity": "restaurant",
+        "name": "보배반점"
+      }
+    },
+    {
+      "id": 13536833849,
+      "type": "node",
+      "lat": 37.7121353,
+      "lon": 126.7451317,
+      "tags": {
+        "amenity": "fast_food",
+        "cuisine": "burger",
+        "name": "버거킹"
+      }
+    },
+    {
+      "id": 13536833852,
+      "type": "node",
+      "lat": 37.708822,
+      "lon": 126.7593373,
+      "tags": {
+        "amenity": "cafe",
+        "cuisine": "coffee_shop",
+        "name": "파스쿠찌"
+      }
+    },
+    {
+      "id": 13536833863,
+      "type": "node",
+      "lat": 37.7093619,
+      "lon": 126.7593326,
+      "tags": {
+        "amenity": "restaurant",
+        "name": "불닭발땡초 동대문엽기떡볶이"
+      }
+    },
+    {
+      "id": 14495666235,
+      "type": "node",
+      "lat": 37.7162168,
+      "lon": 126.7601484,
+      "tags": {
+        "amenity": "fast_food",
+        "cuisine": "burger",
+        "name": "Chan Bros",
+        "name:ko": "찬브로스"
+      }
+    },
+    {
+      "id": 470117813,
+      "type": "way",
+      "lat": 37.7036979,
+      "lon": 126.7631191,
+      "tags": {
+        "amenity": "school",
+        "name": "일산직업능력개발원"
+      }
+    },
+    {
+      "id": 479402234,
+      "type": "way",
+      "lat": 37.7146851,
+      "lon": 126.7508842,
+      "tags": {
+        "amenity": "school",
+        "name": "한빛초등학교",
+        "name:ko": "한빛초등학교"
+      }
+    },
+    {
+      "id": 499659319,
+      "type": "way",
+      "lat": 37.7145084,
+      "lon": 126.7547085,
+      "tags": {
+        "amenity": "school",
+        "name": "한빛중학교",
+        "name:ko": "한빛중학교"
+      }
+    },
+    {
+      "id": 564594875,
+      "type": "way",
+      "lat": 37.713126,
+      "lon": 126.7548558,
+      "tags": {
+        "amenity": "school",
+        "name": "한빛고등학교"
+      }
+    },
+    {
+      "id": 564847585,
+      "type": "way",
+      "lat": 37.7123948,
+      "lon": 126.7547798,
+      "tags": {
+        "amenity": "school",
+        "name": "예은유치원"
+      }
+    },
+    {
+      "id": 603742885,
+      "type": "way",
+      "lat": 37.7027602,
+      "lon": 126.7604794,
+      "tags": {
+        "amenity": "place_of_worship",
+        "building": "yes",
+        "name": "거룩한빛광성교회"
+      }
+    },
+    {
+      "id": 641490972,
+      "type": "way",
+      "lat": 37.7079223,
+      "lon": 126.7540145,
+      "tags": {
+        "amenity": "school",
+        "name": "운정초등학교"
+      }
+    },
+    {
+      "id": 641490973,
+      "type": "way",
+      "lat": 37.7078762,
+      "lon": 126.755558,
+      "tags": {
+        "amenity": "school",
+        "name": "운정중학교"
+      }
+    },
+    {
+      "id": 642080936,
+      "type": "way",
+      "lat": 37.7103108,
+      "lon": 126.7533003,
+      "tags": {
+        "amenity": "school",
+        "name": "와석초등학교"
+      }
+    },
+    {
+      "id": 642103005,
+      "type": "way",
+      "lat": 37.7132421,
+      "lon": 126.7543545,
+      "tags": {
+        "building": "yes",
+        "leisure": "fitness_centre"
+      }
+    },
+    {
+      "id": 643634168,
+      "type": "way",
+      "lat": 37.7108919,
+      "lon": 126.7544577,
+      "tags": {
+        "amenity": "place_of_worship",
+        "building": "yes",
+        "name": "예수마음배움터"
+      }
+    },
+    {
+      "id": 643634169,
+      "type": "way",
+      "lat": 37.7111056,
+      "lon": 126.7539617,
+      "tags": {
+        "amenity": "place_of_worship",
+        "building": "yes"
+      }
+    },
+    {
+      "id": 643634232,
+      "type": "way",
+      "lat": 37.7148112,
+      "lon": 126.7543922,
+      "tags": {
+        "building": "yes",
+        "leisure": "fitness_centre"
+      }
+    },
+    {
+      "id": 645296326,
+      "type": "way",
+      "lat": 37.7015516,
+      "lon": 126.7535549,
+      "tags": {
+        "amenity": "school",
+        "name": "백송초등학교"
+      }
+    },
+    {
+      "id": 645296327,
+      "type": "way",
+      "lat": 37.7026616,
+      "lon": 126.7535684,
+      "tags": {
+        "amenity": "school",
+        "name": "덕이중학교"
+      }
+    },
+    {
+      "id": 645296328,
+      "type": "way",
+      "lat": 37.7028927,
+      "lon": 126.7543834,
+      "tags": {
+        "amenity": "library",
+        "building": "yes",
+        "name": "덕이도서관"
+      }
+    },
+    {
+      "id": 666419578,
+      "type": "way",
+      "lat": 37.7023412,
+      "lon": 126.754889,
+      "tags": {
+        "building": "yes",
+        "leisure": "fitness_centre",
+        "name": "덕이배드민턴장"
+      }
+    },
+    {
+      "id": 878663716,
+      "type": "way",
+      "lat": 37.7100285,
+      "lon": 126.7541715,
+      "tags": {
+        "amenity": "place_of_worship",
+        "building": "yes",
+        "name": "충만한교회"
+      }
+    },
+    {
+      "id": 933361005,
+      "type": "way",
+      "lat": 37.7133404,
+      "lon": 126.7631066,
+      "tags": {
+        "amenity": "restaurant",
+        "building": "yes",
+        "cuisine": "steak_house",
+        "name": "송학692"
+      }
+    },
+    {
+      "id": 933576856,
+      "type": "way",
+      "lat": 37.7124993,
+      "lon": 126.7622645,
+      "tags": {
+        "building": "yes",
+        "name": "GS25",
+        "shop": "convenience"
+      }
+    },
+    {
+      "id": 933576857,
+      "type": "way",
+      "lat": 37.7132536,
+      "lon": 126.7636261,
+      "tags": {
+        "amenity": "restaurant",
+        "building": "yes",
+        "cuisine": "seafood",
+        "name": "독수리횟집"
+      }
+    },
+    {
+      "id": 933576881,
+      "type": "way",
+      "lat": 37.7122739,
+      "lon": 126.7637585,
+      "tags": {
+        "building": "yes",
+        "name": "스튜디오두다",
+        "shop": "furniture"
+      }
+    },
+    {
+      "id": 933576892,
+      "type": "way",
+      "lat": 37.7119989,
+      "lon": 126.7641226,
+      "tags": {
+        "building": "yes",
+        "name": "대동목재",
+        "shop": "yes"
+      }
+    },
+    {
+      "id": 933635283,
+      "type": "way",
+      "lat": 37.7103108,
+      "lon": 126.7636124,
+      "tags": {
+        "building": "yes",
+        "name": "오렌지할인마트",
+        "shop": "supermarket"
+      }
+    },
+    {
+      "id": 1013293630,
+      "type": "way",
+      "lat": 37.7009958,
+      "lon": 126.7629251,
+      "tags": {
+        "amenity": "library",
+        "building": "yes",
+        "name": "탄현작은도서관"
+      }
+    },
+    {
+      "id": 1019634974,
+      "type": "way",
+      "lat": 37.7122526,
+      "lon": 126.7490555,
+      "tags": {
+        "amenity": "place_of_worship",
+        "building": "yes",
+        "name": "삼마교회"
+      }
+    },
+    {
+      "id": 1019634975,
+      "type": "way",
+      "lat": 37.7120336,
+      "lon": 126.7494168,
+      "tags": {
+        "amenity": "library",
+        "building": "yes",
+        "name": "한빛도서관"
+      }
+    },
+    {
+      "id": 1156032664,
+      "type": "way",
+      "lat": 37.7159834,
+      "lon": 126.7601261,
+      "tags": {
+        "amenity": "cafe",
+        "level": "0",
+        "name": "PORT CAN COFFEE",
+        "name:ko": "포트캔커피"
+      }
+    },
+    {
+      "id": 1156032665,
+      "type": "way",
+      "lat": 37.7160563,
+      "lon": 126.7601239,
+      "tags": {
+        "amenity": "restaurant",
+        "cuisine": "japanese",
+        "level": "0",
+        "name": "타코비타코야키",
+        "name:ko": "타코비타코야키"
+      }
+    },
+    {
+      "id": 1156032666,
+      "type": "way",
+      "lat": 37.7160902,
+      "lon": 126.7601288,
+      "tags": {
+        "amenity": "restaurant",
+        "cuisine": "burger;donut",
+        "level": "0",
+        "name": "명랑쌀핫도그",
+        "name:ko": "명랑쌀핫도그"
+      }
+    },
+    {
+      "id": 1156032667,
+      "type": "way",
+      "lat": 37.7161931,
+      "lon": 126.7601452,
+      "tags": {
+        "amenity": "cafe",
+        "level": "0",
+        "name": "빨콩",
+        "name:ko": "빨콩"
+      }
+    },
+    {
+      "id": 1156032673,
+      "type": "way",
+      "lat": 37.7162352,
+      "lon": 126.7601514,
+      "tags": {
+        "amenity": "restaurant",
+        "cuisine": "seafood",
+        "level": "0",
+        "name": "뿔난아구",
+        "name:ko": "뿔난아구"
+      }
+    },
+    {
+      "id": 1156032680,
+      "type": "way",
+      "lat": 37.716022,
+      "lon": 126.7601189,
+      "tags": {
+        "amenity": "restaurant",
+        "cuisine": "korean",
+        "level": "0",
+        "name": "강군 뼈해장국 & 부대찌개",
+        "name:ko": "강군 뼈해장국 & 부대찌개"
+      }
+    },
+    {
+      "id": 1156032731,
+      "type": "way",
+      "lat": 37.7161272,
+      "lon": 126.7601344,
+      "tags": {
+        "amenity": "restaurant",
+        "cuisine": "japanese",
+        "level": "0",
+        "name": "롤스",
+        "name:ko": "롤스"
+      }
+    },
+    {
+      "id": 1156032741,
+      "type": "way",
+      "lat": 37.7162508,
+      "lon": 126.7602805,
+      "tags": {
+        "amenity": "restaurant",
+        "level": "0",
+        "name": "Salad Days",
+        "name:ko": "샐러드데이즈"
+      }
+    },
+    {
+      "id": 1156032758,
+      "type": "way",
+      "lat": 37.7160183,
+      "lon": 126.7601188,
+      "tags": {
+        "amenity": "restaurant",
+        "level": "1",
+        "name": "숙희네 한우곱창",
+        "name:ko": "숙희네 한우곱창"
+      }
+    },
+    {
+      "id": 1156032761,
+      "type": "way",
+      "lat": 37.716253,
+      "lon": 126.7601538,
+      "tags": {
+        "amenity": "restaurant",
+        "level": "1",
+        "name": "직화쭈꾸미하우스",
+        "name:ko": "직화쭈꾸미하우스"
+      }
+    },
+    {
+      "id": 1156032770,
+      "type": "way",
+      "lat": 37.7163063,
+      "lon": 126.7602747,
+      "tags": {
+        "amenity": "restaurant",
+        "level": "1",
+        "name": "육대장 옛날전통육개장"
+      }
+    },
+    {
+      "id": 1156032782,
+      "type": "way",
+      "lat": 37.7159906,
+      "lon": 126.7602363,
+      "tags": {
+        "amenity": "restaurant",
+        "level": "1",
+        "name": "추량 중화요리",
+        "name:ko": "추량 중화요리"
+      }
+    },
+    {
+      "id": 1156049753,
+      "type": "way",
+      "lat": 37.7156203,
+      "lon": 126.7600681,
+      "tags": {
+        "amenity": "restaurant",
+        "cuisine": "seafood",
+        "level": "0",
+        "name": "킬맨참치"
+      }
+    },
+    {
+      "id": 1156049754,
+      "type": "way",
+      "lat": 37.7156533,
+      "lon": 126.7600731,
+      "tags": {
+        "amenity": "restaurant",
+        "cuisine": "korean",
+        "level": "0",
+        "name": "종로계림 닭도리탕"
+      }
+    },
+    {
+      "id": 1156049757,
+      "type": "way",
+      "lat": 37.7157824,
+      "lon": 126.7600916,
+      "tags": {
+        "amenity": "restaurant",
+        "cuisine": "chinese",
+        "level": "0",
+        "name": "마라입구"
+      }
+    },
+    {
+      "id": 1156049758,
+      "type": "way",
+      "lat": 37.7158213,
+      "lon": 126.7600972,
+      "tags": {
+        "level": "0",
+        "name": "카바",
+        "shop": "wine"
+      }
+    },
+    {
+      "id": 1156049759,
+      "type": "way",
+      "lat": 37.7158575,
+      "lon": 126.7601021,
+      "tags": {
+        "amenity": "restaurant",
+        "cuisine": "korean",
+        "level": "0",
+        "name": "대단한갈비"
+      }
+    },
+    {
+      "id": 1156049760,
+      "type": "way",
+      "lat": 37.7158912,
+      "lon": 126.7601073,
+      "tags": {
+        "amenity": "restaurant",
+        "cuisine": "thai",
+        "level": "0",
+        "name": "드렁킨타이"
+      }
+    },
+    {
+      "id": 1156049762,
+      "type": "way",
+      "lat": 37.7158955,
+      "lon": 126.7602567,
+      "tags": {
+        "amenity": "restaurant",
+        "cuisine": "seafood;korean",
+        "level": "0",
+        "name": "위찜"
+      }
+    },
+    {
+      "id": 1156049797,
+      "type": "way",
+      "lat": 37.7158249,
+      "lon": 126.7602515,
+      "tags": {
+        "amenity": "restaurant",
+        "cuisine": "korean",
+        "level": "0",
+        "name": "고반식당"
+      }
+    },
+    {
+      "id": 1156049798,
+      "type": "way",
+      "lat": 37.7157672,
+      "lon": 126.7602787,
+      "tags": {
+        "amenity": "cafe",
+        "level": "0",
+        "name": "텐퍼센트"
+      }
+    },
+    {
+      "id": 1156053973,
+      "type": "way",
+      "lat": 37.7156717,
+      "lon": 126.7600764,
+      "tags": {
+        "amenity": "restaurant",
+        "cuisine": "barbecue",
+        "level": "1",
+        "name": "명륜진사갈비"
+      }
+    },
+    {
+      "id": 1156053975,
+      "type": "way",
+      "lat": 37.7158959,
+      "lon": 126.7602562,
+      "tags": {
+        "amenity": "restaurant",
+        "cuisine": "japanese",
+        "level": "1",
+        "name": "요인:여운"
+      }
+    },
+    {
+      "id": 1156053976,
+      "type": "way",
+      "lat": 37.7158024,
+      "lon": 126.7602524,
+      "tags": {
+        "amenity": "restaurant",
+        "cuisine": "korean",
+        "level": "1",
+        "name": "부부식탁"
+      }
+    },
+    {
+      "id": 1156062371,
+      "type": "way",
+      "lat": 37.7155386,
+      "lon": 126.7600533,
+      "tags": {
+        "level": "0",
+        "name": "달맞이빵",
+        "shop": "bakery"
+      }
+    },
+    {
+      "id": 1156062374,
+      "type": "way",
+      "lat": 37.715419,
+      "lon": 126.7600364,
+      "tags": {
+        "level": "0",
+        "name": "영이떡집",
+        "shop": "bakery"
+      }
+    },
+    {
+      "id": 1156062378,
+      "type": "way",
+      "lat": 37.7152505,
+      "lon": 126.7600119,
+      "tags": {
+        "amenity": "cafe",
+        "level": "0",
+        "name": "모모"
+      }
+    },
+    {
+      "id": 1156062379,
+      "type": "way",
+      "lat": 37.7152166,
+      "lon": 126.7600069,
+      "tags": {
+        "amenity": "restaurant",
+        "level": "0",
+        "name": "Slow Cali"
+      }
+    },
+    {
+      "id": 1156062380,
+      "type": "way",
+      "lat": 37.7151823,
+      "lon": 126.7600016,
+      "tags": {
+        "amenity": "restaurant",
+        "cuisine": "japanese",
+        "level": "0",
+        "name": "유부야"
+      }
+    },
+    {
+      "id": 1156062381,
+      "type": "way",
+      "lat": 37.7154743,
+      "lon": 126.7602603,
+      "tags": {
+        "amenity": "restaurant",
+        "cuisine": "korean",
+        "level": "0",
+        "name": "한솥"
+      }
+    },
+    {
+      "id": 1156062384,
+      "type": "way",
+      "lat": 37.7153632,
+      "lon": 126.7602637,
+      "tags": {
+        "amenity": "restaurant",
+        "cuisine": "barbecue",
+        "level": "0",
+        "name": "인생극장"
+      }
+    },
+    {
+      "id": 1156062385,
+      "type": "way",
+      "lat": 37.7153027,
+      "lon": 126.76026,
+      "tags": {
+        "amenity": "restaurant",
+        "cuisine": "barbecue",
+        "level": "0",
+        "name": "봉급날"
+      }
+    },
+    {
+      "id": 1156062387,
+      "type": "way",
+      "lat": 37.7152276,
+      "lon": 126.7602549,
+      "tags": {
+        "amenity": "restaurant",
+        "cuisine": "seafood;korean",
+        "level": "0",
+        "name": "쭈꾸미아지트"
+      }
+    },
+    {
+      "id": 1156062388,
+      "type": "way",
+      "lat": 37.715176,
+      "lon": 126.7602509,
+      "tags": {
+        "amenity": "restaurant",
+        "cuisine": "korean",
+        "level": "0",
+        "name": "할매순대국"
+      }
+    },
+    {
+      "id": 1156066354,
+      "type": "way",
+      "lat": 37.7154196,
+      "lon": 126.7602611,
+      "tags": {
+        "amenity": "restaurant",
+        "level": "1",
+        "name": "범맥주"
+      }
+    },
+    {
+      "id": 1156099964,
+      "type": "way",
+      "lat": 37.7146128,
+      "lon": 126.7598906,
+      "tags": {
+        "level": "0",
+        "name": "현대자동차 전시장",
+        "shop": "car"
+      }
+    },
+    {
+      "id": 1156099965,
+      "type": "way",
+      "lat": 37.7146134,
+      "lon": 126.7602308,
+      "tags": {
+        "amenity": "restaurant",
+        "cuisine": "noodle",
+        "level": "0",
+        "name": "역전우동0410",
+        "name:ko": "역전우동0410"
+      }
+    },
+    {
+      "id": 1156099966,
+      "type": "way",
+      "lat": 37.7145723,
+      "lon": 126.7602265,
+      "tags": {
+        "amenity": "restaurant",
+        "cuisine": "korean",
+        "level": "0",
+        "name": "북창동순두부"
+      }
+    },
+    {
+      "id": 1156099967,
+      "type": "way",
+      "lat": 37.7145123,
+      "lon": 126.7602174,
+      "tags": {
+        "amenity": "restaurant",
+        "cuisine": "seafood",
+        "level": "0",
+        "name": "명가참치"
+      }
+    },
+    {
+      "id": 1156099968,
+      "type": "way",
+      "lat": 37.7144532,
+      "lon": 126.7602116,
+      "tags": {
+        "amenity": "fast_food",
+        "cuisine": "chicken",
+        "level": "0",
+        "name": "푸라닭치킨"
+      }
+    },
+    {
+      "id": 1156099969,
+      "type": "way",
+      "lat": 37.7143471,
+      "lon": 126.7602543,
+      "tags": {
+        "amenity": "restaurant",
+        "cuisine": "japanese",
+        "level": "0",
+        "name": "이자카야 삿뽀로"
+      }
+    },
+    {
+      "id": 1156099970,
+      "type": "way",
+      "lat": 37.7143521,
+      "lon": 126.7601844,
+      "tags": {
+        "amenity": "cafe",
+        "cuisine": "coffee_shop",
+        "level": "0",
+        "name": "메가MGC커피",
+        "name:ko": "메가MGC커피"
+      }
+    },
+    {
+      "id": 1156099971,
+      "type": "way",
+      "lat": 37.7143578,
+      "lon": 126.7601228,
+      "tags": {
+        "amenity": "restaurant",
+        "cuisine": "korean",
+        "level": "0",
+        "name": "옥소반"
+      }
+    },
+    {
+      "id": 1156099972,
+      "type": "way",
+      "lat": 37.7143716,
+      "lon": 126.7599901,
+      "tags": {
+        "amenity": "restaurant",
+        "cuisine": "vietnamese",
+        "level": "0",
+        "name": "사이공본가"
+      }
+    },
+    {
+      "id": 1156102423,
+      "type": "way",
+      "lat": 37.7150637,
+      "lon": 126.7599689,
+      "tags": {
+        "amenity": "restaurant",
+        "cuisine": "barbecue;korean",
+        "level": "0",
+        "name": "화정 왕족발"
+      }
+    },
+    {
+      "id": 1156102424,
+      "type": "way",
+      "lat": 37.7150251,
+      "lon": 126.7599601,
+      "tags": {
+        "amenity": "restaurant",
+        "cuisine": "korean",
+        "level": "0",
+        "name": "송주불냉면"
+      }
+    },
+    {
+      "id": 1156102425,
+      "type": "way",
+      "lat": 37.7149843,
+      "lon": 126.7599505,
+      "tags": {
+        "amenity": "restaurant",
+        "level": "0",
+        "name": "장호덕 손만두"
+      }
+    },
+    {
+      "id": 1156102427,
+      "type": "way",
+      "lat": 37.714885,
+      "lon": 126.7599295,
+      "tags": {
+        "amenity": "restaurant",
+        "cuisine": "pizza",
+        "level": "0",
+        "name": "고피자"
+      }
+    },
+    {
+      "id": 1156102428,
+      "type": "way",
+      "lat": 37.71485,
+      "lon": 126.7599216,
+      "tags": {
+        "amenity": "restaurant",
+        "cuisine": "korean",
+        "level": "0",
+        "name": "배추떡볶이"
+      }
+    },
+    {
+      "id": 1156102430,
+      "type": "way",
+      "lat": 37.7148797,
+      "lon": 126.7602525,
+      "tags": {
+        "amenity": "restaurant",
+        "cuisine": "korean",
+        "level": "0",
+        "name": "짚신매운갈비찜"
+      }
+    },
+    {
+      "id": 1156102431,
+      "type": "way",
+      "lat": 37.7148406,
+      "lon": 126.760248,
+      "tags": {
+        "amenity": "restaurant",
+        "level": "0",
+        "name": "나주곰탕"
+      }
+    },
+    {
+      "id": 1156176182,
+      "type": "way",
+      "lat": 37.7149955,
+      "lon": 126.7601509,
+      "tags": {
+        "amenity": "pharmacy",
+        "healthcare": "pharmacy",
+        "level": "0",
+        "name": "스마일약국"
+      }
+    },
+    {
+      "id": 1156176183,
+      "type": "way",
+      "lat": 37.7150218,
+      "lon": 126.7599775,
+      "tags": {
+        "cuisine": "korean",
+        "level": "1",
+        "name": "메이원헤어",
+        "shop": "hairdresser"
+      }
+    },
+    {
+      "id": 1156176184,
+      "type": "way",
+      "lat": 37.7149012,
+      "lon": 126.7599312,
+      "tags": {
+        "level": "1",
+        "name": "아임싱어 코인노래방",
+        "shop": "music"
+      }
+    },
+    {
+      "id": 1156176186,
+      "type": "way",
+      "lat": 37.7150036,
+      "lon": 126.760112,
+      "tags": {
+        "amenity": "restaurant",
+        "level": "1",
+        "name": "심야식당 고요"
+      }
+    },
+    {
+      "id": 1156176187,
+      "type": "way",
+      "lat": 37.7149892,
+      "lon": 126.7602418,
+      "tags": {
+        "amenity": "restaurant",
+        "level": "1",
+        "name": "브로드웨이 야당 Street"
+      }
+    },
+    {
+      "id": 1156176188,
+      "type": "way",
+      "lat": 37.7148961,
+      "lon": 126.7602529,
+      "tags": {
+        "amenity": "restaurant",
+        "cuisine": "chinese",
+        "level": "1",
+        "name": "라화쿵부 마라탕"
+      }
+    },
+    {
+      "id": 1156176189,
+      "type": "way",
+      "lat": 37.7148048,
+      "lon": 126.7602392,
+      "tags": {
+        "amenity": "restaurant",
+        "cuisine": "chinese",
+        "level": "1",
+        "name": "홍콩반점0410"
+      }
+    },
+    {
+      "id": 1156197448,
+      "type": "way",
+      "lat": 37.7162698,
+      "lon": 126.7620775,
+      "tags": {
+        "amenity": "restaurant",
+        "level": "0",
+        "name": "금성회관"
+      }
+    },
+    {
+      "id": 1156197449,
+      "type": "way",
+      "lat": 37.716223,
+      "lon": 126.7622404,
+      "tags": {
+        "amenity": "restaurant",
+        "level": "0",
+        "name": "백돈"
+      }
+    },
+    {
+      "id": 1156596809,
+      "type": "way",
+      "lat": 37.7161424,
+      "lon": 126.7611419,
+      "tags": {
+        "amenity": "cafe",
+        "level": "0",
+        "name": "레드블록"
+      }
+    },
+    {
+      "id": 1156596819,
+      "type": "way",
+      "lat": 37.715916,
+      "lon": 126.7611349,
+      "tags": {
+        "amenity": "restaurant",
+        "level": "0",
+        "name": "도라무통 즉석떡볶이"
+      }
+    },
+    {
+      "id": 1156596820,
+      "type": "way",
+      "lat": 37.7158223,
+      "lon": 126.7611323,
+      "tags": {
+        "amenity": "restaurant",
+        "level": "0",
+        "name": "다이너"
+      }
+    },
+    {
+      "id": 1156596822,
+      "type": "way",
+      "lat": 37.7161277,
+      "lon": 126.7613325,
+      "tags": {
+        "amenity": "restaurant",
+        "level": "0",
+        "name": "육회말투아웃"
+      }
+    },
+    {
+      "id": 1156596823,
+      "type": "way",
+      "lat": 37.716119,
+      "lon": 126.7613967,
+      "tags": {
+        "level": "0",
+        "name": "GS25",
+        "shop": "convenience"
+      }
+    },
+    {
+      "id": 1156596824,
+      "type": "way",
+      "lat": 37.7160847,
+      "lon": 126.7614565,
+      "tags": {
+        "amenity": "restaurant",
+        "level": "0",
+        "name": "주주본색"
+      }
+    },
+    {
+      "id": 1156596825,
+      "type": "way",
+      "lat": 37.7159683,
+      "lon": 126.7614564,
+      "tags": {
+        "amenity": "restaurant",
+        "level": "0",
+        "name": "온달집"
+      }
+    },
+    {
+      "id": 1156596831,
+      "type": "way",
+      "lat": 37.7157457,
+      "lon": 126.7613667,
+      "tags": {
+        "amenity": "restaurant",
+        "level": "0",
+        "name": "초장집"
+      }
+    },
+    {
+      "id": 1156596832,
+      "type": "way",
+      "lat": 37.7156519,
+      "lon": 126.7613338,
+      "tags": {
+        "amenity": "restaurant",
+        "level": "0",
+        "name": "한심한포차"
+      }
+    },
+    {
+      "id": 1156596838,
+      "type": "way",
+      "lat": 37.7158509,
+      "lon": 126.7613993,
+      "tags": {
+        "amenity": "restaurant",
+        "level": "0",
+        "name": "금별맥주"
+      }
+    },
+    {
+      "id": 1156599271,
+      "type": "way",
+      "lat": 37.7156502,
+      "lon": 126.7612433,
+      "tags": {
+        "amenity": "restaurant",
+        "level": "-1",
+        "name": "속초엔"
+      }
+    },
+    {
+      "id": 1156651642,
+      "type": "way",
+      "lat": 37.7152998,
+      "lon": 126.7617944,
+      "tags": {
+        "amenity": "restaurant",
+        "level": "0",
+        "name": "인생맥주"
+      }
+    },
+    {
+      "id": 1156651643,
+      "type": "way",
+      "lat": 37.7152244,
+      "lon": 126.7617685,
+      "tags": {
+        "amenity": "restaurant",
+        "level": "0",
+        "name": "양갈비"
+      }
+    },
+    {
+      "id": 1156651644,
+      "type": "way",
+      "lat": 37.7151506,
+      "lon": 126.7617337,
+      "tags": {
+        "amenity": "restaurant",
+        "level": "0",
+        "name": "한신포차"
+      }
+    },
+    {
+      "id": 1156651645,
+      "type": "way",
+      "lat": 37.7150575,
+      "lon": 126.7616893,
+      "tags": {
+        "level": "0",
+        "name": "CU",
+        "shop": "convenience"
+      }
+    },
+    {
+      "id": 1157817711,
+      "type": "way",
+      "lat": 37.7163063,
+      "lon": 126.7602747,
+      "tags": {
+        "amenity": "restaurant",
+        "level": "2",
+        "name": "육대장 옛날전통육개장"
+      }
+    },
+    {
+      "id": 1157817741,
+      "type": "way",
+      "lat": 37.7163063,
+      "lon": 126.7602747,
+      "tags": {
+        "amenity": "restaurant",
+        "level": "3",
+        "name": "육대장 옛날전통육개장"
+      }
+    },
+    {
+      "id": 1182376228,
+      "type": "way",
+      "lat": 37.7036717,
+      "lon": 126.7568075,
+      "tags": {
+        "building": "yes",
+        "name": "명장10",
+        "shop": "bakery"
+      }
+    },
+    {
+      "id": 1182376657,
+      "type": "way",
+      "lat": 37.7038885,
+      "lon": 126.7578181,
+      "tags": {
+        "amenity": "school",
+        "name": "광성드림학교"
+      }
+    },
+    {
+      "id": 1182385312,
+      "type": "way",
+      "lat": 37.7028626,
+      "lon": 126.7582192,
+      "tags": {
+        "building": "yes",
+        "name": "한국유통 일산덕이점",
+        "name:ko": "한국유통 일산덕이점",
+        "shop": "supermarket"
+      }
+    },
+    {
+      "id": 1182385335,
+      "type": "way",
+      "lat": 37.6995467,
+      "lon": 126.756712,
+      "tags": {
+        "amenity": "cafe",
+        "building": "yes",
+        "cuisine": "coffee_shop",
+        "name": "스타벅스",
+        "name:ko": "스타벅스"
+      }
+    },
+    {
+      "id": 1209115782,
+      "type": "way",
+      "lat": 37.7145932,
+      "lon": 126.7602275,
+      "tags": {
+        "amenity": "restaurant",
+        "cuisine": "korean",
+        "level": "1",
+        "name": "등촌샤브칼국수",
+        "name:ko": "등촌샤브칼국수"
+      }
+    },
+    {
+      "id": 1209115783,
+      "type": "way",
+      "lat": 37.7144921,
+      "lon": 126.7602133,
+      "tags": {
+        "amenity": "restaurant",
+        "cuisine": "korean",
+        "level": "1",
+        "name": "유가네닭갈비"
+      }
+    },
+    {
+      "id": 1209115784,
+      "type": "way",
+      "lat": 37.7144821,
+      "lon": 126.7598711,
+      "tags": {
+        "amenity": "bank",
+        "level": "1",
+        "name": "MG새마을금고",
+        "name:ko": "MG새마을금고"
+      }
+    },
+    {
+      "id": 1497213420,
+      "type": "way",
+      "lat": 37.6996208,
+      "lon": 126.7571597,
+      "tags": {
+        "building": "retail",
+        "name": "유니클로",
+        "name:ko": "유니클로",
+        "shop": "clothes"
+      }
+    }
+  ]
+}
