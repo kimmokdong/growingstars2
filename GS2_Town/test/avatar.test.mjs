@@ -179,7 +179,7 @@ test('F05 · 3켤레 × 11개 행동 × 101프레임의 밑창 높이, 손잡이
         if(action==='gather'){
           near(net.scale.x,1);assert.ok(weapon.scale.x<.001)
           near(net.getWorldPosition(u).distanceTo(hand.getWorldPosition(v)),0)
-          if(j===48){a.tip.getWorldPosition(u);assert.ok(u.z>1.31&&u.y>.179&&u.y<.382)}
+          if(j===30){a.tip.getWorldPosition(u);assert.ok(u.z>1.31&&u.y>.179&&u.y<.382)}
         }
         n++
       }

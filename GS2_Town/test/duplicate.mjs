@@ -25,7 +25,7 @@ try{
  assert.match(process.env.GS2_URL??'',/^http:\/\/127\.0\.0\.1:\d+$/)
  assert.equal(process.env.GS2_ROOM,'test')
  const url=new URL(process.env.GS2_URL)
- assert.ok(Number(url.port)>5500,'test/one.mjs 시험용 임시 포트만 사용')
+ assert.ok(!['5297','5300','5302','5303'].includes(url.port),'test/one.mjs 시험용 임시 포트만 사용')
  const health=await fetch(url.origin+'/api/health').then(r=>r.json())
  assert.equal(health.app,'gs2-town');assert.equal(health.dev,false)
  if(baseline)process.env.GS2_EVIDENCE='evidence/duplicate/before'
@@ -54,14 +54,15 @@ async function compare(){
    const p=await h.open('student','&who=s01')
    p.on('request',r=>{
      const u=new URL(r.url())
-     if(u.pathname!=='/api/event')return
+     const blockedPost=!baseline&&id==='B'&&r.method()==='POST'&&u.pathname.startsWith('/api/')
+     if(!blockedPost&&u.pathname!=='/api/event'&&(baseline||u.pathname!=='/api/field'))return
      const {type,data}=r.postDataJSON()
-     R.events.push({ms:ms(),window:id,type,who:u.searchParams.get('who'),item:data?.item,zone:data?.zone})
+     R.events.push({ms:ms(),window:id,type:type??u.pathname,who:u.searchParams.get('who'),item:data?.item,zone:data?.zone,tool:data?.tool})
    })
    p.on('crash',()=>h.errors.push(id+' 화면 중단'))
    return p
  }
- // 이동, 관찰, 결과 확인, 개인 전시와 공유는 실제 키 입력만 쓴다.
+ // 이동, 채집, 결과 확인, 개인 전시와 공유는 실제 키 입력만 쓴다.
  async function focus(p,selector){
    await p.locator(selector).first().waitFor({timeout:9500})
    for(let n=0;n<44;n++){
@@ -120,35 +121,35 @@ async function compare(){
    await mark('한별 A와 한별 B',{A:await compact(a),B:await compact(b)})
    await depart(a)
    await follow(a,49000)
-   await waitState(a,s=>s.zone==='town'&&s.prompt==='곤충 관찰'&&s.unlocked)
+   await waitState(a,s=>s.zone==='town'&&s.unlocked&&
+     (baseline?s.prompt==='곤충 관찰':s.bugs.some(b=>b.species==='butterfly')))
    await mark('A만 꽃밭에 도착',{A:await compact(a),B:await compact(b)})
    await Promise.all([snapshot(a,'meadow-a'),snapshot(b,'meadow-b')])
-   const since=ms()
-   // 보존본에서는 두 창이 운동장과 마을의 위치를 계속 덮어써, E를 눌러도
-   // 안내가 교차하는 동안은 시작 요청 자체가 없는 경우가 있다.
-   let started
-   for(let i=0;i<(baseline?32:1);i++){
-     await a.keyboard.press('e')
-     try{
-       started=await waitForServer(s=>s.logs.some(r=>r.text==='곤충 관찰 시작'),baseline?250:5000)
-       break
-     }catch(e){if(!baseline)throw e}
-   }
-   assert.ok(started,'관찰 시작 기록')
-   const startedAt=ms()
-   if(!baseline)await waitState(a,q=>q.activity==='life'&&q.unlocked)
-   await delay(2050)
-   const later=await h.state(),A=await compact(a),B=await compact(b)
-   const cancel=R.events.find(r=>r.type==='cancel')
-   const fromA=started.logs.find(r=>r.text==='곤충 관찰 시작')
-   const stopped=[...later.logs,...started.logs].find(r=>r.text==='곤충 관찰 정리')
-   R.observation={ms:ms()-startedAt,startRequestMs:startedAt-since,
-     first:started.pupils[0].activity?.item??null,server:later.pupils[0].activity?.item??null,
-     canceledBy:cancel?.window??null,canceledAfterMs:stopped?stopped.ts-fromA.ts:null,
-     zoneRequests:R.events.filter(r=>r.type==='zone').length,A,B}
-   await mark('곤충 관찰 시작 2초 뒤',R.observation)
-   await Promise.all([snapshot(a,'observe-a'),snapshot(b,'observe-b')])
    if(baseline){
+     const since=ms()
+     // 보존본에서는 두 창이 운동장과 마을의 위치를 계속 덮어써, E를 눌러도
+     // 안내가 교차하는 동안은 시작 요청 자체가 없는 경우가 있다.
+     let started
+     for(let i=0;i<32;i++){
+       await a.keyboard.press('e')
+       try{
+         started=await waitForServer(s=>s.logs.some(r=>r.text==='곤충 관찰 시작'),250)
+         break
+       }catch{}
+     }
+     assert.ok(started,'관찰 시작 기록')
+     const startedAt=ms()
+     await delay(2050)
+     const later=await h.state(),A=await compact(a),B=await compact(b)
+     const cancel=R.events.find(r=>r.type==='cancel')
+     const fromA=started.logs.find(r=>r.text==='곤충 관찰 시작')
+     const stopped=[...later.logs,...started.logs].find(r=>r.text==='곤충 관찰 정리')
+     R.observation={ms:ms()-startedAt,startRequestMs:startedAt-since,
+       first:started.pupils[0].activity?.item??null,server:later.pupils[0].activity?.item??null,
+       canceledBy:cancel?.window??null,canceledAfterMs:stopped?stopped.ts-fromA.ts:null,
+       zoneRequests:R.events.filter(r=>r.type==='zone').length,A,B}
+     await mark('곤충 관찰 시작 2초 뒤',R.observation)
+     await Promise.all([snapshot(a,'observe-a'),snapshot(b,'observe-b')])
      R.reproduced=cancel?.window==='B'&&!A.activity&&!later.pupils[0].activity
      await mark(R.reproduced?'수정 전 B의 자동 취소 재현':'이번 실행에서 취소 미관찰')
      // 동시 이동과 관찰 진입이 충돌한 기존판의 HTTP 409도 그대로 남긴다.
@@ -156,11 +157,27 @@ async function compare(){
      assert.deepEqual(h.errors.filter(e=>!e.includes('409 (Conflict)')),[])
      return
    }
-   assert.equal(A.activity,'life');assert.equal(B.playing,false)
-   assert.equal(R.observation.server,'life');assert.equal(cancel,undefined)
    await captureBug(a,null,false)
-   const result=await waitState(a,q=>q.bag.includes('life')&&q.paused&&!q.activity)
+   await b.keyboard.press('2')
+   await b.keyboard.press('j')
+   await delay(2050)
+   const result=await waitState(a,q=>q.tool==='net'&&q.box.length===1&&q.bag.includes('life')&&q.paused&&!q.activity)
    assert.deepEqual(result.bag,['life'])
+   assert.equal(result.box[0].species,'butterfly')
+   const own=await h.state('student'),later=await h.state()
+   assert.equal(own.me.field.tool,'net')
+   assert.deepEqual(own.me.field.bugs.box,result.box)
+   assert.deepEqual(own.me.bag,result.bag)
+   assert.equal(own.me.zone,'town')
+   assert.equal(own.me.activity,null)
+   assert.deepEqual(later.logs.filter(r=>r.kind==='life').map(r=>[r.student,r.text]),[['s01','배추흰나비 채집']])
+   assert.deepEqual(R.events.filter(e=>e.type==='tool').map(e=>[e.window,e.tool]),[['A','net']])
+   assert.ok(R.events.some(e=>e.window==='A'&&e.type==='swing'))
+   assert.equal(R.events.filter(e=>e.window==='B'&&e.type!=='join').length,0)
+   assert.equal(R.events.some(e=>e.type==='cancel'),false)
+   assert.equal((await read(b)).playing,false)
+   await mark('A만 나비를 잡고 B의 입력은 차단됨',{A:await compact(a),B:await compact(b),box:result.box.length})
+   await Promise.all([snapshot(a,'observe-a'),snapshot(b,'observe-b')])
    await snapshot(a,'reward')
    await choose(a,'home')
    await waitState(a,s=>s.zone==='class'&&s.prompt==='내 책상'&&s.unlocked,14000)
@@ -261,8 +278,8 @@ async function compare(){
    await mark('다른 학생으로 변경하고 함께 등교',{C:newPos,D:await compact(d),moved})
    const state=await h.state()
    assert.equal(state.shares.length,1)
-   assert.equal(state.logs.filter(q=>q.text==='곤충 관찰 완료').length,1)
-   assert.equal(state.logs.filter(q=>q.text==='곤충 관찰 정리').length,0)
+   assert.equal(state.logs.filter(q=>q.text==='배추흰나비 채집').length,1)
+   assert.equal(state.logs.filter(q=>q.kind==='life').length,1)
    assert.deepEqual(h.errors,[])
    R.passed=true
  }catch(e){

@@ -125,48 +125,52 @@ export async function walk(p,point,threshold=.34,timeout=8500,slow=false){
  }finally{await release()}
 }
 export async function captureBug(p,shot,miss=true){
- // 네트워크 대기 도중에는 다음 나비를 향해 움직이거나 E를 다시 누르지 않는다.
- // 현장에서 성공하면 안내창을 띄우지 않으므로, 새 E 입력은 다음 관찰의 시작이다.
- if(!(await read(p)).activity)await p.keyboard.press('e')
- const start=await waitState(p,s=>s.activity==='life'&&s.unlocked)
+ const start=await read(p)
+ if(start.tool!=='net')await p.keyboard.press('2')
+ await waitState(p,s=>s.tool==='net'&&s.bugs.some(b=>b.species==='butterfly'))
  if(shot)await shot(p,'life')
+ if(miss){
+  await p.keyboard.press('j')
+  if(shot)await shot(p,'net-miss',260)
+  await delay(760)
+ }
  let attempts=0
- const settle=async()=>{
-   await p.waitForTimeout(780)
-   return waitState(p,s=>s.activity!=='life'||(s.unlocked&&!s.retrying&&s.hero.action!=='gather'&&s.prompt!=='관찰 중'),9500)
+ const end=Date.now()+28000
+ while(Date.now()<end){
+  const s=await read(p)
+  if(s.box.length>start.box.length)break
+  const h=s.hero
+  const distance=b=>Math.hypot(b.x-h.x,b.z-h.z)
+  const butterflies=s.bugs.filter(b=>b.species==='butterfly')
+  const target=butterflies.find(b=>b.hit)
+  if(target&&!s.hero.action.includes('gather')){
+   attempts++
+   await p.keyboard.press('j')
+   if(shot)await shot(p,'net',265)
+   await delay(760)
+   continue
+  }
+  const candidates=butterflies.filter(b=>b.mode==='rest'||b.mode==='fly')
+  const b=candidates.sort((a,b)=>distance(a.to)-distance(b.to))[0]
+  if(!b){await delay(80);continue}
+  const d=distance(b.to)
+  if(d<1.46&&d>.77&&Math.abs(Math.sin(h.yaw)*(b.to.z-h.z)-Math.cos(h.yaw)*(b.to.x-h.x))<.42&&
+   Math.cos(h.yaw)*(b.to.z-h.z)+Math.sin(h.yaw)*(b.to.x-h.x)>0){
+   await delay(75)
+   continue
+  }
+  // 꽃에서 한 걸음 떨어져 기다리며, 너무 가까우면 먼저 물러난다.
+  const ks=screenDir(b.to.x-h.x,b.to.z-h.z)
+  const step=d<.87?screenDir(h.x-b.to.x,h.z-b.to.z):ks
+  const up=await hold(p,[...step,'Shift'])
+  try{await delay(d>1.6?140:65)}finally{await up()}
  }
- if(start.hero.action==='gather'){
-   if(shot)await shot(p,'net',294)
-   await settle()
- }else if(miss){
-   await p.keyboard.press('e')
-   if(shot)await shot(p,'net-miss',323)
-   await settle()
- }
- for(;attempts<16;attempts++){
-   const s=await read(p)
-   if(s.activity!=='life')break
-   const d=b=>Math.hypot(b.x-s.hero.x,b.z-s.hero.z)
-   const b=s.meadow.filter(u=>u.landed).sort((a,b)=>(a.age/a.period)*1.75+d(a)-(b.age/b.period)*1.75-d(b))[0]
-   if(!b){await delay(160);continue}
-   const dx=b.x-s.hero.x,dz=b.z-s.hero.z
-   const ks=screenDir(dx,dz)
-   const up=await hold(p,ks)
-   try{await waitState(p,q=>q.activity!=='life'||Math.hypot(b.x-q.hero.x,b.z-q.hero.z)<1.21,3000)}catch{}
-   await up()
-   await p.waitForTimeout(45)
-   const ready=await read(p)
-   if(ready.activity!=='life')break
-   if(!ready.unlocked||ready.prompt==='관찰 중'||ready.hero.action==='gather'){await settle();continue}
-   await p.keyboard.press('e')
-   if(shot)await shot(p,'net',294)
-   await settle()
- }
- await p.locator('#s-receipt').waitFor({timeout:6500})
+ await waitState(p,s=>s.box.length>start.box.length&&s.bag.includes('life'))
+ await p.locator('#s-field-card').waitFor({timeout:6500})
  assert.equal((await read(p)).paused,false)
  if(shot)await shot(p,'field-receipt')
  await p.keyboard.press('r')
- await waitState(p,s=>s.bag.includes('life')&&!s.activity&&s.paused,5000)
+ await waitState(p,s=>s.paused,5000)
  if(shot)await shot(p,'reward')
  return attempts
 }
@@ -174,7 +178,10 @@ export async function displayItem(p,key='life',shot){
  await btn(p,'home')
  await waitState(p,s=>s.zone==='class'&&s.unlocked&&s.prompt==='내 책상')
  await p.keyboard.press('e')
- await btn(p,'put:'+key)
- await waitState(p,s=>s.display===key)
+ const bug=key==='life'?(await read(p)).box.at(-1):undefined
+ const variant=bug?bug.species+'-'+bug.pattern:undefined
+ const option=variant&&await p.locator('[data-pick="put:life:'+variant+'"]:visible').count()
+ await btn(p,'put:'+key+(option?':'+variant:''))
+ await waitState(p,s=>s.display===key&&(!variant||s.feature===variant))
  if(shot)await shot(p,'desk')
 }

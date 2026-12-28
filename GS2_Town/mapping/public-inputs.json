@@ -2,12 +2,36 @@
   "note": "2026년 12월에 대조한 자료다. 대용량 원본은 실행본에 넣지 않는다. 출처의 자료가 바뀌면 파일 지문과 날짜를 갱신하고 미배정 후보를 다시 확인한다.",
   "inputs": [
     {
+      "name": "OpenStreetMap 운정 교사용 지도 도형",
+      "date": "2026-12-28",
+      "url": "https://www.openstreetmap.org/copyright",
+      "source": "overpass-area.json",
+      "sha256": "04b4816af7485e6d9069fdf32b6ef58c4289343c1f87a8c5fc4b60d3e18b5b0c",
+      "output": "area-map.json"
+    },
+    {
+      "name": "OpenStreetMap 운정 교사용 지도 상호·시설·공원",
+      "date": "2026-12-28",
+      "url": "https://www.openstreetmap.org/copyright",
+      "source": "places-area.osm.json",
+      "sha256": "e9ecc1499671d899ddeb0e39077b6f802a0b92d21ac5e0c96345cb740ab59915",
+      "output": "building-map.html"
+    },
+    {
+      "name": "국토교통부 GIS건물통합정보",
+      "date": "2026-12-09",
+      "url": "https://www.vworld.kr/dtmk/dtmk_ntads_s002.do?svcCde=NA&dsId=18",
+      "source": "AL_D010_41_20261209.zip",
+      "sha256": "d23c803a277ee81f00fe1fe0c338011658863788ee965f334e43fa2d2ac0b159",
+      "output": "buildings-vworld.json"
+    },
+    {
       "name": "소상공인시장진흥공단 상가(상권)정보",
       "date": "2026-09-30",
       "url": "https://www.data.go.kr/data/15083033/fileData.do",
       "source": "shops-data.zip",
       "sha256": "c83b30e7a1d1144864a91d0e1818abf360f565972878d6e3c88d75ceafe2286a",
-      "output": "shops-sbiz.json"
+      "output": "shops-sbiz.json, shops-area.json"
     },
     {
       "name": "파주시 공동주택현황",

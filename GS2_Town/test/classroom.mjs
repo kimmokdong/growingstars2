@@ -93,7 +93,7 @@ export async function classroom(){
    await t.locator('[name=memo]').fill(token)
    await submit(t)
    await waitState(p,s=>s.checked&&s.role==='식물 돌보기')
-   await p.keyboard.press('i');await shot(p,'profile',420)
+   await p.keyboard.press('p');await shot(p,'profile',420)
    await p.keyboard.press('Escape')
    mark((await state()).pupils[0].note===token,'역할 확인 및 개인 메모 설정')
    await v.reload()
@@ -153,7 +153,7 @@ export async function classroom(){
    await free(t,5)
    await waitState(p,s=>s.mode==='free')
    const prev=await read(p)
-   await p.keyboard.press('i');await btn(p,'face');await editorReady(p)
+   await p.keyboard.press('p');await btn(p,'face');await editorReady(p)
    await part(p,'eyes').click();await pick(p,2).click()
    await p.keyboard.press('Escape');await p.keyboard.press('Escape')
    mark(JSON.stringify((await read(p)).look)===JSON.stringify(prev.look),'외모 편집 취소 복구')
@@ -164,7 +164,9 @@ export async function classroom(){
    await p.reload();await quick(p)
    const reopened=await read(p)
    mark(reopened.look.shoes===2&&reopened.at===9&&reopened.shares===1&&reopened.display==='life','학생 재연결 시 착장·좌석·반 공유 보존')
-   await p.keyboard.press('i');await shot(p,'rejoined',540);await p.keyboard.press('Escape')
+   await p.keyboard.press('p');await shot(p,'rejoined',540);await p.keyboard.press('Escape')
+   // 동네를 미리 불러오는 동안 한 번 늘어나는 텍스처를 가방의 자원으로 세지 않는다.
+   await waitState(p,s=>s.townProgress===100,40000);await delay(1500)
    const stats=[]
    for(let i=0;i<20;i++){
      await p.keyboard.press('b')
@@ -177,7 +179,7 @@ export async function classroom(){
    await t.locator('#t-student').selectOption('s01')
    await t.locator('#t-kind').selectOption('life')
    await t.locator('.t-entry').first().click();await shot(t,'log-detail')
-   mark((await t.locator('.t-entry').count())===2,'활동 필터와 상세 기록')
+   mark((await t.locator('.t-entry').count())===1&&(await t.locator('.t-entry').innerText()).includes('배추흰나비 채집'),'활동 필터와 상세 기록')
    mark(!h.errors.length,'브라우저 오류 없음')
  }catch(e){
    report.failure=e.message

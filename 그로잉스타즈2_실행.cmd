@@ -21,7 +21,7 @@ exit /b 0
 echo GS2_Town 폴더를 실행 파일과 같은 곳에 두세요.
 goto :error
 :runtime
-echo 이 컴퓨터에는 Node.js 22.12 이상이 필요합니다.
+echo 이 컴퓨터에는 Node.js 22.18 이상이 필요합니다.
 :error
 echo 실행을 완료하지 못했습니다. 위 안내를 확인해 주세요.
 pause

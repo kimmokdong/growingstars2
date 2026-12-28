@@ -1,5 +1,6 @@
 import {harness,reset,read,waitState,delay,teacher} from './driver.mjs'
 import {editorReady,part,ed,pick} from './classroom.mjs'
+import {distance,mouth} from '../src/field/shared/bugs.ts'
 import assert from 'node:assert/strict'
 const h=await harness('tablet',{viewport:{width:1024,height:768},hasTouch:true,isMobile:true,deviceScaleFactor:1})
 let p,t,cdp
@@ -36,26 +37,40 @@ async function stick(dx,dz){
  return q
 }
 async function catchNet(){
- await tap('#s-interact')
- await waitState(p,s=>s.activity==='life')
+ const start=await waitState(p,s=>s.zone==='town'&&s.unlocked&&s.bugs.some(b=>b.species==='butterfly'))
+ await tap('#s-tools [data-action=tool2]')
+ await waitState(p,s=>s.tool==='net')
+ await tap('#s-field-actions [data-action=slow]')
  await h.shot(p,'touch-life',308)
- for(let i=0;i<17;i++){
-  const s=await read(p)
-  if(s.activity!=='life')break
-  const distance=q=>Math.hypot(q.x-s.hero.x,q.z-s.hero.z)
-  const b=s.meadow.filter(b=>b.landed).sort((a,b)=>distance(a)-distance(b))[0]
-  if(!b){await delay(130);continue}
-  await stick(b.x-s.hero.x,b.z-s.hero.z)
-  try{await waitState(p,q=>Math.hypot(q.hero.x-b.x,q.hero.z-b.z)<1.22,3350)}finally{await end()}
-  await delay(123)
-  await tap('#s-interact')
-  if(i===0)await h.shot(p,'touch-swing',334)
-  await delay(885)
+ const deadline=Date.now()+28000
+ let swings=0
+ while(Date.now()<deadline){
+  const {hero,bugs,box}=await read(p)
+  if(box.length>start.box.length)break
+  const butterflies=bugs.filter(b=>b.species==='butterfly')
+  if(butterflies.some(b=>b.hit)&&hero.action!=='gather'){
+   await tap('#s-field-actions [data-press=attack]:has-text("휘두르기")')
+   if(++swings===1)await h.shot(p,'touch-swing',334)
+   await delay(760)
+   continue
+  }
+  const b=butterflies.filter(b=>b.mode==='rest'||b.mode==='fly')
+   .sort((a,b)=>distance(hero,a.to)-distance(hero,b.to))[0]
+  if(!b){await delay(80);continue}
+  // 다음 꽃에 채가 닿는 자리에서 기다리고, 너무 가까우면 한 걸음 물러나요.
+  const d=distance(hero,b.to)
+  if(d>1.05&&distance(mouth(hero),b.to)<.35){await delay(75);continue}
+  const dir=d<1.05?-1:1
+  await stick(dir*(b.to.x-hero.x),dir*(b.to.z-hero.z))
+  try{await delay(d>1.6?140:65)}finally{await end()}
  }
- await p.locator('#s-receipt').waitFor()
- assert.equal((await read(p)).paused,false)
- await tap('#s-receipt')
+ const caught=await waitState(p,s=>s.box.length===start.box.length+1&&s.bag.includes('life'))
+ assert.ok(swings>0)
+ assert.equal(caught.paused,false)
+ assert.equal(caught.box.at(-1).species,'butterfly')
+ await tap('#s-field-card')
  await waitState(p,s=>s.paused&&s.bag.includes('life'))
+ await p.locator('#s-panel [data-pick="bug:'+caught.box.at(-1).id+'"]').waitFor()
 }
 try{
  t=await h.open('teacher','',{hasTouch:false,isMobile:false,viewport:{width:1280,height:720}})
@@ -96,24 +111,27 @@ try{
  mark(true,'터치만으로 교실·복도·운동장·꽃밭·채집·귀환·전시 공유')
  await tap('[data-action=map]');await h.shot(p,'touch-map',350);await button('go:battle')
  await outside()
- await follow(52000);await tap('#s-attack')
- await waitState(p,s=>s.unlocked&&s.trial?.enemies?.length===2)
+ await follow(52000)
+ if((await read(p)).tool!=='weapon')await tap('#s-tools [data-action=tool1]')
+ await waitState(p,s=>s.unlocked&&s.tool==='weapon'&&!s.activity&&s.field.foes.enemies.length===4)
+ await tap('#s-attack')
+ await waitState(p,s=>s.field.foes.attacks===1)
  const m=await stick(1,-1)
  const y=await waitState(p,s=>s.hero.move>.1&&s.hero.speed>0,2200)
  await touch('touchStart',[m,await pos('#s-dodge')])
  // 인코딩이 끝날 때까지 기다리면 짧은 회피 동작이 이미 끝날 수 있다.
- const dodge=await waitState(p,s=>s.trial?.dodges===1&&s.hero.action==='dodge',1700)
+ const dodge=await waitState(p,s=>s.field.foes.dodges===1&&s.hero.action==='dodge',1700)
  const shot=h.shot(p,'two-fingers',44)
  await delay(91);await end()
  const landing=await waitState(p,s=>s.hero.action!=='dodge',1800)
  await shot
  const dx=landing.hero.x-y.hero.x,dz=landing.hero.z-y.hero.z
- mark(y.hero.move>.1&&dodge.trial.dodges===1&&dodge.hero.action==='dodge','두 손가락 이동 중 방향 회피')
+ mark(y.hero.move>.1&&dodge.field.foes.dodges===1&&dodge.hero.action==='dodge','두 손가락 이동 중 방향 회피')
  mark(dz<-.55&&dx>.55&&Math.abs(dx+dz)<.34,'스틱의 오른쪽 입력으로 회피 거리와 방향 일치')
  await delay(395)
  await tap('#s-skill')
- const magic=await waitState(p,s=>s.trial?.skills===1&&s.trial.skill>0,1800)
- mark(magic.trial.skills===1,'비법 한 번만 발동하고 재사용 대기 시작')
+ const magic=await waitState(p,s=>s.field.foes.skills===1&&s.field.foes.skill>0,1800)
+ mark(magic.field.foes.skills===1,'비법 한 번만 발동하고 재사용 대기 시작')
  await h.save('touch-motion',{before:y.hero,during:dodge.hero,after:landing.hero,dx,dz,magic:magic.hero})
  await h.shot(p,'touch-spell',342)
  await teacher(t,'recall')

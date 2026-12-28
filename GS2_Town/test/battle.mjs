@@ -1,24 +1,27 @@
 import {harness,reset,quick,follow,depart,choose,btn,read,waitState,delay,press,screenDir,hold} from './driver.mjs'
 import assert from 'node:assert/strict'
 const dist=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z)
-// 도착 후에는 안내창이나 공간 전환 없이 필드의 첫 공격이 곧 전투 시작이다.
+// 숲 가장자리에서는 공격을 눌러도 활동 요청이나 화면 전환이 없어요.
 export async function strikeInField(p,site='battle',click=false,shot){
- const before=await waitState(p,s=>s.unlocked&&!s.activity&&s.point===site,7500)
- assert.equal(before.field.anchor,false)
- if(site==='battle')assert.equal(before.field.paper.length,2)
+ const shared=site==='battle'
+ const at=await waitState(p,s=>s.unlocked&&!s.activity&&(shared?s.field.foes.enemies.length===4:s.point===site),7500)
+ assert.equal(at.field.anchor,false)
+ if(shared)assert.equal(at.field.foes.enemies.filter(e=>e.kind==='paper').length,3)
  if(shot)await shot(p,'roam',80)
- const at=await read(p)
- if(click)await p.locator('#s-attack').click()
- else await p.keyboard.press('j')
- const q=await waitState(p,s=>s.activity==='battle'&&s.site===site&&s.trial?.attacks===1&&s.unlocked)
- assert.equal(q.field.anchor,false,'전투 중에도 학생을 따라가는 카메라')
- assert.ok(dist(q.hero,at.hero)<.34,'처음 휘두르는 거리보다 큰 위치 변화')
- if(site==='battle'){
-  assert.deepEqual(q.field.paper,[],'배회 중인 적을 중복 표시하지 않음')
-  for(const e of q.trial.enemies)assert.ok(dist(at.field.paper[e.idx],e)<.37,'배회하던 개체의 자리에서 시작')
-  const nearest=q.trial.enemies.slice().sort((a,b)=>dist(a,at.hero)-dist(b,at.hero))[0]
-  const angle=q.hero.yaw-Math.atan2(nearest.x-at.hero.x,nearest.z-at.hero.z)
-  assert.ok(Math.cos(angle)>.97,'첫 공격은 가장 가까운 방해꾼 쪽으로 향함')
+ const struck=s=>s.unlocked&&(shared?s.field.foes.attacks>at.field.foes.attacks:s.site===site&&s.trial?.attacks===1)
+ // 돌아다니던 적에게 막 맞은 순간이면 비틀거림이 끝난 뒤 다시 누른다.
+ for(let i=0;i<4;i++){
+  if(click)await p.locator('#s-attack').click()
+  else await p.keyboard.press('j')
+  await delay(shared?700:0)
+  if(!shared||struck(await read(p)))break
+ }
+ const q=await waitState(p,struck)
+ assert.equal(q.field.anchor,false)
+ if(shared){
+  assert.ok(!q.activity&&!q.trial)
+  assert.equal(q.field.foes.enemies.length,4)
+  assert.equal(await p.locator('#s-stop:visible').count(),0)
  }
  return q
 }
@@ -42,71 +45,59 @@ export async function openBattleReceipt(p,shot){
 }
 export async function clearBattle(p,shot,doLoss=false){
  const snap=async(name,wait=60)=>shot?shot(p,name,wait):null
- const play=p.keyboard
- let q=await waitState(p,s=>s.trial?.enemies?.length>0)
+ const wait=(pred,ms=9000)=>waitState(p,s=>pred(s.field.foes,s),ms)
+ const start=await read(p),wins=start.field.foes.wins.paper
+ const target=start.field.foes.enemies.filter(e=>e.kind==='paper'&&e.hp).sort((a,b)=>dist(a,start.hero)-dist(b,start.hero))[0]
+ const enemy=v=>v.enemies.find(e=>e.id===target.id)
  await snap('begin')
  if(doLoss){
-  await waitState(p,s=>s.trial.enemies.some(e=>e.phase==='signal'))
+  await wait(v=>enemy(v).phase==='signal')
   await snap('alert',155)
-  await waitState(p,s=>s.trial.losing,38000)
+  await wait(v=>v.losing,50000)
   await snap('retry',226)
-  q=await waitState(p,s=>s.trial?.retries===1)
-  assert.equal(q.trial.attacks,1,'진입 때 한 공격 외에 자동 공격이 없어야 함')
-  assert.equal(q.hero.hp,100)
-  await press(p,'j',940)
-  q=await read(p);assert.equal(q.trial.attacks,2)
+  await wait((v,s)=>!v.losing&&s.hero.hp===100&&v.immune>0)
  }
- const aim=await waitState(p,s=>s.trial.enemies.some(e=>e.phase==='signal'&&e.age<.55),7000)
- const enemy=aim.trial.enemies.find(e=>e.phase==='signal')
- const yaw=enemy.yaw
- await snap('charge-warning',45)
- let up=async()=>{}
- try{
-   const t=await waitState(p,s=>s.trial.enemies[enemy.idx].phase==='rush'||s.trial.enemies[enemy.idx].age>.817)
-   const phase=t.trial.enemies[enemy.idx]
-   const ms=Math.max(0,(Math.hypot(phase.x-t.hero.x,phase.z-t.hero.z)/7.79-.18)*1000)
-   await delay(Math.min(320,ms))
-   up=await hold(p,screenDir(Math.cos(yaw),-Math.sin(yaw)))
-   await play.press('k')
-   await snap('dodge',103)
-   q=await read(p)
-   assert.ok(Math.abs(q.trial.enemies[enemy.idx].yaw-yaw)<.001)
- }finally{await up()}
- await delay(320)
- let a=0,previous={},spun=false,slash=false
- for(;a<115;a++){
-  q=await read(p)
-  if(!q.trial)break
-  previous=q.trial
-  const hero=q.hero,dist=e=>Math.hypot(hero.x-e.x,hero.z-e.z)
-  const e=q.trial.enemies.filter(e=>e.hp>0).sort((x,y)=>dist(x)-dist(y))[0]
-  if(!e){await delay(450);break}
-  if(q.trial.losing||hero.action!=='idle'){await delay(88);continue}
-  if(dist(e)>1.2){
-    const rel=await hold(p,screenDir(e.x-hero.x,e.z-hero.z));await delay(Math.min(356,Math.max(15,(dist(e)-.76)/3.66*1000)));await rel()
-    await delay(93)
+ let spun=false,slash=false,dodged=false
+ const end=Date.now()+58000
+ while(Date.now()<end){
+  const s=await read(p),v=s.field.foes,h=s.hero,e=enemy(v)
+  if(v.wins.paper>wins)break
+  if(h.action!=='idle'||v.losing||!e.hp){await delay(46);continue}
+  if(e.phase==='signal'&&e.age>.38&&!v.dodge){
+   if(!dodged)await snap('charge-warning',0)
+   const release=await hold(p,screenDir(Math.cos(e.yaw),-Math.sin(e.yaw)))
+   try{await p.keyboard.press('k')}finally{await release()}
+   if(!dodged)await snap('dodge',80)
+   dodged=true
+   continue
   }
-  const step=await read(p)
-  if(!step.trial)break
-  const enemy2=step.trial.enemies[e.idx],h=step.hero
-  const release=await hold(p,screenDir(enemy2.x-h.x,enemy2.z-h.z))
-  await delay(24)
-  if(step.trial.skill<=.01&&Math.hypot(h.x-enemy2.x,h.z-enemy2.z)<2.72){
-   await play.press('u');await release()
-   if(!spun){await snap('spell',360);spun=true}
-   await delay(588)
-  }else{
-    await play.press('j');await release()
-    if(!slash){await snap('slash',166);slash=true}else await delay(148)
-    await play.press('j')
-    await delay(413)
+  const d=dist(e,h)
+  if(d>1.28){
+   const release=await hold(p,screenDir(e.x-h.x,e.z-h.z))
+   try{await delay(Math.min(200,(d-.91)/5.32*1000))}finally{await release()}
+   continue
   }
+  const release=await hold(p,screenDir(e.x-h.x,e.z-h.z))
+  try{
+   if(!v.skill){
+    await p.keyboard.press('u')
+    if(!spun)await snap('spell',320)
+    spun=true
+   }else{
+    await p.keyboard.press('j')
+    await delay(145)
+    await p.keyboard.press('j')
+    if(!slash)await snap('slash',30)
+    slash=true
+   }
+  }finally{await release()}
+  await delay(70)
  }
- const ended=await openBattleReceipt(p,shot)
+ const ended=await wait(v=>v.wins.paper>wins&&v.drops.star>0)
+ assert.ok(ended.bag.includes('battle')&&ended.unlocked&&!ended.activity&&!ended.trial)
+ await p.locator('#s-field-card').waitFor()
  await snap('won',140)
- console.log('승리',JSON.stringify({presses:previous.inputs,attacks:previous.attacks,hits:previous.hits,misses:previous.misses,dodges:previous.dodges,evades:previous.evades,combos:previous.combos,skills:previous.skills,damage:previous.damage,elapsed:previous.elapsed}))
- assert.ok(ended.bag.includes('battle'))
- return previous
+ return ended.field.foes
 }
 if(process.argv[1].endsWith('battle.mjs')){
  const h=await harness('battle')
@@ -117,7 +108,7 @@ if(process.argv[1].endsWith('battle.mjs')){
   await quick(p);await choose(p,'battle');await depart(p);await enterBattle(p,h.shot)
   const stats=await clearBattle(p,h.shot,true)
   await h.save('battle',stats)
-  await btn(p,'close');await h.shot(p,'cleared')
+  await h.shot(p,'cleared')
   await h.shot(t,'logs')
   assert.deepEqual(h.errors,[])
   console.log('비용',(await read(p)).stats)

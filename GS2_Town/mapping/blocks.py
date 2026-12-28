@@ -1,4 +1,4 @@
-"""운정초 900m 지도, 편집용 기초 자료와 상점 외관 배치를 같은 좌표에서 만든다."""
+"""게임용 간판과 교사용 건물 지도의 기초 자료를 같은 좌표에서 만든다."""
 import argparse
 import hashlib
 import json
@@ -7,11 +7,16 @@ import re
 import subprocess
 from collections import Counter
 from pathlib import Path
+from extract_vworld import gap
+import representatives
 
 ROOT = Path(__file__).resolve().parents[1]
 BASE = ROOT / 'mapping'
 OUTPUT = ROOT.parent / '그로잉스타즈2_건물지도.html'
 VERSION = 'gs2.unjeong.buildings.v1'
+EDITOR_VERSION = 'gs2.unjeong.buildings.v2'
+SHOP_KINDS = ('commercial','retail','yes','train_station')
+EDITOR_SHOP_KINDS = SHOP_KINDS+('education','office','car')
 PAJU = 'https://www.paju.go.kr/www/www_02/industry/industry_company/industry_company_09/industry_company_09_01.jsp'
 KINDS = dict(apartments='아파트', commercial='상가', retail='판매시설', school='학교', kindergarten='유치원',
              library='도서관', church='종교시설', train_station='역', house='주택', residential='주거시설',
@@ -80,6 +85,33 @@ def contains(p, xy):
     return hit
 
 
+def in_area(p, boundary):
+    return contains(p,boundary) or gap(p,boundary) <= 1e-7
+
+
+def segment_inside(p,q,boundary):
+    """오목한 경계에서는 양 끝이 안에 있어도 선분 중간이 밖으로 나갈 수 있다."""
+    dx,dz=q[0]-p[0],q[1]-p[1]
+    cuts=[0,1]
+    for a,b in zip(boundary,boundary[1:]+boundary[:1]):
+        u,v=b[0]-a[0],b[1]-a[1]
+        det=dx*v-dz*u
+        if not det:
+            continue
+        x,z=a[0]-p[0],a[1]-p[1]
+        t,s=(x*v-z*u)/det,(x*dz-z*dx)/det
+        if 0<t<1 and 0<=s<=1:
+            cuts.append(t)
+    cuts.sort()
+    return all(in_area((p[0]+dx*(a+b)/2,p[1]+dz*(a+b)/2),boundary)
+               for a,b in zip(cuts,cuts[1:]))
+
+
+def within_area(xy,boundary,closed=False):
+    return all(in_area(p,boundary) for p in xy) and all(
+        segment_inside(p,q,boundary) for p,q in zip(xy,xy[1:]+(xy[:1] if closed else [])))
+
+
 def area(xy):
     return sum(a[0]*b[1] - b[0]*a[1] for a,b in zip(xy, xy[1:]+xy[:1]))/2
 
@@ -110,20 +142,24 @@ def edges(b):
         yield i,width,-sign*z/width,sign*x/width
 
 
-def assemble():
+def assemble(features=None,tags=None,boundary=None):
     town = read(ROOT/'public/map/town.json')
-    outer = read(ROOT/'public/map/outer.json')
-    features=town['features']+outer['features']
-    tags = {(e['type'], e['id']):e.get('tags',{}) for suffix in ['900','source']
-            for e in read(BASE/f'overpass-{suffix}.json')['elements'] if e.get('tags')}
+    date=''
+    if features is None:
+        outer = read(ROOT/'public/map/outer.json')
+        date=outer['sources']['timestamp'][:10]
+        features=town['features']+outer['features']
+        tags = {(e['type'], e['id']):e.get('tags',{}) for suffix in ['900','source']
+                for e in read(BASE/f'overpass-{suffix}.json')['elements'] if e.get('tags')}
+    def osm_type(f):
+        return f.get('osmType','relation' if 'member' in f else 'way')
     def get(f):
-        return tags.get(('relation' if 'member' in f else 'way',f['id']),{})
+        return tags.get((osm_type(f),f['id']),{})
     def name(f):
         t=get(f)
         return t.get('name:ko') or t.get('name') or f.get('name','')
     districts = [f for f in features if f['layer'] in ('parcel','campus')]
-    public = read(BASE/'shops-sbiz.json')
-    osm=read(BASE/'shops.osm.json')
+    public = read(BASE/('shops-area.json' if boundary else 'shops-sbiz.json'))
     buildings=[]
     for f in features:
         if f['layer']!='building':
@@ -150,8 +186,12 @@ def assemble():
         parcelAddress=''
         if group and group['kind']!='construction' and k in ('school','apartments'):
             parcelAddress=' '.join(get(group).get(n,'') for n in ['addr:street','addr:housenumber']).strip()
-        kind='relation' if 'member' in f else 'way'
-        uid=f"r{ref}-w{f['member']}" if 'member' in f else f'w{ref}'
+        kind=osm_type(f)
+        uid=f'{kind[0]}{ref}'
+        if 'member' in f:
+            uid+=f"-w{f['member']}"
+        elif 'part' in f:
+            uid+=f"-p{f['part']}"
         buildings.append(dict(id=uid,osm=ref,osmType=kind,kind=k,number=num,xy=xy,holes=f.get('holes',[]),
             bounds=f['bounds'],pos=center(f),parcelAddress=parcelAddress,inside=f.get('inside',True),name=title,district=district,address=street,shops=[],
             mapName=name(f),floorSource='지도' if t.get('building:levels') else '추정',
@@ -160,11 +200,65 @@ def assemble():
             year=t.get('start_date',''),note='',front=-1,status='todo'))
     assert len({b['id'] for b in buildings})==len(buildings)
     buildings.sort(key=lambda b:math.hypot(*b['pos']))
+    pending=[] if boundary is not None else assign_shops(buildings,public,SHOP_KINDS)
+    paths=[]
+    for f in features:
+        if f['layer'] in ('building','node','wall'):
+            continue
+        path=[f['layer'],f['xy'],f.get('width',0),name(f),f['kind']]
+        if boundary is not None and f.get('holes'):
+            path.append(f['holes'])
+        paths.append(path)
+    for f in town['trails']+read(ROOT/'public/map/links.json')['trails']:
+        if boundary is not None and not within_area(f['xy'],boundary):
+            continue
+        paths.append(['path',f['xy'],f.get('width',1.6),'','trail'])
+    return dict(schema=VERSION,date=date,
+        shopsDate=public['date'],
+        source=public['source'],paju=PAJU,kinds=KINDS,categories=LABELS,sources=SOURCE,
+        buildings=buildings,paths=paths,pending=pending)
+
+
+def connect_complex_shops(buildings, pending, parcels):
+    """건물 밖이나 아파트 동에 찍힌 좌표만 같은 단지의 상가 외곽까지 거리로 연결한다."""
+    linked=Counter()
+    for _,xy,_,_,_,*rest in parcels:
+        holes=rest[0] if rest else []
+        def within(p):
+            return in_area(p,xy) and not any(in_area(p,h) for h in holes)
+        stores=[b for b in buildings if b['kind'] in ('commercial','retail') and within(b['pos'])]
+        if not stores:
+            continue
+        for pos,q in list(pending.items()):
+            if not within(pos) or any(inside(b,pos) for b in buildings if b['kind']!='apartments'):
+                continue
+            store=min(stores,key=lambda b:(gap(pos,b['xy']),b['id']))
+            existing={short(s['name']) for s in store['shops']}
+            for shop in q['shops']:
+                if short(shop['name']) not in existing:
+                    store['shops'].append(shop)
+                    linked[store['id']]+=1
+            if not store['address']:
+                store['address']=q['address']
+            del pending[pos]
+    for b in buildings:
+        count=linked[b['id']]
+        if count:
+            note=f'단지 안에 찍힌 가게 {count}곳을 단지 상가에 자동 연결했습니다.'
+            b['sourceNote']=' · '.join(filter(None,[b.get('sourceNote'),note]))
+            b.setdefault('sourceKey','shopsURL')
+
+
+def assign_shops(buildings,public,shop_kinds,boundary=None,landmarks=None,parks=(),parcels=()):
+    """지도마다 외곽과 허용 용도에 맞춰 상가정보와 OSM 점포를 다시 배정한다."""
+    osm=read(BASE/('places-area.osm.json' if boundary is not None else 'shops.osm.json'))
     pending={}
     addresses={}
     block_votes={}
     names={}
     for a,z,label,branch,kind,addr,block,dong,floor in public['rows']:
+        if boundary is not None and not in_area((a,z),boundary):
+            continue
         if block:
             block_votes.setdefault((a,z),Counter())[block.strip()] += 1
         if not label or ('기타' in kind and not re.search('음식|교육|소매',kind)):
@@ -180,8 +274,11 @@ def assemble():
             item['name']='GS25 운정8단지점'
         p=a,z
         hits = [b for b in buildings if inside(b,p)]
-        # 주거용 동에 몰린 대표 좌표나 건물 밖 점은 임의로 가까운 건물에 연결하지 않는다.
-        match = hits[0] if len(hits)==1 and hits[0]['kind'] in ('commercial','retail','yes','train_station') else None
+        if boundary is not None and len(hits)>1:
+            # 저층 상가 위에 타워가 겹쳐 그려진 곳은 상가 도형에 연결한다.
+            hits = [b for b in hits if b['kind'] in ('commercial','retail')] or hits
+        # 정확히 들어맞는 좌표만 건물의 이름과 주소를 판단할 때 쓴다.
+        match = hits[0] if len(hits)==1 and hits[0]['kind'] in shop_kinds else None
         if match:
             dest=match['shops']
             if block:
@@ -207,16 +304,24 @@ def assemble():
             label=block_title(names[b['id']])
             if label:
                 b['name']=label
-                b['sourceNote']='소상공인시장진흥공단 상가정보 · 동일 건물의 반복 표기에서 추린 이름 후보'
-                b['sourceKey']='shopsURL'
+                if 'registered' not in b:
+                    b['sourceNote']='소상공인시장진흥공단 상가정보 · 동일 건물의 반복 표기에서 추린 이름 후보'
+                    b['sourceKey']='shopsURL'
+    if parcels:
+        connect_complex_shops(buildings,pending,parcels)
     for row in osm['elements']:
         tags1=row['tags']
         label=(tags1.get('name:ko') or tags1.get('name','')).removeprefix('name=')
         typ=tags1.get('shop') or tags1.get('amenity') or tags1.get('leisure','')
-        p=[round((row['lon']-126.75402)*88179.68,2),round((37.70792-row['lat'])*110990.96,2)]
-        if math.hypot(*p)>900 or not label:
+        point=row.get('center',row) if boundary is not None else row
+        p=[round((point['lon']-126.75402)*88179.68,2),round((37.70792-point['lat'])*110990.96,2)]
+        if not label or (not in_area(p,boundary) if boundary is not None else math.hypot(*p)>900):
             continue
         hits=[b for b in buildings if inside(b,p)]
+        if boundary is not None:
+            typ=typ or tags1.get('tourism') or tags1.get('office') or tags1.get('building','')
+            if place_label(label,typ,p,hits,parks,landmarks):
+                continue
         if len(hits)!=1:
             continue
         b=hits[0]
@@ -224,25 +329,32 @@ def assemble():
             if not b['name'] and b['kind']!='apartments':
                 b['name']=label
             continue
-        if not typ or b['kind'] not in ('commercial','retail','yes','train_station'):
+        if not typ or b['kind'] not in shop_kinds:
             continue
         if any(short(label) in short(u['name']) or short(u['name']) in short(label) for u in b['shops']):
             continue
         b['shops'].append(dict(name=label,kind=category(typ),floor='',detail=LABELS[category(typ)],source='osm'))
-    priority=['market','snack','bakery','book','stationery','flowers','cafe','laundry','salon','fruit',
-              'pharmacy','glasses','dining','estate','academy','other']
+    priority=representatives.KIND_ORDER
     for b in buildings:
         b['shops'].sort(key=lambda s:(s['floor'] not in ('1',''),s['floor']!='1',priority.index(s['kind']),s['name']))
-    paths=[]
-    for f in features:
-        if f['layer'] in ('building','node','wall'):
-            continue
-        paths.append([f['layer'],f['xy'],f.get('width',0),name(f),f['kind']])
-    for f in town['trails']+read(ROOT/'public/map/links.json')['trails']:
-        paths.append(['path',f['xy'],f.get('width',1.6),'','trail'])
-    return dict(schema=VERSION,date=outer['sources']['timestamp'][:10],shopsDate=public['date'],
-        source=public['source'],paju=PAJU,kinds=KINDS,categories=LABELS,sources=SOURCE,
-        buildings=buildings,paths=paths,pending=list(pending.values()))
+    return list(pending.values())
+
+
+def place_label(label,kind,p,hits,parks,landmarks):
+    """공공시설은 빈 건물 이름에, 공원 시설과 건물 밖의 장소는 지도에 표시한다."""
+    facility=kind in {'school','kindergarten','place_of_worship','library','community_centre','sports_centre',
+                      'townhall','government','museum','fire_station','police','post_office','theatre','cinema',
+                      'arts_centre','public','waste_transfer_station','hospital','civic','community_center'}
+    park=kind in ('park','fountain','pitch','playground') or any(inside(f,p) for f in parks)
+    b=hits[0] if len(hits)==1 else None
+    if b and kind=='supermarket' and label=='이마트':
+        b['name']=label
+    if facility and b and not b['name'] and b['kind']!='apartments':
+        b['name']=label
+    if park or not b:
+        landmarks.append(dict(name=label,pos=p,kind=kind))
+        return True
+    return facility
 
 
 def display_title(b):
@@ -316,17 +428,13 @@ def initial(b):
 def enrich(result):
     """동 번호를 주소의 건물번호로 오인하지 않고, 단지 주소는 같은 구역 내 아파트에만 적용한다."""
     facts=read(BASE/'places-public.json')
-    for cluster in result['pending']:
-        for shop in cluster['shops']:
-            identity=compact([cluster['address'],cluster['pos'],shop['name']])
-            shop['ref']='s'+hashlib.sha256(identity.encode()).hexdigest()[:18]
     cross=json.loads(subprocess.run(['node','--input-type=module','-e',
         "import {gameCrossings} from './src/town/crossings.ts'; console.log(JSON.stringify(gameCrossings))"],
         cwd=ROOT,capture_output=True,encoding='utf-8',check=True).stdout)
-    result['crossings']=[[q['a'],q['b'],q['width'],q['span']] for q in cross]
+    result['crossings']=[[q['a'],q['b'],q['width'],q['span']] for q in cross
+                         if 'area' not in result or within_area([q['a'],q['b']],result['area'])]
     result['placeSources']={k:facts[k] for k in ('housingURL','schoolURL')}
     result['placeSources']['shopsURL']=result['source']
-    result['aliases']={}
     for b in result['buildings']:
         region=re.match(r'한[빛울]마을\d+단지',b['district'])
         district=facts['housing'].get(region[0]) if region else None
@@ -351,26 +459,60 @@ def enrich(result):
             b['sourceNote']='OpenStreetMap · 단지 공통 도로명 주소'
         if b.get('parcelAddress') and b['address'] and b['parcelAddress'] not in b['address'] and b['kind']=='apartments':
             b['alternateAddress']=b['parcelAddress']
-        chosen=initial(b)
+    return recommend(result)
+
+
+def recommend(result):
+    """미배정 점포의 식별자는 공유하고, 추천 순서와 간판은 지도별로 정한다."""
+    for cluster in result['pending']:
+        for shop in cluster['shops']:
+            identity=compact([cluster['address'],cluster['pos'],shop['name']])
+            shop['ref']='s'+hashlib.sha256(identity.encode()).hexdigest()[:18]
+    result['aliases']={}
+    preview=result.get('schema')==EDITOR_VERSION
+    for b in result['buildings']:
+        if preview:
+            picks=POINTS['picks'].get(str(b['osm']),[])
+            selected=representatives.select(b['shops'],picks,sign,LABELS)
+            b['shops']=selected+[s for s in b['shops'] if s not in selected]
+        else:
+            selected=initial(b)
         for item in b['shops']:
-            item['suggested']=item in chosen
-            if item['suggested'] and sign(item)!=item['name']:
-                result['aliases'][item['name']]=sign(item)
+            item['suggested']=item in selected
+            if item['suggested']:
+                label=preview_sign(item) if preview else sign(item)
+                if label!=item['name']:
+                    result['aliases'][item['name']]=label
     return result
 
 
-def chosen(b):
-    """처음의 추천을 고정한다. 한 곳을 숨겨도 다른 점포가 새로 나타나지 않는다."""
+def chosen(b, schema=VERSION):
+    """교사용 지도에서는 직접 지정한 점포부터 네 자리까지 채운다."""
+    if schema==EDITOR_VERSION:
+        manual=[s for s in b['shops'] if s.get('choice')=='show']
+        auto=[s for s in b['shops'] if s.get('suggested') is True and s.get('choice') not in ('show','hide')]
+        return (manual+auto)[:4]
     return [s for s in b['shops'] if s['name'].strip() and
             (s.get('choice')=='show' or (s.get('suggested') is True and s.get('choice')!='hide'))]
 
 
+def preview_sign(s):
+    if s.get('choice')=='show' or s.get('source')=='user':
+        return sign(s)
+    return representatives.sign_name(s,sign,LABELS)
+
+
 def layouts(data):
     out={}
+    preview=data.get('schema')==EDITOR_VERSION
+    shop_kinds=EDITOR_SHOP_KINDS if preview else SHOP_KINDS
     for b in data['buildings']:
-        if not b.get('osm') or b['kind'] not in ['commercial','retail','yes','train_station']:
-            if chosen(b):
-                b['waiting']=[s['name'] for s in chosen(b)]
+        if b.get('visible')=='none':  # 교사가 실제로 없다고 표시한 건물
+            continue
+        shows=[s for s in chosen(b,data.get('schema')) if s['name'].strip()]
+        if (not preview and not b.get('osm')) or b['kind'] not in shop_kinds:
+            if shows:
+                b['waiting']=[s['name'] for s in shows]
             continue
         walls=sorted(edges(b),key=lambda t:t[1]*(1+.31*(t[2]+t[3])),reverse=True)
         if not walls:
@@ -380,21 +522,21 @@ def layouts(data):
             title='이마트'
         pref=b['front']
         # 주차장·옆 건물·월드 끝에 막힌 면은 실제 걸어서 닿는 쪽으로 정했다. 편집자의 지정이 우선이다.
-        if pref<0:
+        if pref<0 and not preview:
             pref=POINTS.get('fronts',{}).get(str(b['osm']),-1)
         if pref>=0:
             walls.sort(key=lambda e:e[0]!=pref)
-        shows=chosen(b)
         if not shows and b['kind'] not in ('commercial','retail'):
             continue
         faces=[]
-        if b['osm']==642080908 and pref<0:
+        corner=b['osm']==642080908 and pref<0
+        if not preview and corner:
             # 기본 입면 두 곳은 등굣길 쪽에서 단지 쪽 순서다. 직접 바꾸면 목록 순서를 따른다.
             walls.sort(key=lambda e:[0,2,1,3].index(e[0]))
         if b.get('edited'):
             # 1층 전체 수용량을 넘으면 직접 지정한 가게를 우선 확보한 뒤 사용자 순서로 돌린다.
             capacity=sum(max(1,min(8,round(w/5.25),int(w/3.65))) for _,w,_,_ in walls)
-            if b['osm']==642080908 and pref<0 and walls:
+            if corner and walls:
                 capacity-=max(0,round(walls[0][1]/5.25)-max(2,(len(shows)+1)//2))
             ids=sorted(range(len(shows)),key=lambda i:shows[i].get('choice')!='show')[:capacity]
             b['waiting']=[s['name'] for i,s in enumerate(shows) if i not in ids]
@@ -405,21 +547,21 @@ def layouts(data):
             if n and not b.get('edited') and (n>=2 or width<6.5 or nx*walls[0][2]+nz*walls[0][3]>.76):
                 continue
             limit=max(1,min(8,round(width/5.25),int(width/3.65)))
-            if b['osm']==642080908 and pref<0 and n==0:
+            if corner and n==0:
                 limit=min(limit,max(2,(len(shows)+1)//2))
-            cells=[[sign(s),s['kind']] for s in shows[:limit]]
+            cells=[[(preview_sign(s) if preview else sign(s)),s['kind']] for s in shows[:limit]]
             del shows[:limit]
             faces.append(dict(edge=i,stores=cells,upper=[]))
         if shows:
             b.setdefault('waiting',[]).extend(s['name'] for s in shows)
         if faces or (b['name'] and b['kind'] in ('commercial','retail')):
-            out[b['osm']]=dict(title=title,faces=faces)
+            out[b['id'] if preview else b['osm']]=dict(title=title,faces=faces)
     return out
 
 
 EDIT_FIELDS={'name','number','kind','address','height','levels','front','note','status','shops','facade','roof','visible'}
 def apply_edits(data,diff):
-    if diff.get('schema')!=VERSION:
+    if diff.get('schema')!=data['schema']:
         raise ValueError('그로잉스타즈2 건물 편집 파일이 아닙니다.')
     table = {b['id']:b for b in data['buildings']}
     for key, patch in diff['edits'].items():
@@ -427,7 +569,12 @@ def apply_edits(data,diff):
             if not re.fullmatch(r'u[\w-]{4,60}',key) or not isinstance(patch.get('xy'),list):
                 raise ValueError('도형을 찾을 수 없습니다. '+key)
             xy=patch['xy']
-            if not (3<=len(xy)<=64 and all(len(p)==2 and math.hypot(*p)<=1050 for p in xy) and abs(area(xy))>=1):
+            if data['schema']==EDITOR_VERSION:
+                if not (3<=len(xy)<=64 and all(isinstance(p,list) and len(p)==2 and
+                        all(type(n) in (int,float) and math.isfinite(n) for n in p) for p in xy)
+                        and within_area(xy,data['area'],closed=True) and abs(area(xy))>=1):
+                    raise ValueError('지도 영역(테두리) 안에 건물 도형을 그려 주세요.')
+            elif not (3<=len(xy)<=64 and all(len(p)==2 and math.hypot(*p)<=1050 for p in xy) and abs(area(xy))>=1):
                 raise ValueError('추가한 도형을 확인하세요.')
             xs,ys=zip(*xy)
             a=dict(id=key,xy=xy,bounds=[min(xs),min(ys),max(xs),max(ys)],holes=[],name='',osm=0,
@@ -440,7 +587,7 @@ def apply_edits(data,diff):
         for k,v in patch.items():
             if k not in EDIT_FIELDS:
                 continue
-            if k=='kind' and v not in KINDS:
+            if k=='kind' and v not in data['kinds']:
                 raise ValueError('용도 오류')
             if k=='shops':
                 if not isinstance(v,list) or any(u['kind'] not in LABELS or
@@ -464,17 +611,22 @@ def apply_edits(data,diff):
     return data
 
 
-def main():
+def main(args=None):
+    from official import official
     parser=argparse.ArgumentParser()
     parser.add_argument('--edits',type=Path,help='편집 지도에서 내려받은 수정본 JSON')
     parser.add_argument('--preview',action='store_true',help='실제 지도나 게임 파일을 바꾸지 않고 반영 미리보기 생성')
     parser.add_argument('--apply',action='store_true',help='검토가 끝난 외관 자료를 게임에 반영')
-    opts=parser.parse_args()
-    base=enrich(assemble())
+    opts=parser.parse_args(args)
     if opts.edits:
         if not (opts.preview or opts.apply):
             parser.error('--edits와 함께 --preview 또는 --apply를 선택하세요')
-        base=apply_edits(base,read(opts.edits))
+        diff=read(opts.edits)
+        if diff.get('schema')==EDITOR_VERSION and opts.apply:
+            parser.error('게임의 3D 도형이 아직 옛 지도 기준이라 바로 적용할 수 없습니다')
+    base=official() if opts.edits and diff.get('schema')==EDITOR_VERSION else enrich(assemble())
+    if opts.edits:
+        base=apply_edits(base,diff)
     retail=layouts(base)
     stats=[len(base['buildings']),sum(bool(b['shops']) for b in base['buildings']),
             sum(len(b['shops']) for b in base['buildings']),len(base['pending']),
@@ -485,21 +637,22 @@ def main():
     if opts.preview or opts.edits:
         path=ROOT/'evidence/renewal/facades-preview.json'
         path.parent.mkdir(exist_ok=True,parents=True)
-        save(path,compact(dict(schema=VERSION,buildings=[b for b in base['buildings'] if b.get('edited')],retail=retail))+'\n')
+        save(path,compact(dict(schema=base['schema'],buildings=[b for b in base['buildings'] if b.get('edited')],retail=retail))+'\n')
         print('도형·출입구·층·외관 등 검토 자료',path)
         if opts.preview:
             return
+    if not opts.edits:
+        html=(BASE/'editor.html').read_text(encoding='utf-8')
+        assert html.count('__DATA__')==1
+        ready=html.replace('__DATA__',compact(official()))
+        save(OUTPUT,ready)
+        save(ROOT/'public/building-map.html',ready)
+        print(OUTPUT)
+        return
     complexes={b['osm']:re.sub(r'^(한[빛울]마을)\s*(\d+단지).*',r'\1 \2',b['district'])
               for b in base['buildings'] if b['kind']=='apartments' and b['district'] and b['osm']}
     save(ROOT/'src/town/complex.json',compact(complexes)+'\n')
     save(ROOT/'src/town/retail.json',compact(retail)+'\n')
-    if not opts.edits and (BASE/'editor.html').exists():
-        html=(BASE/'editor.html').read_text(encoding='utf-8')
-        assert html.count('__DATA__')==1
-        ready=html.replace('__DATA__',compact(base))
-        save(OUTPUT,ready)
-        save(ROOT/'public/building-map.html',ready)
-        print(OUTPUT)
 
 
 if __name__=='__main__':

@@ -1,20 +1,22 @@
 import {Stage,crowd,sceneKey} from './stage'
-import {Navigator,indoorRoute,nearestSpot,outside,place,explorePlaces,badges,stops,forActivity,type Travel} from './navigation'
+import {Navigator,indoorRoute,nearestSpot,place,explorePlaces,badges,stops,forActivity,type Travel} from './navigation'
 import {distance,heading} from './activities/life'
 import {Roaming} from './roaming'
-import {Garden} from './activities/garden'
 import {CourseField,courseStart} from './activities/course-field'
-import {PaperField} from './activities/paper-field'
 import {nearestCrossing} from './town/crossings'
 import {Effects,type Controls,type Intent} from './controls'
-import {toast,who,activities,items,query,type Item,type Student,type Zone} from './data'
+import {toast,who,activities,items,query,type Item,type Student,type Zone,type FieldAction} from './data'
 import type {Link} from './sync'
+import {sameZone} from './field/shared/people.ts'
 import type {SchoolSpot} from './school'
 import type {Point,Landmark} from './town'
 import type {Avatar} from './avatar'
+import {FieldPlay,type FieldModule} from './field'
+import {started} from './field/motion'
+const fieldZones=new Set<string>(['tag','puzzle'])
 export type Drive=ReturnType<Controls['read']>
 export type Prize={item:Item;point?:string;photo?:string;kind?:0|1;fresh?:boolean;arena?:string;flawless?:boolean;seconds?:number;dodges?:number;retries?:number;fish?:string;length?:number}
-export type Prompt={text:string;icon:string;spot?:SchoolSpot;place?:Landmark;item?:Item;id?:string}
+export type Prompt={text:string;icon:string;spot?:SchoolSpot;place?:Landmark;item?:Item;id?:string;module?:FieldModule;point?:Point}
 export type GameUI={
  prompt:(p:Prompt|null)=>void
  room:(p:SchoolSpot)=>void
@@ -44,9 +46,9 @@ export interface Trial{
 export const fields:Partial<Record<Item,(g:Game)=>Trial>>={}
 export class Game{
  nav=new Navigator()
- garden:Garden
+ readonly field:FieldPlay
+ private action?:FieldAction
  courseField:CourseField
- paper:PaperField
  private curb?:NonNullable<ReturnType<typeof nearestCrossing>>
  private curbUntil=0
  private curbCheck=0
@@ -97,11 +99,21 @@ export class Game{
  progress=''
  onStarted=0
  constructor(readonly link:Link<Student>,readonly stage:Stage,readonly fx:Effects,readonly ui:GameUI){
-  this.garden=new Garden(stage,fx,msg=>this.say(msg), (kind,photo)=>void this.finish({item:'life',kind,photo}))
   this.courseField=new CourseField(stage)
-  this.paper=new PaperField(stage)
   this.roaming=new Roaming(stage)
-  link.onMove=p=>{if(p.id!==this.me.id)this.stage.remotes.set(p.id,p)}
+  if(link.state.layoutRev!==undefined)stage.loadGround(link.fieldLayout())
+  this.field=new FieldPlay(this)
+  stage.serverNow=()=>link.now()
+  this.hero.onPlay=()=>{
+   this.action=started(this.hero.action,link.now(),this.hero.combo)
+   if(this.action)this.transmit(true)
+  }
+  link.onMove=p=>{
+   if(p.id===this.me.id||!sameZone(p.zone,this.zone))return
+   const old=this.stage.remotes.get(p.id)
+   if(old?.zone===p.zone&&old.act&&(!p.act||p.act.at<old.act.at))p.act=old.act
+   this.stage.remotes.set(p.id,p)
+  }
   link.onGesture=g=>{
     if(this.playing&&this.me.online&&!this.active&&this.zone===g.zone&&this.s.epoch===g.epoch&&this.s.mode==='free'&&link.now()-g.ts<2400)this.stage.greet(g.id,g.kind)
   }
@@ -125,26 +137,31 @@ export class Game{
  inspect(){
   const h=this.hero,nav=this.nav,p=this.prompt
   return {playing:this.playing,zone:this.zone,mode:this.s.mode,at:this.stage.at,
+   puzzle:this.field.modules.puzzle.inspect(),
+   tag:this.field.modules.tag.inspect(),
    transfers:this.stage.transfers,townProgress:this.stage.townProgress,retrying:this.retrying,season:this.s.season,station:this.galleryGoal,lens:this.stage.galleryFocus?.id,feature:this.me.featured,origin:this.me.galleryFrom,
    greetings:[...this.stage.greetings].map(([id,g])=>({id,kind:g.kind,answer:g.answer})),
-    field:{courseStart,paper:this.paper.data,roaming:this.roaming.data,crossing:this.crossingPoint,road:this.roadTip,anchor:!!this.stage.frameAnchor},
+    field:{courseStart,foes:this.field.modules.foes.inspect?.(),finder:this.field.modules.finder.inspect?.(),roaming:this.roaming.data,crossing:this.crossingPoint,road:this.roadTip,anchor:!!this.stage.frameAnchor,
+     litter:{visible:this.s.field?.litter?.visible??[],bag:this.me.field?.litter?.bag??[],total:this.s.field?.litter?.total??0}},
     hero:{x:h.x,z:h.z,yaw:h.yaw,action:h.action,phase:h.phase,move:h.move,speed:h.speed,hp:h.hp,step:h.step,combo:h.combo,armed:h.armed,sit:this.me.sit},
    peers:[...this.stage.peers].map(([id,q])=>({id,x:q.avatar.root.position.x,z:q.avatar.root.position.z,yaw:q.avatar.root.rotation.y})),
    unlocked:this.unlocked,busy:this.busy,paused:this.paused,editor:this.editor,rev:this.s.rev,
    stats:this.stage.stats,prompt:p?.text,point:p?.place?.id,spot:p?.spot,nav:nav.option,path:nav.path.map(p=>({x:p.x,z:p.z})),goal:nav.target,trail:nav.clue,
-   activity:this.active,site:this.me.activity?.site,from:nav.busFrom?.id,to:nav.busTo?.id,onFoot:nav.onFoot,catchBook:this.me.catchBook,battleLog:this.me.battleLog,meadow:this.active==='life'?this.garden.meadow.bugs:undefined,trial:this.trial?.data,bag:this.me.bag,photos:Object.keys(this.me.photos),shares:this.s.shares.length,display:this.me.display,look:this.me.look,role:this.me.role,checked:this.me.checked}
+   bugs:this.field.modules.bugs.inspect?.(),box:this.me.field?.bugs?.box??[],terrarium:this.s.field?.terrarium,tool:this.field.tool,
+   activity:this.active,site:this.me.activity?.site,from:nav.busFrom?.id,to:nav.busTo?.id,onFoot:nav.onFoot,catchBook:this.me.catchBook,battleLog:this.me.battleLog,trial:this.trial?.data,bag:this.me.bag,photos:Object.keys(this.me.photos),shares:this.s.shares.length,display:this.me.display,look:this.me.look,role:this.me.role,checked:this.me.checked}
  }
  async join(look=this.stage.currentLook!,first=false){
   if(this.busy)return false
   this.busy=true
   try{
    if(!await this.link.send('join',{look}))return false
-   if(first&&(this.me.zone!=='class'||this.me.sit))await this.link.send('home')
-   if(outside(this.zone))await this.stage.readyTown()
+   if(first&&this.me.zone!=='tag'&&(this.me.zone!=='class'||this.me.sit))await this.link.send('home')
+   if(sceneKey(this.zone)==='town')await this.stage.readyTown()
    if(!this.me.online)return false
    this.stage.sync(this.s)
    this.stage.begin(this.zone,this.me.position)
    this.playing=true;this.current=''
+   this.field.refresh()
    if(this.active)this.beginTrial()
    this.nav.set(this.zone==='gallery'?'none':this.s.mode==='free'?'life':'board')
    this.announce('등교했어요')
@@ -161,20 +178,24 @@ export class Game{
  stopPlaying(s:Student){
   this.playing=false;this.controls.clear();this.busy=this.paused=this.finishing=false
   this.endTrial()
-  this.paper.dispose();this.roaming.dispose();this.clearCrossing()
+  this.field.clear();this.field.refresh()
+  this.roaming.dispose();this.clearCrossing()
   this.award=undefined;this.retry=undefined;this.prompt=null;this.galleryGoal='';this.stage.greetings.clear()
   this.request++;this.sent='';this.stage.remotes.clear()
   this.nav.set('life');this.stage.sync(s);this.stage.title()
  }
  sync(s:Student,old?:Student){
+  this.field.sync(s,old)
   const fresh=!!old&&s.epoch!==old.epoch
+  if(old&&s.layoutRev!==undefined&&old.layoutRev!==s.layoutRev)this.stage.loadGround(this.link.fieldLayout())
   if(fresh){this.stopPlaying(s);return}
   const seatChange=this.stage.sync(s)
   if(!this.playing||!old)return
   const landed=old.me.returnNo!==s.me.returnNo
-  const moved=sceneKey(old.me.zone)!==sceneKey(s.me.zone)
+  const warped=old.me.warp!==s.me.warp
+  const moved=sceneKey(old.me.zone)!==sceneKey(s.me.zone)||warped&&s.me.zone!==old.me.zone
   // 새로 들어온 친구가 정지 중인 학생을 임시 위치에서 보는 시간을 줄인다.
-  if(!moved&&s.seats.some((p,i)=>p.online&&!p.simulation&&p.id!==s.me.id&&p.zone&&sceneKey(p.zone)===this.stage.active&&
+  if(!moved&&s.seats.some((p,i)=>p.online&&!p.simulation&&p.id!==s.me.id&&p.zone&&sameZone(p.zone,s.me.zone)&&
     (!old.seats[i]?.online||old.seats[i]?.zone!==p.zone)))this.sent=''
   const was=old.me.activity
   if(this.trial?.victory!==undefined&&(landed||moved||!s.enabled.battle))this.endTrial()
@@ -191,7 +212,7 @@ export class Game{
     if(!this.leaving)this.controls.clear()
    }
   }
-  if(landed||moved||seatChange){
+  if(landed||moved||seatChange||warped){
    this.clearCrossing()
     this.controls.clear();this.nav.reset();this.nav.chosen='';this.sent=''
     if(landed||moved&&(s.me.zone==='gallery'||old.me.zone==='gallery')){
@@ -205,20 +226,30 @@ export class Game{
      this.announce(s.mode==='lesson'?'수업 준비':'내 책상')
      this.fx.play('open')
     }else if(moved){
-     if(outside(s.me.zone)&&!this.stage.town){
+     if(sceneKey(s.me.zone)==='town'&&!this.stage.town){
       this.busy=true
       this.stage.readyTown().then(()=>{
-       if(outside(this.zone)){this.stage.enter(this.zone,this.portal);this.followRemote()}
+       if(sceneKey(this.zone)==='town'){this.stage.enter(this.zone,this.portal);this.followRemote()}
        this.busy=false
       }).catch(()=>void this.link.send('home'))
      }else this.stage.enter(s.me.zone,this.portal)
      this.fx.play('open')
      if(this.nav.option==='entrance'&&s.me.zone==='class')this.nav.set('desk')
      this.portal=s.me.zone==='hall'?2:0
-    }else if(this.zone==='class'){
+    }else if(this.zone==='class'&&!warped){
      this.announce('새 자리 · '+(this.stage.at+1)+'번')
      toast('내 자리와 전시품을 옮겼어요.')
     }
+    if(warped&&!landed){
+      this.request++
+      this.busy=sceneKey(s.me.zone)==='town'&&!this.stage.town
+      this.finishing=false;this.retry=undefined;this.award=undefined
+      this.hero.stop()
+      this.stage.refocus()
+      this.followRemote()
+      this.sentAt=0
+    }
+    if((warped||landed)&&s.me.latest.includes('옮겼어요')&&(s.me.latest!==old.me.latest||s.layoutRev!==old.layoutRev))toast(s.me.latest)
     this.prompt=null
   }
   if(old.mode!==s.mode){
@@ -239,22 +270,20 @@ export class Game{
  }
  private beginTrial(){
   const act=this.me.activity
-  if(!act||this.current===act.id)return
+  if(!act||act.site==='paths'||this.current===act.id)return
   this.current=act.id;this.onStarted=this.stage.time;this.clearCrossing()
   if(act.item!=='battle')this.controls.clear()
   this.hero.stop();this.nav.reset()
-  if(act.item==='life')this.garden.open()
-  else if(fields[act.item])this.trial=fields[act.item]!(this)
+  if(fields[act.item])this.trial=fields[act.item]!(this)
  }
  private endTrial(){
   this.trial?.dispose();this.trial=undefined
-  this.garden.closeNet()
   this.current='';this.hero.armed=false;this.hero.stop();this.hero.y=0;this.hero.hp=100
   this.stage.sparks.clear()
   this.progress='';this.tooFar=0;this.lookTimer=0
  }
  async enterActivity(item:Item,point?:string,first?:Intent){
-  if(this.busy||this.active||!this.outdoors)return
+  if(this.busy||this.active||!this.outdoors||item==='life')return
   if(this.zone!=='town'){toast('교문 밖에서 시작할 수 있어요.');return}
   const drive=this.controls.read()
   this.busy=true
@@ -265,7 +294,6 @@ export class Game{
    if(item==='battle'&&this.trial)this.trial.key(first??'attack',drive)
    else this.fx.play('open')
    if(item==='explore'&&point)this.photograph(point)
-   if(item==='life'&&this.garden.close.range<=1.68)this.garden.tryCatch()
   }finally{this.busy=false}
  }
  private photograph(id:string){
@@ -279,8 +307,8 @@ export class Game{
    const run=this.me.activity.id,v=++this.request
    this.finishing=true;this.retry=undefined
    const fresh=!this.me.bag.includes(prize.item)
-   const {item,photo,kind,point,arena,seconds,flawless,retries,dodges,fish,length}=prize
-   const recorded=item==='explore'?{point,photo}:item==='life'?{kind}:item==='fish'?{fish,length}:arena?{arena,seconds,flawless,dodges,retries}:{}
+   const {item,photo,point,arena,seconds,flawless,retries,dodges,fish,length}=prize
+   const recorded=item==='explore'?{point,photo}:item==='fish'?{fish,length}:arena?{arena,seconds,flawless,dodges,retries}:{}
    // 응답보다 먼저 상태가 도착할 수 있다. 같은 활동을 다시 보내도 기록은 1건이다.
    for(const delay of [0,350,1000]){
     if(delay)await new Promise(resolve=>setTimeout(resolve,delay))
@@ -339,7 +367,7 @@ export class Game{
  }
  private crossing=false
  private crossingCheck(){
-  if(this.active||this.crossing||!this.stage.town||!this.outdoors||this.busy)return
+  if(this.active||this.crossing||!this.stage.town||!this.outdoors||this.busy||fieldZones.has(this.zone))return
   const yard=this.stage.town.inYard(this.hero)
   const newZone=yard?'yard':'town'
   if(newZone===this.zone)return
@@ -396,12 +424,14 @@ export class Game{
  }
  private target(){
   if(this.active||this.me.sit||this.busy||this.finishing){this.nav.reset();return}
+  if(fieldZones.has(this.zone)){this.nav.reset();return}
   const st=this.stage
   if(st.active==='town'&&st.town){
    if(this.crossingPoint&&distance(this.hero,this.crossingPoint)<.46){
      this.clearCrossing();this.nav.reset();this.fx.play('arrive')
    }
-   const d=this.crossingPoint?{...this.crossingPoint,label:'횡단보도 건너기',key:'cross',range:.4}:this.nav.outdoor(this.hero,this.s,st.town)
+   const bin=this.nav.target?.key==='litter'?this.nav.target:null
+   const d=this.crossingPoint?{...this.crossingPoint,label:'횡단보도 건너기',key:'cross',range:.4}:bin??this.nav.outdoor(this.hero,this.s,st.town)
    if(d?.key==='quest')Object.assign(d,courseStart,{range:.43})
    this.nav.update(st.time,this.hero,d,st.town.route)
    if(this.crossingPoint&&!this.nav.path.length){
@@ -416,11 +446,11 @@ export class Game{
    this.nav.update(st.time,this.hero,d,(from,to)=>indoorRoute(st.school!,from,to))
   }
  }
- private context():Prompt|null{
+ private context(step=0):Prompt|null{
   if(this.busy||this.finishing)return null
   const h=this.hero,st=this.stage
-  if(this.finishing)return null
   if(this.retry)return {text:'기록 다시 보내기',icon:'revert'}
+  if(fieldZones.has(this.zone))return this.field.target([],step)
   if(st.gallery){
     const list=st.gallery.spots.filter(p=>distance(p,h)<p.range)
     const focus=list.find(p=>p.id===this.galleryGoal)??list.sort((a,b)=>distance(a,h)-distance(b,h))[0]
@@ -434,36 +464,44 @@ export class Game{
     const spot=this.me.sit||besideMe?st.school?.spots.find(p=>p.kind==='desk'&&p.index===st.at):nearestSpot(st.school?.spots??[],h,h.yaw,st.at)
     if(!spot)return null
     const text=spot.kind==='desk'&&spot.index===st.at?'내 책상':spot.label
-    return {spot,text,icon:({desk:'desk',shelf:'album',mirror:'student',door:'door',yard:'sun',board:'board'})[spot.kind]}
+    return {spot,text,icon:({desk:'desk',shelf:'album',mirror:'student',door:'door',yard:'sun',board:'board',terrarium:'flower'})[spot.kind]}
   }
   const photo=explorePlaces.find(q=>distance(q,h)<=q.radius)
-  if(this.active==='life')return {text:this.garden.prompt,icon:'leaf',item:'life'}
   if(this.trial)return this.trial.action?{text:this.trial.action,icon:this.active==='fish'?'fish':'star',item:this.active}:null
   if(this.active==='explore')return photo?{text:'풍경 기록',icon:'camera',place:photo,item:'explore'}:null
-  if(distance(place('entrance'),h)<1.65)return {text:'현관으로',icon:'door',id:'entrance'}
-  if(this.zone!=='town'||this.s.mode!=='free')return null
-  const flower=place('life')
-  if(distance(flower,h)<4.02&&this.s.enabled.life)return {text:activities.life,icon:'leaf',place:flower,item:'life'}
-  if(this.s.enabled.quest&&distance(courseStart,h)<=1.32)return {text:'첫 발판 밟기',icon:'badge',place:place('quest'),item:'quest'}
+  const choices:Prompt[]=[]
+  const door=place('entrance')
+  if(distance(door,h)<1.65)choices.push({text:'현관으로',icon:'door',id:'entrance',point:door})
+  if(this.zone!=='town'||this.s.mode!=='free')return choices[0]??null
+  if(this.s.enabled.quest&&distance(courseStart,h)<=1.32)choices.push({text:'첫 발판 밟기',icon:'badge',place:place('quest'),point:courseStart,item:'quest'})
   if(this.s.enabled.battle){
-    const forest=place('battle')
-    if(distance(h,forest)<5.85&&this.paper.near(h,6))return {text:'방해꾼 전투',icon:'shield',place:forest,item:'battle'}
     const arena=badges.find(p=>distance(h,p)<5.85)
-    if(arena&&this.roaming.near(h,6))return {text:'방해꾼 전투',icon:'shield',place:arena,item:'battle'}
+    if(arena&&this.roaming.near(h,6))choices.push({text:'방해꾼 전투',icon:'shield',place:arena,item:'battle'})
   }
   const bus=stops.find(p=>distance(h,p)<=p.radius)
-  if(bus)return {text:'셔틀 타기',icon:'bus',place:bus,id:'bus'}
+  if(bus)choices.push({text:'셔틀 타기',icon:'bus',place:bus,id:'bus'})
   const deck=place('water')
-  if(deck&&distance(h,deck)<=deck.radius&&this.s.enabled.fish)return {text:'낚시하기',icon:'fish',place:deck,item:'fish'}
-  if(this.curb&&this.curbUntil>st.time&&!this.crossingPoint)return {text:'횡단보도 안내',id:'crosswalk',icon:'walk'}
-  if(photo?.id==='P9'&&this.me.photos.P9)return {text:'도서관 앞',icon:'album',id:'library',place:photo}
-  if(photo&&this.s.enabled.explore)return {text:this.me.photos[photo.id]?'다시 촬영':'풍경 기록',icon:'camera',place:photo,item:'explore'}
-  return null
+  if(deck&&distance(h,deck)<=deck.radius&&this.s.enabled.fish)choices.push({text:'낚시하기',icon:'fish',place:deck,item:'fish'})
+  if(this.curb&&this.curbUntil>st.time&&!this.crossingPoint){
+   const [x,z]=this.curb.from
+   choices.push({text:'횡단보도 안내',id:'crosswalk',icon:'walk',point:{x,z}})
+  }
+  if(photo?.id==='P9'&&this.me.photos.P9)choices.push({text:'도서관 앞',icon:'album',id:'library',place:photo})
+  else if(photo&&this.s.enabled.explore)choices.push({text:this.me.photos[photo.id]?'다시 촬영':'풍경 기록',icon:'camera',place:photo,item:'explore'})
+  return this.field.target(choices,step)
  }
  intent(action:Intent){
    if(!this.unlocked)return
    if(this.retry){if(action==='interact')void this.finish(this.retry.prize);return}
-   if(this.trial){this.trial.key(this.active==='battle'&&action==='interact'?'attack':action,this.controls.read());return}
+   if(action==='next'){
+    this.prompt=this.context(1)
+    this.ui.prompt(this.prompt)
+    this.fx.play('tap')
+    return
+   }
+   const drive=this.controls.read()
+   if(this.field.intent(action,drive))return
+   if(this.trial){this.trial.key(this.active==='battle'&&action==='interact'?'attack':action,drive);return}
    const p=this.context()
    if(!p)return
    if(p.item==='battle'&&(action==='attack'||action==='skill'||action==='dodge'||action==='interact')){
@@ -471,12 +509,14 @@ export class Game{
      return
    }
    if(action!=='interact')return
+   if(p.module){p.module.use?.();return}
    if(p.id==='crosswalk'&&this.curb){
      const [x,z]=this.curb.to
      this.crossingPoint={x,z};this.nav.reset();this.fx.play('tap');return
    }
    const o=p.spot
    if(o){
+    if(o.kind==='terrarium'){this.field.modules.terrarium.use?.();return}
     if(o.kind==='door'){void this.portalTo(this.zone==='class'?'hall':'class',o.index);return}
     if(o.kind==='yard'){void this.portalTo('yard');return}
     this.ui.room(o);return
@@ -488,21 +528,20 @@ export class Game{
      return
    }
    if(p.id?.startsWith('see:')||p.id==='library'){this.ui.see?.(p.id.split(':').pop()!);return}
-   if(this.active==='life'){this.garden.tryCatch();return}
    if(p.item==='explore'&&p.place){
     if(this.active==='explore')this.photograph(p.place.id)
     else void this.enterActivity('explore',p.place.id)
     return
    }
-   if(p.item==='life'){void this.enterActivity('life');return}
    if(p.id==='bus'&&p.place){this.ui.shuttle(p.place.id);return}
    if(p.item)void this.enterActivity(p.item,p.place?.id)
  }
  private walk(dt:number,input:Drive){
   const h=this.hero,start={x:h.x,z:h.z}
+  this.field.tick(dt,input)
   this.trial?.tick(dt,input)
   let moving=input.speed>0,dx=input.x,dz=input.z
-  const locked=this.garden.locked||this.trial?.lock||this.finishing||this.lookTimer>0
+  const locked=this.field.lock()||this.trial?.lock||this.finishing||this.lookTimer>0
   const goal=input.follow&&!moving&&!locked?this.nav.path[0]:undefined
   let speed=input.speed
   if(goal){
@@ -512,9 +551,9 @@ export class Game{
   if(!locked&&moving&&!this.me.sit){
    if(h.action==='happy'&&!this.active)h.stop()
    h.yaw=Math.atan2(dx,dz)
-   const max=this.trial?.speed??(input.slow?1.38:this.active==='life'?1.88:this.outdoors?5.32:3.15)
+   const max=this.field.speed()??this.trial?.speed??(input.slow?1.38:this.outdoors?5.32:3.15)
    const amount=Math.min(goal?distance(h,goal):Infinity,max*speed*dt)
-   this.stage.move(dx*amount,dz*amount,this.trial?.ground)
+   this.stage.move(dx*amount,dz*amount,this.zone==='tag'?this.field.modules.tag.ground:this.trial?.ground)
    if(goal){this.nav.advance(h);this.nav.step(dt,distance(h,start))}
    else if(!this.active&&this.outdoors)this.curbHint(start,dx,dz,dt)
   }
@@ -522,27 +561,36 @@ export class Game{
   h.gait(dt,delta)
   if(Math.floor(h.step*2)!==this.lastWalk&&delta>0&&!h.live&&!this.me.sit){this.lastWalk=Math.floor(h.step*2);this.fx.play('step')}
  }
- private transmit(){
-   if(!this.playing||this.busy)return
+ private transmit(force=false){
+   if(!this.playing||this.zone==='puzzle'||this.busy&&!force)return
    const h=this.hero,t=this.stage.time
-   if(t-this.sentAt<.092)return
+   if(!force&&t-this.sentAt<.092)return
    const move=h.speed>.1,other=this.s.seats.some(p=>p.online&&!p.simulation&&p.id!==who)
-   const key=[this.zone,h.x.toFixed(2),h.z.toFixed(2),h.yaw.toFixed(2),move].join(',')
-   if(this.sent===key&&(!other||t-this.sentAt<1.25))return
+   const tool=this.field.equipped,act=h.live?this.action:undefined
+   const key=[this.zone,h.x.toFixed(2),h.z.toFixed(2),h.yaw.toFixed(2),move,tool,act?.at].join(',')
+   if(!force&&this.sent===key&&(!other||t-this.sentAt<1.25))return
    this.sentAt=t;this.sent=key
-   this.link.position({x:h.x,z:h.z,yaw:h.yaw,move,zone:this.zone})
+   this.link.position({x:h.x,z:h.z,yaw:h.yaw,move,zone:this.zone,tool,act})
+ }
+ private afterPose=()=>{
+   this.trial?.after?.(this.stage.avatar)
+   if(this.playing)this.field.after(this.stage.avatar)
  }
  loop=()=>{
    requestAnimationFrame(this.loop)
    const now=performance.now()
-   if(this.editor||document.hidden||this.stage.forceStop){this.lastFrame=0;return}
+   if(document.hidden||this.stage.forceStop){this.lastFrame=0;return}
+   const dt=this.lastFrame?Math.min(.071,(now-this.lastFrame)*.001):1/60
+   this.lastFrame=now
+   if(this.playing)this.field.frame(dt)
+   if(this.editor)return
    // 도감을 보는 동안 배경은 정지한다. 기기 회전으로 캔버스가 비어 버린 경우만 한 번 복원한다.
    if(this.observing){
      this.lastFrame=0
-     if(this.stage.needsFrame)this.stage.draw(0,this.nav,this.trial?.span,()=>this.trial?.after?.(this.stage.avatar))
+     if(this.stage.needsFrame)this.stage.draw(0,this.nav,this.trial?.span,this.afterPose)
      return
    }
-   const dt=this.lastFrame?Math.min(.071,(now-this.lastFrame)*.001):1/60;this.lastFrame=now
+
    const stage=this.stage,h=this.hero
    stage.time+=dt
    if(this.playing){
@@ -567,28 +615,27 @@ export class Game{
       const drive=this.controls.read();this.drive=drive
       this.walk(dt,drive)
       this.crossingCheck()
-      if(this.active==='life'&&distance(h,place('life'))>7.4&&!this.garden.locked)void this.leaveField()
       if(this.lookTimer>0&&(this.lookTimer-=dt)<=0){
        this.fx.play('shutter')
        const photo=stage.snapshot(this.focus)
        void this.finish({item:'explore',point:this.focus,photo})
       }
-      this.garden.tick(dt)
-      if((this.active==='battle'||this.active==='quest')&&this.trial?.victory===undefined){
+      if(this.zone!=='puzzle'&&(this.active==='battle'||this.active==='quest')&&this.trial?.victory===undefined){
         const center=place(this.me.activity!.site)
         const d=distance(h,center)
         if(d>8.3)void this.leaveField()
       }
-      this.courseField.tick(stage,this.s)
-      this.paper.tick(stage,this.s)
-      this.roaming.tick(stage,this.s)
+      if(!fieldZones.has(this.zone)){
+       this.courseField.tick(stage,this.s)
+       this.roaming.tick(stage,this.s)
+      }
      }
      this.transmit()
     }
     this.prompt=this.context()
     this.ui.prompt(this.prompt)
    }
-   stage.draw(this.paused?0:dt,this.nav,this.trial?.span,()=>this.trial?.after?.(stage.avatar))
+   stage.draw(this.paused?0:dt,this.nav,this.trial?.span,this.afterPose)
    if(this.playing)this.ui.frame()
  }
 }

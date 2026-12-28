@@ -1,4 +1,4 @@
-import { Bone } from 'three'
+import { Object3D,type Bone } from 'three'
 import type { Look } from './options.ts'
 import { CLOTH, HARD, METAL, Tailor, type XYZ } from './shape.ts'
 
@@ -70,13 +70,31 @@ function ruler(t:Tailor) {
   }
 }
 
+function detector(t:Tailor) {
+  t.material=HARD
+  t.link(navy,[0,0,-.09],[0,0,.35],.03,.019)
+  t.link('#ffca52',[0,0,-.09],[0,0,-.045],.032,.032)
+  t.link('#329592',[0,0,.32],[0,-.06,.45],.023,.018)
+  t.rows('#ffb947',[[.016,.063,.068,.14],[.07,.068,.076,.14]],4,.35,true)
+  t.surface('#173d50',1,1,(u,v)=>[(u-.5)*.096,.071,.19-v*.1])
+  const bars=t.low?3:4
+  for(let i=0;i<bars;i++){
+    t.surface(i===bars-1?cream:'#8ef4df',1,1,(u,v)=>[(i-(bars-1)/2)*.02+(u-.5)*.012,.073,.17-v*(.02+i*.012)])
+  }
+  const n=t.low?8:18
+  t.surface((u,v)=>v<.25?cream:v<.5?gold:'#238688',n,t.low?3:4,(u,v)=>{
+    const a=tau*u,b=tau*v,r=.157+.014*Math.cos(b)
+    return [Math.sin(a)*r,-.06+.014*Math.sin(b),.596+Math.cos(a)*r]
+  })
+}
+
 function bugNet(t:Tailor) {
   t.material=CLOTH
   t.link('#a54f30',[0,0,-.113],[0,0,.174],.027,.026)
   t.link('#ffcd58',[0,0,.161],[0,0,.209],.028,.024)
   t.link('#208f90',[0,0,.204],[0,0,.624],.022,.019)
   t.link('#166568',[0,0,.607],[0,0,.661],.026,.025)
-  const n=t.low?8:t.studio?20:14
+  const n=t.low?8:t.studio?18:10
   const point=(a:number,d:number):XYZ=>[Math.sin(a)*.247*(1-d*d*.743),d*.287,.876+Math.cos(a)*.247*(1-d*d*.743)]
   t.material=HARD
   t.surface((u,v)=>v>.23&&v<.367?cream:Math.round(u*n)%2?'#ffad31':'#ffd755',n,t.low?4:t.studio?8:6,(u,v)=>{
@@ -99,12 +117,18 @@ export function makeTools(t:Tailor,look:Look,hand:Bone) {
   // 손목의 +Z축을 공유하되 무기 끝과 채집망의 중심은 구분한다.
   const bodyEnd=t.indexCount
   const grip=t.joint('도구 손잡이',hand)
+  const finder=t.joint('보물 탐지기',grip)
+  detector(t)
+  const finderEnd=t.indexCount
   const weapon=t.joint(look.weapon===1?'파도 자':'혜성 연필',grip)
   if(look.weapon===1)ruler(t)
   else pencil(t)
   const weaponEnd=t.indexCount
   const net=t.joint('포충망',grip)
   bugNet(t)
-  const tip=t.joint('도구 끝',grip,0,0,.51)
-  return {grip,weapon,net,tip,bodyEnd,weaponEnd}
+  const tip=new Object3D()
+  tip.name='도구 끝'
+  tip.position.z=.51
+  grip.add(tip)
+  return {grip,weapon,net,finder,tip,bodyEnd,weaponEnd,finderEnd}
 }

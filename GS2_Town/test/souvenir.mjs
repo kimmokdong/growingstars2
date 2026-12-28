@@ -40,7 +40,7 @@ try{
  p=await open('student','',{hasTouch:true,acceptDownloads:true})
  await quick(p)
  const start=await read(p),events=h.calls.length
- await p.keyboard.press('i');await keyButton('souvenir')
+ await p.keyboard.press('p');await keyButton('souvenir')
  await ready('entrance')
  assert.equal((await read(p)).paused,true)
  assert.equal(await p.locator('[data-shot="next"]').count(),0)
@@ -87,7 +87,7 @@ try{
  await control('again');await btn(p,'close');await waitState(p,q=>q.unlocked)
  mark('기념사진 키보드 선택, 터치 회전, 네 포즈, 근접, 기기 안에 1344×936 PNG 저장')
  for(let j=0;j<6;j++){
-   await p.keyboard.press('i');await btn(p,'souvenir');await ready('entrance')
+   await p.keyboard.press('p');await btn(p,'souvenir');await ready('entrance')
    await p.keyboard.press('Escape')
    await btn(p,'close')
    await delay(185)
@@ -125,7 +125,7 @@ try{
    const end=await state('student')
    assert.deepEqual(end.me.photos,seen.me.photos);assert.deepEqual(end.me.bag,seen.me.bag)
    assert.deepEqual((await state('tv')).shares,[])
-   await p.keyboard.press('i');await btn(p,'album');await btn(p,'photo:P9')
+   await p.keyboard.press('p');await btn(p,'album');await btn(p,'photo:P9')
    await btn(p,'souvenir:P9');await ready('P9')
    await control('cheer',true);await control('take',true)
    await shot(p,'winter-postcard')

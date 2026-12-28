@@ -1,0 +1,42 @@
+#s-signal{
+ position:absolute;left:50%;bottom:5%;transform:translateX(-50%);
+ display:flex;gap:.85em;align-items:center;justify-content:center;
+ padding:.65em 1.15em;background:#123836ed;color:#fff;
+ border:1px solid #c6f9de78;border-radius:1.25em;box-shadow:var(--float);
+ font-size:1.03em;line-height:1.4;white-space:nowrap
+}
+#s-signal>div{display:flex;align-items:end;gap:.23em;height:1.4em}
+#s-signal i{width:.44em;border:1px solid #b8dacc;border-radius:.17em;height:30%}
+#s-signal i:nth-child(2){height:45%}
+#s-signal i:nth-child(3){height:63%}
+#s-signal i:nth-child(4){height:81%}
+#s-signal i:nth-child(5){height:100%}
+#s-signal i.lit{background:#ffdf72;border-color:#ffefad;opacity:var(--power)}
+#s-tools .s-finder-hint::after{
+ content:'';position:absolute;right:.26em;bottom:.28em;width:.47em;height:.95em;
+ background:#ffdd63;border:2px solid #24584c;border-radius:.25em;
+ animation:s-finder-near 1.4s ease-in-out infinite
+}
+@keyframes s-finder-near{50%{opacity:.25}}
+.s-treasure-pop{
+ position:absolute;translate:-50% -50%;width:4.3em;height:4.3em;
+ background:#fff9d4;border:3px solid #ffcd5c;border-radius:50%;
+ box-shadow:0 .2em 1.2em #ffe86e;display:grid;place-items:center
+}
+.s-treasure-pop svg{width:3.5em;height:3.5em}
+.s-treasures{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.52em}
+.s-treasures>div{
+ position:relative;display:grid;place-items:center;gap:.25em;min-height:5.7em;
+ background:#fff1c6;border:1px solid #ebd192;border-radius:.85em;padding:.42em .2em
+}
+.s-treasures svg{width:2.75em;height:2.75em}
+.s-treasures b{font-size:.87em;text-align:center;line-height:1.2}
+.s-treasures small{position:absolute;top:.2em;right:.3em;background:#fffdf3;padding:.1em .24em;border-radius:.35em}
+.s-treasures .empty{background:#f1f4eb;border:1px dashed #c6d3c5;color:#748776}
+.s-treasures .empty svg{filter:brightness(0);opacity:.14}
+.s-finds{margin:0;padding:0;list-style:none}
+.s-finds li{padding:.48em 0;border-top:1px solid #dde5d6}
+.s-finds small{float:right}
+@media(prefers-reduced-motion:reduce){
+ #s-tools .s-finder-hint::after{animation:none}
+}

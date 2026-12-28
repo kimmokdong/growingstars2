@@ -1,0 +1,22 @@
+// 다섯 창(A~E) + 교사 + TV: 닫힌 구역 경기장 거절, 관찰자 E, 전원 동결 판, 방송 중 정지·재개, 자리 교환 뒤 긴급 소집
+import { start, wait, Pad } from './lib.mjs'
+const [,, cwd, out] = process.argv; process.chdir(cwd); const g = await start(cwd, out); const ids = ['s01', 's06', 's07', 's08'], E = 's09', D = (a, b) => Math.hypot(a.x - b.x, a.z - b.z)
+try {
+  const P = {}; for (const id of [...ids, E]) { P[id] = await g.open('student', id); await g.enter(P[id]) } const tv = await g.open('tv'), t = await g.open('teacher')
+  // 1. 닫힌 구역에 걸친 경기장
+  const lay = await (await fetch(g.base + '/api/field/layout?as=teacher&room=' + g.room)).json(), lawn = lay.layout.arenas.find(a => a.id === 'lawn'); console.log('구역', lay.layout.areas.map(a => a.id + (a.open ? ' 열림' : ' 닫힘')).join(', '))
+  const closed = lay.layout.areas.find(a => !a.open)
+  if (closed) { const c = closed.xy.reduce((s, p) => [s[0] + p[0] / closed.xy.length, s[1] + p[1] / closed.xy.length], [0, 0]); await g.teach('field-layout', { patch: { schema: lay.base.schema, mapVersion: lay.base.mapVersion, arenas: [...lay.layout.arenas, { id: 'bad', name: '걸친 놀이터', xy: [[c[0] - 8, c[1] - 6], [c[0] + 8, c[1] - 6], [c[0] + 8, c[1] + 6], [c[0] - 8, c[1] + 6]] }] } }); const r = await g.teach('tag-check', { arena: 'bad' }), st = await g.state(); console.log('걸친 놀이터 검사', JSON.stringify(st.desk?.tag?.preview?.errors ?? r).slice(0, 260)); console.log('걸친 놀이터 개설', JSON.stringify(await g.teach('tag-open', { arena: 'bad', minutes: 3 })).slice(0, 200)) }
+  // 2. A~D 참가, E는 잔디 마당 밖에서 안으로 걸어 들어간다
+  for (let i = 0; i < 4; i++) await g.move(P[ids[i]], ids[i], 58 + i * 2, 30 + i, 0); await g.move(P[E], E, 58, 66, 0)
+  const home = {}; for (const id of ids) { const h = (await g.read(P[id])).hero; home[id] = { x: h.x, z: h.z } }
+  await g.teach('tag-check', { arena: 'lawn' }); console.log('개설', JSON.stringify(await g.teach('tag-open', { arena: 'lawn', minutes: 3 })).slice(0, 90)); await wait(700)
+  for (const id of ids) await P[id].locator('[data-pick="tag-join"]:visible').first().click(); await P[E].locator('[data-pick="tag-pass"]:visible').first().click(); await Promise.all(ids.map(id => g.until(P[id], s => s.zone === 'tag' && s.unlocked, 15000, '입장')))
+  await g.teach('tag-start'); await wait(3800); const pe = new Pad(P[E]); await pe.goto(g, 40, 70, 1, 15000); const es = await g.read(P[E]); console.log('E', es.peers.length, es.zone, es.hero.x.toFixed(1), es.hero.z.toFixed(1), '경기 선수 보임', JSON.stringify(es.tag ?? null).slice(0, 120)); await g.shot(P[E], 'e-walk')
+  await pe.stop(); const e0 = (await g.read(P[E])).hero; await wait(3000); const e1 = (await g.read(P[E])).hero; console.log('E가 선수에게 밀린 거리', D(e0, e1).toFixed(3))
+  // 5. 방송 중 정지와 재개
+  await g.teach('tag-pause'); await g.teach('broadcast', { text: '물을 한 모금 마시고 이어서 해요.' }); await wait(900); const L1 = (await g.state()).field.tag; await g.shot(tv, 'pause-broadcast-tv'); await g.shot(P.s01, 'pause-broadcast-a'); await wait(1500); const L2 = (await g.state()).field.tag; console.log('정지', L1.phase, '남은 시간 변화', (L1.left ?? 0) - (L2.left ?? 0)); await g.teach('clear'); await g.teach('tag-resume'); await wait(900); await g.shot(tv, 'resume-tv'); console.log('재개', (await g.state()).field.tag.phase)
+  // 7. 자리를 바꾼 뒤 긴급 소집
+  const before = (await g.state()).seats; await g.teach('swap', { a: ids[0], b: ids[2], from: before.indexOf(ids[0]), to: before.indexOf(ids[2]) }); const seats = (await g.state()).seats; console.log('자리 바뀜', before.indexOf(ids[0]), '→', seats.indexOf(ids[0])); await P.s06.keyboard.down('d'); const t0 = Date.now(); await g.teach('lesson'); await Promise.all([...ids, E].map(id => g.until(P[id], s => s.zone === 'class' && s.mode === 'lesson' && s.unlocked, 14000, '소집'))); console.log('소집', Date.now() - t0, 'ms'); await P.s06.keyboard.up('d'); await wait(700)
+  const at = async id => (await g.read(P[id])).hero; const spots = {}; for (const id of [...ids, E]) { const h = await at(id); spots[id] = [h.x.toFixed(2), h.z.toFixed(2)] } console.log('자리', JSON.stringify(spots)); await wait(800); console.log('남은 입력으로 움직임', D(await at('s06'), { x: +spots.s06[0], z: +spots.s06[1] }).toFixed(3)); const end = await g.state(); console.log('경기', end.field.tag.phase, '구역', end.pupils.filter(p => p.online).map(p => p.id + ':' + p.zone).join(' '), '도구', end.pupils.filter(p => p.online && !p.simulation).map(p => p.tool ?? '-').join(' ')); await g.shot(P.s01, 'recall-a'); await g.shot(tv, 'recall-tv'); await g.shot(t, 'recall-t')
+} catch (e) { console.log('실패', e.stack.slice(0, 700)) } finally { await g.close() }

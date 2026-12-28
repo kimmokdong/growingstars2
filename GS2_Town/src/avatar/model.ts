@@ -128,20 +128,23 @@ function photoArm(r: Rig, side: -1|1, style: Exclude<Photo,'smile'>, time: numbe
 export function createAvatar(input: Look, {lite=false,studio=false}={}): Avatar {
   const lookData=fixedLook(input)
   const r = makeRig(lookData,lite,studio)
-  const {root,pelvis,spine,head,pack,tail,size,arms,weapon,net,tip,dispose} = r
+  const {root,pelvis,spine,head,pack,tail,size,arms,weapon,net,finder,tip,dispose} = r
   const steps:Step[] = [0,1].map(()=>({z:0,up:0,pitch:0,support:true}))
   const grip = new Quaternion(), rotation = new Euler()
   const handle=new Vector3(0,0,1),aim=new Vector3()
   const offset = studio?0:(lookData.type+lookData.hair*5+lookData.top*3+lookData.face)*.347
 
-  function pose({action,phase:p,time:t,move,combo,armed,expression,fishing,photo,greeting}: Pose) {
+  function pose({action,phase:p,time:t,move,combo,armed,tool,expression,fishing,photo,greeting}: Pose) {
     const picture=action==='idle'&&!armed&&!fishing?photo:undefined
     const gait = action==='walk' || action==='run', run = action==='run'
     const sit=action==='sit', gather=action==='gather'
     const sign=greeting&&!photo&&!fishing&&!armed&&(sit||action==='idle')&&p>0&&p<1?greeting:undefined
     const greet=sign?greetingLift(p):0
     const bow=sign==='thanks'?greetingBow(p):0
-    const hero=action==='attack'||action==='skill'||!!armed && !sit && !gather && action!=='tool' && action!=='happy'
+    const carry=!sit&&!sign&&!picture&&!fishing&&(!armed||action==='tool')
+    const netHeld=gather||carry&&tool==='net'&&(gait||action==='idle')
+    const scan=carry&&tool==='finder'&&(gait||action==='idle'||action==='tool'||action==='dig')
+    const hero=action==='attack'||action==='skill'||action==='pierce'||(!!armed||carry&&tool==='weapon')&&!sit&&!gather&&action!=='tool'&&action!=='happy'&&action!=='pick'&&action!=='dig'
     const walk = gait ? smooth(0,.645,move) : 0
     const breath = Math.sin(t*3.42)
     const swing = Math.cos(tau*(p+.026))
@@ -168,6 +171,20 @@ export function createAvatar(input: Look, {lite=false,studio=false}={}): Avatar 
       const ready = (i===0?1:-1)*(hero?.124:.038)
       stride(steps[i],p+i*.5,run,walk,size.foot,ready)
       if (!gait) steps[i].support = true
+    }
+
+    if(netHeld&&!gather){
+      right=-.65+.1*swing*walk
+      elbow=-1.16
+      raise=-.36
+      toolPitch=-1.91+.075*breath+.06*swing*walk
+      toolYaw=.84
+    }else if(scan){
+      right=-.89+.08*swing*walk
+      elbow=-.68
+      raise=-.19
+      toolPitch=.23+.04*breath
+      toolYaw=-.09
     }
 
     switch (action) {
@@ -266,9 +283,9 @@ export function createAvatar(input: Look, {lite=false,studio=false}={}): Avatar 
       }
       case 'gather': {
         // 어깨 뒤에서 망을 올려 잡고, 무릎을 굽히며 목표를 덮는다.
-        const pull = smooth(0,.207,p)*(1-smooth(.199,.418,p))
-        const catchAt = smooth(.204,.477,p)*(1-smooth(.59,.946,p))
-        const lift = Math.sin(PI*smooth(.529,.968,p))
+        const pull = smooth(0,.11,p)*(1-smooth(.11,.28,p))
+        const catchAt = smooth(.11,.286,p)*(1-smooth(.31,.9,p))
+        const lift = Math.sin(PI*smooth(.36,.97,p))
         h -= .129*catchAt
         lean += .409*catchAt-.208*pull
         turn = -.49*pull+.277*catchAt
@@ -285,6 +302,39 @@ export function createAvatar(input: Look, {lite=false,studio=false}={}): Avatar 
         toolPitch = -.16-1.042*pull+.51*catchAt-.455*lift
         toolYaw = -.185-.631*pull+.17*catchAt
         steps[0].z+=.217*catchAt; steps[1].z-=.103*catchAt
+        break
+      }
+      case 'dig':
+      case 'pick': {
+        const dig=action==='dig'
+        const bend=smooth(0,dig?.28:.43,p)*(1-smooth(dig?.78:.55,1,p))
+        const stroke=dig?Math.sin(tau*smooth(.25,.8,p))*bend:0
+        h-=bend*(dig?.245:.32)
+        lean+=bend*(dig?.64:.87)
+        nod+=bend*.24
+        turn+=bend*.19
+        right-=bend*.51+stroke*.41
+        elbow-=bend*.19
+        left+=bend*.47
+        offRaise+=bend*.37
+        toolPitch+=bend*.81+stroke*.28
+        steps[0].z+=bend*.19
+        steps[1].z-=bend*.14
+        break
+      }
+      case 'pierce': {
+        const pull=smooth(0,.21,p)*(1-smooth(.21,.43,p))
+        const thrust=smooth(.2,.42,p)*(1-smooth(.53,1,p))
+        h-=.12*thrust
+        lean+=.36*thrust-.08*pull
+        turn+=.41*thrust-.32*pull
+        right+=.53*pull-1.37*thrust
+        elbow-=.31*pull-.88*thrust
+        left+=.72*thrust
+        toolYaw=mix(toolYaw,0,thrust)
+        toolPitch=mix(toolPitch,.04,thrust)
+        steps[0].z+=.32*thrust
+        steps[1].z-=.24*thrust
         break
       }
       case 'tool': {
@@ -428,17 +478,19 @@ export function createAvatar(input: Look, {lite=false,studio=false}={}): Avatar 
     const rest=action==='happy'?.417+.557*wave:sit?.279:run?.118:gait?.35+.046*swing:.546+.024*breath
     if(fishing)holdRod(r,fishing,toolPitch,toolYaw)
     else arms[1].hand.quaternion.identity()
-    arms[0].relax?.(hero||gather||action==='tool'?0:rest)
+    arms[0].relax?.(hero||netHeld||scan||action==='tool'?0:rest)
     arms[1].relax?.(fishing?0:hero||gather?.232:rest)
     weapon.scale.setScalar(hero ? 1 : .00001)
-    net.scale.setScalar(gather ? 1 : .00001)
+    net.scale.setScalar(netHeld ? 1 : .00001)
+    finder.scale.setScalar(scan ? 1 : .00001)
     // 미장착 장비는 관절을 유지하되 그리기 범위에서 제외한다.
-    r.draw(gather?Infinity:hero?r.weaponEnd:r.bodyEnd)
-    tip.position.z=gather?.876:action==='tool'?0:.51
+    r.draw(netHeld?Infinity:hero?r.weaponEnd:scan?r.finderEnd:r.bodyEnd)
+    tip.position.z=netHeld?.876:scan?.596:action==='tool'?0:.51
+    tip.position.y=scan?-.06:0
     const wrist=arms[0].hand.quaternion
     wrist.identity()
-    aimTool(r,rotation,grip,toolPitch,toolYaw,lookData.weapon===1&&!gather&&!fishing?.475:0)
-    if(hero||gather||fishing){
+    aimTool(r,rotation,grip,toolPitch,toolYaw,lookData.weapon===1&&!netHeld&&!scan&&!fishing?.475:0)
+    if(hero||netHeld||scan||fishing){
       // 휘두를 때도 엄지가 손잡이의 앞쪽에 놓이도록 손목을 정렬한다.
       // 손목에서 더한 회전을 자식 관절에서 빼므로 도구 끝의 궤적은 그대로다.
       aim.copy(handle).applyQuaternion(r.grip.quaternion)
@@ -450,10 +502,10 @@ export function createAvatar(input: Look, {lite=false,studio=false}={}): Avatar 
       if(picture!=='wave')photoArm(r,1,picture,t)
     }
     if(sign)greetArms(r,sign,p,sit,rest)
-    const mood=expression??(picture?picture==='cheer'?'joy':'smile':action==='happy'?'joy':action==='attack'||action==='skill'||action==='dodge'||action==='hurt'?'focus':'neutral')
+    const mood=expression??(picture?picture==='cheer'?'joy':'smile':action==='happy'?'joy':action==='attack'||action==='skill'||action==='pierce'||action==='dig'||action==='pick'||action==='dodge'||action==='hurt'?'focus':'neutral')
     r.change((picture?r.face(mood,0,0):r.face(mood,t,offset))|cloth)
   }
 
   pose(idle)
-  return {root,tip,pose,dispose}
+  return {root,tip,net,pose,dispose}
 }

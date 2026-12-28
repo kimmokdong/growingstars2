@@ -9,6 +9,8 @@ import {fishBy} from './river/species'
 import {journal} from './fieldbook'
 import type {Prize} from './game'
 import {action,routesHTML,hotkey} from './student-view'
+import {hatch} from './field/closed'
+import type {Area} from './field/shared/ground'
 import './atlas.css'
 
 const tabs=[['map','길 찾기','compass'],['districts','셔틀','bus'],['scenes','풍경','camera'],['hunts','도전','shield'],['journal','도감','book']]
@@ -56,7 +58,7 @@ function scenes(s:Student){
 function hunts(s:Student){
   return `<div class="a-heading"><h3>${icon('shield')} 방해꾼 도전　${Object.keys(s.me.battleLog).length} / ${expeditions.length}</h3><small>현장에서 방해꾼에게 바로 공격해요.</small></div>
   <div class="a-hunts">
-  <button data-pick="go:battle" ${can(s,'battle')?'':'disabled'}>${picture('battle')}<span><small>기본 조작 · 운정초</small><strong>종이 방해꾼</strong>먼저 두 친구와 연습해요.</span>${icon('compass')}</button>
+  <button data-pick="go:battle" ${can(s,'battle')?'':'disabled'}>${picture('battle')}<span><small>숲 가장자리 · 운정초</small><strong>구깃이와 클립 대장</strong>친구와 함께 공격해요.</span>${icon('compass')}</button>
   ${expeditions.map(({id,grade,foes,title})=>{
     const record=s.me.battleLog[id]
     return `<button data-pick="go:${id}" ${can(s,'battle')?'':'disabled'}>
@@ -90,11 +92,12 @@ export function record(s:Student,r:Prize){
  ${action('journal','내 도감 보기','book','s-major')}
  <div class="s-grid">${action('home','내 자리로','home')+action('close',fish?'낚시터로':'더 둘러보기','compass')}</div>`
 }
-export function atlasCanvas(c:CanvasRenderingContext2D,key:string,p:Point,yaw:number,s:Student,nav:Navigator,boarding:string){
- if(key==='map'){mapView(c,p,yaw,614,false,s,nav);return}
+export function atlasCanvas(c:CanvasRenderingContext2D,key:string,p:Point,yaw:number,s:Student,nav:Navigator,boarding:string,closed:Area[]=[]){
+ if(key==='map'){mapView(c,p,yaw,614,false,s,nav,closed);return}
  const n=c.canvas.width,diameter=TOWN_RADIUS*2.06,k=n/diameter
  const x=(v:Point)=>n/2+v.x*k,y=(v:Point)=>n/2+v.z*k
  drawMap(c,{x:0,z:0},n,diameter)
+ hatch(c,closed,v=>({x:x(v),y:y(v)}))
  c.save()
  c.beginPath();c.rect(0,0,n,n);c.arc(n/2,n/2,TOWN_RADIUS*k,0,Math.PI*2,true)
  c.fillStyle='#faf4dca8';c.fill('evenodd')

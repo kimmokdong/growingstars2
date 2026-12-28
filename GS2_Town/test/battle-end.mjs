@@ -4,7 +4,7 @@ import assert from 'node:assert/strict'
 import {base,room,harness,quick,read,teacher,waitState,delay,hold,screenDir} from './driver.mjs'
 import {free} from './classroom.mjs'
 import {reach} from './routes.mjs'
-import {strikeInField,openBattleReceipt} from './battle.mjs'
+import {strikeInField,openBattleReceipt,clearBattle} from './battle.mjs'
 
 const address=new URL(base)
 assert.ok(process.env.GS2_URL&&room==='test'&&process.env.GS2_ROOM==='test'&&
@@ -32,9 +32,9 @@ async function openBattle(site){
   // 같은 잔디밭에서 방금 승리했으면 새 개체가 나타난 뒤 버튼을 직접 누른다.
   const click=run.name==='regular'||run.name==='retry'
   const live=await strikeInField(p,site,click,(_,name)=>shot(name))
-  run.opener={input:click?'click':'J',x:live.hero.x,z:live.hero.z,attacks:live.trial.attacks,anchor:live.field.anchor}
+  run.opener={input:click?'click':'J',x:live.hero.x,z:live.hero.z,attacks:(live.trial??live.field.foes).attacks,anchor:live.field.anchor}
   const state=await h.state()
-  run.id=state.pupils.find(s=>s.id==='s01').activity.id
+  run.id=state.pupils.find(s=>s.id==='s01').activity?.id
   run.before=finishLog(state).length
 }
 
@@ -127,6 +127,21 @@ async function fight(){
 // 2. 별도 재시도 시험에서 처음 세 번은 응답이 도중에 끊긴 것으로 재현한다.
 async function network(route){
   const request=route.request()
+  if(run?.site==='battle'){
+    if(!request.url().includes('/api/field')||request.postDataJSON().type!=='hit')return route.continue()
+    const body=request.postDataJSON()
+    if(!body.data.foes.length)return route.continue()
+    const response=await route.fetch()
+    const result=await response.json()
+    const ended=result.enemies?.some(e=>body.data.foes.includes(e.id)&&!e.hp)
+    run.attempts.push({id:body.id,ended})
+    if(ended&&run.name==='retry'&&!run.cut){
+      run.cut=true
+      return route.fulfill({contentType:'application/json',body:'{'})
+    }
+    if(ended&&run.name==='edge')await delay(1200)
+    return route.fulfill({response})
+  }
   const body=request.postDataJSON()
   if(body.type!=='finish')return route.continue()
   const attempt={run:body.data.run,at:Date.now()}
@@ -199,13 +214,37 @@ try{
   p=await h.open('student')
   await quick(p)
   await p.route('**/api/event?*',network)
+  await p.route('**/api/field?*',network)
   for(const name of cases){
     run={name,site:name==='arena'?'arena1':'battle',attempts:[]}
     report.runs.push(run)
     await openBattle(run.site)
-    if(run.site==='arena1')await facing()
-    await fight()
-    await verify()
+    if(run.site==='arena1'){
+      await facing()
+      await fight()
+      await verify()
+    }else{
+      const before=(await read(p)).field.foes.drops.star
+      run.combat=await clearBattle(p,(_,name)=>shot(name))
+      const won=await read(p)
+      assert.ok(!won.activity&&!won.trial&&won.unlocked)
+      assert.equal(won.field.foes.drops.star,before+1)
+      assert.ok(won.bag.includes('battle'))
+      assert.equal((await h.state()).doing.battle,0)
+      if(name==='retry'){
+        await wait(()=>run.attempts.filter(a=>a.ended).length>=2)
+        const ids=run.attempts.filter(a=>a.ended).map(a=>a.id)
+        assert.equal(new Set(ids).size,1)
+        assert.equal((await read(p)).field.foes.drops.star,before+1)
+      }
+      if(name==='edge'){
+        await teacher(t,'recall')
+        await wait(s=>s.zone==='class'&&s.mode==='lesson',14000)
+        assert.ok((await read(p)).bag.includes('battle'))
+        assert.equal(await p.locator('.gs-foe:visible,#s-field-card:visible').count(),0)
+      }
+      await shot('reward')
+    }
     await h.save('results',report)
   }
   assert.deepEqual(h.errors,[])

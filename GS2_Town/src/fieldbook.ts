@@ -5,6 +5,8 @@ import {expeditions} from './expeditions'
 import {place} from './navigation'
 import {action} from './student-view'
 import {icon} from './icons'
+import {bugArt} from './field/bugs/view.ts'
+import {species,type Collection,type Species} from './field/shared/bugs.ts'
 import './fieldbook.css'
 
 type Family='life'|'battle'|'fish'
@@ -39,19 +41,48 @@ function pages({me}:Student){
  }
  return book
 }
+function insectBook(s:Student){
+ const data:Collection|undefined=s.me.field?.bugs
+ return '<div class="s-bug-book">'+(Object.keys(species) as Species[]).map(kind=>{
+  const info=species[kind],page=data?.book[kind]
+  const count=data?.box.filter(b=>b.species===kind).length??0
+  const marks=info.patterns.map((name,pattern)=>{
+   const found=page?.patterns.includes(pattern)
+   const key='bug-'+kind+'-'+pattern+'-'+(page?.best??info.mm)
+   return found?'<button class="fb-seen" data-pick="specimen:'+key+'">'+bugArt({species:kind,pattern})+name+'</button>':
+    '<span>□ '+name+'</span>'
+  }).join('')
+  const seen=(key:'rest'|'feed')=>page?.seen.includes(key)?'✓ ':'□ '
+  return '<article><h3>'+info.name+' <small>게임 속 모습 · '+info.place+'</small></h3>'+
+   '<p>곤충통 '+count+'마리 · 최고 '+(page?.best?page.best+'mm':'아직 없어요')+' · 무늬 '+(page?.patterns.length??0)+'/4</p>'+
+   '<div>'+marks+'</div><p>'+seen('rest')+'쉬는 모습　'+seen('feed')+'먹이 먹는 모습</p><small>'+info.note+'</small></article>'
+ }).join('')+'</div>'
+}
 export function journal(s:Student){
  const all=pages(s)
  const groups:Family[]=['fish','life','battle']
  return `<div class="fb-caption"><strong>${icon('book')} 내 관찰 수첩　${all.filter(p=>p.record).length} / ${all.length}</strong><small>만난 친구는 돌려 보고, 빈칸을 누르면 길을 찾아요.</small></div>`+
  groups.map(f=>{
   const list=all.filter(p=>p.family===f)
-  return `<div class="a-heading"><h3>${icon(symbols[f])} ${group[f]}　${list.filter(p=>p.record).length} / ${list.length}</h3></div>
+  return `<div class="a-heading"><h3>${icon(symbols[f])} ${group[f]}　${list.filter(p=>p.record).length} / ${list.length}</h3></div>${f==='life'?insectBook(s):''}
   <div class="a-records">${list.map(p=>`<button data-pick="${p.record?'specimen:'+p.id:'go:'+p.route}" ${p.record||allowed(s,f)?'':'disabled'} class="${p.record?'fb-seen':'a-hidden'}">
    <img src="/catalog/${p.id}.webp" alt=""><span><strong>${p.record||f==='battle'?p.title:'아직 만나지 못했어요'}</strong><small>${p.record||p.location}</small></span>
    ${p.record?`<i>3D ${icon('expand')}</i>`:icon('pin')}</button>`).join('')}</div>`
  }).join('')+action('scenes','풍경 엽서도 보기','album')
 }
 export function detail(s:Student,id:string){
+ const match=/^bug-(butterfly|hopper|stag)-([0-3])-(\d+)$/.exec(id)
+ if(match){
+  const kind=match[1] as Species,pattern=Number(match[2]),info=species[kind]
+  const page=s.me.field?.bugs?.book[kind]
+  if(!page?.patterns.includes(pattern))return
+  return `<div class="fb-sheet"><div class="fb-object">
+   <div class="fb-scene"><canvas tabindex="0" autofocus data-specimen="${id}" aria-label="${info.name} 모형"></canvas></div>
+   <div class="fb-controls">${action('turn:-1','왼쪽','revert')+action('motion','움직임 보기','play')+action('turn:1','오른쪽','revert')}</div>
+   </div><div class="fb-notes"><small>게임 속 모습 · ${info.place}</small><h3>${info.name}</h3>
+   <p>${info.note}</p><div class="fb-log">${bugArt({species:kind,pattern})} ${info.patterns[pattern]} · 내 최고 ${page.best}mm</div>
+   ${action('backbook','목록','book')}</div></div>`
+ }
  const entries=pages(s).filter(p=>p.record)
  const n=entries.length,i=entries.findIndex(p=>p.id===id)
  if(i<0)return

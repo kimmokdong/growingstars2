@@ -303,7 +303,7 @@ export function openEditor(host:HTMLElement,settings:EditorOptions){
     b.scrollIntoView({block:'nearest',inline:'nearest'})
   }
   function keydown(e:KeyboardEvent){
-    if(e.ctrlKey||e.metaKey||e.altKey)return
+    if(e.ctrlKey||e.metaKey||e.altKey||e.isComposing||e.keyCode===229||e.repeat)return
     e.stopPropagation()
     const active=document.activeElement instanceof HTMLButtonElement&&root.contains(document.activeElement)?document.activeElement:null
     if(e.key==='Tab'){

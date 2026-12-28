@@ -11,7 +11,7 @@ const fixture=()=>{
  const trav=(f=student)=>['hall','yard','town'].forEach(zone=>f('zone',{zone}))
  const run=(item,f=student)=>{
   const id='play-'+ ++k
-  f('start',{item},id)
+  f('start',item==='battle'?{item,site:'arena1'}:{item},id)
   return id
  }
  const snap=(as='student',who='s01')=>room.snapshot(as,who)
@@ -108,7 +108,7 @@ test('활동별 잠금은 다른 학생의 활동에 영향을 주지 않는다'
  const {teacher,student,friend,run,snap,trav}=fixture()
  student('join',{look});friend('join',{look})
  trav();trav(friend)
- const a=run('battle'),b=run('life',friend)
+ const a=run('battle'),b=run('quest',friend)
  teacher('toggle',{item:'battle',enabled:false})
  assert.equal(snap().me.activity,null)
  assert.equal(snap('student','s06').me.activity.id,b)
@@ -116,7 +116,7 @@ test('활동별 잠금은 다른 학생의 활동에 영향을 주지 않는다'
  assert.throws(()=>run('battle'),ActionError)
  friend('finish',{run:b})
  assert.deepEqual(snap().me.bag,[])
- assert.deepEqual(snap('student','s06').me.bag,['life'])
+ assert.deepEqual(snap('student','s06').me.bag,['quest'])
  teacher('toggle',{item:'battle',enabled:true});run('battle')
  assert.equal(snap().me.activity.item,'battle')
 })
@@ -153,15 +153,22 @@ test('기록한 엽서와 개인 전시는 공개 전 TV에 실리지 않고 교
  assert.equal(snap().me.exhibitPoint,'P2')
 })
 test('다섯 활동을 반복해도 보관함과 같은 학생·종류의 공유 수는 한 개씩 남는다',()=>{
- const {student,friend,run,snap,trav}=fixture()
+ const {room,student,friend,run,snap,trav}=fixture()
  student('join',{look});friend('join',{look})
+ // 이전에 받은 나비 장식도 전시와 공유에 쓸 수 있어야 한다.
+ for(const p of [room.pupil('s01'),room.pupil('s06')]){
+   p.bag.push('life')
+   p.samples.life.push('0')
+ }
  for(const item of activities){
    trav()
-   for(let i=0;i<2;i++){
+   if(item==='life')assert.throws(()=>run('life'),ActionError)
+   for(let i=0;item!=='life'&&i<2;i++){
      const id=run(item)
      assert.throws(()=>student('look',{look}),ActionError)
      assert.equal(student('finish',{run:'다른 사건'}).changed,false)
      const data={run:id,fish:'silver',length:13,point:'P1',photo:'data:image/webp;base64,QUFBQQ=='}
+     if(item==='battle')Object.assign(data,{arena:'arena1',seconds:20,flawless:true,dodges:0,retries:0})
      student('finish',data,'event-'+id)
      assert.equal(student('finish',data,'event-'+id).changed,false)
      assert.equal(student('finish',data).changed,false)
@@ -175,8 +182,7 @@ test('다섯 활동을 반복해도 보관함과 같은 학생·종류의 공유
  assert.deepEqual(snap().me.bag,activities)
  assert.equal(snap('tv').shares.length,activities.length)
  assert.equal(snap('teacher').logs.filter(x=>x.kind==='share').length,activities.length)
- trav(friend);const job=run('life',friend)
- friend('finish',{run:job});friend('home');friend('display',{item:'life'});friend('share',{item:'life'})
+ friend('display',{item:'life'});friend('share',{item:'life'})
  assert.equal(snap('tv').shares.length,activities.length+1)
  assert.equal(snap('tv').shares.filter(s=>s.item==='life').length,2)
 })
@@ -212,7 +218,7 @@ test('전투와 물고기 도감은 같은 사건을 한 번만 집계하고 공
 test('소리천에서 시작한 낚시는 교사 설정에 따라 중단하고 위치는 동네 반경 안에서만 공유한다',()=>{
  const {room,student,teacher,snap,trav}=fixture()
  student('join',{look});trav()
- const cast={x:584.6,z:-133,yaw:Math.PI/2,move:false,zone:'town'}
+ const cast={x:584.6,z:-133,yaw:Math.PI/2,move:false,zone:'town',warp:0,tool:'weapon'}
  assert.deepEqual(room.position('s01',cast),cast)
  assert.equal(room.position('s01',{...cast,x:901}),undefined)
  assert.equal(room.position('s01',{...cast,z:Infinity}),undefined)
@@ -299,9 +305,10 @@ test('교실 또는 촬영을 마친 덕이도서관에서만 전시관을 연�
  assert.throws(()=>go('gallery'),ActionError)
 })
 test('보유한 대표 장식만 올릴 수 있고 전시한 한 종류만 공유한다',()=>{
- const {student,teacher,trav,run,snap}=fixture()
+ const {room,student,teacher,trav,run,snap}=fixture()
  student('join',{look});trav()
- for(const kind of [0,1,0])student('finish',{run:run('life'),kind})
+ room.pupil('s01').bag.push('life')
+ room.pupil('s01').samples.life.push('0','1')
  for(const fish of ['silver','sunny','silver'])student('finish',{run:run('fish'),fish,length:15})
  for(const arena of ['arena5','arena1']){
   const id='finish-'+arena
@@ -335,7 +342,7 @@ test('보유한 대표 장식만 올릴 수 있고 전시한 한 종류만 공�
 test('부하 측정용 학급만 가상 24명의 직접 등교를 허용한다',()=>{
  const normal=new Classroom(0),lab=new Classroom(0,true)
  for(const p of lab.s.pupils){
-  assert.equal(normal.accepts(p.id),['s01','s06'].includes(p.id))
+  assert.equal(normal.accepts(p.id),['s01','s06','s07','s08','s09','s10','s11','s12'].includes(p.id))
   assert.equal(lab.accepts(p.id),true)
   lab.command('student',p.id,{id:'join-'+p.id,epoch:lab.s.epoch,type:'join',data:{look}},10)
  }
@@ -346,7 +353,7 @@ test('부하 측정용 학급만 가상 24명의 직접 등교를 허용한다',
 })
 test('가상 위치는 같은 구역의 유한 좌표만 수신한다',()=>{
  const {room,student,snap}=fixture()
- const loc={x:3,z:-1,zone:'class',yaw:0,move:true}
+ const loc={x:3,z:-1,zone:'class',yaw:0,move:true,warp:0,tool:'weapon'}
  assert.equal(room.position('s01',loc),undefined)
  student('join',{look})
  assert.equal(room.position('s01',{...loc,zone:'town'}),undefined)

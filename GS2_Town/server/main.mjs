@@ -4,6 +4,10 @@ import path from 'node:path'
 import {fileURLToPath} from 'node:url'
 import {pictureWriter} from './frames.mjs'
 import {Classroom,ActionError} from './session.mjs'
+import {sameZone} from '../src/field/shared/people.ts'
+import {visibleLayout} from './field/layout.mjs'
+import {world} from './world.mjs'
+const build='2027.3.0'
 const root=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..')
 process.chdir(root)
 const dev=process.argv.includes('--dev')
@@ -27,7 +31,14 @@ function reserve(tag,pane){
 }
 function leave(tag,room,who,pane){
  if(drivers.get(tag)!==pane||connected(tag,pane))return
+ // 재접속을 기다리는 동안에도 확인 중인 기증과 관찰은 즉시 중단한다.
+ room.field.modules.terrarium.leave(room.pupil(who))
  hold(tag)
+ if(room.field.modules.tag.has(room.pupil(who))){
+  drivers.delete(tag)
+  if(room.disconnect(who))notify(room)
+  return
+ }
  const timer=setTimeout(()=>{
   release.delete(tag)
   if(drivers.get(tag)!==pane||connected(tag,pane))return
@@ -50,9 +61,20 @@ function push(client){
  res.write('id: '+room.s.epoch+'-'+room.s.rev+'\nevent: state\ndata: '+JSON.stringify(client.pack?client.pack(data):data)+'\n\n')
 }
 function notify(room){for(const c of clients)if(c.room===room)push(c)}
+function live(client,now){
+ const {room,as,who,res,previous}=client
+ const data=room.field.live(as,who,now,previous)
+ if(data)res.write('event: field\ndata: '+JSON.stringify(data)+'\n\n')
+}
+let nextLive=0
 const beat=setInterval(()=>{
- for(const r of rooms.values())if(r.tick())notify(r)
-},125)
+ const now=Date.now()
+ for(const r of rooms.values())if(r.tick(now))notify(r)
+ if(now>=nextLive){
+  nextLive=now+100
+  for(const c of clients)live(c,now)
+ }
+},50)
 beat.unref()
 setInterval(()=>{for(const c of clients)c.res.write(': heartbeat\n\n')},10000).unref()
 const pages=new Set(['/','/student','/teacher','/tv','/assets-lab'])
@@ -64,38 +86,55 @@ async function payload(req){
 }
 async function api(req,res,url){
  const {pathname,searchParams:q}=url
- if(pathname==='/api/health')return json(res,200,{app:'gs2-town',dev,build:'2027.2.3',port:server.address().port})
+ if(pathname==='/api/health')return json(res,200,{app:'gs2-town',dev,build,port:server.address().port})
  const as=q.get('as'),who=q.get('who')||'s01',key=q.get('room')||'demo'
  const allowed=['demo','studio','neighbor','test','test2'].includes(key)||capacityLab&&key==='class24'
  if(!allowed||!['teacher','tv','student'].includes(as)||!getRoom(key).accepts(who))return json(res,400,{error:'시연 주소를 확인해 주세요.'})
  const room=getRoom(key)
- if(room.tick())notify(room)
+ if(room.tick(Date.now(),false))notify(room)
  const tag=key+'-'+who,pane=q.get('pane')||''
  if(req.method==='GET'&&pathname==='/api/stream'){
+  if(req.headers.origin)res.setHeader('Access-Control-Allow-Origin',req.headers.origin)
   res.writeHead(200,{'Content-Type':'text/event-stream; charset=utf-8','Cache-Control':'no-cache, no-transform','Connection':'keep-alive','X-Accel-Buffering':'no'})
   res.write('retry: 800\n\n')
-  const client={res,room,as,who,tag,pane,pack:q.get('pictures')==='1'?pictureWriter():undefined}
+  const client={res,room,as,who,tag,pane,previous:new Map(),pack:q.get('pictures')==='1'?pictureWriter():undefined}
   clients.add(client)
+  let restored=false
   if(as==='student'){
    const owner=drivers.get(tag)
    if(owner===pane)hold(tag)
    else if(owner!==undefined&&connected(tag,owner))res.write('event: occupied\ndata: {}\n\n')
+   else if(owner!==undefined&&room.pupil(who).online&&room.field.modules.puzzle.reopen(room.pupil(who))){
+    room.changed(Date.now())
+    notify(room)
+    restored=true
+   }
   }
-  push(client)
+  if(!restored)push(client)
+  live(client,Date.now())
   res.once('close',()=>{
    clients.delete(client)
    if(as==='student')leave(tag,room,who,pane)
   })
   return
  }
+ if(req.method==='GET'&&pathname==='/api/field/layout')return json(res,200,as==='teacher'?{layout:world.layout,base:world.base,revision:world.revision}:visibleLayout(world.layout,as))
  if(req.method==='GET'&&pathname==='/api/state')return json(res,200,room.snapshot(as,who))
  if(req.method!=='POST'||!/^application\/json/.test(req.headers['content-type']||''))return json(res,405,{error:'잘못된 요청이에요.'})
  const body=await payload(req)
  const join=as==='student'&&pathname==='/api/event'&&body?.type==='join'
+ const field=pathname==='/api/field'
+ if(field&&as!=='student')return json(res,403,{ok:false,reason:'학생만 할 수 있어요.'})
  if(as==='student'){
   const owner=drivers.get(tag)
-  if(owner!==undefined&&owner!==pane&&(!join||connected(tag,owner)))return json(res,200,{occupied:true,ok:false})
-  if(!connected(tag,pane))return json(res,200,{offline:true,ok:false})
+  if(owner!==undefined&&owner!==pane&&(!join||connected(tag,owner)))return json(res,200,field?{ok:false,reason:'다른 창에서 활동 중이에요.'}:{occupied:true,ok:false})
+  if(!connected(tag,pane))return json(res,200,field?{ok:false,reason:'학급에 다시 연결해 주세요.'}:{offline:true,ok:false})
+ }
+ if(field){
+  const rev=room.s.rev
+  const result=room.fieldAct(who,body)
+  if(room.s.rev!==rev)notify(room)
+  return json(res,200,result)
  }
  if(pathname==='/api/greet'&&as==='student'){
   const gesture=room.greet(who,body)
@@ -110,12 +149,14 @@ async function api(req,res,url){
   return json(res,200,{ok:!!gesture})
  }
  if(pathname==='/api/position'&&as==='student'){
-  const position=body.epoch===room.s.epoch&&room.position(who,body)
+  const rev=room.s.rev
+  const position=body?.epoch===room.s.epoch&&room.position(who,body)
+  if(rev!==room.s.rev)notify(room)
   if(position){
    const frame='event: move\ndata: '+JSON.stringify({id:who,...position})+'\n\n'
    for(const c of clients)if(c.as==='student'&&c.room===room&&c.who!==who){
     const p=room.pupil(c.who)
-    if(p.online&&p.zone===position.zone)c.res.write(frame)
+    if(p.online&&sameZone(p.zone,position.zone))c.res.write(frame)
    }
   }
   res.writeHead(204);res.end();return
@@ -126,7 +167,13 @@ async function api(req,res,url){
  if(as==='teacher'&&body?.type==='reset'&&result.changed){
   for(const label of drivers.keys())if(label.startsWith(key+'-')){hold(label);drivers.delete(label)}
  }
- if(result.changed)notify(room)
+ if(result.changed){
+  if(body.type==='reset')for(const c of clients)if(c.room===room)c.previous.clear()
+  if(body.type==='field-layout')for(const other of rooms.values()){
+   if(other!==room&&other.tick(Date.now(),false))notify(other)
+  }
+  notify(room)
+ }
  if(q.get('receipt')==='1')return json(res,200,{...result,rev:room.s.rev,epoch:room.s.epoch})
  json(res,200,{...result,state:room.snapshot(as,who)})
 }
@@ -134,9 +181,16 @@ const dist=path.join(root,'dist')
 let vite
 const server=http.createServer(async(req,res)=>{
  try{
-  if(!/^(127\.0\.0\.1|localhost)(:\d+)?$/.test(req.headers.host||''))return json(res,403,{error:'로컬 전용입니다.'})
+  const local=/^(127\.0\.0\.1|localhost|[a-z0-9-]+\.localhost)(?::(\d+))?$/
+  const port=server.address().port
+  const allowed=value=>{
+   const match=local.exec(value)
+   return match&&Number(match[2]??80)===port
+  }
+  if(!allowed(req.headers.host))return json(res,403,{error:'로컬 전용입니다.'})
   const origin='http://'+req.headers.host
-  if(req.headers.origin&&req.headers.origin!==origin)return json(res,403,{error:'같은 로컬 주소에서 실행해 주세요.'})
+  const from=req.headers.origin
+  if(from!==undefined&&(!from.startsWith('http://')||!allowed(from.slice(7))))return json(res,403,{error:'같은 로컬 주소에서 실행해 주세요.'})
   res.setHeader('X-Content-Type-Options','nosniff')
   res.setHeader('Referrer-Policy','no-referrer')
   const url=new URL(req.url,origin)
@@ -155,7 +209,8 @@ const server=http.createServer(async(req,res)=>{
   if(res.headersSent){res.end();return}
   const known=e instanceof ActionError
   if(!known)console.error(e)
-  json(res,known?409:500,{error:known?e.message:'요청을 처리하지 못했어요.'})
+  const reason=known?e.message:'요청을 처리하지 못했어요.'
+  json(res,known?409:500,req.url.split('?')[0]==='/api/field'?{ok:false,reason}:{error:reason,at:known?e.at:undefined})
  }
 })
 if(dev){
@@ -189,7 +244,7 @@ async function listen(port){
     try{
      const res=await fetch('http://'+host+':'+port+'/api/health',{signal:AbortSignal.timeout(450),redirect:'error'})
      const running=await res.json()
-     if(running.app==='gs2-town'&&running.build==='2027.2.3'&&!running.dev&&running.port===port){
+     if(running.app==='gs2-town'&&running.build===build&&!running.dev&&running.port===port){
        links(port,true);return
      }
     }catch{}
@@ -198,6 +253,7 @@ async function listen(port){
  }
  const ready=()=>{
   server.removeListener('error',fail)
+  world.prepare()
   links(server.address().port,false)
   if(process.argv.includes('--check'))server.close()
  }

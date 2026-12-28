@@ -36,7 +36,7 @@ test('복귀·수업·활동 중 인사 차단 및 초기화 전후의 방 구�
  assert.equal(tell(),undefined)
  assert.ok(tell(r.s.epoch))
  for(const zone of ['hall','yard','town'])cmd('zone',{zone})
- cmd('start',{item:'life'})
+ cmd('start',{item:'quest'})
  assert.equal(r.greet('s01',{epoch:r.s.epoch,kind:'wave',zone:'town'},29000),undefined)
  r.disconnect('s01')
  assert.equal(r.greet('s01',{epoch:r.s.epoch,kind:'wave',zone:'class'},33000),undefined)

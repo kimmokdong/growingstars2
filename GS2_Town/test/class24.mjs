@@ -71,7 +71,7 @@ class Peer {
  move(j,frame,stop=false){
    const angle=j*2*Math.PI/22+frame*.083
    return this.post('position',{zone:'yard',x:30.5+Math.cos(angle)*3.59,z:3.5+Math.sin(angle)*3.59,
-    yaw:-angle,move:!stop})
+    yaw:-angle,move:!stop,warp:this.view.me.warp})
  }
  close(){this.ctl?.abort()}
 }

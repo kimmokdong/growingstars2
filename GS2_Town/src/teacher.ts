@@ -1,4 +1,5 @@
 import './teacher.css'
+import {mountField} from './teacher-field'
 import {pieceInfo,workCaption} from './artworks'
 import {Link} from './sync'
 import {byId,esc,toast,clock,dateText,pad,left,lessonLabel,room,className,programNames,zones,seasons,modes,layouts,categories,activities,names,labels,items,type Layout,type Item,type Person,type Teacher,type Entry} from './data'
@@ -21,6 +22,7 @@ export async function start(){
   <div class="t-brand"><img src="/mark.svg" width="42" height="42" alt=""><div><small>그로잉스타즈 2 · 교사</small><h1>${className}</h1></div></div>
   <div id="t-mode"></div><div id="t-count"></div>
   <time id="t-clock"></time>
+  <button data-do="field" class="t-btn">${title('map','동네 활동')}</button>
   <button data-do="broadcast" class="t-btn t-send">${title('broadcast','방송 보내기')}</button>
   <button id="t-call" data-do="recall" class="t-btn primary">${title('bell','교실로 모이기')}</button>
  </header>
@@ -67,12 +69,15 @@ export async function start(){
  const person=(id:string)=>link.state.pupils.find(p=>p.id===id)!
  let swapping=false, chosen:string[]=[]
  let modalName='',lastFocus:HTMLElement|null=null
+ let unmountField:(()=>void)|undefined
  const close=()=>{
+   unmountField?.();unmountField=undefined
    dialog.close()
    dialog.innerHTML='';modalName=''
    if(lastFocus?.isConnected)lastFocus.focus({preventScroll:true})
  }
  const show=(key:string,i:string,heading:string,body:string,ok?:string,wide=false)=>{
+   unmountField?.();unmountField=undefined
    if(!dialog.open)lastFocus=document.activeElement as HTMLElement
    modalName=key;dialog.className=wide?'t-wide':''
    dialog.innerHTML=`<form class="t-form"><header><h2 id="t-title">${icon(i)}${heading}</h2><button type="button" class="t-square" data-do="close" aria-label="닫기">${icon('close')}</button></header><div class="t-fields">${body}</div>${ok?`<div class="t-actions"><button type="button" class="t-btn" data-do="close">취소</button><button type="submit" class="t-btn primary" id="t-submit">${ok}</button></div>`:''}</form>`
@@ -186,6 +191,10 @@ export async function start(){
   const s=link.state
   switch(action){
    case 'close':return close()
+   case 'field':
+    show('field','map','동네 활동','<div id="t-field"></div>',undefined,true)
+    unmountField=mountField(el('field'),link)
+    return
    case 'broadcast':return broadcast()
    case 'tv':return television()
    case 'schedule':return schedule()

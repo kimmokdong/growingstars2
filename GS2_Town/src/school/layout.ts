@@ -1,3 +1,6 @@
+import { TERRARIUM, terrariumSpot } from '../field/shared/terrarium.ts'
+export { TERRARIUM, terrariumSpot }
+
 export type Layout = 'pairs' | 'groups' | 'single' | 'u'
 export type SchoolZone = 'class' | 'hall'
 export type Point = { x: number; z: number }
@@ -14,12 +17,12 @@ export type SchoolData = {
   season?: 'spring' | 'summer' | 'autumn' | 'winter'
   seats: StudentSeat[]
   layout: Layout
-  shares: { item: string; photo?: string; owner?: string; arena?: string; fish?: string; kind?: number }[]
+  shares: { item: string; photo?: string; owner?: string; arena?: string; fish?: string; kind?: number; variant?: string }[]
   board: string
   me: string
 }
 export type SchoolSpot = Point & {
-  kind: 'desk' | 'board' | 'shelf' | 'door' | 'yard' | 'mirror'
+  kind: 'desk' | 'board' | 'shelf' | 'door' | 'yard' | 'mirror' | 'terrarium'
   index?: number
   label: string
   range: number
@@ -68,9 +71,9 @@ export function seatsFor(layout: Layout): Seat[] {
     const col = i % 6, row = Math.floor(i / 6)
     const side = col % 2 ? -1 : 1
     if (layout === 'u') {
-      // 의자를 밀어 넣은 뒤에도 52.5cm의 통로를 확보하고, 양옆 두 책상의 중점은 피한다.
-      if (i < 8) return seat(-3.47, -4.15 + .95 * i, PI / 2, -1, .45)
-      if (i < 16) return seat((i - 11.5) * .95 + .025, 3.48, PI, 1, .45)
+      // 왼쪽 유리장 앞 통로와 뒤쪽 모서리의 책상 간격을 함께 확보한다.
+      if (i < 8) return seat(-3.04, -4.15 + .95 * i, PI / 2, -1, .45)
+      if (i < 16) return seat((i - 11.5) * .95 + .025, 3.65, PI, 1, .45)
       return seat(3.47, 2.5 - .95 * (i - 16), -PI / 2, -1, .45)
     }
     const pair = (Math.floor(col / 2) - 1) * 3.175 - side * .429
@@ -103,6 +106,7 @@ export function activitySpots(zone: SchoolZone, plan: Seat[], data: SchoolData):
     ...doors,
     { kind: 'board', x: BOARD.x, z: -5.28, range: 1.64, label: '오늘의 칠판' },
     { kind: 'shelf', x: -4.74, z: SHELF.z, range: 1.4, label: '우리 반 전시' },
+    terrariumSpot,
     { kind: 'mirror', x: MIRROR.x, z: -5.205, range: 1.22, label: '거울 보기' },
     ...plan.map(({ x, z }, index): SchoolSpot => {
       const s = data.seats[index]
@@ -118,7 +122,7 @@ function overlaps(b: Box, x: number, z: number, radius: number) {
 }
 
 const solids = {
-  class: [PODIUM, SHELF, MIRROR, CUBBIES, BOARD,
+  class: [PODIUM, SHELF, MIRROR, CUBBIES, BOARD, TERRARIUM,
     { x: -5.12, z: -1.59, w: .5, d: .51 },
     { x: -5.126, z: .69, w: .52, d: .57 },
     { x: 4.72, z: -5.33, w: .59, d: .59 }],

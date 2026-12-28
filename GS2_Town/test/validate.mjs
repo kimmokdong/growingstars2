@@ -6,6 +6,7 @@ import {resolve,sep} from 'node:path'
 import assert from 'node:assert/strict'
 import {setTimeout as pause} from 'node:timers/promises'
 import {fileURLToPath} from 'node:url'
+import {serverFiles} from './server-files.mjs'
 
 process.chdir(fileURLToPath(new URL('..',import.meta.url)))
 const full=process.argv.includes('--full')
@@ -29,8 +30,8 @@ console.log('빌드 무결성',summary.build,summary.checked+'개 파일')
 const begin=Date.now()
 const servers=[]
 const hash=async path=>createHash('sha256').update(await readFile(path)).digest('hex')
-const serverFiles=(await readdir('server')).filter(p=>p.endsWith('.mjs')).sort()
-const dependencies=['test/driver.mjs','test/routes.mjs','test/watch-model.mjs','test/capture.mjs',...serverFiles.map(f=>'server/'+f)]
+const dependencies=['test/driver.mjs','test/routes.mjs','test/watch-model.mjs','test/capture.mjs',
+ 'test/server-files.mjs',...await serverFiles()]
 summary.environment=await Promise.all(dependencies.map(hash))
 const prior=resume?await readFile(folder+'/results.json','utf8').then(JSON.parse).catch(()=>null):null
 const same=prior?.build===manifest.hash&&JSON.stringify(prior.environment)===JSON.stringify(summary.environment)&&prior.node===summary.node
@@ -55,7 +56,7 @@ async function node(label,args,extra={}){
 }
 async function launch(){
  // 별도 프로세스와 OS가 지정한 빈 포트만 사용한다. 선생님의 실행 중 시연 학급에 연결하지 않는다.
- const server=spawn(process.execPath,['server/main.mjs'],{windowsHide:true,env:{...process.env,GS2_PORT:'0',GS2_LOAD:'1'},stdio:['ignore','pipe','pipe']})
+  const server=spawn(process.execPath,['server/main.mjs'],{windowsHide:true,env:{...process.env,GS2_FIELD_FILE:resolve(folder,'field-test-'+process.pid+'.json'),GS2_PORT:'0',GS2_LOAD:'1'},stdio:['ignore','pipe','pipe']})
  servers.push(server)
  let intro=''
  server.stdout.on('data',b=>intro+=b)

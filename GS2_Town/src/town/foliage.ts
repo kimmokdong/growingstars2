@@ -515,4 +515,5 @@ export async function makeNature(art:TownArt,outer:MapData|undefined,prep:Prepar
   const assets=await pending
   await prep.ready(.619,'나무와 돌')
   await prep.run(.625,'나무와 돌',g.finish(assets))
+  return assets.get('oak')!
 }

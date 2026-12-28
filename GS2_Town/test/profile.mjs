@@ -337,7 +337,7 @@ async function separateClasses(){
  await keyButton(a,'[data-pick=continue]')
  await waitState(a,s=>s.playing&&s.unlocked&&s.zone==='class')
  await depart(a);await follow(a,50000)
- await waitState(a,s=>s.prompt==='곤충 관찰'&&s.unlocked)
+ await waitState(a,s=>s.zone==='town'&&s.unlocked&&s.bugs.some(b=>b.species==='butterfly'))
  await captureBug(a,null,false)
  await keyButton(a,'#s-panel [data-pick=home]')
  await waitState(a,s=>s.prompt==='내 책상'&&s.zone==='class'&&s.unlocked,14500)

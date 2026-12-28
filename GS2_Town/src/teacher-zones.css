@@ -1,0 +1,19 @@
+[data-field=zones] h3{margin-bottom:8px}
+[data-field=zones] .t-row{flex-wrap:wrap}
+[data-field=zones] a.t-btn{color:white}
+.t-zone-list{display:grid;gap:6px;margin:14px 0}
+.t-zone-list .t-row{background:#eff6ef;border-radius:13px;padding:8px 12px}
+.t-zone-list b{flex:1;overflow-wrap:anywhere}
+.t-zone-list span{font-size:14px;color:#235d4d;font-weight:750}
+.t-zone-list .t-switch{min-width:92px}
+[data-field=zones] small{display:block;margin-top:10px}
+[data-field=zones] [role=status]:not(:empty){margin-top:8px;font-weight:700}
+.t-field-tabs{position:sticky;top:0;z-index:2;background:#fffefa;padding:4px 0 12px}
+#t-field section[data-field]>h3{margin:6px 0 12px}
+[data-field=litter] b{display:block;margin-bottom:12px;font-size:19px}
+[data-field=litter] ul,[data-field=finder] ul{list-style:none;margin:0;padding:0;display:grid;gap:6px;grid-template-columns:repeat(auto-fit,minmax(230px,1fr))}
+[data-field=litter] li,[data-field=finder] li,[data-field=finder] .t-row,[data-field=terrarium] .t-row{background:#eff6ef;border-radius:13px;padding:9px 13px}
+[data-field=finder] .t-row{margin-bottom:6px}
+[data-field=finder] .t-row span{flex:1}
+[data-field=finder] summary{cursor:pointer;padding:12px 2px;font-weight:750}
+[data-field=tag] label{font-weight:700}

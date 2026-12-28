@@ -9,7 +9,7 @@ const release=JSON.parse(await readFile('dist/release.json','utf8'))
 const cwd=resolve('evidence/portable',release.hash,basename(process.cwd()))
 const out=process.argv.includes('--renewal')?'evidence/renewal':'evidence'
 const report={build:release.hash,dependencies:false,requests:0}
-assert.deepEqual((await readdir(cwd)).sort(),['dist','server'])
+assert.deepEqual((await readdir(cwd)).sort(),['dist','server','src'])
 const host=spawn(process.execPath,['server/main.mjs'],{env:{...process.env,GS2_PORT:'0'},cwd,windowsHide:true,stdio:['ignore','pipe','pipe']})
 let msg=''
 host.stdout.on('data',chunk=>msg+=chunk)
@@ -21,7 +21,7 @@ try{
  const health=await (await fetch(url+'/api/health')).json()
  assert.equal(health.dev,false)
  assert.equal(health.app,'gs2-town')
- assert.equal(health.build,'2027.2.3')
+ assert.equal(health.build,'2027.3.0')
  assert.equal(health.port,Number(new URL(url).port))
  report.server=health
  for(const f of release.files){

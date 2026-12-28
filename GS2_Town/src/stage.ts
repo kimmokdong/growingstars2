@@ -1,15 +1,30 @@
 import * as T from 'three'
-import {createAvatar,defaultLook,type Action,type Avatar,type Look,type Pose} from './avatar'
+import {createAvatar,defaultLook,type Action,type Avatar,type Look,type Pose,type Tool} from './avatar'
 import {createSchool,prepareInterior,displayPoint,seatsFor,type SchoolData,type SchoolZone,type Seat as Desk} from './school'
 import {createGallery,type Gallery,type GallerySpot} from './gallery'
 import {createTown,type Point} from './town'
 import {deckHeight,deckPitch} from './town/railDeck'
 import {distance,difference,heading} from './activities/life'
-import {clamp,groundShade,mesh,ring,Sparks,insect} from './activities/art'
+import {clamp,disposeAll,groundShade,mesh,ring,Sparks,insect} from './activities/art'
 import {Navigator,outside,place} from './navigation'
-import {query,type Student,type Zone,type Position,type Greeting} from './data'
+import {query,toast,type Student,type Zone,type Position,type Greeting,type FieldLayout} from './data'
+import {peerPose} from './field/motion'
+import {ClosedPaths} from './field/closed'
+import {makeGround} from './field/shared/ground.ts'
+import {sameZone} from './field/shared/people.ts'
 
-export const sceneKey=(zone:Zone)=>outside(zone)?'town':zone as SchoolZone|'gallery'
+export const sceneKey=(zone:Zone)=>outside(zone)||zone==='tag'?'town':zone as SchoolZone|'gallery'|'puzzle'
+export type PuzzleScene={
+ root:T.Object3D;walkable:(x:number,z:number,r:number)=>boolean
+ entry:Point & {yaw?:number};tick:(t:number,p:Point)=>void;dispose:()=>void
+ span?:number;focus?:Point & {height?:number}
+}
+function puzzleFloor():PuzzleScene{
+ const root=new T.Group()
+ mesh(root,new T.PlaneGeometry(12,12).rotateX(-Math.PI/2),new T.MeshLambertMaterial({color:0xd4e8cf}))
+ return {root,entry:{x:0,z:0},walkable:(x,z,r)=>Math.max(Math.abs(x),Math.abs(z))<=6-r,
+  tick:()=>{},dispose:()=>disposeAll(root)}
+}
 export type Town=Awaited<ReturnType<typeof createTown>>
 export type School=ReturnType<typeof createSchool>
 export const crowd=query.get('crowd')==='1'
@@ -24,6 +39,8 @@ export class Hero{
  action:Action='idle';elapsed=0;duration=0;combo=0
  move=0
  armed=false
+ tool?:Tool
+ onPlay?:()=>void
  fishing?:Pose['fishing']
  hp=100
  get live(){return this.duration>0}
@@ -31,7 +48,7 @@ export class Hero{
  place(p:Point,yaw=facing){
    this.x=p.x;this.z=p.z;this.yaw=this.dir=yaw;this.move=this.speed=this.step=0;this.y=0
  }
- play(a:Action,seconds:number,combo=0){this.action=a;this.duration=seconds;this.elapsed=0;this.combo=combo}
+ play(a:Action,seconds:number,combo=0){this.action=a;this.duration=seconds;this.elapsed=0;this.combo=combo;this.onPlay?.()}
  stop(){this.action='idle';this.duration=this.elapsed=this.combo=0}
  pointAt(p:Point){this.dir=this.yaw=heading(this,p)}
  update(dt:number){
@@ -47,7 +64,7 @@ export class Hero{
  }
  pose(t:number,sitting:boolean):Pose{
    const action=sitting?'sit':this.live?this.action:this.move>.01?this.speed>2.1?'run':'walk':'idle'
-   return {action,time:t,phase:this.phase,move:this.move,combo:this.combo,armed:this.armed,fishing:this.fishing,expression:this.fishing?.power?'focus':undefined}
+   return {action,time:t,phase:this.phase,move:this.move,combo:this.combo,tool:this.tool,armed:this.armed,fishing:this.fishing,expression:this.fishing?.power?'focus':undefined}
  }
 }
 type Friend={avatar:Avatar;index:number;identity:string;shadow:T.Mesh;step:number;v:number;yaw:number}
@@ -90,6 +107,7 @@ export class Stage{
  light=new T.DirectionalLight(0xfff0cf,1.82)
  hero=new Hero()
  avatar!:Avatar
+ tagPose?:(id:string,pose:Pose)=>Pose
  currentLook:Look|null=null
  peers=new Map<string,Friend>()
  // 같은 반의 온라인 캐릭터는 구역을 떠날 때 잠시 분리하고 서로 만날 때 다시 붙인다.
@@ -98,17 +116,24 @@ export class Stage{
  private firstDraw=false
  private reused=0
  remotes=new Map<string,Position>()
+ serverNow=()=>Date.now()
  school?:School
  private interiors=new Map<SchoolZone,School>()
  private hallPlan?:ReturnType<typeof prepareInterior>
  gallery?:Gallery
+ puzzle?:PuzzleScene
+ createPuzzle:()=>PuzzleScene=puzzleFloor
+ ground?:ReturnType<typeof makeGround>
+ readonly closed=new ClosedPaths()
+ groundReady?:Promise<void>
+ private groundRequest?:Promise<FieldLayout>
  galleryFocus?:GallerySpot
  town?:Town
  private loading?:Promise<Town>
  private urgent=false
  private planned=false
  townProgress=0
- active:'class'|'hall'|'town'|'gallery'='class'
+ active:ReturnType<typeof sceneKey>='class'
  seats:Desk[]=[]
  at=0
  private data!:Student
@@ -261,6 +286,7 @@ export class Stage{
      progress:(amount:number)=>{this.townProgress=Math.round(amount*100)}
    }).then(town=>{
      this.town=town
+     if(this.ground)this.closed.update(this.closed.areas,this.ground,town)
      town.setSeason(this.data?.season??'spring')
      town.root.visible=false
      this.scene.add(town.root)
@@ -268,6 +294,17 @@ export class Stage{
      return town
    }).catch(e=>{this.loading=undefined;this.townProgress=0;this.urgent=false;throw e})
    return this.loading
+ }
+ loadGround(request:Promise<FieldLayout>){
+  this.groundRequest=request
+  this.groundReady=request.then(layout=>{
+   if(this.groundRequest!==request)return
+   this.ground=makeGround(layout)
+   this.closed.update(layout.areas,this.ground,this.town)
+   this.blank=true
+  }).catch(()=>{
+   if(this.groundRequest===request)toast('동네 활동을 불러오지 못했어요.')
+  })
  }
  sync(s:Student){
   const old=this.data
@@ -301,7 +338,7 @@ export class Stage{
    const spot=slots[i],p=this.data.seats[i]
    if(spot.id===this.data.me.id||this.intro||!spot.online)continue
    connected.add(spot.id)
-   const here=crowd||p.simulation?this.active==='class':sceneKey(p.zone??'class')===this.active
+   const here=crowd||p.simulation?this.active==='class':this.active!=='puzzle'&&sameZone(p.zone??'class',this.data.me.zone)&&sceneKey(p.zone??'class')===this.active
    if(!here)continue
    current.add(spot.id)
    let peer=this.peers.get(spot.id)
@@ -329,9 +366,10 @@ export class Stage{
    const s=this.data.seats.find(v=>v.id===id)
    if(!connected.has(id)||!s||cached.identity!==JSON.stringify(looks(id,s.look)))this.clearRemote(id)
   }
-  for(const [id,p] of this.remotes)if(!this.data.seats.some(v=>v.id===id&&v.online&&v.zone===p.zone))this.remotes.delete(id)
+  for(const [id,p] of this.remotes)if(!sameZone(p.zone,this.data.me.zone)||!this.data.seats.some(v=>v.id===id&&v.online&&v.zone===p.zone))this.remotes.delete(id)
  }
  private peersFrame(dt:number,t:number){
+  const now=this.serverNow()
   for(const [id,p] of this.peers){
    const cur=this.data.seats[p.index],root=p.avatar.root,chair=this.seats[p.index]
    const sit=crowd||!!cur.seated
@@ -350,7 +388,9 @@ export class Stage{
    p.shadow.position.copy(root.position);p.shadow.position.y+=.011;p.shadow.visible=root.visible&&!sit
    p.shadow.rotation.z=deckPitch(root.position.x,root.position.z)
    const age=t+n*2.59
-   p.avatar.pose(this.greetPose(id,{action:sit?'sit':p.v>.015?p.v>2*dt?'run':'walk':'idle',time:age,phase:p.step%1,move:Math.min(1,p.v/Math.max(.01,dt)),combo:0,expression:Math.sin(age*.6)>0?'smile':'neutral'}))
+   const pose:Pose={action:sit?'sit':p.v>.015?p.v>2*dt?'run':'walk':'idle',time:age,phase:p.step%1,move:Math.min(1,p.v/Math.max(.01,dt)),combo:0,expression:Math.sin(age*.6)>0?'smile':'neutral'}
+   const action=this.greetPose(id,peerPose(pose,remote,now))
+   p.avatar.pose(this.tagPose?.(id,action)??action)
   }
  }
  refocus(){this.fitted=false;this.lastRoute=''}
@@ -367,7 +407,7 @@ export class Stage{
    const index=live.indexOf(this.data.me.id)
    if(index<0||live.length<2||this.intro){this.hero.place(at,yaw);return}
    const occupied:Point[]=[]
-   for(const [id,p] of this.remotes)if(live.includes(id)&&sceneKey(p.zone)===this.active&&distance(p,at)<1.8)occupied.push(p)
+   for(const [id,p] of this.remotes)if(live.includes(id)&&sameZone(p.zone,this.data.me.zone)&&distance(p,at)<1.8)occupied.push(p)
    const side=index%2===0?-1:1
    const room=this.active==='class'
    const dx=room?.19:.34,dz=room?.48:.39
@@ -395,12 +435,18 @@ export class Stage{
    }
    this.gallery?.root.removeFromParent();this.gallery?.dispose()
    this.gallery=undefined;this.galleryFocus=undefined
+   this.puzzle?.root.removeFromParent();this.puzzle?.dispose()
+   this.puzzle=undefined
   }
   if(this.town)this.town.root.visible=kind==='town'
   this.changeLight(kind==='class'||kind==='hall')
   if(kind==='town'){
     const entry=place(old==='gallery'?'P9':'entrance')
     this.arrive(entry,entry.face??Math.PI*.23)
+  }else if(kind==='puzzle'){
+    this.puzzle??=this.createPuzzle()
+    this.scene.add(this.puzzle.root)
+    this.hero.place(this.puzzle.entry,this.puzzle.entry.yaw)
   }else if(kind==='gallery'){
     this.gallery??=createGallery(this.data.shares)
     this.scene.add(this.gallery.root)
@@ -452,10 +498,15 @@ export class Stage{
  }
  can(x:number,z:number){
   if(this.gallery)return this.gallery.walkable(x,z,.22)
-  return this.active==='town'?!!this.town?.walkable(x,z,.2):!!this.school?.walkable(x,z,.2)
+  if(this.puzzle)return this.puzzle.walkable(x,z,.2)
+  if(this.active==='town')return !!this.town?.walkable(x,z,.2)&&!this.ground?.blocked(x,z,.2)
+  return !!this.school?.walkable(x,z,.2)
  }
  move(x:number,z:number,within?:(x:number,z:number)=>boolean){
   const h=this.hero,count=Math.max(1,Math.ceil(Math.hypot(x,z)/.065))
+  if(this.active==='town'&&this.ground&&this.town&&this.closed.areas.length){
+   this.closed.push(h,x,z,this.serverNow(),this.ground,this.town.walkable)
+  }
   const dx=x/count,dz=z/count
   const allowed=(x:number,z:number)=>this.can(x,z)&&(!within||within(x,z))
   for(let i=0;i<count;i++){
@@ -532,6 +583,10 @@ export class Stage{
     this.focus.set(this.frameAnchor.x,this.frameAnchor.height??.58,this.frameAnchor.z)
     az=this.frameAnchor.az??az;el=this.frameAnchor.el??el
     span=Math.max(span,(this.frameAnchor.width??10.5)/a)
+  }else if(this.puzzle){
+    const focus=this.puzzle.focus??h
+    span=spanOverride??this.puzzle.span??span
+    this.focus.set(focus.x,this.puzzle.focus?.height??.79,focus.z)
   }else if(this.gallery){
     span=Math.max(9.56,12.05/a)
     this.focus.set(h.x*.205,.86,h.z*.205)
@@ -568,7 +623,8 @@ export class Stage{
   this.edge.position.set(h.x,y+.036,h.z);this.circle.position.set(h.x,y+.042,h.z)
   this.edge.visible=this.circle.visible=!sit
   this.edge.scale.setScalar(1+.025*Math.sin(t*2.35));this.circle.scale.copy(this.edge.scale)
-  this.avatar.pose(this.intro?{action:'idle',time:t,phase:0,move:0,combo:0,expression:'smile'}:this.greetPose(this.data.me.id,h.pose(t,sit)))
+  const action:Pose=this.intro?{action:'idle',time:t,phase:0,move:0,combo:0,expression:'smile'}:this.greetPose(this.data.me.id,h.pose(t,sit))
+  this.avatar.pose(this.tagPose?.(this.data.me.id,action)??action)
  }
  draw(dt:number,nav:Navigator,span?:number,afterPose?:()=>void){
   const started=this.firstDraw?performance.now():0
@@ -578,6 +634,7 @@ export class Stage{
   this.school?.tick(t,{x:h.x,z:h.z,seated:!this.intro&&this.data.me.sit,seatedIndex:this.at})
   if(this.active==='town')this.town?.tick(t,h)
   this.gallery?.tick(t,h)
+  this.puzzle?.tick(t,h)
   this.pointer(nav);this.sparks.tick(dt)
   this.cameraFrame(dt,span)
   afterPose?.()

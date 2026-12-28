@@ -36,10 +36,12 @@ try{
  await shot(p,'menu',450)
  await p.keyboard.press('Enter')
  await Promise.all([pop('s01',p).waitFor(),pop('s01',q).waitFor()])
+ // 말풍선은 2초 남짓만 떠 있으므로 화면을 찍기 전에 글을 읽어 둔다.
+ const heard=await pop('s01',q).innerText()
  await waitState(p,x=>x.greetings.some(y=>y.answer))
  await Promise.all([shot(p,'my-wave',860),shot(q,'hello-friend',810),shot(other,'other-class',800)])
  assert.equal((await read(other)).greetings.length,0)
- assert.ok((await pop('s01',q).innerText()).includes('안녕!'))
+ assert.ok(heard.includes('안녕!'))
  await p.keyboard.press('g');await p.keyboard.press('Enter')
  await delay(400)
  assert.equal(report.events.length,2)

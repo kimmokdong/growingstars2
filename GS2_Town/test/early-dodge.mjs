@@ -10,7 +10,8 @@ assert.ok(!health.dev&&health.app==='gs2-town'&&health.port===+server.port)
 const mode=process.argv.includes('--arena')?'arena1':'battle'
 const h=await harness('renewal/final/dodge-'+mode,{viewport:{width:1024,height:768},hasTouch:true,isMobile:true})
 const result={mode,version:h.browser.version(),errors:h.errors,passed:false}
-const data=s=>({x:s.hero.x,z:s.hero.z,action:s.hero.action,phase:s.hero.phase,attacks:s.trial?.attacks,dodges:s.trial?.dodges})
+const combat=s=>s.trial??s.field.foes
+const data=s=>({x:s.hero.x,z:s.hero.z,action:s.hero.action,phase:s.hero.phase,attacks:combat(s)?.attacks,dodges:combat(s)?.dodges})
 let p
 try{
  const current=await h.state()
@@ -33,7 +34,7 @@ try{
  const arena=mode==='arena1'
  if(arena)await p.keyboard.press('j')
  else await p.locator('#s-attack').tap()
- const s=await waitState(p,q=>q.unlocked&&q.hero.action==='attack'&&q.trial?.attacks===1,1900)
+ const s=await waitState(p,q=>q.unlocked&&q.hero.action==='attack'&&combat(q)?.attacks===1,1900)
  result.centers.after=await center('stick')
  assert.deepEqual(result.centers.after,start,'전투가 시작돼도 스틱의 중심을 고정')
  if(arena){
@@ -50,7 +51,7 @@ try{
  result.points=await p.evaluate(()=>window.points)
  console.log('입력',result.before.phase,result.release.phase,result.centers)
  assert.ok(result.release.action==='attack'&&result.release.phase<=cutoff,'회피 허용 구간 전에 손을 뗐는지 검사')
- const inMotion=await waitState(p,q=>q.trial?.dodges===1&&q.hero.action==='dodge',1400)
+ const inMotion=await waitState(p,q=>combat(q)?.dodges===1&&q.hero.action==='dodge',1400)
  result.moving=data(inMotion)
  // 대기 중에 다시 눌러도 연속 회피가 실행되지 않는다.
  await p.keyboard.press('k')
@@ -63,8 +64,8 @@ try{
  await delay(580)
  const final=await read(p)
  result.final=data(final)
- assert.equal(final.trial?.dodges,1)
- assert.equal(final.trial?.attacks,1)
+ assert.equal(combat(final)?.dodges,1)
+ assert.equal(combat(final)?.attacks,1)
  assert.deepEqual(h.errors,[])
  result.passed=true
 }finally{

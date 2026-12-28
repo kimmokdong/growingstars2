@@ -1,6 +1,12 @@
 /* 학생의 도감에서 이미 만난 모형만 크게 꺼낸다. */
 .fb-caption,.fb-caption strong,.a-records .fb-seen i,.fb-controls,.fb-controls button,.fb-index,.fb-index button,.fb-log,.fb-place,.fb-help{display:flex;align-items:center;gap:.42em}
 .fb-caption{justify-content:space-between;flex-wrap:wrap;line-height:1.4;padding:.48em .3em .1em}
+.s-bug-book{display:grid;gap:.7em;margin:.8em 0}
+.s-bug-book article{padding:1em;background:#f2f8eb;border-radius:1em}
+.s-bug-book article>div{display:grid;grid-template-columns:repeat(4,1fr);gap:.5em}
+.s-bug-book article :is(button,span){display:flex;align-items:center;justify-content:center;gap:.3em;min-height:46px;padding:.4em;border-radius:.8em;background:white}
+.s-bug-book img{width:2.4em;height:2.4em}
+.s-bug-book article span{color:#50635d;background:#e5ece2}
 .fb-caption strong{color:#286553;font-size:1.2em;font-weight:400}
 .a-records .fb-seen{background:#f4f9f1;border-color:#c8dfc6}
 .a-records .fb-seen i{margin-left:auto;font-size:.85em;font-style:normal;color:#166850;background:#dcefd8;border-radius:.82em;padding:.51em .62em;flex:none}

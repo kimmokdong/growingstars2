@@ -4,6 +4,8 @@ import {className,esc,items,names,activities,labels,zones,categories,clock,type 
 import {cards,type Look} from './avatar/options'
 import {place,observationNotes,explorePlaces,type Travel} from './navigation'
 import type {Prize} from './game'
+import {action} from './student-action.ts'
+import {souvenirs,type Book} from './field/shared/finder.ts'
 export function introHTML(s:Student){
  return `<div class="s-title-shade"></div>
  <section id="s-cover">
@@ -12,7 +14,7 @@ export function introHTML(s:Student){
    <h1><span>그로잉</span><br>스타즈 <em>2</em></h1>
    <div class="s-entry">
     <button data-pick="first" class="s-major">${icon('student')} 처음 등교 ${icon('arrow')}</button>
-    <button data-pick="continue">${icon('play')} 체험 이어하기</button>
+    <button data-pick="continue">${icon('play')} ${s.me.field?.tag?.joined?'경기로 돌아가기':'체험 이어하기'}</button>
    </div>
    <small>가상 학급 · ${s.me.name}</small>
   </div>
@@ -20,10 +22,10 @@ export function introHTML(s:Student){
  </section>`
 }
 export const hotkey=(key:string)=>`<kbd>${key}</kbd>`
-export const action=(key:string,name:string,i?:string,accent='',attr='')=>`<button data-pick="${key}" class="s-choice ${accent}" ${attr}>${i?icon(i):''}<span>${name}</span></button>`
+export {action}
 export const hudHTML=()=>`
  <div id="s-top-left">
-  <button id="s-profile" data-action="profile" aria-label="학생증 열기 I" title="학생증 I"><span id="s-portrait"></span><span class="s-id"><span><strong id="s-name"></strong><i>Lv. 1</i></span><span class="s-life"><i id="s-health"></i><b id="s-hp">100 / 100</b></span></span></button>
+  <button id="s-profile" data-action="profile" aria-label="학생증 열기 P" title="학생증 P"><span id="s-portrait"></span><span class="s-id"><span><strong id="s-name"></strong><i>Lv. 1</i></span><span class="s-life"><i id="s-health"></i><b id="s-hp">100 / 100</b></span></span></button>
   <div class="s-loc"><span id="s-zone"></span><span id="s-time"></span></div>
   <button id="s-receipt" type="button" aria-live="polite" title="방금 얻은 기록 보기 R" hidden></button>
  </div>
@@ -36,6 +38,7 @@ export const hudHTML=()=>`
  </div>
  <button id="s-minimap" data-action="map" aria-label="동네 지도 열기" hidden><canvas id="s-mini" width="252" height="252"></canvas><span>북</span><div id="s-distance"></div></button>
  <div id="s-world-text"></div>
+  <div id="s-closed" class="s-hello self" role="status" hidden></div>
  <div id="s-location" hidden></div>
  <div id="s-schoolnote" hidden></div>
  <div id="s-spotmark" hidden></div>
@@ -49,7 +52,7 @@ export const hudHTML=()=>`
   <span id="s-keys">${hotkey('WASD')} 이동　${hotkey('Shift')} 천천히</span>
  </div>
  <div class="s-action-area">
-  <div id="s-abilities" hidden>${[['attack','공격','J'],['dodge','회피','K'],['skill','비법','U']].map(([key,name,k])=>`<button data-press="${key}" aria-label="${name}" id="s-${key}">${picture(key)}${hotkey(k)}<span>${name}</span><i hidden></i></button>`).join('')}</div>
+  <div id="s-abilities" hidden>${[['attack','공격','J'],['dodge','회피','K'],['skill','비법','U'],['skill2','로켓','I']].map(([key,name,k])=>`<button data-press="${key}" aria-label="${name}" id="s-${key}">${picture(key)}${hotkey(k)}<span>${name}</span><i hidden></i></button>`).join('')}</div>
   <button id="s-interact" data-press="interact" title="상호작용 E" hidden></button>
  </div>
  <button id="s-stop" data-action="cancel" hidden>${icon('close')} 활동 그만하기</button>
@@ -58,11 +61,11 @@ export const hudHTML=()=>`
  <div id="s-flash"></div>`
 export function menuHTML(sound:boolean,active:boolean,canGreet:boolean){
  return `<div class="s-grid">
- ${action('bag','가방 열기','bag')+action('profile','내 학생증','student')+action('map','길 찾기','map')+action('home','내 자리로','home')+action('help','조작 방법','keyboard')+action('sound',sound?'효과음 켜짐':'효과음 꺼짐',sound?'audio':'mute')}
+ ${action('bag','가방 열기','bag')+action('profile','내 학생증　P','student')+action('map','길 찾기','map')+action('home','내 자리로','home')+action('help','조작 방법','keyboard')+action('sound',sound?'효과음 켜짐':'효과음 꺼짐',sound?'audio':'mute')}
  </div>${canGreet?action('greet','친구에게 인사하기　G','wave'):''}${active?action('cancel','활동 그만하기','close','s-warn'):''}${action('close','계속하기','play','s-major')}`
 }
 export function controlsHTML(){
- return `<div class="s-guide">${[['WASD · 방향키','화면 방향으로 이동'],['Shift','천천히 걷기'],['Space','누르는 동안 길 따라 걷기'],['E','상호작용 · 채집 · 도구 사용'],['M','길 찾기 · 목적지 변경'],['J · K · U','기본 공격 · 회피 · 비법'],['R','방금 얻은 기록 보기'],['B · I','가방 · 학생증'],['G','친구에게 인사하기'],['Home','내 자리로'],['Esc','메뉴 · 뒤로']].map(([k,msg])=>`<div>${hotkey(k)}<span>${msg}</span></div>`).join('')}</div><p>태블릿은 왼쪽 스틱으로 움직이며 오른쪽 버튼을 눌러요. 방해꾼 곁에서 바로 공격해요. 활동 장소를 벗어나면 다시 산책할 수 있어요.</p>${action('close','확인','check','s-major')}`
+ return `<div class="s-guide">${[['WASD · 방향키','화면 방향으로 이동'],['Shift','천천히 걷기'],['Space','누르는 동안 길 따라 걷기'],['E','상호작용 · 채집 · 도구 사용'],['M','길 찾기 · 목적지 변경'],['1 · 2 · 3','무기 · 잠자리채 · 보물 탐지기'],['J','손에 든 도구 쓰기'],['K · U · I','회피 · 첫 번째 비법 · 두 번째 비법'],['Tab','다른 대상 고르기'],['R','기록이나 카드 자세히 보기'],['B · P','가방 · 학생증'],['G','친구에게 인사하기'],['Home','내 자리로'],['Esc','메뉴 · 뒤로']].map(([k,msg])=>`<div>${hotkey(k)}<span>${msg}</span></div>`).join('')}</div><p>태블릿은 왼쪽 스틱으로 움직이며 오른쪽 버튼을 눌러요. 같은 도구를 한 번 더 고르면 무기로 돌아와요. 잠자리채를 들고 살금살금 걸어 봐요. 활동 장소를 벗어나면 다시 산책할 수 있어요.</p>${action('close','확인','check','s-major')}`
 }
 export function roleHTML(s:Student){
  return `<div class="s-role"><div>오늘의 역할 <em>예시</em> <i>${s.me.checked?'확인 완료':'확인 전'}</i></div><strong>${esc(s.me.role)}</strong></div>`
@@ -70,10 +73,25 @@ export function roleHTML(s:Student){
 export function boardHTML(s:Student){
  return `<div class="s-board">${esc(s.board)}</div>${roleHTML(s)}<div class="s-open">${categories.map(k=>`<div class="${s.enabled[k]?'':'locked'}">${picture(k)}${labels[k]}<small>${s.enabled[k]?'열림':'닫힘'}</small></div>`).join('')}</div>${action('map','길 찾기','map','s-major')}`
 }
+export function treasures(book?:Book){
+ const items=book?.items??{}
+ const slots=souvenirs.map(s=>{
+  const count=items[s.id]??0
+  return `<div class="${count?'':'empty'}" aria-label="${count?s.name+' '+count+'개':'아직 찾지 못했어요'}">
+   ${picture(s.id)}<b>${count?s.name:'?'}</b>${count?'<small>×'+count+'</small>':''}</div>`
+ }).join('')
+ const recent=book?.found.slice(-5).reverse().map(f=>
+  `<li><b>${souvenirs.find(s=>s.id===f.item)?.name}</b> · ${esc(f.place)} <small>${clock(f.at)}</small></li>`).join('')
+ return `<h3>기념품 ${Object.keys(items).length} / ${souvenirs.length}</h3>
+  <div class="s-treasures">${slots}</div>
+  <h3>최근에 찾은 곳</h3>${recent?'<ul class="s-finds">'+recent+'</ul>':'<p>교문 밖에서 3을 눌러 탐지기를 들어요.</p>'}
+  ${action('close','닫기','check','s-major')}`
+}
 export function profileHTML(s:Student,url:string){
  return `<div class="s-card-id"><div class="s-photo">${url?`<img alt="" src="${url}">`:''}</div><div><p>${className} · 가상 학생</p><h3>${s.me.name}</h3><span>내 자리 ${s.seats.findIndex(p=>p.id===s.me.id)+1}번　·　${zones[s.me.zone]}</span></div></div>
  ${roleHTML(s)}
- <div class="s-grid">${action('journal','관찰 수첩','book')+action('souvenir','기념사진','camera','',s.me.activity||s.mode!=='free'?'disabled':'')}</div>
+ <div class="s-grid">${action('journal','관찰 수첩','book')+action('treasures','보물 기록','star')}</div>
+ ${action('souvenir','기념사진','camera','',s.me.activity||s.mode!=='free'?'disabled':'')}
  <div class="s-grid">${action('album','탐험 기록 '+Object.keys(s.me.photos).length+'/'+explorePlaces.length,'album')+action('face','외모 바꾸기','student','',''+(s.me.activity?'disabled':''))}</div>
  ${s.me.activity?'<p>활동을 마치면 외모를 바꿀 수 있어요.</p>':''}
  ${action('close','닫기','check','s-major')}`
@@ -110,17 +128,18 @@ export function deskHTML(s:Student,index:number){
 }
 export function exhibitHTML(s:Student){
  const n=s.shares.length
- return `${s.mode==='free'?action('visit','작은 전시관에 들어가기','album','s-major'):''}<p>함께 모은 작품 <b>${(n>4?n+'점':n+' / 4')+(n>=4?' · 목표 달성':'')}</b></p>${n?`<div class="s-exhibit">${s.shares.map((r,i)=>`<figure>${pieceInfo(r).art}<figcaption>${workCaption(r)}</figcaption></figure>`).join('')}</div>`:'<p>책상에 기념품을 올리고 ‘반에 공유’를 누르면 여기에서 함께 볼 수 있어요.</p>'}${action('close','돌아가기','back')}`
+ return `${pathsButton(s)}${s.mode==='free'?action('visit','작은 전시관에 들어가기','album','s-major'):''}<p>함께 모은 작품 <b>${(n>4?n+'점':n+' / 4')+(n>=4?' · 목표 달성':'')}</b></p>${n?`<div class="s-exhibit">${s.shares.map((r,i)=>`<figure>${pieceInfo(r).art}<figcaption>${workCaption(r)}</figcaption></figure>`).join('')}</div>`:'<p>책상에 기념품을 올리고 ‘반에 공유’를 누르면 여기에서 함께 볼 수 있어요.</p>'}${action('close','돌아가기','back')}`
 }
 const tips:Record<Item,string>={
  fish:'소리천 체험 데크에서 찌를 던져요. 입질이 오면 낚싯대를 들고, 물고기가 쉴 때 줄을 감아 보세요. 물고기는 관찰 후 놓아줘요.',
- life:'꽃에 곤충이 내려앉으면 천천히 다가가요. 곤충을 바라보고 채집망을 휘둘러 보세요.',
+ life:'숫자 2로 잠자리채를 들어요. 살금살금 다가가서 선이 굵어지면 J로 휘둘러요.',
  explore:'교문 밖 산책길에서 지도에 없는 놀이터를 찾아요. 가까이 가면 풍경을 찍을 수 있어요.',
  quest:'잔디 마당의 별 발판을 밟고 E를 눌러요. 접이식 자를 펼치고 얼룩을 지운 뒤 신호에 맞춰 불을 켜요.',
- battle:'길에서 만난 방해꾼에게 다가가 J 또는 공격 버튼을 눌러요. 주황색 예고를 보고 K로 피한 뒤 U로 비법을 써요.'
+ battle:'숲 가장자리에서 J로 두 번 베어요. 예고를 보고 K로 피해요. U는 별빛 소용돌이, I는 연필 로켓이에요.'
 }
 export function infoHTML(s:Student,k:Item,begin=false){
  const has=s.me.bag.includes(k)
+ if(k==='life')begin=false
  return `<div class="s-current">${picture(k)}<div><small>${has?'보관 중':'얻는 기념품'}</small><h3>${items[k]}</h3></div></div><p>${tips[k]}</p>
  ${begin?k==='fish'?`<div class="s-guide"><div>${hotkey('E')} 던지기 · 낚아채기 · 줄 감기</div><div>물고기가 버틸 때 잠시 쉬어요.</div></div>`:k==='battle'?`<div class="s-guide"><div>${hotkey('J · J')} 기본 공격 두 번</div><div>${hotkey('K')} 방향 회피</div><div>${hotkey('U')} 비법 · 별빛 소용돌이</div></div>`:`<p>${hotkey('방향키')} 이동과 방향 선택　${hotkey('E')} 도구 사용</p>`:''}
  ${s.me.activity?'<p>먼저 지금 활동을 마쳐요.</p>':s.enabled[k]&&s.mode==='free'?action((begin?'begin:':'go:')+k,begin?'시작하기':'길 안내 받기',begin?'play':'compass','s-major'):'<p>지금은 쉬는 활동이에요.</p>'}
@@ -138,6 +157,20 @@ export function prizeHTML(r:Prize){
   ${r.point&&r.item==='explore'?action('souvenir:'+r.point,'여기서 기념사진 찍기','camera'):''}
  ${action('home','내 자리로','home','s-major')+action('close',r.item==='explore'?'다음 풍경 찾기':'더 둘러보기','compass')}`
 }
+
+export function pathsResult(r:{last:boolean;seconds:number;retries:number;tools:number;route:string;paths:string[];fresh:boolean;previous?:number}){
+ const time=r.seconds.toFixed(1)+'초'
+ const best=r.previous===undefined?'첫 기록이에요.':r.seconds<r.previous?'새 최고 기록이에요!':r.seconds===r.previous?'최고 기록과 같아요.':'다음에 또 도전해 봐요.'
+ const path=r.route==='left'?'왼쪽 지우개길':'오른쪽 연필길'
+ return `<div class="s-current">${picture('quest')}<div><small>${r.last?'4구간':'처음부터'} · ${path}</small>
+ <h3>${r.paths.length===2?'두 길을 모두 걸었어요!':'완주 배지'}</h3>
+ <small>${r.fresh?'완주 배지를 가방에 넣었어요.':'완주 배지가 가방에 있어요.'}</small></div></div>
+ <p><b>${time}</b> · 다시 시작 ${r.retries}번 · 쓴 도구 ${r.tools}개</p>
+ <p>${r.previous===undefined?'':'이전 최고 '+r.previous.toFixed(1)+'초 · '}${best}</p>
+ ${action('paths-last','다른 길로 4구간만 다시','revert','s-major')}
+ <div class="s-grid">${action('paths','처음부터','play')+action('close','나가기','back')}</div>`
+}
+const pathsButton=(s:Student)=>action('paths','학급문고 모험 · 학용품으로 길 만들기','book','s-major',s.enabled.quest&&s.mode==='free'&&!s.me.activity?'':'disabled')
 export function routesHTML(s:Student,target:Travel){
  const spot=(id:string,label:string,i:string,disabled=false)=>`<button data-pick="go:${id}" aria-pressed="${target===id}" ${disabled?'disabled':''}>${i}<span>${label}</span>${disabled?icon('lock'):target===id?icon('check'):icon('arrow')}</button>`
  return `<div class="s-atlas">
@@ -145,6 +178,7 @@ export function routesHTML(s:Student,target:Travel){
  <p>북쪽 ↑　·　발견한 풍경이 지도에 남아요.</p>
  <small>© OpenStreetMap contributors · ODbL<br>게임용 재구성 · 실제 길 안내에 쓰지 마세요.</small></div>
  <div class="s-dest"><h3>어디로 갈까요?</h3>
+ ${pathsButton(s)}
  ${categories.map(k=>spot(k,activities[k],picture(k),!s.enabled[k]||s.mode!=='free'||!!s.me.activity)).join('')}
  ${spot('desk','내 책상',icon('desk'),!!s.me.activity)+spot('shelf','전시대 · 전시관',icon('album'),!!s.me.activity)+spot('board','오늘의 칠판',icon('board'),!!s.me.activity)}
  ${action('go:none','안내 끄기','close','',s.me.activity?'disabled':'')}</div></div>`

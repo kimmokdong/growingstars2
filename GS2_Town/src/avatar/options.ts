@@ -8,7 +8,8 @@ export interface Look {
   topColor: number; bagColor: number
 }
 export type Expression = 'neutral' | 'smile' | 'focus' | 'joy'
-export type Action = 'idle' | 'walk' | 'run' | 'sit' | 'gather' | 'attack' | 'dodge' | 'skill' | 'hurt' | 'happy' | 'tool'
+export type Tool = 'weapon' | 'net' | 'finder'
+export type Action = 'dig' | 'pick' | 'pierce' | 'idle' | 'walk' | 'run' | 'sit' | 'gather' | 'attack' | 'dodge' | 'skill' | 'hurt' | 'happy' | 'tool'
 export interface Pose {
   action: Action
   phase: number
@@ -16,6 +17,7 @@ export interface Pose {
   move: number
   combo: number
   armed?: boolean
+  tool?: Tool
   expression?: Expression
   photo?: 'smile' | 'wave' | 'cheer' | 'hello'
   greeting?: 'wave' | 'thanks' | 'cheer'
@@ -25,6 +27,7 @@ export interface Avatar {
   root: Group
   pose: (p: Pose) => void
   tip: Object3D
+  net?: Object3D
   dispose: () => void
 }
 export interface EditorOptions {

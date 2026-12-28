@@ -1,0 +1,5059 @@
+{
+  "version": 0.6,
+  "generator": "Overpass API via overpass-rust v.0.3.7",
+  "osm3s": {
+    "timestamp_osm_base": "2026-12-28T05:02:51Z",
+    "copyright": "The data included in this document is from www.openstreetmap.org. The data is made available under ODbL."
+  },
+  "elements": [
+
+{
+  "type": "node",
+  "id": 3070168495,
+  "lat": 37.7241437,
+  "lon": 126.7512047,
+  "tags": {
+    "addr:city": "파주시",
+    "addr:housenumber": "415",
+    "addr:postcode": "10894",
+    "addr:province": "경기도",
+    "addr:street": "와석순환로",
+    "amenity": "townhall",
+    "government": "administrative",
+    "name": "운정1동 행정복지센터",
+    "name:en": "Unjeong1-dong Service Community Center",
+    "name:ko": "운정1동 행정복지센터",
+    "office": "government",
+    "toilets:wheelchair": "yes",
+    "website": "https://dong.paju.go.kr/dong/index.do",
+    "wheelchair": "yes"
+  }
+},
+{
+  "type": "node",
+  "id": 3071421415,
+  "lat": 37.7103659,
+  "lon": 126.7450893,
+  "tags": {
+    "branch": "운정점",
+    "brand": "E-Mart",
+    "brand:en": "E-Mart",
+    "brand:ko": "이마트",
+    "brand:wikidata": "Q490371",
+    "name": "E-Mart",
+    "name:en": "E-Mart",
+    "name:ja": "イーマート 雲井店",
+    "name:ko": "이마트",
+    "shop": "supermarket",
+    "toilets:wheelchair": "no",
+    "wheelchair": "yes"
+  }
+},
+{
+  "type": "node",
+  "id": 3071434740,
+  "lat": 37.7236306,
+  "lon": 126.7533339,
+  "tags": {
+    "addr:housenumber": "431",
+    "addr:postcode": "10894",
+    "addr:street": "와석순환로",
+    "alt_name:ko": "파리바게트",
+    "branch": "운정지산점",
+    "brand": "파리바게뜨",
+    "brand:en": "Paris Baguette",
+    "brand:ko": "파리바게뜨",
+    "brand:wikidata": "Q62605260",
+    "name": "파리바게뜨",
+    "name:en": "Paris Baguette",
+    "name:ko": "파리바게뜨",
+    "shop": "bakery"
+  }
+},
+{
+  "type": "node",
+  "id": 4634148171,
+  "lat": 37.7236564,
+  "lon": 126.7451997,
+  "tags": {
+    "leisure": "playground",
+    "name": "삼부놀이터"
+  }
+},
+{
+  "type": "node",
+  "id": 4634148172,
+  "lat": 37.7221770,
+  "lon": 126.7448677,
+  "tags": {
+    "leisure": "playground",
+    "name": "삼부르네상스 놀이터"
+  }
+},
+{
+  "type": "node",
+  "id": 4634148176,
+  "lat": 37.7214433,
+  "lon": 126.7445930,
+  "tags": {
+    "leisure": "playground",
+    "name": "삼부상가"
+  }
+},
+{
+  "type": "node",
+  "id": 4634148177,
+  "lat": 37.7241253,
+  "lon": 126.7462688,
+  "tags": {
+    "amenity": "fountain",
+    "name": "삼부앞 분수대"
+  }
+},
+{
+  "type": "node",
+  "id": 4634148182,
+  "lat": 37.7178814,
+  "lon": 126.7455053,
+  "tags": {
+    "amenity": "bench",
+    "name": "정자"
+  }
+},
+{
+  "type": "node",
+  "id": 4636730727,
+  "lat": 37.7226321,
+  "lon": 126.7587334,
+  "tags": {
+    "name": "유비파크",
+    "tourism": "museum",
+    "wheelchair": "yes"
+  }
+},
+{
+  "type": "node",
+  "id": 4698325130,
+  "lat": 37.7234542,
+  "lon": 126.7524747,
+  "tags": {
+    "addr:housenumber": "421",
+    "addr:postcode": "10894",
+    "addr:street": "와석순환로",
+    "amenity": "bank",
+    "branch": "운정지점",
+    "brand": "KB국민은행",
+    "brand:en": "KB Kookmin Bank",
+    "brand:ko": "KB국민은행",
+    "brand:wikidata": "Q496606",
+    "name": "KB국민은행",
+    "name:en": "KB Kookmin Bank",
+    "name:ko": "KB국민은행"
+  }
+},
+{
+  "type": "node",
+  "id": 4698330071,
+  "lat": 37.7238463,
+  "lon": 126.7515918,
+  "tags": {
+    "addr:city": "파주시",
+    "addr:housenumber": "415",
+    "addr:postcode": "10894",
+    "addr:province": "경기도",
+    "addr:street": "와석순환로",
+    "amenity": "townhall",
+    "government": "administrative",
+    "name": "운정2동 행정복지센터",
+    "name:en": "Unjeong2-dong Service Community Center",
+    "name:ko": "운정2동 행정복지센터",
+    "office": "government",
+    "toilets:wheelchair": "yes",
+    "website": "https://dong.paju.go.kr/dong/index.do",
+    "wheelchair": "yes"
+  }
+},
+{
+  "type": "node",
+  "id": 4698330072,
+  "lat": 37.7237927,
+  "lon": 126.7507238,
+  "tags": {
+    "name": "파주문화원",
+    "office": "government",
+    "toilets:wheelchair": "yes",
+    "wheelchair": "yes"
+  }
+},
+{
+  "type": "node",
+  "id": 4699293606,
+  "lat": 37.7196785,
+  "lon": 126.7552382,
+  "tags": {
+    "amenity": "cafe",
+    "name": "수변카페",
+    "toilets:wheelchair": "no",
+    "wheelchair": "yes"
+  }
+},
+{
+  "type": "node",
+  "id": 4700525421,
+  "lat": 37.7235399,
+  "lon": 126.7530886,
+  "tags": {
+    "amenity": "restaurant",
+    "brand": "김밥천국",
+    "brand:ko": "김밥천국",
+    "brand:wikidata": "Q12587435",
+    "cuisine": "gimbap",
+    "name": "김밥천국",
+    "name:ko": "김밥천국"
+  }
+},
+{
+  "type": "node",
+  "id": 4700525422,
+  "lat": 37.7237293,
+  "lon": 126.7532902,
+  "tags": {
+    "addr:housenumber": "431",
+    "addr:postcode": "10894",
+    "addr:street": "와석순환로",
+    "amenity": "restaurant",
+    "cuisine": "chicken",
+    "name": "깐부치킨 파주운전가람마을점",
+    "phone": "031-946-7774"
+  }
+},
+{
+  "type": "node",
+  "id": 4909060476,
+  "lat": 37.7239430,
+  "lon": 126.7508159,
+  "tags": {
+    "addr:city": "파주시",
+    "addr:housenumber": "415",
+    "addr:postcode": "10894",
+    "addr:province": "경기도",
+    "addr:street": "와석순환로",
+    "amenity": "townhall",
+    "government": "administrative",
+    "name": "운정3동 행정복지센터",
+    "name:en": "Unjeong3-dong Service Community Center",
+    "name:ko": "운정3동 행정복지센터",
+    "office": "government",
+    "website": "https://dong.paju.go.kr/dong/index.do"
+  }
+},
+{
+  "type": "node",
+  "id": 5447528441,
+  "lat": 37.7103847,
+  "lon": 126.7600234,
+  "tags": {
+    "brand": "GS25",
+    "brand:wikidata": "Q624041",
+    "brand:wikipedia": "ko:GS25",
+    "name": "GS25",
+    "name:en": "GS25",
+    "name:ko": "GS25",
+    "opening_hours": "24/7",
+    "operator": "GS리테일",
+    "operator:en": "GS Retail",
+    "payment:american_express": "yes",
+    "payment:coins": "yes",
+    "payment:diners_club": "yes",
+    "payment:discover_card": "yes",
+    "payment:jcb": "yes",
+    "payment:mastercard": "yes",
+    "payment:notes": "yes",
+    "payment:unionpay": "yes",
+    "payment:visa": "yes",
+    "shop": "convenience",
+    "website": "http://gs25.gsretail.com/gscvs/ko/main",
+    "wheelchair": "no"
+  }
+},
+{
+  "type": "node",
+  "id": 5447528442,
+  "lat": 37.7104935,
+  "lon": 126.7571134,
+  "tags": {
+    "brand": "GS25",
+    "brand:wikidata": "Q624041",
+    "name": "GS25",
+    "name:en": "GS25",
+    "name:ko": "GS25",
+    "opening_hours": "24/7",
+    "operator": "GS리테일",
+    "operator:en": "GS Retail",
+    "payment:american_express": "yes",
+    "payment:coins": "yes",
+    "payment:diners_club": "yes",
+    "payment:discover_card": "yes",
+    "payment:jcb": "yes",
+    "payment:mastercard": "yes",
+    "payment:notes": "yes",
+    "payment:unionpay": "yes",
+    "payment:visa": "yes",
+    "shop": "convenience",
+    "website": "http://gs25.gsretail.com/gscvs/ko/main"
+  }
+},
+{
+  "type": "node",
+  "id": 5447528443,
+  "lat": 37.7139378,
+  "lon": 126.7598879,
+  "tags": {
+    "brand": "GS25",
+    "brand:wikidata": "Q624041",
+    "brand:wikipedia": "ko:GS25",
+    "name": "GS25",
+    "name:en": "GS25",
+    "name:ko": "GS25",
+    "operator": "GS리테일",
+    "operator:en": "GS Retail",
+    "payment:american_express": "yes",
+    "payment:coins": "yes",
+    "payment:diners_club": "yes",
+    "payment:discover_card": "yes",
+    "payment:jcb": "yes",
+    "payment:mastercard": "yes",
+    "payment:notes": "yes",
+    "payment:unionpay": "yes",
+    "payment:visa": "yes",
+    "shop": "convenience",
+    "website": "http://gs25.gsretail.com/gscvs/ko/main",
+    "wheelchair": "no"
+  }
+},
+{
+  "type": "node",
+  "id": 5447534864,
+  "lat": 37.7137099,
+  "lon": 126.7598272,
+  "tags": {
+    "addr:city": "파주시",
+    "addr:housenumber": "1080",
+    "addr:street": "경의로",
+    "amenity": "restaurant",
+    "cuisine": "regional;감자탕",
+    "name": "이바돔감자탕 이바돔외식패밀리 운정점",
+    "smoking": "no",
+    "takeaway": "yes"
+  }
+},
+{
+  "type": "node",
+  "id": 6198043496,
+  "lat": 37.7035713,
+  "lon": 126.7525126,
+  "tags": {
+    "amenity": "waste_transfer_station",
+    "name": "쓰레기 자동집하시설",
+    "opening_hours": "24시간"
+  }
+},
+{
+  "type": "node",
+  "id": 6198043497,
+  "lat": 37.7026933,
+  "lon": 126.7526298,
+  "tags": {
+    "amenity": "waste_transfer_station",
+    "name": "쓰레기 자동집하시설",
+    "opening_hours": "24시간"
+  }
+},
+{
+  "type": "node",
+  "id": 6198043500,
+  "lat": 37.7029718,
+  "lon": 126.7515985,
+  "tags": {
+    "amenity": "waste_transfer_station",
+    "name": "쓰레기 자동집하시설",
+    "opening_hours": "24시간"
+  }
+},
+{
+  "type": "node",
+  "id": 6198043505,
+  "lat": 37.7025940,
+  "lon": 126.7557394,
+  "tags": {
+    "amenity": "waste_transfer_station",
+    "name": "쓰레기 자동집하시설",
+    "opening_hours": "24시간"
+  }
+},
+{
+  "type": "node",
+  "id": 6678381685,
+  "lat": 37.7038553,
+  "lon": 126.7596975,
+  "tags": {
+    "amenity": "restaurant",
+    "name": "양촌리민물장어"
+  }
+},
+{
+  "type": "node",
+  "id": 8185369120,
+  "lat": 37.7130076,
+  "lon": 126.7624139,
+  "tags": {
+    "brand": "CU",
+    "brand:wikidata": "Q12580836",
+    "brand:wikipedia": "ko:CU (편의점)",
+    "name": "CU",
+    "opening_hours": "24/7",
+    "shop": "convenience"
+  }
+},
+{
+  "type": "node",
+  "id": 8187836503,
+  "lat": 37.7102411,
+  "lon": 126.7628155,
+  "tags": {
+    "addr:city": "파주시",
+    "addr:housenumber": "65",
+    "addr:postcode": "10909",
+    "addr:province": "경기도",
+    "addr:street": "하우고개길",
+    "brand": "이마트24",
+    "brand:en": "emart24",
+    "brand:ko": "이마트24",
+    "brand:wikidata": "Q16219674",
+    "name": "이마트24",
+    "name:en": "emart24",
+    "name:ko": "이마트24",
+    "shop": "convenience"
+  }
+},
+{
+  "type": "node",
+  "id": 8187838217,
+  "lat": 37.7104571,
+  "lon": 126.7655361,
+  "tags": {
+    "brand": "CU",
+    "brand:wikidata": "Q12580836",
+    "brand:wikipedia": "ko:CU (편의점)",
+    "name": "CU",
+    "shop": "convenience"
+  }
+},
+{
+  "type": "node",
+  "id": 8653045903,
+  "lat": 37.7139828,
+  "lon": 126.7640650,
+  "tags": {
+    "brand": "GS25",
+    "brand:wikidata": "Q624041",
+    "brand:wikipedia": "ko:GS25",
+    "name": "GS25",
+    "opening_hours": "24/7",
+    "shop": "convenience"
+  }
+},
+{
+  "type": "node",
+  "id": 8653069810,
+  "lat": 37.7123303,
+  "lon": 126.7635176,
+  "tags": {
+    "amenity": "car_sharing",
+    "name": "쏘카존",
+    "operator": "쏘카"
+  }
+},
+{
+  "type": "node",
+  "id": 8653069831,
+  "lat": 37.7129712,
+  "lon": 126.7625132,
+  "tags": {
+    "amenity": "restaurant",
+    "cuisine": "steak_house",
+    "name": "노는돼지 락돈"
+  }
+},
+{
+  "type": "node",
+  "id": 8653069934,
+  "lat": 37.7147913,
+  "lon": 126.7659516,
+  "tags": {
+    "brand": "CU",
+    "brand:wikidata": "Q12580836",
+    "brand:wikipedia": "ko:CU (편의점)",
+    "name": "CU",
+    "shop": "convenience"
+  }
+},
+{
+  "type": "node",
+  "id": 8653510821,
+  "lat": 37.7148567,
+  "lon": 126.7627218,
+  "tags": {
+    "amenity": "restaurant",
+    "cuisine": "noodle",
+    "name": "기절고기국수"
+  }
+},
+{
+  "type": "node",
+  "id": 8653510840,
+  "lat": 37.7160255,
+  "lon": 126.7615232,
+  "tags": {
+    "amenity": "car_sharing",
+    "name": "쏘카존"
+  }
+},
+{
+  "type": "node",
+  "id": 8653510846,
+  "lat": 37.7114916,
+  "lon": 126.7601988,
+  "tags": {
+    "amenity": "car_sharing",
+    "name": "쏘카존"
+  }
+},
+{
+  "type": "node",
+  "id": 8663749714,
+  "lat": 37.7138396,
+  "lon": 126.7639883,
+  "tags": {
+    "name": "야당씨티부동산",
+    "office": "estate_agent"
+  }
+},
+{
+  "type": "node",
+  "id": 8663749715,
+  "lat": 37.7129861,
+  "lon": 126.7624653,
+  "tags": {
+    "name": "하나공인중계사사무소",
+    "office": "estate_agent"
+  }
+},
+{
+  "type": "node",
+  "id": 8663749716,
+  "lat": 37.7130244,
+  "lon": 126.7623782,
+  "tags": {
+    "name": "코리아공인중계사사무소",
+    "office": "estate_agent"
+  }
+},
+{
+  "type": "node",
+  "id": 8663772117,
+  "lat": 37.7131329,
+  "lon": 126.7622793,
+  "tags": {
+    "shop": "florist"
+  }
+},
+{
+  "type": "node",
+  "id": 8663772118,
+  "lat": 37.7131075,
+  "lon": 126.7623303,
+  "tags": {
+    "amenity": "pub",
+    "name": "타맥"
+  }
+},
+{
+  "type": "node",
+  "id": 9093008928,
+  "lat": 37.7138001,
+  "lon": 126.7599452,
+  "tags": {
+    "addr:housenumber": "1080",
+    "addr:postcode": "10908",
+    "addr:street": "경의로",
+    "amenity": "restaurant",
+    "cuisine": "korean",
+    "name": "제주도야지판 파주운정점",
+    "phone": "+82 31 949 6682"
+  }
+},
+{
+  "type": "node",
+  "id": 9093008929,
+  "lat": 37.7128703,
+  "lon": 126.7597048,
+  "tags": {
+    "addr:housenumber": "1070",
+    "addr:postcode": "10908",
+    "addr:street": "경의로",
+    "amenity": "restaurant",
+    "cuisine": "korean",
+    "name": "족발야시장 야당점",
+    "phone": "+82 31 948 4969"
+  }
+},
+{
+  "type": "node",
+  "id": 9093008940,
+  "lat": 37.7103234,
+  "lon": 126.7517545,
+  "tags": {
+    "addr:housenumber": "66",
+    "addr:postcode": "10907",
+    "addr:street": "와석순환로",
+    "amenity": "restaurant",
+    "cuisine": "korean",
+    "name": "죠스떡볶이(파주운정점)",
+    "phone": "+82 31 945 3774"
+  }
+},
+{
+  "type": "node",
+  "id": 9093008944,
+  "lat": 37.7114035,
+  "lon": 126.7458555,
+  "tags": {
+    "addr:housenumber": "375",
+    "addr:postcode": "10905",
+    "addr:street": "미래로",
+    "amenity": "restaurant",
+    "cuisine": "korean",
+    "name": "용만이네김밥",
+    "phone": "+82 31 944 7393"
+  }
+},
+{
+  "type": "node",
+  "id": 9093008947,
+  "lat": 37.7121288,
+  "lon": 126.7451220,
+  "tags": {
+    "addr:housenumber": "133",
+    "addr:postcode": "10905",
+    "addr:street": "와석순환로",
+    "amenity": "restaurant",
+    "cuisine": "korean",
+    "name": "죽이야기파주운정점",
+    "phone": "+82 31 943 6288"
+  }
+},
+{
+  "type": "node",
+  "id": 9093008952,
+  "lat": 37.7131690,
+  "lon": 126.7599061,
+  "tags": {
+    "addr:housenumber": "1074",
+    "addr:postcode": "10908",
+    "addr:street": "경의로",
+    "amenity": "restaurant",
+    "name": "키누카누 파주운정점",
+    "phone": "+82 31 942 9495"
+  }
+},
+{
+  "type": "node",
+  "id": 9093008954,
+  "lat": 37.7065357,
+  "lon": 126.7571132,
+  "tags": {
+    "addr:housenumber": "999-1",
+    "addr:postcode": "10904",
+    "addr:street": "경의로",
+    "amenity": "restaurant",
+    "cuisine": "korean",
+    "name": "또오리",
+    "phone": "+82 31 942 5295"
+  }
+},
+{
+  "type": "node",
+  "id": 9156887823,
+  "lat": 37.7154186,
+  "lon": 126.7650067,
+  "tags": {
+    "amenity": "cafe",
+    "name": "3 pm"
+  }
+},
+{
+  "type": "node",
+  "id": 10010287313,
+  "lat": 37.7132971,
+  "lon": 126.7599231,
+  "tags": {
+    "amenity": "cinema",
+    "brand": "씨제이 씨지브이)㈜",
+    "brand:en": "CGV Cinema",
+    "brand:ko": "씨제이 씨지브이)㈜",
+    "brand:kr": "씨제이 씨지브이)㈜",
+    "brand:wikidata": "Q5012261",
+    "name": "CGV 파주야당",
+    "name:en": "CGV Cinema",
+    "name:ko": "CGV 파주야당",
+    "screen": "5"
+  }
+},
+{
+  "type": "node",
+  "id": 10010287314,
+  "lat": 37.7059196,
+  "lon": 126.7586939,
+  "tags": {
+    "amenity": "cinema",
+    "name": "메가박스 파주운정",
+    "name:en": "MEGABOX"
+  }
+},
+{
+  "type": "node",
+  "id": 10072724989,
+  "lat": 37.7190638,
+  "lon": 126.7583220,
+  "tags": {
+    "amenity": "fountain",
+    "name": "음악분수"
+  }
+},
+{
+  "type": "node",
+  "id": 10732402012,
+  "lat": 37.7171401,
+  "lon": 126.7575398,
+  "tags": {
+    "brand": "GS25",
+    "brand:wikidata": "Q624041",
+    "name": "GS25",
+    "shop": "convenience"
+  }
+},
+{
+  "type": "node",
+  "id": 11958457331,
+  "lat": 37.7123966,
+  "lon": 126.7595379,
+  "tags": {
+    "addr:city": "파주시",
+    "addr:housenumber": "1066",
+    "addr:postcode": "10908",
+    "addr:province": "경기도",
+    "addr:street": "경의로",
+    "brand": "Olive Young",
+    "brand:en": "Olive Young",
+    "brand:ko": "올리브영",
+    "brand:wikidata": "Q55643246",
+    "name": "Olive Young",
+    "name:en": "Olive Young",
+    "name:ko": "올리브영",
+    "opening_hours": "Mo-Su 07:00-22:00",
+    "payment:credit_cards": "yes",
+    "payment:debit_cards": "yes",
+    "phone": "+82 031 941 8122",
+    "shop": "cosmetics"
+  }
+},
+{
+  "type": "node",
+  "id": 11958457572,
+  "lat": 37.7143950,
+  "lon": 126.7598270,
+  "tags": {
+    "addr:city": "파주시",
+    "addr:door": "110",
+    "addr:housenumber": "1090",
+    "addr:postcode": "10908",
+    "addr:province": "경기도",
+    "addr:street": "경의로",
+    "amenity": "pharmacy",
+    "drive_through": "no",
+    "healthcare": "pharmacy",
+    "name": "강산약국",
+    "opening_hours": "Mo-Fr 09:00-18:00"
+  }
+},
+{
+  "type": "node",
+  "id": 11958469241,
+  "lat": 37.7104281,
+  "lon": 126.7597166,
+  "tags": {
+    "addr:city": "파주시",
+    "addr:floor": "2",
+    "addr:housenumber": "1042",
+    "addr:postcode": "10908",
+    "addr:province": "경기도",
+    "addr:street": "경의로",
+    "name": "name=리더헤어",
+    "opening_hours": "Mo-Su 10:00-22:00",
+    "shop": "hairdresser"
+  }
+},
+{
+  "type": "node",
+  "id": 11958479379,
+  "lat": 37.7238485,
+  "lon": 126.7512513,
+  "tags": {
+    "addr:city": "파주시",
+    "addr:housenumber": "415",
+    "addr:postcode": "10894",
+    "addr:province": "경기도",
+    "addr:street": "와석순환로",
+    "museum": "person",
+    "name": "name=운정행복센터",
+    "tourism": "museum"
+  }
+},
+{
+  "type": "node",
+  "id": 11958492295,
+  "lat": 37.7238548,
+  "lon": 126.7511816,
+  "tags": {
+    "addr:city": "파주시",
+    "addr:housenumber": "415",
+    "addr:postcode": "10894",
+    "addr:province": "경기도",
+    "addr:street": "와석순환로",
+    "name": "운정행복센터",
+    "tourism": "gallery"
+  }
+},
+{
+  "type": "node",
+  "id": 12095614801,
+  "lat": 37.7149201,
+  "lon": 126.7614104,
+  "tags": {
+    "leisure": "amusement_arcade",
+    "name": "내가탑게임즈",
+    "name:en": "NegaTOP GAMES",
+    "opening_hours": "Mo-Fr 12:00-23:00; Sa-Su 10:00-23:00"
+  }
+},
+{
+  "type": "node",
+  "id": 12651181962,
+  "lat": 37.7153883,
+  "lon": 126.7651023,
+  "tags": {
+    "addr:city": "파주시",
+    "addr:housenumber": "126-26",
+    "addr:province": "경기도",
+    "addr:street": "송학1길",
+    "name": "우다홈",
+    "payment:credit_cards": "yes",
+    "shop": "gift"
+  }
+},
+{
+  "type": "node",
+  "id": 12777472884,
+  "lat": 37.7151538,
+  "lon": 126.7648492,
+  "tags": {
+    "amenity": "restaurant",
+    "food": "spanish",
+    "name": "라까냐"
+  }
+},
+{
+  "type": "node",
+  "id": 12777498384,
+  "lat": 37.7155326,
+  "lon": 126.7650289,
+  "tags": {
+    "amenity": "restaurant",
+    "food": "italian",
+    "name": "Andante"
+  }
+},
+{
+  "type": "node",
+  "id": 13027988216,
+  "lat": 37.7145184,
+  "lon": 126.7600866,
+  "tags": {
+    "addr:city": "파주시",
+    "addr:housenumber": "1100",
+    "addr:postcode": "10908",
+    "addr:street": "경의로",
+    "addr:unit": "106",
+    "name": "다비치안경 파주야당역점",
+    "phone": "+82507-1419-1627",
+    "shop": "optician"
+  }
+},
+{
+  "type": "node",
+  "id": 13065332420,
+  "lat": 37.7145944,
+  "lon": 126.7600269,
+  "tags": {
+    "addr:city": "파주시",
+    "addr:housenumber": "1100",
+    "addr:postcode": "10908",
+    "addr:street": "경의로",
+    "name": "다비치안경 파주 야당역점",
+    "phone": "+82507-1419-1627",
+    "shop": "optician"
+  }
+},
+{
+  "type": "node",
+  "id": 13295811199,
+  "lat": 37.7089128,
+  "lon": 126.7457276,
+  "tags": {
+    "check_date": "2025-11-11",
+    "check_date:currency:XBT": "2024-01-01",
+    "currency:XBT": "yes",
+    "name": "Joo Hair",
+    "opening_hours": "We-Mo 10:00-18:00",
+    "payment:lightning": "yes",
+    "payment:lightning_contactless": "no",
+    "payment:onchain": "no",
+    "shop": "hairdresser"
+  }
+},
+{
+  "type": "node",
+  "id": 13503110502,
+  "lat": 37.7034412,
+  "lon": 126.7596620,
+  "tags": {
+    "addr:housenumber": "966",
+    "addr:street": "경의로",
+    "amenity": "cafe",
+    "branch": "파주야당DT점",
+    "brand": "스타벅스",
+    "brand:en": "Starbucks",
+    "brand:wikidata": "Q37158",
+    "brand:wikipedia": "ko:스타벅스",
+    "check_date": "2026-01-26",
+    "cuisine": "coffee_shop",
+    "int_name": "Starbucks",
+    "name": "스타벅스",
+    "operator": "(주)스타벅스커피 코리아",
+    "payment:american_express": "yes",
+    "payment:cash": "yes",
+    "payment:diners_club": "yes",
+    "payment:discover_card": "yes",
+    "payment:jcb": "yes",
+    "payment:mastercard": "yes",
+    "payment:unionpay": "yes",
+    "payment:visa": "yes",
+    "phone": "+82 2 1522 3232",
+    "website": "http://www.istarbucks.co.kr"
+  }
+},
+{
+  "type": "node",
+  "id": 13513856901,
+  "lat": 37.7035750,
+  "lon": 126.7560233,
+  "tags": {
+    "addr:housenumber": "141",
+    "addr:street": "하이파크로",
+    "amenity": "restaurant",
+    "cuisine": "chinese",
+    "name": "정선생"
+  }
+},
+{
+  "type": "node",
+  "id": 13513857301,
+  "lat": 37.7035768,
+  "lon": 126.7560694,
+  "tags": {
+    "addr:housenumber": "141",
+    "addr:street": "하이파크로",
+    "amenity": "restaurant",
+    "cuisine": "ramen",
+    "name": "오렌지김밥"
+  }
+},
+{
+  "type": "node",
+  "id": 13536824456,
+  "lat": 37.7120373,
+  "lon": 126.7444817,
+  "tags": {
+    "addr:housenumber": "135",
+    "addr:street": "와석순환로",
+    "amenity": "fast_food",
+    "branch": "운정1호점",
+    "brand": "교촌치킨",
+    "brand:en": "KyoChon Chicken",
+    "brand:wikidata": "Q6451885",
+    "brand:wikipedia": "ko:교촌 (브랜드)",
+    "check_date": "2026-01-26",
+    "cuisine": "chicken",
+    "name": "교촌치킨",
+    "operator": "교촌에프앤비주식회사",
+    "operator:en": "KyoChon FnB Co., LTD",
+    "payment:american_express": "yes",
+    "payment:cash": "yes",
+    "payment:diners_club": "yes",
+    "payment:discover_card": "yes",
+    "payment:jcb": "yes",
+    "payment:mastercard": "yes",
+    "payment:unionpay": "yes",
+    "payment:visa": "yes",
+    "website": "http://www.kyochon.com"
+  }
+},
+{
+  "type": "node",
+  "id": 13536824460,
+  "lat": 37.7120829,
+  "lon": 126.7444844,
+  "tags": {
+    "addr:housenumber": "135",
+    "addr:street": "와석순환로",
+    "amenity": "cafe",
+    "branch": "파주운정점",
+    "brand": "스타벅스",
+    "brand:en": "Starbucks",
+    "brand:wikidata": "Q37158",
+    "brand:wikipedia": "ko:스타벅스",
+    "check_date": "2026-01-26",
+    "cuisine": "coffee_shop",
+    "int_name": "Starbucks",
+    "name": "스타벅스",
+    "operator": "(주)스타벅스커피 코리아",
+    "payment:american_express": "yes",
+    "payment:cash": "yes",
+    "payment:diners_club": "yes",
+    "payment:discover_card": "yes",
+    "payment:jcb": "yes",
+    "payment:mastercard": "yes",
+    "payment:unionpay": "yes",
+    "payment:visa": "yes",
+    "phone": "+82 31 945 2751",
+    "website": "http://www.istarbucks.co.kr"
+  }
+},
+{
+  "type": "node",
+  "id": 13536824472,
+  "lat": 37.7122942,
+  "lon": 126.7596404,
+  "tags": {
+    "addr:housenumber": "1066",
+    "addr:street": "경의로",
+    "amenity": "cafe",
+    "branch": "파주야당역",
+    "brand": "스타벅스",
+    "brand:en": "Starbucks",
+    "brand:wikidata": "Q37158",
+    "brand:wikipedia": "ko:스타벅스",
+    "check_date": "2026-01-26",
+    "cuisine": "coffee_shop",
+    "int_name": "Starbucks",
+    "name": "스타벅스",
+    "operator": "(주)스타벅스커피 코리아",
+    "payment:american_express": "yes",
+    "payment:cash": "yes",
+    "payment:diners_club": "yes",
+    "payment:discover_card": "yes",
+    "payment:jcb": "yes",
+    "payment:mastercard": "yes",
+    "payment:unionpay": "yes",
+    "payment:visa": "yes",
+    "phone": "+82 31 948 3558",
+    "website": "http://www.istarbucks.co.kr"
+  }
+},
+{
+  "type": "node",
+  "id": 13536824478,
+  "lat": 37.7115738,
+  "lon": 126.7595330,
+  "tags": {
+    "addr:housenumber": "1056",
+    "addr:street": "경의로",
+    "amenity": "cafe",
+    "branch": "파주야당점",
+    "brand": "설빙",
+    "brand:en": "Sulbing",
+    "brand:wikidata": "Q18156373",
+    "brand:wikipedia": "ko:설빙 (기업)",
+    "check_date": "2026-01-26",
+    "cuisine": "ice_flake;coffee_shop",
+    "name": "설빙",
+    "operator": "(주)설빙",
+    "payment:american_express": "yes",
+    "payment:cash": "yes",
+    "payment:diners_club": "yes",
+    "payment:discover_card": "yes",
+    "payment:jcb": "yes",
+    "payment:mastercard": "yes",
+    "payment:unionpay": "yes",
+    "payment:visa": "yes",
+    "phone": "+82 31 934 0998",
+    "website": "https://sulbing.com/"
+  }
+},
+{
+  "type": "node",
+  "id": 13536824489,
+  "lat": 37.7103924,
+  "lon": 126.7452431,
+  "tags": {
+    "addr:housenumber": "123",
+    "addr:street": "한울로",
+    "amenity": "ice_cream",
+    "branch": "이마트파주운정점",
+    "brand": "배스킨라빈스",
+    "brand:en": "Baskin-Robbins",
+    "brand:wikidata": "Q584601",
+    "brand:wikipedia": "ko:배스킨라빈스",
+    "check_date": "2026-01-26",
+    "contact:facebook": "https://www.facebook.com/baskinrobbins.kr",
+    "contact:instagram": "baskinrobbinskorea",
+    "contact:twitter": "BaskinrobbinsKR",
+    "contact:youtube": "https://www.youtube.com/user/baskinrobbinskorea",
+    "int_name": "Baskin-Robbins",
+    "name": "배스킨라빈스",
+    "operator": "비알코리아(주)",
+    "operator:en": "B-R Korea Co., Ltd.",
+    "payment:american_express": "yes",
+    "payment:cash": "yes",
+    "payment:diners_club": "yes",
+    "payment:discover_card": "yes",
+    "payment:jcb": "yes",
+    "payment:mastercard": "yes",
+    "payment:unionpay": "yes",
+    "payment:visa": "yes",
+    "website": "https://www.baskinrobbins.co.kr/"
+  }
+},
+{
+  "type": "node",
+  "id": 13536824499,
+  "lat": 37.7138448,
+  "lon": 126.7598762,
+  "tags": {
+    "addr:housenumber": "1080",
+    "addr:street": "경의로",
+    "amenity": "ice_cream",
+    "branch": "운정야당역점",
+    "brand": "배스킨라빈스",
+    "brand:en": "Baskin-Robbins",
+    "brand:wikidata": "Q584601",
+    "brand:wikipedia": "ko:배스킨라빈스",
+    "check_date": "2026-01-26",
+    "contact:facebook": "https://www.facebook.com/baskinrobbins.kr",
+    "contact:instagram": "baskinrobbinskorea",
+    "contact:twitter": "BaskinrobbinsKR",
+    "contact:youtube": "https://www.youtube.com/user/baskinrobbinskorea",
+    "int_name": "Baskin-Robbins",
+    "name": "배스킨라빈스",
+    "operator": "비알코리아(주)",
+    "operator:en": "B-R Korea Co., Ltd.",
+    "payment:american_express": "yes",
+    "payment:cash": "yes",
+    "payment:diners_club": "yes",
+    "payment:discover_card": "yes",
+    "payment:jcb": "yes",
+    "payment:mastercard": "yes",
+    "payment:unionpay": "yes",
+    "payment:visa": "yes",
+    "website": "https://www.baskinrobbins.co.kr/"
+  }
+},
+{
+  "type": "node",
+  "id": 13536833507,
+  "lat": 37.7121353,
+  "lon": 126.7452444,
+  "tags": {
+    "addr:housenumber": "133",
+    "addr:street": "와석순환로",
+    "amenity": "fast_food",
+    "branch": "운정1호점",
+    "brand": "맘스터치",
+    "brand:en": "Mom's Touch",
+    "brand:wikidata": "Q23044856",
+    "brand:wikipedia": "ko:맘스터치",
+    "check_date": "2026-01-26",
+    "contact:facebook": "https://www.facebook.com/momstouchmain",
+    "contact:instagram": "momstouch.love",
+    "contact:youtube": "https://www.youtube.com/channel/UCOwRjHPzIh3Xlayb85N1aCQ",
+    "cuisine": "burger;chicken",
+    "name": "맘스터치",
+    "operator": "해마로푸드서비스(주)",
+    "operator:en": "Haemaro Food Service",
+    "payment:american_express": "yes",
+    "payment:cash": "yes",
+    "payment:diners_club": "yes",
+    "payment:discover_card": "yes",
+    "payment:jcb": "yes",
+    "payment:mastercard": "yes",
+    "payment:unionpay": "yes",
+    "payment:visa": "yes",
+    "phone": "+82 31 945 6368",
+    "website": "http://www.momstouch.co.kr"
+  }
+},
+{
+  "type": "node",
+  "id": 13536833525,
+  "lat": 37.7115811,
+  "lon": 126.7454450,
+  "tags": {
+    "addr:housenumber": "369-27",
+    "addr:street": "미래로",
+    "amenity": "fast_food",
+    "branch": "경기파주운정한울점",
+    "brand": "60계치킨",
+    "check_date": "2026-01-26",
+    "cuisine": "chicken",
+    "name": "60계치킨",
+    "operator": "주식회사 장스푸드",
+    "payment:american_express": "yes",
+    "payment:cash": "yes",
+    "payment:diners_club": "yes",
+    "payment:discover_card": "yes",
+    "payment:jcb": "yes",
+    "payment:mastercard": "yes",
+    "payment:unionpay": "yes",
+    "payment:visa": "yes",
+    "phone": "+82 31 959 6060",
+    "website": "http://www.60chicken.co.kr/"
+  }
+},
+{
+  "type": "node",
+  "id": 13536833544,
+  "lat": 37.7125734,
+  "lon": 126.7601659,
+  "tags": {
+    "addr:housenumber": "36",
+    "addr:street": "소리천로8번길",
+    "amenity": "fast_food",
+    "branch": "파주야당역점",
+    "brand": "버거킹",
+    "brand:en": "Burger King",
+    "brand:wikidata": "Q177054",
+    "brand:wikipedia": "ko:버거킹",
+    "check_date": "2026-01-26",
+    "cuisine": "burger",
+    "int_name": "Burger King",
+    "name": "버거킹",
+    "operator": "비케이알",
+    "operator:en": "BKR",
+    "payment:american_express": "yes",
+    "payment:cash": "yes",
+    "payment:diners_club": "yes",
+    "payment:discover_card": "yes",
+    "payment:jcb": "yes",
+    "payment:mastercard": "yes",
+    "payment:unionpay": "yes",
+    "payment:visa": "yes",
+    "phone": "+82 70 7462 6894",
+    "website": "https://www.burgerking.co.kr/"
+  }
+},
+{
+  "type": "node",
+  "id": 13536833546,
+  "lat": 37.7200587,
+  "lon": 126.7528941,
+  "tags": {
+    "addr:housenumber": "184",
+    "addr:street": "가온로",
+    "amenity": "fast_food",
+    "branch": "운정호수공원점",
+    "brand": "BBQ치킨",
+    "brand:en": "BBQ Chicken",
+    "brand:wikidata": "Q12616311",
+    "brand:wikipedia": "ko:제너시스 (기업)",
+    "check_date": "2026-01-26",
+    "cuisine": "chicken",
+    "name": "BBQ치킨",
+    "operator": "제너시스",
+    "operator:en": "GENESIS",
+    "payment:american_express": "yes",
+    "payment:cash": "yes",
+    "payment:diners_club": "yes",
+    "payment:discover_card": "yes",
+    "payment:jcb": "yes",
+    "payment:mastercard": "yes",
+    "payment:unionpay": "yes",
+    "payment:visa": "yes",
+    "phone": "+82 31 943 7892",
+    "website": "https://www.bbq.co.kr"
+  }
+},
+{
+  "type": "node",
+  "id": 13536833549,
+  "lat": 37.7115032,
+  "lon": 126.7595169,
+  "tags": {
+    "addr:housenumber": "1056",
+    "addr:street": "경의로",
+    "amenity": "restaurant",
+    "branch": "파주야당역점",
+    "brand": "본죽",
+    "brand:en": "Bonjuk",
+    "check_date": "2026-01-26",
+    "cuisine": "congee",
+    "name": "본죽&비빔밥",
+    "operator": "본아이에프",
+    "operator:en": "BonIF",
+    "payment:american_express": "yes",
+    "payment:cash": "yes",
+    "payment:diners_club": "yes",
+    "payment:discover_card": "yes",
+    "payment:jcb": "yes",
+    "payment:mastercard": "yes",
+    "payment:unionpay": "yes",
+    "payment:visa": "yes",
+    "phone": "+82 31 949 7799",
+    "website": "http://www.bonjuk.co.kr"
+  }
+},
+{
+  "type": "node",
+  "id": 13536833561,
+  "lat": 37.7103887,
+  "lon": 126.7454322,
+  "tags": {
+    "addr:housenumber": "123",
+    "addr:street": "한울로",
+    "amenity": "cafe",
+    "branch": "파주운정이마트점",
+    "brand": "스타벅스",
+    "brand:en": "Starbucks",
+    "brand:wikidata": "Q37158",
+    "brand:wikipedia": "ko:스타벅스",
+    "check_date": "2026-01-26",
+    "cuisine": "coffee_shop",
+    "int_name": "Starbucks",
+    "name": "스타벅스",
+    "operator": "(주)스타벅스커피 코리아",
+    "payment:american_express": "yes",
+    "payment:cash": "yes",
+    "payment:diners_club": "yes",
+    "payment:discover_card": "yes",
+    "payment:jcb": "yes",
+    "payment:mastercard": "yes",
+    "payment:unionpay": "yes",
+    "payment:visa": "yes",
+    "phone": "+82 2 1522 3232",
+    "website": "http://www.istarbucks.co.kr"
+  }
+},
+{
+  "type": "node",
+  "id": 13536833563,
+  "lat": 37.7110914,
+  "lon": 126.7443906,
+  "tags": {
+    "addr:housenumber": "369-72",
+    "addr:street": "미래로",
+    "amenity": "ice_cream",
+    "branch": "파주운정동패점",
+    "brand": "요아정",
+    "check_date": "2026-01-26",
+    "name": "요아정"
+  }
+},
+{
+  "type": "node",
+  "id": 13536833570,
+  "lat": 37.7149842,
+  "lon": 126.7602422,
+  "tags": {
+    "addr:housenumber": "1092",
+    "addr:street": "경의로",
+    "amenity": "fast_food",
+    "branch": "야당역점",
+    "brand": "롯데리아",
+    "brand:en": "Lotteria",
+    "brand:wikidata": "Q249525",
+    "brand:wikipedia": "ko:롯데리아",
+    "check_date": "2026-01-26",
+    "cuisine": "burger",
+    "name": "롯데리아",
+    "operator": "롯데GRS",
+    "operator:en": "Lotte GRS",
+    "payment:american_express": "yes",
+    "payment:cash": "yes",
+    "payment:diners_club": "yes",
+    "payment:discover_card": "yes",
+    "payment:jcb": "yes",
+    "payment:mastercard": "yes",
+    "payment:unionpay": "yes",
+    "payment:visa": "yes",
+    "phone": "+82 31 957 7575",
+    "website": "http://www.lotteria.com/"
+  }
+},
+{
+  "type": "node",
+  "id": 13536833576,
+  "lat": 37.7121188,
+  "lon": 126.7458448,
+  "tags": {
+    "addr:housenumber": "125",
+    "addr:street": "와석순환로",
+    "amenity": "restaurant",
+    "check_date": "2026-01-26",
+    "name": "샐러디운정점",
+    "phone": "+82 31 946 4777"
+  }
+},
+{
+  "type": "node",
+  "id": 13536833581,
+  "lat": 37.7088676,
+  "lon": 126.7593306,
+  "tags": {
+    "addr:housenumber": "1024",
+    "addr:street": "경의로",
+    "amenity": "cafe",
+    "branch": "야당점",
+    "check_date": "2026-01-26",
+    "cuisine": "coffee_shop",
+    "name": "백억커피",
+    "phone": "+82 70 8832 2233"
+  }
+},
+{
+  "type": "node",
+  "id": 13536833613,
+  "lat": 37.7106587,
+  "lon": 126.7593506,
+  "tags": {
+    "addr:housenumber": "1046",
+    "addr:street": "경의로",
+    "amenity": "cafe",
+    "branch": "야당역점",
+    "brand": "투썸플레이스",
+    "brand:en": "A Twosome Place",
+    "brand:wikidata": "Q12621301",
+    "brand:wikipedia": "ko:투썸플레이스",
+    "check_date": "2026-01-26",
+    "cuisine": "coffee_shop",
+    "name": "투썸플레이스",
+    "operator": "투썸플레이스(주)",
+    "payment:american_express": "yes",
+    "payment:cash": "yes",
+    "payment:diners_club": "yes",
+    "payment:discover_card": "yes",
+    "payment:jcb": "yes",
+    "payment:mastercard": "yes",
+    "payment:unionpay": "yes",
+    "payment:visa": "yes",
+    "website": "https://www.twosome.co.kr:7009"
+  }
+},
+{
+  "type": "node",
+  "id": 13536833617,
+  "lat": 37.7204867,
+  "lon": 126.7449757,
+  "tags": {
+    "addr:housenumber": "112",
+    "addr:street": "가온로",
+    "amenity": "cafe",
+    "branch": "파주가온초점",
+    "brand": "메가MGC커피",
+    "brand:en": "Mega MGC Coffee",
+    "check_date": "2026-01-26",
+    "contact:facebook": "https://www.facebook.com/megamgccoffee1",
+    "contact:instagram": "mega_mgc_coffee",
+    "cuisine": "coffee_shop",
+    "name": "메가MGC커피",
+    "operator": "(주)앤하우스",
+    "payment:american_express": "yes",
+    "payment:cash": "yes",
+    "payment:diners_club": "yes",
+    "payment:discover_card": "yes",
+    "payment:jcb": "yes",
+    "payment:mastercard": "yes",
+    "payment:unionpay": "yes",
+    "payment:visa": "yes",
+    "website": "https://www.mega-mgccoffee.com/"
+  }
+},
+{
+  "type": "node",
+  "id": 13536833631,
+  "lat": 37.7115058,
+  "lon": 126.7454410,
+  "tags": {
+    "addr:housenumber": "369-27",
+    "addr:street": "미래로",
+    "amenity": "fast_food",
+    "branch": "파주운정이마트점",
+    "brand": "기영이숯불두마리치킨",
+    "check_date": "2026-01-26",
+    "cuisine": "chicken",
+    "name": "기영이숯불두마리치킨"
+  }
+},
+{
+  "type": "node",
+  "id": 13536833638,
+  "lat": 37.7073694,
+  "lon": 126.7598093,
+  "tags": {
+    "addr:housenumber": "1010",
+    "addr:street": "경의로",
+    "amenity": "fast_food",
+    "branch": "야당점",
+    "brand": "호식이두마리치킨",
+    "brand:en": "Hosigi",
+    "check_date": "2026-01-26",
+    "cuisine": "chicken",
+    "name": "호식이두마리치킨",
+    "operator": "호식이두마리치킨",
+    "operator:en": "Hosigi",
+    "payment:american_express": "yes",
+    "payment:cash": "yes",
+    "payment:diners_club": "yes",
+    "payment:discover_card": "yes",
+    "payment:jcb": "yes",
+    "payment:mastercard": "yes",
+    "payment:unionpay": "yes",
+    "payment:visa": "yes",
+    "phone": "+82 31 946 2001",
+    "website": "http://www.9922.co.kr/"
+  }
+},
+{
+  "type": "node",
+  "id": 13536833643,
+  "lat": 37.7205486,
+  "lon": 126.7454075,
+  "tags": {
+    "addr:housenumber": "116",
+    "addr:street": "가온로",
+    "branch": "건강공원점",
+    "brand": "뚜레쥬르",
+    "brand:en": "Tous Les Jours",
+    "brand:wikidata": "Q3535609",
+    "brand:wikipedia": "ko:뚜레쥬르",
+    "check_date": "2026-01-26",
+    "name": "뚜레쥬르",
+    "operator": "CJ푸드빌",
+    "payment:american_express": "yes",
+    "payment:cash": "yes",
+    "payment:diners_club": "yes",
+    "payment:discover_card": "yes",
+    "payment:jcb": "yes",
+    "payment:mastercard": "yes",
+    "payment:unionpay": "yes",
+    "payment:visa": "yes",
+    "shop": "bakery",
+    "website": "https://www.tlj.co.kr:7008"
+  }
+},
+{
+  "type": "node",
+  "id": 13536833647,
+  "lat": 37.7110830,
+  "lon": 126.7449509,
+  "tags": {
+    "addr:housenumber": "369-71",
+    "addr:street": "미래로",
+    "amenity": "restaurant",
+    "branch": "운정신도시점",
+    "brand": "본죽",
+    "brand:en": "Bonjuk",
+    "check_date": "2026-01-26",
+    "cuisine": "congee",
+    "name": "본죽&비빔밥",
+    "operator": "본아이에프",
+    "operator:en": "BonIF",
+    "payment:american_express": "yes",
+    "payment:cash": "yes",
+    "payment:diners_club": "yes",
+    "payment:discover_card": "yes",
+    "payment:jcb": "yes",
+    "payment:mastercard": "yes",
+    "payment:unionpay": "yes",
+    "payment:visa": "yes",
+    "website": "http://www.bonjuk.co.kr"
+  }
+},
+{
+  "type": "node",
+  "id": 13536833665,
+  "lat": 37.7139637,
+  "lon": 126.7485611,
+  "tags": {
+    "addr:housenumber": "34",
+    "addr:street": "미래로408번길",
+    "amenity": "cafe",
+    "branch": "파주야당한빛점",
+    "brand": "더벤티",
+    "check_date": "2026-01-26",
+    "name": "더벤티",
+    "phone": "+82 31 942 8886"
+  }
+},
+{
+  "type": "node",
+  "id": 13536833684,
+  "lat": 37.7132029,
+  "lon": 126.7600863,
+  "tags": {
+    "addr:housenumber": "1074",
+    "addr:street": "경의로",
+    "amenity": "cafe",
+    "branch": "파주야당점",
+    "brand": "컴포즈커피",
+    "check_date": "2026-01-26",
+    "cuisine": "coffee_shop",
+    "name": "컴포즈커피"
+  }
+},
+{
+  "type": "node",
+  "id": 13536833685,
+  "lat": 37.7139750,
+  "lon": 126.7488047,
+  "tags": {
+    "addr:housenumber": "40",
+    "addr:street": "미래로408번길",
+    "amenity": "cafe",
+    "branch": "파주한빛마을1단지점",
+    "brand": "메가MGC커피",
+    "brand:en": "Mega MGC Coffee",
+    "check_date": "2026-01-26",
+    "contact:facebook": "https://www.facebook.com/megamgccoffee1",
+    "contact:instagram": "mega_mgc_coffee",
+    "cuisine": "coffee_shop",
+    "name": "메가MGC커피",
+    "operator": "(주)앤하우스",
+    "payment:american_express": "yes",
+    "payment:cash": "yes",
+    "payment:diners_club": "yes",
+    "payment:discover_card": "yes",
+    "payment:jcb": "yes",
+    "payment:mastercard": "yes",
+    "payment:unionpay": "yes",
+    "payment:visa": "yes",
+    "phone": "+82 31 935 6496",
+    "website": "https://www.mega-mgccoffee.com/"
+  }
+},
+{
+  "type": "node",
+  "id": 13536833691,
+  "lat": 37.7117465,
+  "lon": 126.7444484,
+  "tags": {
+    "addr:housenumber": "369-58",
+    "addr:street": "미래로",
+    "amenity": "restaurant",
+    "branch": "파주운정점",
+    "brand": "본도시락",
+    "check_date": "2026-01-26",
+    "name": "본도시락"
+  }
+},
+{
+  "type": "node",
+  "id": 13536833707,
+  "lat": 37.7196911,
+  "lon": 126.7514358,
+  "tags": {
+    "addr:housenumber": "172",
+    "addr:street": "가온로",
+    "amenity": "cafe",
+    "branch": "파주운정호수공원점",
+    "brand": "이디야커피",
+    "brand:en": "Ediya Coffee",
+    "brand:wikidata": "Q12611298",
+    "brand:wikipedia": "ko:이디야커피",
+    "check_date": "2026-01-26",
+    "cuisine": "coffee_shop",
+    "name": "이디야커피",
+    "operator": "이디야커피",
+    "payment:american_express": "yes",
+    "payment:cash": "yes",
+    "payment:diners_club": "yes",
+    "payment:discover_card": "yes",
+    "payment:jcb": "yes",
+    "payment:mastercard": "yes",
+    "payment:unionpay": "yes",
+    "payment:visa": "yes",
+    "website": "https://www.ediya.com/"
+  }
+},
+{
+  "type": "node",
+  "id": 13536833712,
+  "lat": 37.7112612,
+  "lon": 126.7452422,
+  "tags": {
+    "addr:housenumber": "369-21",
+    "addr:street": "미래로",
+    "amenity": "restaurant",
+    "branch": "파주운정점",
+    "check_date": "2026-01-26",
+    "name": "귀락국밥"
+  }
+},
+{
+  "type": "node",
+  "id": 13536833718,
+  "lat": 37.7114039,
+  "lon": 126.7458517,
+  "tags": {
+    "addr:housenumber": "375",
+    "addr:street": "미래로",
+    "amenity": "cafe",
+    "branch": "운정이마트점",
+    "brand": "컴포즈커피",
+    "check_date": "2026-01-26",
+    "cuisine": "coffee_shop",
+    "name": "컴포즈커피"
+  }
+},
+{
+  "type": "node",
+  "id": 13536833727,
+  "lat": 37.7196933,
+  "lon": 126.7516663,
+  "tags": {
+    "addr:housenumber": "174",
+    "addr:street": "가온로",
+    "amenity": "restaurant",
+    "branch": "해솔점",
+    "check_date": "2026-01-26",
+    "name": "하조이"
+  }
+},
+{
+  "type": "node",
+  "id": 13536833731,
+  "lat": 37.7148528,
+  "lon": 126.7614609,
+  "tags": {
+    "addr:housenumber": "25",
+    "addr:street": "소리천로",
+    "amenity": "restaurant",
+    "check_date": "2026-01-26",
+    "name": "이게램"
+  }
+},
+{
+  "type": "node",
+  "id": 13536833745,
+  "lat": 37.7236555,
+  "lon": 126.7531342,
+  "tags": {
+    "addr:housenumber": "431",
+    "addr:street": "와석순환로",
+    "amenity": "restaurant",
+    "branch": "파주와동점",
+    "brand": "본죽",
+    "brand:en": "Bonjuk",
+    "check_date": "2026-01-26",
+    "cuisine": "congee",
+    "name": "본죽&비빔밥",
+    "operator": "본아이에프",
+    "operator:en": "BonIF",
+    "payment:american_express": "yes",
+    "payment:cash": "yes",
+    "payment:diners_club": "yes",
+    "payment:discover_card": "yes",
+    "payment:jcb": "yes",
+    "payment:mastercard": "yes",
+    "payment:unionpay": "yes",
+    "payment:visa": "yes",
+    "website": "http://www.bonjuk.co.kr"
+  }
+},
+{
+  "type": "node",
+  "id": 13536833749,
+  "lat": 37.7136613,
+  "lon": 126.7599976,
+  "tags": {
+    "addr:housenumber": "1080",
+    "addr:street": "경의로",
+    "amenity": "restaurant",
+    "branch": "파주운정점",
+    "check_date": "2026-01-26",
+    "name": "투파인드피터",
+    "phone": "+82 70 8808 7558"
+  }
+},
+{
+  "type": "node",
+  "id": 13536833761,
+  "lat": 37.7110755,
+  "lon": 126.7594643,
+  "tags": {
+    "addr:housenumber": "1050",
+    "addr:street": "경의로",
+    "amenity": "restaurant",
+    "check_date": "2026-01-26",
+    "name": "한빛양꼬치"
+  }
+},
+{
+  "type": "node",
+  "id": 13536833788,
+  "lat": 37.7207396,
+  "lon": 126.7460470,
+  "tags": {
+    "addr:housenumber": "122",
+    "addr:street": "가온로",
+    "amenity": "restaurant",
+    "check_date": "2026-01-26",
+    "name": "마편당",
+    "phone": "+82 31 946 7122"
+  }
+},
+{
+  "type": "node",
+  "id": 13536833790,
+  "lat": 37.7149430,
+  "lon": 126.7657432,
+  "tags": {
+    "addr:housenumber": "158-27",
+    "addr:street": "송학1길",
+    "amenity": "restaurant",
+    "check_date": "2026-01-26",
+    "name": "연담"
+  }
+},
+{
+  "type": "node",
+  "id": 13536833793,
+  "lat": 37.7207862,
+  "lon": 126.7542750,
+  "tags": {
+    "addr:housenumber": "200",
+    "addr:street": "가온로",
+    "amenity": "cafe",
+    "branch": "운정더테라스점",
+    "brand": "더벤티",
+    "check_date": "2026-01-26",
+    "name": "더벤티",
+    "phone": "+82 50 72093 2340"
+  }
+},
+{
+  "type": "node",
+  "id": 13536833810,
+  "lat": 37.7157730,
+  "lon": 126.7601753,
+  "tags": {
+    "addr:housenumber": "1102",
+    "addr:street": "경의로",
+    "amenity": "restaurant",
+    "branch": "파주야당점",
+    "check_date": "2026-01-26",
+    "name": "후라토식당"
+  }
+},
+{
+  "type": "node",
+  "id": 13536833812,
+  "lat": 37.7102699,
+  "lon": 126.7452579,
+  "tags": {
+    "addr:housenumber": "123",
+    "addr:street": "한울로",
+    "branch": "파주운정이마트점",
+    "brand": "던킨도너츠",
+    "brand:en": "Dunkin' Donuts",
+    "brand:wikidata": "Q847743",
+    "brand:wikipedia": "ko:던킨 도너츠",
+    "check_date": "2026-01-26",
+    "name": "던킨도너츠",
+    "operator": "비알코리아(주)",
+    "operator:en": "BR Korea Inc.",
+    "payment:american_express": "yes",
+    "payment:cash": "yes",
+    "payment:diners_club": "yes",
+    "payment:discover_card": "yes",
+    "payment:jcb": "yes",
+    "payment:mastercard": "yes",
+    "payment:unionpay": "yes",
+    "payment:visa": "yes",
+    "phone": "+82 31 948 8978",
+    "shop": "bakery",
+    "website": "https://www.dunkindonuts.co.kr/"
+  }
+},
+{
+  "type": "node",
+  "id": 13536833814,
+  "lat": 37.7158511,
+  "lon": 126.7613013,
+  "tags": {
+    "addr:housenumber": "29",
+    "addr:street": "소리천로",
+    "amenity": "restaurant",
+    "check_date": "2026-01-26",
+    "name": "어반그린스"
+  }
+},
+{
+  "type": "node",
+  "id": 13536833815,
+  "lat": 37.7103215,
+  "lon": 126.7517596,
+  "tags": {
+    "addr:housenumber": "66",
+    "addr:street": "와석순환로",
+    "amenity": "cafe",
+    "branch": "파주한빛마을점",
+    "brand": "빽다방",
+    "brand:en": "Paik's Coffee",
+    "brand:wikidata": "Q12624133",
+    "brand:wikipedia": "ko:빽다방",
+    "check_date": "2026-01-26",
+    "cuisine": "coffee_shop",
+    "name": "빽다방",
+    "operator": "(주)더본코리아",
+    "payment:american_express": "yes",
+    "payment:cash": "yes",
+    "payment:diners_club": "yes",
+    "payment:discover_card": "yes",
+    "payment:jcb": "yes",
+    "payment:mastercard": "yes",
+    "payment:unionpay": "yes",
+    "payment:visa": "yes",
+    "website": "https://paikdabang.com/"
+  }
+},
+{
+  "type": "node",
+  "id": 13536833816,
+  "lat": 37.7131106,
+  "lon": 126.7600944,
+  "tags": {
+    "addr:housenumber": "1074",
+    "addr:street": "경의로",
+    "amenity": "restaurant",
+    "branch": "야당역점",
+    "check_date": "2026-01-26",
+    "name": "보배반점"
+  }
+},
+{
+  "type": "node",
+  "id": 13536833834,
+  "lat": 37.7167294,
+  "lon": 126.7604196,
+  "tags": {
+    "addr:housenumber": "1114",
+    "addr:street": "경의로",
+    "amenity": "restaurant",
+    "branch": "파주운정점",
+    "brand": "도미노피자",
+    "check_date": "2026-01-26",
+    "cuisine": "pizza",
+    "name": "도미노피자"
+  }
+},
+{
+  "type": "node",
+  "id": 13536833849,
+  "lat": 37.7121353,
+  "lon": 126.7451317,
+  "tags": {
+    "addr:housenumber": "133",
+    "addr:street": "와석순환로",
+    "amenity": "fast_food",
+    "branch": "파주운정점",
+    "brand": "버거킹",
+    "brand:en": "Burger King",
+    "brand:wikidata": "Q177054",
+    "brand:wikipedia": "ko:버거킹",
+    "check_date": "2026-01-26",
+    "cuisine": "burger",
+    "int_name": "Burger King",
+    "name": "버거킹",
+    "operator": "비케이알",
+    "operator:en": "BKR",
+    "payment:american_express": "yes",
+    "payment:cash": "yes",
+    "payment:diners_club": "yes",
+    "payment:discover_card": "yes",
+    "payment:jcb": "yes",
+    "payment:mastercard": "yes",
+    "payment:unionpay": "yes",
+    "payment:visa": "yes",
+    "phone": "+82 70 7462 8580",
+    "website": "https://www.burgerking.co.kr/"
+  }
+},
+{
+  "type": "node",
+  "id": 13536833852,
+  "lat": 37.7088220,
+  "lon": 126.7593373,
+  "tags": {
+    "addr:housenumber": "1024",
+    "addr:street": "경의로",
+    "amenity": "cafe",
+    "branch": "파주야당점",
+    "brand": "파스쿠찌",
+    "brand:en": "Café Pascucci",
+    "brand:wikidata": "Q5017191",
+    "brand:wikipedia": "ko:파스쿠치",
+    "check_date": "2026-01-26",
+    "cuisine": "coffee_shop",
+    "name": "파스쿠찌",
+    "operator": "(주)파리크라상",
+    "payment:american_express": "yes",
+    "payment:cash": "yes",
+    "payment:diners_club": "yes",
+    "payment:discover_card": "yes",
+    "payment:jcb": "yes",
+    "payment:mastercard": "yes",
+    "payment:unionpay": "yes",
+    "payment:visa": "yes",
+    "website": "http://www.caffe-pascucci.co.kr"
+  }
+},
+{
+  "type": "node",
+  "id": 13536833853,
+  "lat": 37.7236709,
+  "lon": 126.7532120,
+  "tags": {
+    "addr:housenumber": "431",
+    "addr:street": "와석순환로",
+    "amenity": "restaurant",
+    "branch": "파주운정점",
+    "brand": "노모어피자",
+    "check_date": "2026-01-26",
+    "cuisine": "pizza",
+    "name": "노모어피자"
+  }
+},
+{
+  "type": "node",
+  "id": 13536833863,
+  "lat": 37.7093619,
+  "lon": 126.7593326,
+  "tags": {
+    "addr:housenumber": "1030",
+    "addr:street": "경의로",
+    "amenity": "restaurant",
+    "branch": "파주야당점",
+    "brand": "불닭발땡초 동대문엽기떡볶이",
+    "check_date": "2026-01-26",
+    "name": "불닭발땡초 동대문엽기떡볶이"
+  }
+},
+{
+  "type": "node",
+  "id": 13851205633,
+  "lat": 37.7114381,
+  "lon": 126.7600847,
+  "tags": {
+    "addr:city": "파주시",
+    "addr:housenumber": "60",
+    "addr:postcode": "10908",
+    "addr:street": "소리천로8번길",
+    "addr:unit": "109",
+    "amenity": "bar",
+    "name": "야당대포집"
+  }
+},
+{
+  "type": "node",
+  "id": 13891566001,
+  "lat": 37.7148553,
+  "lon": 126.7614891,
+  "tags": {
+    "addr:door": "919-107",
+    "addr:housenumber": "25",
+    "addr:street": "소리천로",
+    "addr:subdistrict": "야당동",
+    "check_date": "2025-07-16",
+    "level": "8",
+    "level:ref": "9",
+    "name": "SM로지스",
+    "name:ko": "SM로지스",
+    "office": "moving_company",
+    "start_date": "2010-03-29"
+  }
+},
+{
+  "type": "node",
+  "id": 13891566014,
+  "lat": 37.7093707,
+  "lon": 126.7593199,
+  "tags": {
+    "addr:door": "117",
+    "addr:housenumber": "1030",
+    "addr:street": "경의로",
+    "addr:subdistrict": "야당동",
+    "check_date": "2025-07-16",
+    "name": "마무리통인익스프레스",
+    "name:ko": "마무리통인익스프레스",
+    "office": "moving_company",
+    "start_date": "1997-04-15"
+  }
+},
+{
+  "type": "node",
+  "id": 13891566047,
+  "lat": 37.7102694,
+  "lon": 126.7617728,
+  "tags": {
+    "addr:housenumber": "47",
+    "addr:street": "하우고개길",
+    "addr:subdistrict": "야당동",
+    "check_date": "2025-07-16",
+    "name": "팔팔통운",
+    "name:ko": "팔팔통운",
+    "office": "logistics",
+    "start_date": "2007-05-01"
+  }
+},
+{
+  "type": "node",
+  "id": 13891566052,
+  "lat": 37.7166150,
+  "lon": 126.7604051,
+  "tags": {
+    "addr:door": "405",
+    "addr:housenumber": "1114",
+    "addr:street": "경의로",
+    "addr:subdistrict": "야당동",
+    "check_date": "2025-07-16",
+    "level": "3",
+    "level:ref": "4",
+    "name": "제이와이시",
+    "name:ko": "제이와이시",
+    "office": "logistics",
+    "start_date": "2005-03-30"
+  }
+},
+{
+  "type": "node",
+  "id": 13891566059,
+  "lat": 37.7166150,
+  "lon": 126.7603824,
+  "tags": {
+    "addr:door": "405",
+    "addr:housenumber": "1114",
+    "addr:street": "경의로",
+    "addr:subdistrict": "야당동",
+    "check_date": "2025-07-16",
+    "name": "하나로통합운송",
+    "name:ko": "하나로통합운송",
+    "office": "logistics",
+    "start_date": "2003-05-27"
+  }
+},
+{
+  "type": "node",
+  "id": 14495666235,
+  "lat": 37.7162168,
+  "lon": 126.7601484,
+  "tags": {
+    "addr:housenumber": "1108",
+    "addr:street": "경의로",
+    "addr:unit": "201",
+    "amenity": "fast_food",
+    "cuisine": "burger",
+    "indoor_seating": "yes",
+    "name": "Chan Bros",
+    "name:ko": "찬브로스",
+    "takeaway": "yes"
+  }
+},
+{
+  "type": "way",
+  "id": 302749877,
+  "center": {
+    "lat": 37.7192726,
+    "lon": 126.7432524
+  },
+  "tags": {
+    "addr:city": "파주시",
+    "addr:housenumber": "239",
+    "addr:postcode": "10901",
+    "addr:province": "경기도",
+    "addr:street": "교하로",
+    "leisure": "park",
+    "name": "운정건강공원",
+    "name:en": "Unjeong Health Park",
+    "name:ja": "雲井健康公園",
+    "name:ko": "운정건강공원",
+    "name:ko-Hani": "雲井健康公園",
+    "name:zh": "云井健康公园",
+    "name:zh-Hans": "云井健康公园",
+    "name:zh-Hant": "雲井健康公園"
+  }
+},
+{
+  "type": "way",
+  "id": 302749883,
+  "center": {
+    "lat": 37.7098171,
+    "lon": 126.7475951
+  },
+  "tags": {
+    "leisure": "park",
+    "name": "새암공원",
+    "name:ja": "セアム公園"
+  }
+},
+{
+  "type": "way",
+  "id": 302749888,
+  "center": {
+    "lat": 37.7131806,
+    "lon": 126.7484029
+  },
+  "tags": {
+    "leisure": "park",
+    "name": "한빛공원",
+    "name:en": "Hanbit Park",
+    "name:ko": "한빛공원"
+  }
+},
+{
+  "type": "way",
+  "id": 470117813,
+  "center": {
+    "lat": 37.7036979,
+    "lon": 126.7631191
+  },
+  "tags": {
+    "addr:city": "고양시",
+    "addr:district": "일산서구",
+    "addr:housenumber": "155",
+    "addr:postcode": "10239",
+    "addr:province": "경기도",
+    "addr:street": "탄현로",
+    "addr:subdistrict": "탄현동",
+    "amenity": "school",
+    "name": "일산직업능력개발원"
+  }
+},
+{
+  "type": "way",
+  "id": 470117815,
+  "center": {
+    "lat": 37.7032509,
+    "lon": 126.7645864
+  },
+  "tags": {
+    "addr:city": "고양시",
+    "addr:district": "일산서구",
+    "addr:housenumber": "139",
+    "addr:postcode": "10239",
+    "addr:province": "경기도",
+    "addr:street": "탄현로",
+    "addr:subdistrict": "탄현동",
+    "amenity": "social_facility",
+    "building": "yes",
+    "name": "고양시장애인종합복지관"
+  }
+},
+{
+  "type": "way",
+  "id": 470117816,
+  "center": {
+    "lat": 37.7035152,
+    "lon": 126.7646133
+  },
+  "tags": {
+    "leisure": "park",
+    "name": "탄현용현공원"
+  }
+},
+{
+  "type": "way",
+  "id": 472302611,
+  "center": {
+    "lat": 37.7245576,
+    "lon": 126.7522542
+  },
+  "tags": {
+    "amenity": "school",
+    "isced:level": "2",
+    "name": "지산중학교",
+    "name:en": "Jisan Middle School",
+    "name:ko": "지산중학교",
+    "name:ko-Latn": "Jisanjunghakgyo"
+  }
+},
+{
+  "type": "way",
+  "id": 476052980,
+  "center": {
+    "lat": 37.7250986,
+    "lon": 126.7562860
+  },
+  "tags": {
+    "leisure": "park",
+    "name": "가온공원 Gaon Park"
+  }
+},
+{
+  "type": "way",
+  "id": 476122284,
+  "center": {
+    "lat": 37.7235715,
+    "lon": 126.7529029
+  },
+  "tags": {
+    "addr:housenumber": "427",
+    "addr:postcode": "10894",
+    "addr:street": "와석순환로",
+    "building": "yes",
+    "name": "홈플러스 익스프레스 파주와동점",
+    "not:brand:wikidata": "Q5889167",
+    "opening_hours": "Mo-Su 08:00-24:00",
+    "payment:cash": "yes",
+    "payment:credit_cards": "yes",
+    "shop": "supermarket"
+  }
+},
+{
+  "type": "way",
+  "id": 476122285,
+  "center": {
+    "lat": 37.7235091,
+    "lon": 126.7527201
+  },
+  "tags": {
+    "building": "yes",
+    "shop": "yes"
+  }
+},
+{
+  "type": "way",
+  "id": 476122287,
+  "center": {
+    "lat": 37.7240972,
+    "lon": 126.7512387
+  },
+  "tags": {
+    "building": "yes",
+    "name": "운정행복센터",
+    "office": "government",
+    "toilets:wheelchair": "yes",
+    "wheelchair": "yes"
+  }
+},
+{
+  "type": "way",
+  "id": 476193124,
+  "center": {
+    "lat": 37.7234263,
+    "lon": 126.7517959
+  },
+  "tags": {
+    "addr:housenumber": "417",
+    "addr:postcode": "10894",
+    "addr:street": "와석순환로",
+    "building": "yes",
+    "name": "원마트 파주점",
+    "shop": "supermarket"
+  }
+},
+{
+  "type": "way",
+  "id": 476193724,
+  "center": {
+    "lat": 37.7197671,
+    "lon": 126.7504651
+  },
+  "tags": {
+    "amenity": "place_of_worship",
+    "building": "yes",
+    "name": "순복음호수교회",
+    "religion": "christian"
+  }
+},
+{
+  "type": "way",
+  "id": 476335643,
+  "center": {
+    "lat": 37.7174291,
+    "lon": 126.7474333
+  },
+  "tags": {
+    "leisure": "pitch",
+    "name": "전통정원",
+    "sport": "skateboard",
+    "wheelchair": "yes"
+  }
+},
+{
+  "type": "way",
+  "id": 476618871,
+  "center": {
+    "lat": 37.7219570,
+    "lon": 126.7573816
+  },
+  "tags": {
+    "leisure": "park",
+    "name": "유비파크",
+    "name:en": "Ubi-Park",
+    "name:ja": "ユビパーク",
+    "name:ko": "유비파크",
+    "wheelchair": "yes"
+  }
+},
+{
+  "type": "way",
+  "id": 479402234,
+  "center": {
+    "lat": 37.7146851,
+    "lon": 126.7508842
+  },
+  "tags": {
+    "amenity": "school",
+    "isced:level": "1",
+    "name": "한빛초등학교",
+    "name:en": "Hanbit Elementary School",
+    "name:ko": "한빛초등학교",
+    "wikidata": "Q19349853"
+  }
+},
+{
+  "type": "way",
+  "id": 499659319,
+  "center": {
+    "lat": 37.7145084,
+    "lon": 126.7547085
+  },
+  "tags": {
+    "amenity": "school",
+    "isced:level": "2",
+    "name": "한빛중학교",
+    "name:en": "Hanbit Middle School",
+    "name:ko": "한빛중학교"
+  }
+},
+{
+  "type": "way",
+  "id": 556041089,
+  "center": {
+    "lat": 37.7133449,
+    "lon": 126.7521761
+  },
+  "tags": {
+    "leisure": "park",
+    "name": "오름공원"
+  }
+},
+{
+  "type": "way",
+  "id": 564594875,
+  "center": {
+    "lat": 37.7131260,
+    "lon": 126.7548558
+  },
+  "tags": {
+    "addr:housenumber": "36",
+    "addr:street": "한빛로",
+    "amenity": "school",
+    "isced:level": "3",
+    "name": "한빛고등학교"
+  }
+},
+{
+  "type": "way",
+  "id": 564847585,
+  "center": {
+    "lat": 37.7123948,
+    "lon": 126.7547798
+  },
+  "tags": {
+    "addr:city": "파주시",
+    "addr:housenumber": "30",
+    "addr:street": "한빛로",
+    "amenity": "school",
+    "description": "www.yekids.kidis.co.kr\n",
+    "name": "예은유치원",
+    "phone": "031-948-0202"
+  }
+},
+{
+  "type": "way",
+  "id": 577980029,
+  "center": {
+    "lat": 37.7019778,
+    "lon": 126.7543955
+  },
+  "tags": {
+    "leisure": "park",
+    "name": "덕이근린공원"
+  }
+},
+{
+  "type": "way",
+  "id": 583278814,
+  "center": {
+    "lat": 37.7141545,
+    "lon": 126.7551824
+  },
+  "tags": {
+    "leisure": "park",
+    "name": "오름공원"
+  }
+},
+{
+  "type": "way",
+  "id": 603742885,
+  "center": {
+    "lat": 37.7027602,
+    "lon": 126.7604794
+  },
+  "tags": {
+    "addr:city": "고양시",
+    "addr:district": "일산서구",
+    "addr:housenumber": "956",
+    "addr:postcode": "10231",
+    "addr:province": "경기도",
+    "addr:street": "경의로",
+    "addr:subdistrict": "덕이동",
+    "amenity": "place_of_worship",
+    "building": "yes",
+    "name": "거룩한빛광성교회",
+    "religion": "christian"
+  }
+},
+{
+  "type": "way",
+  "id": 641490972,
+  "center": {
+    "lat": 37.7079223,
+    "lon": 126.7540145
+  },
+  "tags": {
+    "amenity": "school",
+    "isced:level": "1",
+    "name": "운정초등학교",
+    "wikidata": "Q17487406"
+  }
+},
+{
+  "type": "way",
+  "id": 641490973,
+  "center": {
+    "lat": 37.7078762,
+    "lon": 126.7555580
+  },
+  "tags": {
+    "amenity": "school",
+    "isced:level": "2",
+    "name": "운정중학교"
+  }
+},
+{
+  "type": "way",
+  "id": 642080936,
+  "center": {
+    "lat": 37.7103108,
+    "lon": 126.7533003
+  },
+  "tags": {
+    "amenity": "school",
+    "isced:level": "1",
+    "name": "와석초등학교",
+    "name:en": "Waseok Elementary School"
+  }
+},
+{
+  "type": "way",
+  "id": 642102851,
+  "center": {
+    "lat": 37.7189831,
+    "lon": 126.7423932
+  },
+  "tags": {
+    "amenity": "school",
+    "name": "자운학교"
+  }
+},
+{
+  "type": "way",
+  "id": 642102855,
+  "center": {
+    "lat": 37.7204066,
+    "lon": 126.7470464
+  },
+  "tags": {
+    "amenity": "school",
+    "isced:level": "1",
+    "name": "가온초등학교",
+    "wikidata": "Q19657147"
+  }
+},
+{
+  "type": "way",
+  "id": 643634168,
+  "center": {
+    "lat": 37.7108919,
+    "lon": 126.7544577
+  },
+  "tags": {
+    "amenity": "place_of_worship",
+    "building": "yes",
+    "name": "예수마음배움터",
+    "religion": "christian"
+  }
+},
+{
+  "type": "way",
+  "id": 643634235,
+  "center": {
+    "lat": 37.7135897,
+    "lon": 126.7529791
+  },
+  "tags": {
+    "amenity": "waste_transfer_station",
+    "building": "yes",
+    "name": "자동집하시설 한빛집하장"
+  }
+},
+{
+  "type": "way",
+  "id": 645296312,
+  "center": {
+    "lat": 37.7153098,
+    "lon": 126.7612348
+  },
+  "tags": {
+    "leisure": "park",
+    "name": "빛오름공원"
+  }
+},
+{
+  "type": "way",
+  "id": 645296318,
+  "center": {
+    "lat": 37.7137077,
+    "lon": 126.7435042
+  },
+  "tags": {
+    "government": "yes",
+    "name": "대한상공회의소 경기인력개발원",
+    "office": "educational_institution"
+  }
+},
+{
+  "type": "way",
+  "id": 645296327,
+  "center": {
+    "lat": 37.7026616,
+    "lon": 126.7535684
+  },
+  "tags": {
+    "addr:housenumber": "122",
+    "addr:postcode": "10230",
+    "addr:street": "하이파크3로",
+    "amenity": "school",
+    "isced:level": "2",
+    "name": "덕이중학교"
+  }
+},
+{
+  "type": "way",
+  "id": 645296328,
+  "center": {
+    "lat": 37.7028927,
+    "lon": 126.7543834
+  },
+  "tags": {
+    "addr:city": "고양시",
+    "addr:district": "일산서구",
+    "addr:housenumber": "128",
+    "addr:postcode": "10230",
+    "addr:province": "경기도",
+    "addr:street": "하이파크로",
+    "addr:subdistrict": "덕이동",
+    "amenity": "library",
+    "building": "yes",
+    "name": "덕이도서관"
+  }
+},
+{
+  "type": "way",
+  "id": 666419578,
+  "center": {
+    "lat": 37.7023412,
+    "lon": 126.7548890
+  },
+  "tags": {
+    "building": "yes",
+    "leisure": "fitness_centre",
+    "name": "덕이배드민턴장",
+    "sport": "badminton"
+  }
+},
+{
+  "type": "way",
+  "id": 878663716,
+  "center": {
+    "lat": 37.7100285,
+    "lon": 126.7541715
+  },
+  "tags": {
+    "amenity": "place_of_worship",
+    "building": "yes",
+    "name": "충만한교회",
+    "religion": "christian"
+  }
+},
+{
+  "type": "way",
+  "id": 878663756,
+  "center": {
+    "lat": 37.7173063,
+    "lon": 126.7435880
+  },
+  "tags": {
+    "amenity": "library",
+    "building": "yes",
+    "name": "한울도서관"
+  }
+},
+{
+  "type": "way",
+  "id": 878663757,
+  "center": {
+    "lat": 37.7150028,
+    "lon": 126.7429081
+  },
+  "tags": {
+    "building": "yes",
+    "leisure": "fitness_centre",
+    "name": "운정다목적체육관"
+  }
+},
+{
+  "type": "way",
+  "id": 879946500,
+  "center": {
+    "lat": 37.7133183,
+    "lon": 126.7611902
+  },
+  "tags": {
+    "access": "yes",
+    "amenity": "parking",
+    "fee": "no",
+    "name": "야당역 공영주차장",
+    "parking": "surface"
+  }
+},
+{
+  "type": "way",
+  "id": 879946502,
+  "center": {
+    "lat": 37.7129973,
+    "lon": 126.7620019
+  },
+  "tags": {
+    "access": "yes",
+    "amenity": "parking",
+    "fee": "no",
+    "name": "야당역 공영주차장",
+    "operator": "코레일",
+    "parking": "surface"
+  }
+},
+{
+  "type": "way",
+  "id": 933361005,
+  "center": {
+    "lat": 37.7133404,
+    "lon": 126.7631066
+  },
+  "tags": {
+    "addr:city": "파주시",
+    "addr:housenumber": "83",
+    "addr:province": "경기도",
+    "addr:street": "송학1길",
+    "amenity": "restaurant",
+    "building": "yes",
+    "building:levels": "1",
+    "cuisine": "steak_house",
+    "name": "송학692"
+  }
+},
+{
+  "type": "way",
+  "id": 933361008,
+  "center": {
+    "lat": 37.7131471,
+    "lon": 126.7625349
+  },
+  "tags": {
+    "addr:city": "파주시",
+    "addr:housenumber": "71",
+    "addr:province": "경기도",
+    "addr:street": "송학1길",
+    "amenity": "pub",
+    "building": "yes",
+    "building:levels": "1",
+    "name": "포차스미스 파주야당점",
+    "smoking": "outside"
+  }
+},
+{
+  "type": "way",
+  "id": 933576856,
+  "center": {
+    "lat": 37.7124993,
+    "lon": 126.7622645
+  },
+  "tags": {
+    "addr:city": "파주시",
+    "addr:housenumber": "65",
+    "addr:province": "경기도",
+    "addr:street": "송학1길",
+    "brand": "GS25",
+    "brand:wikidata": "Q624041",
+    "brand:wikipedia": "ko:GS25",
+    "building": "yes",
+    "name": "GS25",
+    "opening_hours": "24/7",
+    "shop": "convenience"
+  }
+},
+{
+  "type": "way",
+  "id": 933576857,
+  "center": {
+    "lat": 37.7132536,
+    "lon": 126.7636261
+  },
+  "tags": {
+    "addr:city": "파주시",
+    "addr:housenumber": "88",
+    "addr:province": "경기도",
+    "addr:street": "송학1길",
+    "amenity": "restaurant",
+    "building": "yes",
+    "cuisine": "seafood",
+    "name": "독수리횟집"
+  }
+},
+{
+  "type": "way",
+  "id": 933576881,
+  "center": {
+    "lat": 37.7122739,
+    "lon": 126.7637585
+  },
+  "tags": {
+    "addr:city": "파주시",
+    "addr:housenumber": "62-15",
+    "addr:province": "경기도",
+    "addr:street": "송학1길",
+    "building": "yes",
+    "building:levels": "1",
+    "name": "스튜디오두다",
+    "shop": "furniture"
+  }
+},
+{
+  "type": "way",
+  "id": 933576892,
+  "center": {
+    "lat": 37.7119989,
+    "lon": 126.7641226
+  },
+  "tags": {
+    "addr:city": "파주시",
+    "addr:housenumber": "62-24",
+    "addr:province": "경기도",
+    "addr:street": "송학1길",
+    "building": "yes",
+    "building:levels": "1",
+    "name": "대동목재",
+    "shop": "yes"
+  }
+},
+{
+  "type": "way",
+  "id": 933576907,
+  "center": {
+    "lat": 37.7149302,
+    "lon": 126.7649086
+  },
+  "tags": {
+    "addr:city": "파주시",
+    "addr:housenumber": "126-16",
+    "addr:province": "경기도",
+    "addr:street": "송학1길",
+    "amenity": "place_of_worship",
+    "building": "yes",
+    "name": "능력교회"
+  }
+},
+{
+  "type": "way",
+  "id": 933576921,
+  "center": {
+    "lat": 37.7145479,
+    "lon": 126.7660144
+  },
+  "tags": {
+    "addr:city": "파주시",
+    "addr:housenumber": "158-36",
+    "addr:province": "경기도",
+    "addr:street": "송학1길",
+    "building": "yes",
+    "building:levels": "1",
+    "name": "플렌빵집",
+    "shop": "bakery"
+  }
+},
+{
+  "type": "way",
+  "id": 933576926,
+  "center": {
+    "lat": 37.7159164,
+    "lon": 126.7648636
+  },
+  "tags": {
+    "addr:city": "파주시",
+    "addr:housenumber": "126-37",
+    "addr:province": "경기도",
+    "addr:street": "송학1길",
+    "building": "yes",
+    "shop": "supermarket"
+  }
+},
+{
+  "type": "way",
+  "id": 933576930,
+  "center": {
+    "lat": 37.7159235,
+    "lon": 126.7652430
+  },
+  "tags": {
+    "addr:city": "파주시",
+    "addr:housenumber": "126-42",
+    "addr:province": "경기도",
+    "addr:street": "송학1길",
+    "amenity": "childcare",
+    "building": "yes",
+    "name": "꼬마화가어린이집"
+  }
+},
+{
+  "type": "way",
+  "id": 933576935,
+  "center": {
+    "lat": 37.7156601,
+    "lon": 126.7657588
+  },
+  "tags": {
+    "addr:city": "파주시",
+    "addr:housenumber": "126-52",
+    "addr:province": "경기도",
+    "addr:street": "송학1길",
+    "building": "yes",
+    "name": "어린이체험미술관 선물",
+    "tourism": "gallery"
+  }
+},
+{
+  "type": "way",
+  "id": 933635283,
+  "center": {
+    "lat": 37.7103108,
+    "lon": 126.7636124
+  },
+  "tags": {
+    "addr:city": "파주시",
+    "addr:housenumber": "77",
+    "addr:province": "경기도",
+    "addr:street": "하우고개길",
+    "building": "yes",
+    "name": "오렌지할인마트",
+    "shop": "supermarket"
+  }
+},
+{
+  "type": "way",
+  "id": 933635316,
+  "center": {
+    "lat": 37.7111254,
+    "lon": 126.7659499
+  },
+  "tags": {
+    "addr:city": "파주시",
+    "addr:housenumber": "137",
+    "addr:province": "경기도",
+    "addr:street": "하우고개길",
+    "amenity": "cafe",
+    "building": "yes",
+    "name": "디아트커피"
+  }
+},
+{
+  "type": "way",
+  "id": 933635317,
+  "center": {
+    "lat": 37.7110571,
+    "lon": 126.7658197
+  },
+  "tags": {
+    "addr:city": "파주시",
+    "addr:housenumber": "131",
+    "addr:province": "경기도",
+    "addr:street": "하우고개길",
+    "amenity": "restaurant",
+    "building": "yes",
+    "cuisine": "steak_house",
+    "name": "기똥찬착한고기"
+  }
+},
+{
+  "type": "way",
+  "id": 933635320,
+  "center": {
+    "lat": 37.7156339,
+    "lon": 126.7618798
+  },
+  "tags": {
+    "addr:city": "파주시",
+    "addr:housenumber": "31",
+    "addr:province": "경기도",
+    "addr:street": "소리천로",
+    "building": "yes",
+    "building:levels": "9",
+    "height": "36",
+    "name": "호텔시에나",
+    "rooms": "100",
+    "start_date": "2016",
+    "tourism": "hotel"
+  }
+},
+{
+  "type": "way",
+  "id": 1013681920,
+  "center": {
+    "lat": 37.7034493,
+    "lon": 126.7652724
+  },
+  "tags": {
+    "addr:city": "고양시",
+    "addr:district": "일산서구",
+    "addr:housenumber": "139",
+    "addr:postcode": "10239",
+    "addr:province": "경기도",
+    "addr:street": "탄현로",
+    "addr:subdistrict": "탄현동",
+    "building": "yes",
+    "leisure": "fitness_centre",
+    "name": "고양시재활스포츠센터"
+  }
+},
+{
+  "type": "way",
+  "id": 1019395185,
+  "center": {
+    "lat": 37.7192940,
+    "lon": 126.7434363
+  },
+  "tags": {
+    "amenity": "place_of_worship",
+    "building": "yes",
+    "building:levels": "1",
+    "denomination": "presbyterian",
+    "name": "주심교회",
+    "religion": "christian"
+  }
+},
+{
+  "type": "way",
+  "id": 1019634974,
+  "center": {
+    "lat": 37.7122526,
+    "lon": 126.7490555
+  },
+  "tags": {
+    "amenity": "place_of_worship",
+    "building": "yes",
+    "denomination": "pentecostal",
+    "name": "삼마교회",
+    "religion": "christian"
+  }
+},
+{
+  "type": "way",
+  "id": 1019634975,
+  "center": {
+    "lat": 37.7120336,
+    "lon": 126.7494168
+  },
+  "tags": {
+    "amenity": "library",
+    "building": "yes",
+    "name": "한빛도서관"
+  }
+},
+{
+  "type": "way",
+  "id": 1019634976,
+  "center": {
+    "lat": 37.7118545,
+    "lon": 126.7497585
+  },
+  "tags": {
+    "amenity": "fire_station",
+    "building": "yes",
+    "name": "운정119안전센터"
+  }
+},
+{
+  "type": "way",
+  "id": 1155695841,
+  "center": {
+    "lat": 37.7166112,
+    "lon": 126.7602403
+  },
+  "tags": {
+    "access": "customers",
+    "brand": "Chevrolet",
+    "brand:wikidata": "Q29570",
+    "indoor": "room",
+    "level": "0",
+    "name": "쉐보레 운정전시장",
+    "room": "shop",
+    "second_hand": "no",
+    "shop": "car",
+    "wheelchair": "yes"
+  }
+},
+{
+  "type": "way",
+  "id": 1155695842,
+  "center": {
+    "lat": 37.7167033,
+    "lon": 126.7603164
+  },
+  "tags": {
+    "access": "customers",
+    "amenity": "restaurant",
+    "cuisine": "korean",
+    "indoor": "room",
+    "level": "0",
+    "name": "운정한우소머리국밥",
+    "name:ko": "운정한우소머리국밥",
+    "room": "restaurant"
+  }
+},
+{
+  "type": "way",
+  "id": 1155695843,
+  "center": {
+    "lat": 37.7167175,
+    "lon": 126.7603572
+  },
+  "tags": {
+    "access": "customers",
+    "amenity": "restaurant",
+    "cuisine": "korean",
+    "indoor": "room",
+    "level": "0",
+    "name": "영미화김밥",
+    "name:ko": "영미화김밥",
+    "room": "restaurant"
+  }
+},
+{
+  "type": "way",
+  "id": 1155695846,
+  "center": {
+    "lat": 37.7167306,
+    "lon": 126.7604839
+  },
+  "tags": {
+    "access": "customers",
+    "indoor": "room",
+    "level": "0",
+    "name": "행복한과일가게",
+    "room": "shop",
+    "shop": "greengrocer",
+    "wheelchair": "limited"
+  }
+},
+{
+  "type": "way",
+  "id": 1155695847,
+  "center": {
+    "lat": 37.7165121,
+    "lon": 126.7604041
+  },
+  "tags": {
+    "access": "customers",
+    "cuisine": "sandwich",
+    "indoor": "room",
+    "level": "0",
+    "microbrewery": "no",
+    "name": "바이웨이",
+    "name:ko": "바이웨이",
+    "name:ko-Latn": "Byway Bakery",
+    "outdoor_seating": "yes",
+    "room": "restaurant",
+    "shop": "bakery",
+    "smoking": "no",
+    "takeaway": "yes"
+  }
+},
+{
+  "type": "way",
+  "id": 1155695848,
+  "center": {
+    "lat": 37.7165168,
+    "lon": 126.7603632
+  },
+  "tags": {
+    "access": "customers",
+    "amenity": "restaurant",
+    "cuisine": "korean",
+    "indoor": "room",
+    "level": "0",
+    "name": "33떡볶이",
+    "name:ko": "33떡볶이",
+    "name:ko-Latn": "33 Deojbokgi",
+    "room": "restaurant"
+  }
+},
+{
+  "type": "way",
+  "id": 1155700044,
+  "center": {
+    "lat": 37.7165041,
+    "lon": 126.7602117
+  },
+  "tags": {
+    "amenity": "restaurant",
+    "cuisine": "sandwich",
+    "indoor": "room",
+    "level": "0",
+    "name": "크로앙쥬",
+    "name:ko": "크로앙쥬",
+    "name:ko-Latn": "Croiange",
+    "room": "restaurant"
+  }
+},
+{
+  "type": "way",
+  "id": 1155706377,
+  "center": {
+    "lat": 37.7166680,
+    "lon": 126.7602843
+  },
+  "tags": {
+    "amenity": "restaurant",
+    "cuisine": "indian",
+    "indoor": "room",
+    "level": "9",
+    "name": "인도레스토랑Grey",
+    "name:ko": "인도레스토랑Grey",
+    "name:ko-Latn": "Indian restaurant Grey",
+    "room": "restaurant",
+    "smoking": "no"
+  }
+},
+{
+  "type": "way",
+  "id": 1155711032,
+  "center": {
+    "lat": 37.7166826,
+    "lon": 126.7602921
+  },
+  "tags": {
+    "amenity": "cafe",
+    "indoor": "room",
+    "level": "8",
+    "name": "제이콥",
+    "room": "restaurant",
+    "smoking": "no"
+  }
+},
+{
+  "type": "way",
+  "id": 1156032664,
+  "center": {
+    "lat": 37.7159834,
+    "lon": 126.7601261
+  },
+  "tags": {
+    "access": "customers",
+    "amenity": "cafe",
+    "indoor": "room",
+    "level": "0",
+    "name": "PORT CAN COFFEE",
+    "name:ko": "포트캔커피",
+    "room": "restaurant",
+    "smoking": "no",
+    "takeaway": "yes"
+  }
+},
+{
+  "type": "way",
+  "id": 1156032665,
+  "center": {
+    "lat": 37.7160563,
+    "lon": 126.7601239
+  },
+  "tags": {
+    "access": "customers",
+    "amenity": "restaurant",
+    "cuisine": "japanese",
+    "indoor": "room",
+    "level": "0",
+    "name": "타코비타코야키",
+    "name:ko": "타코비타코야키",
+    "room": "restaurant",
+    "smoking": "no",
+    "takeaway": "yes"
+  }
+},
+{
+  "type": "way",
+  "id": 1156032666,
+  "center": {
+    "lat": 37.7160902,
+    "lon": 126.7601288
+  },
+  "tags": {
+    "access": "customers",
+    "amenity": "restaurant",
+    "cuisine": "burger;donut",
+    "indoor": "room",
+    "level": "0",
+    "name": "명랑쌀핫도그",
+    "name:ko": "명랑쌀핫도그",
+    "room": "restaurant",
+    "smoking": "no",
+    "takeaway": "yes"
+  }
+},
+{
+  "type": "way",
+  "id": 1156032667,
+  "center": {
+    "lat": 37.7161931,
+    "lon": 126.7601452
+  },
+  "tags": {
+    "access": "customers",
+    "amenity": "cafe",
+    "indoor": "room",
+    "level": "0",
+    "name": "빨콩",
+    "name:ko": "빨콩",
+    "room": "restaurant",
+    "smoking": "no",
+    "takeaway": "yes"
+  }
+},
+{
+  "type": "way",
+  "id": 1156032673,
+  "center": {
+    "lat": 37.7162352,
+    "lon": 126.7601514
+  },
+  "tags": {
+    "amenity": "restaurant",
+    "cuisine": "seafood",
+    "indoor": "room",
+    "level": "0",
+    "name": "뿔난아구",
+    "name:ko": "뿔난아구",
+    "room": "restaurant",
+    "smoking": "no",
+    "takeaway": "yes"
+  }
+},
+{
+  "type": "way",
+  "id": 1156032680,
+  "center": {
+    "lat": 37.7160220,
+    "lon": 126.7601189
+  },
+  "tags": {
+    "amenity": "restaurant",
+    "cuisine": "korean",
+    "indoor": "room",
+    "level": "0",
+    "name": "강군 뼈해장국 & 부대찌개",
+    "name:ko": "강군 뼈해장국 & 부대찌개",
+    "room": "restaurant",
+    "smoking": "no",
+    "takeaway": "yes"
+  }
+},
+{
+  "type": "way",
+  "id": 1156032731,
+  "center": {
+    "lat": 37.7161272,
+    "lon": 126.7601344
+  },
+  "tags": {
+    "access": "customers",
+    "amenity": "restaurant",
+    "cuisine": "japanese",
+    "indoor": "room",
+    "level": "0",
+    "name": "롤스",
+    "name:ko": "롤스",
+    "name:ko-Latn": "Rolls",
+    "room": "restaurant",
+    "smoking": "no",
+    "takeaway": "yes"
+  }
+},
+{
+  "type": "way",
+  "id": 1156032732,
+  "center": {
+    "lat": 37.7162693,
+    "lon": 126.7601563
+  },
+  "tags": {
+    "amenity": "restaurant",
+    "cuisine": "chicken",
+    "indoor": "room",
+    "level": "0",
+    "name": "또봉이통닭",
+    "name:ko": "또봉이통닭",
+    "room": "restaurant",
+    "smoking": "no",
+    "takeaway": "yes"
+  }
+},
+{
+  "type": "way",
+  "id": 1156032733,
+  "center": {
+    "lat": 37.7163039,
+    "lon": 126.7601612
+  },
+  "tags": {
+    "access": "customers",
+    "amenity": "restaurant",
+    "cuisine": "burger",
+    "indoor": "room",
+    "level": "0",
+    "name": "프랑크버거",
+    "name:ko": "프랑크버거",
+    "name:ko-Latn": "Frank Burger",
+    "room": "restaurant",
+    "smoking": "no",
+    "takeaway": "yes"
+  }
+},
+{
+  "type": "way",
+  "id": 1156032735,
+  "center": {
+    "lat": 37.7163376,
+    "lon": 126.7601666
+  },
+  "tags": {
+    "access": "customers",
+    "amenity": "restaurant",
+    "indoor": "room",
+    "level": "0",
+    "name": "감성낙곱새",
+    "name:ko": "감성낙곱새",
+    "room": "restaurant",
+    "smoking": "no",
+    "takeaway": "yes"
+  }
+},
+{
+  "type": "way",
+  "id": 1156032737,
+  "center": {
+    "lat": 37.7163738,
+    "lon": 126.7601719
+  },
+  "tags": {
+    "access": "customers",
+    "amenity": "restaurant",
+    "cuisine": "chicken",
+    "indoor": "room",
+    "level": "0",
+    "name": "가마로강정",
+    "name:ko": "가마로강정",
+    "room": "restaurant",
+    "smoking": "no",
+    "takeaway": "yes",
+    "wheelchair": "limited"
+  }
+},
+{
+  "type": "way",
+  "id": 1156032740,
+  "center": {
+    "lat": 37.7162895,
+    "lon": 126.7602839
+  },
+  "tags": {
+    "access": "customers",
+    "amenity": "restaurant",
+    "cuisine": "donut",
+    "indoor": "room",
+    "level": "0",
+    "name": "언니네 도넛",
+    "name:ko": "언니네 도넛",
+    "name:ko-Latn": "Sister's Doughnuts",
+    "room": "restaurant",
+    "smoking": "no",
+    "takeaway": "yes"
+  }
+},
+{
+  "type": "way",
+  "id": 1156032741,
+  "center": {
+    "lat": 37.7162508,
+    "lon": 126.7602805
+  },
+  "tags": {
+    "access": "customers",
+    "amenity": "restaurant",
+    "diet:vegetarian": "yes",
+    "indoor": "room",
+    "level": "0",
+    "name": "Salad Days",
+    "name:ko": "샐러드데이즈",
+    "name:ko-Latn": "Salad Days",
+    "room": "restaurant",
+    "smoking": "no",
+    "takeaway": "yes"
+  }
+},
+{
+  "type": "way",
+  "id": 1156032758,
+  "center": {
+    "lat": 37.7160183,
+    "lon": 126.7601188
+  },
+  "tags": {
+    "amenity": "restaurant",
+    "indoor": "room",
+    "level": "1",
+    "name": "숙희네 한우곱창",
+    "name:ko": "숙희네 한우곱창",
+    "room": "restaurant"
+  }
+},
+{
+  "type": "way",
+  "id": 1156032761,
+  "center": {
+    "lat": 37.7162530,
+    "lon": 126.7601538
+  },
+  "tags": {
+    "access": "customers",
+    "amenity": "restaurant",
+    "indoor": "room",
+    "level": "1",
+    "name": "직화쭈꾸미하우스",
+    "name:ko": "직화쭈꾸미하우스",
+    "room": "restaurant"
+  }
+},
+{
+  "type": "way",
+  "id": 1156032770,
+  "center": {
+    "lat": 37.7163063,
+    "lon": 126.7602747
+  },
+  "tags": {
+    "amenity": "restaurant",
+    "indoor": "room",
+    "level": "1",
+    "name": "육대장 옛날전통육개장",
+    "room": "restaurant"
+  }
+},
+{
+  "type": "way",
+  "id": 1156032782,
+  "center": {
+    "lat": 37.7159906,
+    "lon": 126.7602363
+  },
+  "tags": {
+    "amenity": "restaurant",
+    "indoor": "room",
+    "level": "1",
+    "name": "추량 중화요리",
+    "name:ko": "추량 중화요리",
+    "room": "restaurant"
+  }
+},
+{
+  "type": "way",
+  "id": 1156049753,
+  "center": {
+    "lat": 37.7156203,
+    "lon": 126.7600681
+  },
+  "tags": {
+    "amenity": "restaurant",
+    "cuisine": "seafood",
+    "indoor": "room",
+    "level": "0",
+    "name": "킬맨참치",
+    "room": "restaurant"
+  }
+},
+{
+  "type": "way",
+  "id": 1156049754,
+  "center": {
+    "lat": 37.7156533,
+    "lon": 126.7600731
+  },
+  "tags": {
+    "amenity": "restaurant",
+    "cuisine": "korean",
+    "indoor": "room",
+    "level": "0",
+    "name": "종로계림 닭도리탕",
+    "room": "restaurant"
+  }
+},
+{
+  "type": "way",
+  "id": 1156049757,
+  "center": {
+    "lat": 37.7157824,
+    "lon": 126.7600916
+  },
+  "tags": {
+    "amenity": "restaurant",
+    "cuisine": "chinese",
+    "indoor": "room",
+    "level": "0",
+    "name": "마라입구",
+    "room": "restaurant",
+    "smoking": "no",
+    "takeaway": "yes"
+  }
+},
+{
+  "type": "way",
+  "id": 1156049758,
+  "center": {
+    "lat": 37.7158213,
+    "lon": 126.7600972
+  },
+  "tags": {
+    "access": "customers",
+    "indoor": "room",
+    "level": "0",
+    "name": "카바",
+    "room": "shop",
+    "shop": "wine"
+  }
+},
+{
+  "type": "way",
+  "id": 1156049759,
+  "center": {
+    "lat": 37.7158575,
+    "lon": 126.7601021
+  },
+  "tags": {
+    "access": "customers",
+    "amenity": "restaurant",
+    "cuisine": "korean",
+    "indoor": "room",
+    "level": "0",
+    "name": "대단한갈비",
+    "room": "restaurant",
+    "smoking": "no",
+    "takeaway": "yes"
+  }
+},
+{
+  "type": "way",
+  "id": 1156049760,
+  "center": {
+    "lat": 37.7158912,
+    "lon": 126.7601073
+  },
+  "tags": {
+    "access": "customers",
+    "amenity": "restaurant",
+    "cuisine": "thai",
+    "indoor": "room",
+    "level": "0",
+    "name": "드렁킨타이",
+    "room": "restaurant",
+    "smoking": "no",
+    "takeaway": "yes"
+  }
+},
+{
+  "type": "way",
+  "id": 1156049762,
+  "center": {
+    "lat": 37.7158955,
+    "lon": 126.7602567
+  },
+  "tags": {
+    "access": "customers",
+    "amenity": "restaurant",
+    "cuisine": "seafood;korean",
+    "indoor": "room",
+    "level": "0",
+    "name": "위찜",
+    "room": "restaurant"
+  }
+},
+{
+  "type": "way",
+  "id": 1156049797,
+  "center": {
+    "lat": 37.7158249,
+    "lon": 126.7602515
+  },
+  "tags": {
+    "access": "customers",
+    "amenity": "restaurant",
+    "cuisine": "korean",
+    "indoor": "room",
+    "level": "0",
+    "name": "고반식당",
+    "room": "restaurant"
+  }
+},
+{
+  "type": "way",
+  "id": 1156049798,
+  "center": {
+    "lat": 37.7157672,
+    "lon": 126.7602787
+  },
+  "tags": {
+    "access": "customers",
+    "amenity": "cafe",
+    "indoor": "room",
+    "level": "0",
+    "name": "텐퍼센트",
+    "room": "restaurant",
+    "smoking": "no",
+    "takeaway": "yes"
+  }
+},
+{
+  "type": "way",
+  "id": 1156053973,
+  "center": {
+    "lat": 37.7156717,
+    "lon": 126.7600764
+  },
+  "tags": {
+    "amenity": "restaurant",
+    "cuisine": "barbecue",
+    "indoor": "room",
+    "level": "1",
+    "name": "명륜진사갈비",
+    "room": "restaurant",
+    "smoking": "no"
+  }
+},
+{
+  "type": "way",
+  "id": 1156053975,
+  "center": {
+    "lat": 37.7158959,
+    "lon": 126.7602562
+  },
+  "tags": {
+    "access": "customers",
+    "amenity": "restaurant",
+    "cuisine": "japanese",
+    "indoor": "room",
+    "level": "1",
+    "name": "요인:여운",
+    "room": "restaurant"
+  }
+},
+{
+  "type": "way",
+  "id": 1156053976,
+  "center": {
+    "lat": 37.7158024,
+    "lon": 126.7602524
+  },
+  "tags": {
+    "amenity": "restaurant",
+    "cuisine": "korean",
+    "indoor": "room",
+    "level": "1",
+    "name": "부부식탁",
+    "room": "restaurant"
+  }
+},
+{
+  "type": "way",
+  "id": 1156062371,
+  "center": {
+    "lat": 37.7155386,
+    "lon": 126.7600533
+  },
+  "tags": {
+    "access": "customers",
+    "indoor": "room",
+    "level": "0",
+    "name": "달맞이빵",
+    "room": "shop",
+    "shop": "bakery"
+  }
+},
+{
+  "type": "way",
+  "id": 1156062374,
+  "center": {
+    "lat": 37.7154190,
+    "lon": 126.7600364
+  },
+  "tags": {
+    "access": "customers",
+    "indoor": "room",
+    "level": "0",
+    "name": "영이떡집",
+    "room": "shop",
+    "shop": "bakery"
+  }
+},
+{
+  "type": "way",
+  "id": 1156062378,
+  "center": {
+    "lat": 37.7152505,
+    "lon": 126.7600119
+  },
+  "tags": {
+    "access": "customers",
+    "amenity": "cafe",
+    "indoor": "room",
+    "level": "0",
+    "name": "모모",
+    "room": "shop"
+  }
+},
+{
+  "type": "way",
+  "id": 1156062379,
+  "center": {
+    "lat": 37.7152166,
+    "lon": 126.7600069
+  },
+  "tags": {
+    "access": "customers",
+    "amenity": "restaurant",
+    "indoor": "room",
+    "level": "0",
+    "name": "Slow Cali",
+    "room": "restaurant"
+  }
+},
+{
+  "type": "way",
+  "id": 1156062380,
+  "center": {
+    "lat": 37.7151823,
+    "lon": 126.7600016
+  },
+  "tags": {
+    "access": "customers",
+    "amenity": "restaurant",
+    "cuisine": "japanese",
+    "indoor": "room",
+    "level": "0",
+    "name": "유부야",
+    "room": "restaurant"
+  }
+},
+{
+  "type": "way",
+  "id": 1156062381,
+  "center": {
+    "lat": 37.7154743,
+    "lon": 126.7602603
+  },
+  "tags": {
+    "access": "customers",
+    "amenity": "restaurant",
+    "cuisine": "korean",
+    "indoor": "room",
+    "level": "0",
+    "name": "한솥",
+    "room": "restaurant"
+  }
+},
+{
+  "type": "way",
+  "id": 1156062384,
+  "center": {
+    "lat": 37.7153632,
+    "lon": 126.7602637
+  },
+  "tags": {
+    "amenity": "restaurant",
+    "cuisine": "barbecue",
+    "indoor": "room",
+    "level": "0",
+    "name": "인생극장",
+    "room": "restaurant"
+  }
+},
+{
+  "type": "way",
+  "id": 1156062385,
+  "center": {
+    "lat": 37.7153027,
+    "lon": 126.7602600
+  },
+  "tags": {
+    "amenity": "restaurant",
+    "cuisine": "barbecue",
+    "indoor": "room",
+    "level": "0",
+    "name": "봉급날",
+    "room": "restaurant"
+  }
+},
+{
+  "type": "way",
+  "id": 1156062387,
+  "center": {
+    "lat": 37.7152276,
+    "lon": 126.7602549
+  },
+  "tags": {
+    "amenity": "restaurant",
+    "cuisine": "seafood;korean",
+    "indoor": "room",
+    "level": "0",
+    "name": "쭈꾸미아지트",
+    "room": "restaurant"
+  }
+},
+{
+  "type": "way",
+  "id": 1156062388,
+  "center": {
+    "lat": 37.7151760,
+    "lon": 126.7602509
+  },
+  "tags": {
+    "amenity": "restaurant",
+    "cuisine": "korean",
+    "indoor": "room",
+    "level": "0",
+    "name": "할매순대국",
+    "room": "restaurant"
+  }
+},
+{
+  "type": "way",
+  "id": 1156066354,
+  "center": {
+    "lat": 37.7154196,
+    "lon": 126.7602611
+  },
+  "tags": {
+    "access": "customers",
+    "amenity": "restaurant",
+    "indoor": "room",
+    "level": "1",
+    "name": "범맥주",
+    "room": "restaurant",
+    "smoking": "no"
+  }
+},
+{
+  "type": "way",
+  "id": 1156099964,
+  "center": {
+    "lat": 37.7146128,
+    "lon": 126.7598906
+  },
+  "tags": {
+    "access": "customers",
+    "indoor": "room",
+    "level": "0",
+    "name": "현대자동차 전시장",
+    "room": "shop",
+    "shop": "car"
+  }
+},
+{
+  "type": "way",
+  "id": 1156099965,
+  "center": {
+    "lat": 37.7146134,
+    "lon": 126.7602308
+  },
+  "tags": {
+    "amenity": "restaurant",
+    "branch": "파주야당역점",
+    "cuisine": "noodle",
+    "indoor": "room",
+    "level": "0",
+    "name": "역전우동0410",
+    "name:ko": "역전우동0410",
+    "room": "restaurant"
+  }
+},
+{
+  "type": "way",
+  "id": 1156099966,
+  "center": {
+    "lat": 37.7145723,
+    "lon": 126.7602265
+  },
+  "tags": {
+    "amenity": "restaurant",
+    "branch": "야당역점",
+    "cuisine": "korean",
+    "indoor": "room",
+    "level": "0",
+    "name": "북창동순두부",
+    "room": "restaurant"
+  }
+},
+{
+  "type": "way",
+  "id": 1156099967,
+  "center": {
+    "lat": 37.7145123,
+    "lon": 126.7602174
+  },
+  "tags": {
+    "amenity": "restaurant",
+    "cuisine": "seafood",
+    "indoor": "room",
+    "level": "0",
+    "name": "명가참치",
+    "room": "restaurant"
+  }
+},
+{
+  "type": "way",
+  "id": 1156099968,
+  "center": {
+    "lat": 37.7144532,
+    "lon": 126.7602116
+  },
+  "tags": {
+    "amenity": "fast_food",
+    "branch": "파주야당역점",
+    "cuisine": "chicken",
+    "indoor": "room",
+    "level": "0",
+    "name": "푸라닭치킨",
+    "room": "restaurant"
+  }
+},
+{
+  "type": "way",
+  "id": 1156099969,
+  "center": {
+    "lat": 37.7143471,
+    "lon": 126.7602543
+  },
+  "tags": {
+    "amenity": "restaurant",
+    "cuisine": "japanese",
+    "indoor": "room",
+    "level": "0",
+    "name": "이자카야 삿뽀로",
+    "room": "restaurant"
+  }
+},
+{
+  "type": "way",
+  "id": 1156099970,
+  "center": {
+    "lat": 37.7143521,
+    "lon": 126.7601844
+  },
+  "tags": {
+    "amenity": "cafe",
+    "branch": "파주야당역점",
+    "brand": "메가MGC커피",
+    "brand:en": "Mega Coffee",
+    "brand:ko": "메가MGC커피",
+    "brand:wikidata": "Q120998343",
+    "cuisine": "coffee_shop",
+    "indoor": "room",
+    "level": "0",
+    "name": "메가MGC커피",
+    "name:en": "Mega Coffee",
+    "name:ko": "메가MGC커피",
+    "room": "restaurant",
+    "short_name": "MGC",
+    "takeaway": "yes"
+  }
+},
+{
+  "type": "way",
+  "id": 1156099971,
+  "center": {
+    "lat": 37.7143578,
+    "lon": 126.7601228
+  },
+  "tags": {
+    "amenity": "restaurant",
+    "branch": "파주야당점",
+    "cuisine": "korean",
+    "indoor": "room",
+    "level": "0",
+    "name": "옥소반",
+    "room": "restaurant"
+  }
+},
+{
+  "type": "way",
+  "id": 1156099972,
+  "center": {
+    "lat": 37.7143716,
+    "lon": 126.7599901
+  },
+  "tags": {
+    "amenity": "restaurant",
+    "cuisine": "vietnamese",
+    "indoor": "room",
+    "level": "0",
+    "name": "사이공본가",
+    "room": "restaurant"
+  }
+},
+{
+  "type": "way",
+  "id": 1156102423,
+  "center": {
+    "lat": 37.7150637,
+    "lon": 126.7599689
+  },
+  "tags": {
+    "amenity": "restaurant",
+    "cuisine": "barbecue;korean",
+    "indoor": "room",
+    "level": "0",
+    "name": "화정 왕족발",
+    "room": "restaurant"
+  }
+},
+{
+  "type": "way",
+  "id": 1156102424,
+  "center": {
+    "lat": 37.7150251,
+    "lon": 126.7599601
+  },
+  "tags": {
+    "amenity": "restaurant",
+    "cuisine": "korean",
+    "indoor": "room",
+    "level": "0",
+    "name": "송주불냉면",
+    "room": "restaurant"
+  }
+},
+{
+  "type": "way",
+  "id": 1156102425,
+  "center": {
+    "lat": 37.7149843,
+    "lon": 126.7599505
+  },
+  "tags": {
+    "amenity": "restaurant",
+    "indoor": "room",
+    "level": "0",
+    "name": "장호덕 손만두",
+    "room": "restaurant"
+  }
+},
+{
+  "type": "way",
+  "id": 1156102427,
+  "center": {
+    "lat": 37.7148850,
+    "lon": 126.7599295
+  },
+  "tags": {
+    "amenity": "restaurant",
+    "cuisine": "pizza",
+    "indoor": "room",
+    "level": "0",
+    "name": "고피자",
+    "room": "restaurant"
+  }
+},
+{
+  "type": "way",
+  "id": 1156102428,
+  "center": {
+    "lat": 37.7148500,
+    "lon": 126.7599216
+  },
+  "tags": {
+    "amenity": "restaurant",
+    "cuisine": "korean",
+    "indoor": "room",
+    "level": "0",
+    "name": "배추떡볶이",
+    "room": "restaurant"
+  }
+},
+{
+  "type": "way",
+  "id": 1156102430,
+  "center": {
+    "lat": 37.7148797,
+    "lon": 126.7602525
+  },
+  "tags": {
+    "amenity": "restaurant",
+    "cuisine": "korean",
+    "indoor": "room",
+    "level": "0",
+    "name": "짚신매운갈비찜",
+    "room": "restaurant"
+  }
+},
+{
+  "type": "way",
+  "id": 1156102431,
+  "center": {
+    "lat": 37.7148406,
+    "lon": 126.7602480
+  },
+  "tags": {
+    "amenity": "restaurant",
+    "indoor": "room",
+    "level": "0",
+    "name": "나주곰탕",
+    "room": "restaurant"
+  }
+},
+{
+  "type": "way",
+  "id": 1156176182,
+  "center": {
+    "lat": 37.7149955,
+    "lon": 126.7601509
+  },
+  "tags": {
+    "access": "customers",
+    "amenity": "pharmacy",
+    "healthcare": "pharmacy",
+    "indoor": "room",
+    "level": "0",
+    "name": "스마일약국",
+    "room": "shop"
+  }
+},
+{
+  "type": "way",
+  "id": 1156176183,
+  "center": {
+    "lat": 37.7150218,
+    "lon": 126.7599775
+  },
+  "tags": {
+    "cuisine": "korean",
+    "indoor": "room",
+    "level": "1",
+    "name": "메이원헤어",
+    "room": "restaurant",
+    "shop": "hairdresser",
+    "unisex": "yes"
+  }
+},
+{
+  "type": "way",
+  "id": 1156176184,
+  "center": {
+    "lat": 37.7149012,
+    "lon": 126.7599312
+  },
+  "tags": {
+    "indoor": "room",
+    "level": "1",
+    "name": "아임싱어 코인노래방",
+    "room": "shop",
+    "shop": "music"
+  }
+},
+{
+  "type": "way",
+  "id": 1156176186,
+  "center": {
+    "lat": 37.7150036,
+    "lon": 126.7601120
+  },
+  "tags": {
+    "amenity": "restaurant",
+    "indoor": "room",
+    "level": "1",
+    "name": "심야식당 고요",
+    "room": "restaurant"
+  }
+},
+{
+  "type": "way",
+  "id": 1156176187,
+  "center": {
+    "lat": 37.7149892,
+    "lon": 126.7602418
+  },
+  "tags": {
+    "amenity": "restaurant",
+    "indoor": "room",
+    "level": "1",
+    "name": "브로드웨이 야당 Street",
+    "room": "restaurant"
+  }
+},
+{
+  "type": "way",
+  "id": 1156176188,
+  "center": {
+    "lat": 37.7148961,
+    "lon": 126.7602529
+  },
+  "tags": {
+    "amenity": "restaurant",
+    "cuisine": "chinese",
+    "indoor": "room",
+    "level": "1",
+    "name": "라화쿵부 마라탕",
+    "room": "restaurant"
+  }
+},
+{
+  "type": "way",
+  "id": 1156176189,
+  "center": {
+    "lat": 37.7148048,
+    "lon": 126.7602392
+  },
+  "tags": {
+    "amenity": "restaurant",
+    "cuisine": "chinese",
+    "indoor": "room",
+    "level": "1",
+    "name": "홍콩반점0410",
+    "room": "restaurant"
+  }
+},
+{
+  "type": "way",
+  "id": 1156194742,
+  "center": {
+    "lat": 37.7164583,
+    "lon": 126.7611457
+  },
+  "tags": {
+    "access": "customers",
+    "amenity": "cafe",
+    "indoor": "room",
+    "level": "0",
+    "name": "카페 희다",
+    "name:ko": "카페 희다"
+  }
+},
+{
+  "type": "way",
+  "id": 1156194744,
+  "center": {
+    "lat": 37.7163525,
+    "lon": 126.7614960
+  },
+  "tags": {
+    "amenity": "cafe",
+    "indoor": "room",
+    "level": "0",
+    "name": "고품격 커피공장",
+    "name:ko": "고품격 커피공장",
+    "room": "shop"
+  }
+},
+{
+  "type": "way",
+  "id": 1156194745,
+  "center": {
+    "lat": 37.7165411,
+    "lon": 126.7612263
+  },
+  "tags": {
+    "amenity": "restaurant",
+    "indoor": "room",
+    "level": "0",
+    "name": "야당야식포차",
+    "name:ko": "야당야식포차",
+    "room": "restaurant"
+  }
+},
+{
+  "type": "way",
+  "id": 1156194752,
+  "center": {
+    "lat": 37.7166413,
+    "lon": 126.7615893
+  },
+  "tags": {
+    "amenity": "restaurant",
+    "cuisine": "seafood",
+    "indoor": "room",
+    "level": "0",
+    "name": "오봉집",
+    "name:ko": "오봉집",
+    "room": "restaurant"
+  }
+},
+{
+  "type": "way",
+  "id": 1156194765,
+  "center": {
+    "lat": 37.7164583,
+    "lon": 126.7611457
+  },
+  "tags": {
+    "access": "customers",
+    "amenity": "cafe",
+    "indoor": "room",
+    "level": "2",
+    "name": "카페 희다",
+    "name:ko": "카페 희다"
+  }
+},
+{
+  "type": "way",
+  "id": 1156194767,
+  "center": {
+    "lat": 37.7163525,
+    "lon": 126.7614960
+  },
+  "tags": {
+    "amenity": "cafe",
+    "indoor": "room",
+    "level": "2",
+    "name": "고품격 커피공장",
+    "name:ko": "고품격 커피공장",
+    "room": "shop"
+  }
+},
+{
+  "type": "way",
+  "id": 1156194768,
+  "center": {
+    "lat": 37.7165411,
+    "lon": 126.7612263
+  },
+  "tags": {
+    "amenity": "restaurant",
+    "indoor": "room",
+    "level": "2",
+    "name": "야당야식포차",
+    "name:ko": "야당야식포차",
+    "room": "restaurant"
+  }
+},
+{
+  "type": "way",
+  "id": 1156194828,
+  "center": {
+    "lat": 37.7166694,
+    "lon": 126.7613885
+  },
+  "tags": {
+    "amenity": "restaurant",
+    "cuisine": "barbecue",
+    "indoor": "room",
+    "level": "1",
+    "name": "소판돈",
+    "name:ko": "소판돈",
+    "room": "restaurant"
+  }
+},
+{
+  "type": "way",
+  "id": 1156194829,
+  "center": {
+    "lat": 37.7164492,
+    "lon": 126.7611903
+  },
+  "tags": {
+    "amenity": "restaurant",
+    "indoor": "room",
+    "level": "1",
+    "name": "감성식탁",
+    "name:ko": "감성식탁",
+    "room": "restaurant"
+  }
+},
+{
+  "type": "way",
+  "id": 1156194830,
+  "center": {
+    "lat": 37.7164119,
+    "lon": 126.7613188
+  },
+  "tags": {
+    "amenity": "bar",
+    "indoor": "room",
+    "level": "1",
+    "name": "소소한 와인바",
+    "name:ko": "소소한 와인바",
+    "room": "restaurant"
+  }
+},
+{
+  "type": "way",
+  "id": 1156194831,
+  "center": {
+    "lat": 37.7163925,
+    "lon": 126.7614976
+  },
+  "tags": {
+    "amenity": "restaurant",
+    "indoor": "room",
+    "level": "1",
+    "name": "탐라포차",
+    "name:ko": "탐라포차",
+    "room": "restaurant"
+  }
+},
+{
+  "type": "way",
+  "id": 1156197448,
+  "center": {
+    "lat": 37.7162698,
+    "lon": 126.7620775
+  },
+  "tags": {
+    "amenity": "restaurant",
+    "indoor": "room",
+    "level": "0",
+    "name": "금성회관",
+    "room": "restaurant"
+  }
+},
+{
+  "type": "way",
+  "id": 1156197449,
+  "center": {
+    "lat": 37.7162230,
+    "lon": 126.7622404
+  },
+  "tags": {
+    "amenity": "restaurant",
+    "indoor": "room",
+    "level": "0",
+    "name": "백돈"
+  }
+},
+{
+  "type": "way",
+  "id": 1156596809,
+  "center": {
+    "lat": 37.7161424,
+    "lon": 126.7611419
+  },
+  "tags": {
+    "amenity": "cafe",
+    "indoor": "room",
+    "level": "0",
+    "name": "레드블록",
+    "room": "restaurant"
+  }
+},
+{
+  "type": "way",
+  "id": 1156596819,
+  "center": {
+    "lat": 37.7159160,
+    "lon": 126.7611349
+  },
+  "tags": {
+    "amenity": "restaurant",
+    "indoor": "room",
+    "level": "0",
+    "name": "도라무통 즉석떡볶이",
+    "room": "restaurant"
+  }
+},
+{
+  "type": "way",
+  "id": 1156596820,
+  "center": {
+    "lat": 37.7158223,
+    "lon": 126.7611323
+  },
+  "tags": {
+    "amenity": "restaurant",
+    "indoor": "room",
+    "level": "0",
+    "name": "다이너",
+    "room": "restaurant"
+  }
+},
+{
+  "type": "way",
+  "id": 1156596822,
+  "center": {
+    "lat": 37.7161277,
+    "lon": 126.7613325
+  },
+  "tags": {
+    "access": "customers",
+    "amenity": "restaurant",
+    "indoor": "room",
+    "level": "0",
+    "name": "육회말투아웃",
+    "room": "restaurant"
+  }
+},
+{
+  "type": "way",
+  "id": 1156596823,
+  "center": {
+    "lat": 37.7161190,
+    "lon": 126.7613967
+  },
+  "tags": {
+    "brand": "GS25",
+    "brand:wikidata": "Q624041",
+    "indoor": "room",
+    "level": "0",
+    "name": "GS25",
+    "room": "shop",
+    "shop": "convenience"
+  }
+},
+{
+  "type": "way",
+  "id": 1156596824,
+  "center": {
+    "lat": 37.7160847,
+    "lon": 126.7614565
+  },
+  "tags": {
+    "amenity": "restaurant",
+    "indoor": "room",
+    "level": "0",
+    "name": "주주본색",
+    "room": "restaurant"
+  }
+},
+{
+  "type": "way",
+  "id": 1156596825,
+  "center": {
+    "lat": 37.7159683,
+    "lon": 126.7614564
+  },
+  "tags": {
+    "amenity": "restaurant",
+    "indoor": "room",
+    "level": "0",
+    "name": "온달집",
+    "room": "restaurant"
+  }
+},
+{
+  "type": "way",
+  "id": 1156596831,
+  "center": {
+    "lat": 37.7157457,
+    "lon": 126.7613667
+  },
+  "tags": {
+    "access": "customers",
+    "amenity": "restaurant",
+    "indoor": "room",
+    "level": "0",
+    "name": "초장집",
+    "room": "restaurant"
+  }
+},
+{
+  "type": "way",
+  "id": 1156596832,
+  "center": {
+    "lat": 37.7156519,
+    "lon": 126.7613338
+  },
+  "tags": {
+    "access": "customers",
+    "amenity": "restaurant",
+    "indoor": "room",
+    "level": "0",
+    "name": "한심한포차",
+    "room": "restaurant"
+  }
+},
+{
+  "type": "way",
+  "id": 1156596838,
+  "center": {
+    "lat": 37.7158509,
+    "lon": 126.7613993
+  },
+  "tags": {
+    "amenity": "restaurant",
+    "indoor": "room",
+    "level": "0",
+    "name": "금별맥주",
+    "room": "restaurant"
+  }
+},
+{
+  "type": "way",
+  "id": 1156599271,
+  "center": {
+    "lat": 37.7156502,
+    "lon": 126.7612433
+  },
+  "tags": {
+    "access": "customers",
+    "amenity": "restaurant",
+    "indoor": "room",
+    "level": "-1",
+    "name": "속초엔",
+    "room": "restaurant"
+  }
+},
+{
+  "type": "way",
+  "id": 1156651642,
+  "center": {
+    "lat": 37.7152998,
+    "lon": 126.7617944
+  },
+  "tags": {
+    "amenity": "restaurant",
+    "indoor": "room",
+    "level": "0",
+    "name": "인생맥주",
+    "room": "restaurant"
+  }
+},
+{
+  "type": "way",
+  "id": 1156651643,
+  "center": {
+    "lat": 37.7152244,
+    "lon": 126.7617685
+  },
+  "tags": {
+    "amenity": "restaurant",
+    "indoor": "room",
+    "level": "0",
+    "name": "양갈비",
+    "room": "restaurant"
+  }
+},
+{
+  "type": "way",
+  "id": 1156651644,
+  "center": {
+    "lat": 37.7151506,
+    "lon": 126.7617337
+  },
+  "tags": {
+    "amenity": "restaurant",
+    "indoor": "room",
+    "level": "0",
+    "name": "한신포차",
+    "room": "restaurant"
+  }
+},
+{
+  "type": "way",
+  "id": 1156651645,
+  "center": {
+    "lat": 37.7150575,
+    "lon": 126.7616893
+  },
+  "tags": {
+    "brand": "CU",
+    "brand:wikidata": "Q12580836",
+    "indoor": "room",
+    "level": "0",
+    "name": "CU",
+    "room": "shop",
+    "shop": "convenience"
+  }
+},
+{
+  "type": "way",
+  "id": 1157817711,
+  "center": {
+    "lat": 37.7163063,
+    "lon": 126.7602747
+  },
+  "tags": {
+    "amenity": "restaurant",
+    "indoor": "room",
+    "level": "2",
+    "name": "육대장 옛날전통육개장",
+    "room": "restaurant"
+  }
+},
+{
+  "type": "way",
+  "id": 1157817719,
+  "center": {
+    "lat": 37.7166680,
+    "lon": 126.7602843
+  },
+  "tags": {
+    "amenity": "restaurant",
+    "cuisine": "indian",
+    "indoor": "room",
+    "level": "3",
+    "name": "인도레스토랑Grey",
+    "name:ko": "인도레스토랑Grey",
+    "name:ko-Latn": "Indian restaurant Grey",
+    "room": "restaurant",
+    "smoking": "no"
+  }
+},
+{
+  "type": "way",
+  "id": 1157817741,
+  "center": {
+    "lat": 37.7163063,
+    "lon": 126.7602747
+  },
+  "tags": {
+    "amenity": "restaurant",
+    "indoor": "room",
+    "level": "3",
+    "name": "육대장 옛날전통육개장",
+    "room": "restaurant"
+  }
+},
+{
+  "type": "way",
+  "id": 1182376228,
+  "center": {
+    "lat": 37.7036717,
+    "lon": 126.7568075
+  },
+  "tags": {
+    "addr:city": "고양시",
+    "addr:district": "일산서구",
+    "addr:housenumber": "145",
+    "addr:postcode": "10231",
+    "addr:province": "경기도",
+    "addr:street": "하이파크로",
+    "addr:subdistrict": "덕이동",
+    "building": "yes",
+    "name": "명장10",
+    "shop": "bakery"
+  }
+},
+{
+  "type": "way",
+  "id": 1182376657,
+  "center": {
+    "lat": 37.7038885,
+    "lon": 126.7578181
+  },
+  "tags": {
+    "addr:city": "고양시",
+    "addr:district": "일산서구",
+    "addr:housenumber": "161",
+    "addr:postcode": "10231",
+    "addr:province": "경기도",
+    "addr:street": "하이파크로",
+    "addr:subdistrict": "덕이동",
+    "amenity": "school",
+    "grades": "0-12",
+    "name": "광성드림학교",
+    "operator": "학교법인 광성학원",
+    "operator:type": "private",
+    "religion": "christian",
+    "website": "https://ksdream.or.kr/"
+  }
+},
+{
+  "type": "way",
+  "id": 1182382642,
+  "center": {
+    "lat": 37.7058094,
+    "lon": 126.7582500
+  },
+  "tags": {
+    "amenity": "parking",
+    "name": "에스비몰 주차타워",
+    "parking": "multi-storey"
+  }
+},
+{
+  "type": "way",
+  "id": 1182385312,
+  "center": {
+    "lat": 37.7028626,
+    "lon": 126.7582192
+  },
+  "tags": {
+    "addr:city": "고양시",
+    "addr:district": "일산서구",
+    "addr:housenumber": "957",
+    "addr:postcode": "10231",
+    "addr:province": "경기도",
+    "addr:street": "경의로",
+    "addr:subdistrict": "덕이동",
+    "building": "yes",
+    "name": "한국유통 일산덕이점",
+    "name:ja": "韓国流通",
+    "name:ko": "한국유통 일산덕이점",
+    "phone": "+82-31-914-4949",
+    "shop": "supermarket"
+  }
+},
+{
+  "type": "way",
+  "id": 1209115782,
+  "center": {
+    "lat": 37.7145932,
+    "lon": 126.7602275
+  },
+  "tags": {
+    "amenity": "restaurant",
+    "branch": "파주야당역점",
+    "cuisine": "korean",
+    "indoor": "room",
+    "level": "1",
+    "name": "등촌샤브칼국수",
+    "name:ko": "등촌샤브칼국수"
+  }
+},
+{
+  "type": "way",
+  "id": 1209115783,
+  "center": {
+    "lat": 37.7144921,
+    "lon": 126.7602133
+  },
+  "tags": {
+    "amenity": "restaurant",
+    "branch": "파주야당점",
+    "cuisine": "korean",
+    "indoor": "room",
+    "level": "1",
+    "name": "유가네닭갈비"
+  }
+},
+{
+  "type": "way",
+  "id": 1209115784,
+  "center": {
+    "lat": 37.7144821,
+    "lon": 126.7598711
+  },
+  "tags": {
+    "amenity": "bank",
+    "branch": "야당역지점",
+    "brand": "MG새마을금고",
+    "brand:ko": "MG새마을금고",
+    "brand:wikidata": "Q12600614",
+    "indoor": "room",
+    "level": "1",
+    "name": "MG새마을금고",
+    "name:ko": "MG새마을금고"
+  }
+},
+{
+  "type": "way",
+  "id": 1322884571,
+  "center": {
+    "lat": 37.7215921,
+    "lon": 126.7433650
+  },
+  "tags": {
+    "leisure": "pitch",
+    "name": "삼부 축구장",
+    "sport": "soccer"
+  }
+},
+{
+  "type": "relation",
+  "id": 7002452,
+  "center": {
+    "lat": 37.7210561,
+    "lon": 126.7592205
+  },
+  "tags": {
+    "amenity": "theatre",
+    "building": "yes",
+    "name": "아쿠아프라자",
+    "name:en": "Aqua Plaza",
+    "name:ja": "アクアプラザ",
+    "type": "multipolygon"
+  }
+},
+{
+  "type": "relation",
+  "id": 7004603,
+  "center": {
+    "lat": 37.7204691,
+    "lon": 126.7562386
+  },
+  "tags": {
+    "leisure": "park",
+    "name": "운정호수공원",
+    "name:en": "Unjeong Lake Park",
+    "name:ja": "雲井湖水公園",
+    "name:ko": "운정호수공원",
+    "type": "multipolygon"
+  }
+}
+
+  ]
+}

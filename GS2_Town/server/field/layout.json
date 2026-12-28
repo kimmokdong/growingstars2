@@ -1,0 +1,52 @@
+{
+  "schema": "gs2-field-1",
+  "mapVersion": "한빛마을-900",
+  "areas": [
+    {"id":"front","name":"학교 앞 산책로","xy":[[52,-14],[74,-14],[74,62],[100,62],[100,80],[-60,80],[-60,56],[52,56]],"open":true},
+    {"id":"west","name":"서쪽 놀이터 마을","xy":[[-165,-105],[-56,-105],[-56,56],[-165,56]],"open":true},
+    {"id":"eastwood","name":"동쪽 숲길 끝","xy":[[152,63.5],[186,63.5],[186,79.5],[152,79.5]],"open":false}
+  ],
+  "battle": {"id":"paper-lawn","name":"숲 가장자리","xy":[[-46,63.5],[10,63.5],[10,79],[-46,79]],"safe":[-8,58.6]},
+  "habitats": [
+    {"id":"flowers","kind":"flowers","center":[60.7,27],"r":4},
+    {"id":"grass","kind":"grass","center":[59.3,49],"r":4},
+    {"id":"oak1","kind":"oak","center":[59.6,16.5],"r":0.42},
+    {"id":"oak2","kind":"oak","center":[68.6,51],"r":0.42}
+  ],
+  "bins": [{"id":"gate","center":[57.9,12.6],"yaw":1.2,"r":0.55}],
+  "litter": {"off":[]},
+  "digs": [
+    {"id":"dig1","x":57,"z":-13,"area":"front","place":"교문 북쪽 담장 옆"},
+    {"id":"dig2","x":58.5,"z":8,"area":"front","place":"교문 앞 산책로 어귀"},
+    {"id":"dig3","x":70.75,"z":18,"area":"front","place":"운동장 맞은편 풀밭"},
+    {"id":"dig4","x":60,"z":30.5,"area":"front","place":"꽃밭 남쪽 산책로"},
+    {"id":"dig5","x":57,"z":48,"area":"front","place":"정류장 지나 학교 담장 옆"},
+    {"id":"dig6","x":63,"z":61,"area":"front","place":"남쪽 산책로 갈림길"},
+    {"id":"dig7","x":80,"z":64,"area":"front","place":"동쪽 숲길 입구"},
+    {"id":"dig8","x":66,"z":75,"area":"front","place":"갈림길 남쪽 나무 사이"},
+    {"id":"dig9","x":44,"z":68,"area":"front","place":"잔디 마당 동쪽"},
+    {"id":"dig10","x":28,"z":75,"area":"front","place":"잔디 마당 남쪽"},
+    {"id":"dig11","x":26,"z":59,"area":"front","place":"잔디 마당 앞 산책로"},
+    {"id":"dig12","x":13,"z":68,"area":"front","place":"잔디 마당 서쪽"},
+    {"id":"dig13","x":0,"z":59,"area":"front","place":"숲 가장자리 북쪽 길"},
+    {"id":"dig14","x":-24,"z":61,"area":"front","place":"숲 가장자리 산책로"},
+    {"id":"dig15","x":-39,"z":58,"area":"front","place":"학교 뒤 숲길"},
+    {"id":"dig16","x":-51,"z":73,"area":"front","place":"서쪽 숲의 풀밭"},
+    {"id":"dig17","x":-68,"z":23,"area":"west","place":"놀이터로 가는 갈림길"},
+    {"id":"dig18","x":-84,"z":31,"area":"west","place":"아파트 앞 산책로"},
+    {"id":"dig19","x":-70,"z":37,"area":"west","place":"학교 서쪽 길가"},
+    {"id":"dig20","x":-70,"z":51,"area":"west","place":"서쪽 마을 어귀"},
+    {"id":"dig21","x":-85,"z":51,"area":"west","place":"아파트 뒤 잔디"},
+    {"id":"dig22","x":-56,"z":-45,"area":"west","place":"학교 북서쪽 담장길"},
+    {"id":"dig23","x":-72,"z":-49,"area":"west","place":"아파트 옆 풀밭"},
+    {"id":"dig24","x":-62,"z":-59,"area":"west","place":"하늘길 놀이터 입구"},
+    {"id":"dig25","x":-72,"z":-74,"area":"west","place":"하늘길 놀이터 옆 잔디"},
+    {"id":"dig26","x":-58,"z":-75,"area":"west","place":"놀이터 동쪽 공터"},
+    {"id":"dig27","x":-78,"z":-89,"area":"west","place":"아파트 앞 풀밭"},
+    {"id":"dig28","x":-90,"z":-81,"area":"west","place":"하늘길 놀이터 북쪽"}
+  ],
+  "arenas": [
+    {"id":"lawn","name":"잔디 마당","xy":[[12,61.5],[56,61.5],[56,79.5],[12,79.5]]},
+    {"id":"sky","name":"하늘길 놀이터","xy":[[-98,-80],[-26,-80],[-26,-58],[-62,-58],[-66,-66],[-98,-66]]}
+  ]
+}

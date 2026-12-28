@@ -1,4 +1,6 @@
 import type { Group } from 'three'
+import {createBug} from '../field/bugs/model.ts'
+import {parseVariant,species} from '../field/shared/bugs.ts'
 import { clamp,disposeAll,insect,tau } from '../activities/art'
 import { paperTrouble } from '../activities/fx'
 import { makeCreature,type Kind } from '../creatures'
@@ -102,6 +104,21 @@ const library:Record<string,()=>Specimen>={
 }
 export const specimenKeys=Object.keys(library)
 export function specimen(key:string):Specimen {
+  const match=/^bug-(.+)-(\d{1,3})$/.exec(key)
+  const bug=match&&parseVariant(match[1])
+  if(bug&&match){
+    const {species:kind,pattern}=bug
+    const model=createBug(kind,pattern,Number(match[2])||species[kind].mm)
+    const wing=kind==='butterfly'
+    return {family:'wing',yaw:.32,tilt:wing?.96:.63,center:.16,height:.68,width:.74,radius:.25,
+      root:model.root,dispose:model.dispose,
+      pose(t,u){
+        const mode=!u?'rest':wing?'fly':kind==='hopper'?'jump':'walk'
+        model.pose({t,mode,phase:u})
+        model.root.position.set(0,.16+(wing?.08:.11)*Math.sin(u*Math.PI),0)
+        model.root.rotation.y=.48*Math.sin(tau*u)
+      }}
+  }
   if(!Object.hasOwn(library,key))throw new Error('관찰 수첩에 등록되지 않은 모형입니다.')
   return library[key]()
 }

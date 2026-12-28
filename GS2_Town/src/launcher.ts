@@ -15,7 +15,11 @@ const tours=[
  ['school-gift-fish','반 전시관','<b>Home</b>으로 돌아가 책상에서 기념품을 고르고 <b>반에 공유</b>를 누르세요. <b>M → 전시대 · 전시관</b>을 따라가면 반 친구들의 작품이 기다려요.']
 ]
 const extra=[
- ['student?who=s06','둘째 학생 솔빛','users'],
+ ['student?who=s01','학생 A 한별','student'],
+ ['student?who=s06','학생 B 솔빛','student'],
+ ['student?who=s07','학생 C 해든','student'],
+ ['student?who=s08','학생 D 새나','student'],
+ ['student?who=s09','학생 E 누리','student'],
  ['student?room=neighbor','다른 반 학생','student'],
  ['teacher?room=neighbor','다른 반 교사','teacher'],
  ['student?room=studio&crowd=1','24명 그래픽 시험','users'],
@@ -77,12 +81,12 @@ export function start(){
  d.querySelector('button')!.onclick=()=>d.close()
  d.onclick=e=>{if(e.target===d)d.close()}
  app.querySelector<HTMLButtonElement>('#how')!.onclick=()=>show('키보드와 터치',`
-  <div class="hub-keys">${[['WASD · 방향키','걸어가기'],['Shift','천천히 걷기'],['M','지도와 도감'],['Space 꾹','길 따라 걷기'],['E','문과 물건 사용'],['Home','내 자리로'],['J','연속 공격'],['K','회피'],['U','비법'],['B · I','가방 · 학생증'],['G','친구 인사'],['Esc','메뉴와 닫기']].map(([key,label])=>`<span><kbd>${key}</kbd>${label}</span>`).join('')}</div>
-  <p><b>I → 기념사진</b>에서 내 캐릭터와 풍경을 찍어요. 손 모양 버튼이나 <b>G</b>로 가까운 친구에게 인사해요.</p>
+  <div class="hub-keys">${[['WASD · 방향키','걸어가기'],['Shift','천천히 걷기'],['M','지도와 도감'],['Space 꾹','길 따라 걷기'],['E','문과 물건 사용'],['Home','내 자리로'],['1 · 2 · 3','무기 · 잠자리채 · 탐지기'],['J','도구 쓰기'],['K','회피'],['U · I','첫 번째 · 두 번째 비법'],['Tab','다른 대상 고르기'],['B · P','가방 · 학생증'],['G','친구 인사'],['Esc','메뉴와 닫기']].map(([key,label])=>`<span><kbd>${key}</kbd>${label}</span>`).join('')}</div>
+  <p><b>P → 기념사진</b>에서 내 캐릭터와 풍경을 찍어요. 손 모양 버튼이나 <b>G</b>로 가까운 친구에게 인사해요.</p>
   <p>태블릿은 왼쪽 스틱과 오른쪽 행동 버튼을 함께 써요. ‘길 따라 걷기’를 길게 누르면 안내선을 따라가요.</p>
   <p>화면의 길과 셔틀은 게임용으로 구성했어요. 실제 길 찾기에는 사용하지 마세요.</p>`)
  app.querySelector<HTMLButtonElement>('#more')!.onclick=()=>show('추가 화면 열기',`
-  <p>첫 학생과 둘째 학생을 같은 방에서 만나게 하거나 다른 반과 방송이 구분되는지 볼 수 있어요.</p>
+  <p>학생마다 다른 창을 열어 같은 반에서 만나요.</p>
   <nav>${extra.map(([path,text,i])=>`<a href="/${path}" target="_blank" rel="noopener">${icon(i)}${text}${icon('arrow')}</a>`).join('')}</nav>
   <p>24명 그래픽 시험은 별도 학급에서 캐릭터 24명을 한 화면에 그려요. 기기 24대의 접속 성능은 따로 측정해야 해요.</p>`)
 }

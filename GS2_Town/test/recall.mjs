@@ -189,7 +189,7 @@ async function edit() {
   mark(initial.count === 5 && twice.count === initial.count && twice.logs.filter(x => x.kind === 'presence').length === 1,
     '같은 학생 창 두 개를 열어도 등교 인원과 접속 기록 유지', { count: twice.count })
   await duplicate.close()
-  await p.keyboard.press('i')
+  await p.keyboard.press('p')
   await btn(p, 'face')
   await editorReady(p)
   const next = (joined.look.eyes + 1) % 3
@@ -335,7 +335,7 @@ async function quest() {
   await reopen()
 }
 const toggle = () => t.locator('[data-do=toggle][data-val=battle]').click()
-const signal = () => waitState(p, s => s.trial?.enemies?.some(e => e.phase === 'signal' && e.age < .39), 11000)
+const signal = () => waitState(p, s => s.field.foes.enemies.some(e => e.phase === 'signal' && e.age < .39), 11000)
 async function battle() {
   await go('battle')
   await signal()
@@ -358,23 +358,23 @@ async function battle() {
   await waitState(p, q => q.unlocked && q.nav === 'battle')
   await enterBattle(p)
   const live = await signal()
-  const attack = live.trial.enemies.find(e => e.phase === 'signal')
-  mark(live.hero.hp === 100 && live.activity === 'battle', '재개 후 새 전투에서 공격 예고 확인', { age: attack.age, id: attack.idx })
+  const attack = live.field.foes.enemies.find(e => e.phase === 'signal')
+  mark(live.hero.hp === 100 && !live.activity, '재개 후 새 전투에서 공격 예고 확인', { age: attack.age, id: attack.id })
   await shot(p, 'battle-signal', 0)
   const deadline = await recall()
   const during = await read(p)
-  mark(during.trial?.enemies?.some(e => e.phase === 'signal'), '실제 공격 예고가 남은 동안 복귀 명령을 수신',
-    { enemyPhases: during.trial?.enemies?.map(e => e.phase), hp: during.hero.hp })
+  mark(!during.activity && !during.field.foes.combat, '복귀 명령을 받으면 전투를 정리해요.',
+    { enemyPhases: during.field.foes.enemies.map(e => e.phase), hp: during.hero.hp })
   await scene('recall', 0)
   await teacher(t, 'lesson')
   await t.locator('#t-submit').waitFor()
-  const latest = await signal()
+  const latest = await read(p)
   await submit(t)
   const end = await cleanClass(2450)
   const after = await state()
   mark(!end.bag.length && !after.doing.battle && Date.now() - 2450 < deadline,
     '추가 공격 예고 중 바로 수업 시작, 교실에서 이전 공격 영향·잔류 보상 없음',
-    { hpBefore: latest.hero.hp, hpAfter: end.hero.hp, attacks: latest.trial.attacks })
+    { hpBefore: latest.hero.hp, hpAfter: end.hero.hp, attacks: latest.field.foes.attacks })
   await scene('lesson')
   await reopen()
 }

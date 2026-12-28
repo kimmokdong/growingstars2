@@ -51,6 +51,9 @@ for item in release['files']:
     include(src)
 include(DIST / 'release.json')
 tree('server')
+for name in ['walk', 'map', 'crossings', 'railDeck']:
+    include(GAME / 'src/town' / (name + '.ts'))
+tree('src/field/shared')
 entry = '그로잉스타즈2_실행.cmd'
 launcher = ROOT / entry
 if tag == '300m' and (ROOT / '그로잉스타즈2_300m_실행.cmd').exists():
@@ -106,7 +109,7 @@ if kind == '소스와검수':
 
 notice = f'''그로잉스타즈 2 · {tag} 시연 · {build}
 
-1. 압축을 폴더에 모두 풉니다. Windows와 Node.js 22.12 이상이 필요합니다.
+1. 압축을 폴더에 모두 풉니다. Windows와 Node.js 22.18 이상이 필요합니다.
 2. 그로잉스타즈2_실행.cmd를 더블클릭하고 실행 창을 열어 둡니다.
 3. 교실 TV에서 전체 화면, 학생 창에서 처음 등교 또는 체험 이어하기를 고릅니다. 교사 창에서 방송을 보낸 뒤 자유 활동을 엽니다.
 4. M으로 곤충 관찰을 고르고 Space를 누른 채 걷습니다. 문과 현관에서 E를 누르세요.

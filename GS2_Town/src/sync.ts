@@ -1,5 +1,5 @@
 import {PhotoStream} from './photo-stream'
-import {byId,room,toast,who,type Identity,type Greeting,type Gesture,type Zone,type Position,type State} from './data'
+import {byId,room,toast,who,type Identity,type Greeting,type Gesture,type Zone,type Position,type State,type FieldLive,type FieldResult,type FieldLayout} from './data'
 export class Link<T extends State>{
  private stream?:EventSource
  private queue=Promise.resolve()
@@ -11,6 +11,9 @@ export class Link<T extends State>{
  private resolve!:(s:T)=>void
  handlers=new Set<(state:T,old?:T)=>void>()
  onMove?:(p:Position&{id:string})=>void
+ onField?:(data:FieldLive)=>void
+ fieldLive?:FieldLive
+ private layoutRequest?:{revision:number;result:Promise<FieldLayout>}
  onGesture?:(gesture:Gesture)=>void
  onReopen?:()=>void
  onOccupied?:(joining:boolean)=>void
@@ -29,9 +32,29 @@ export class Link<T extends State>{
     this.dead=true
     const el=byId('connection');el.textContent='학급에 다시 연결하고 있어요.';el.hidden=false
   }
-  const listen=(deliver=accept,fail=disconnected)=>{
+  const field=(data:FieldLive)=>{
+    this.fieldLive={...this.fieldLive,...data}
+    this.onField?.(data)
+  }
+  let timer=0
+  const listen=(deliver=accept,fail=disconnected,sendField=field,local=false)=>{
     const pictures=new PhotoStream<T>()
-    const stream=this.stream=new EventSource('/api/stream'+this.query+'&pictures=1')
+    const path='/api/stream'+this.query+'&pictures=1'
+    const base=local?'':location.protocol+'//'+as+'-'+who+'.localhost'+(location.port?':'+location.port:'')
+    const stream=this.stream=new EventSource(base+path)
+    let opened=local
+    const fallback=()=>{
+      if(opened||this.stream!==stream)return
+      clearTimeout(timer)
+      stream.close()
+      listen(deliver,fail,sendField,true)
+    }
+    if(!local)timer=window.setTimeout(fallback,3000)
+    stream.onopen=()=>{
+      clearTimeout(timer)
+      opened=true
+      this.fieldLive=undefined
+    }
     stream.addEventListener('state',e=>{
       const packet=JSON.parse((e as MessageEvent).data)
       deliver(packet.pictures?pictures.read(packet):packet)
@@ -39,13 +62,18 @@ export class Link<T extends State>{
     stream.addEventListener('occupied',()=>this.onOccupied?.(false))
     stream.addEventListener('greet',e=>this.onGesture?.(JSON.parse((e as MessageEvent).data)))
     stream.addEventListener('move',e=>this.onMove?.(JSON.parse((e as MessageEvent).data)))
-    stream.onerror=fail
+    stream.addEventListener('field',e=>sendField(JSON.parse((e as MessageEvent).data)))
+    stream.onerror=()=>{if(opened)fail();else fallback()}
+  }
+  const closeStream=()=>{
+    clearTimeout(timer)
+    this.stream?.close()
   }
   const open=()=>{
     // 같은 반 TV와 교사의 TV 미리보기는 공개 전용 연결 하나를 공유한다.
     // 학급별로 연결을 맡던 탭이 닫히면 남은 탭 중 하나가 자동으로 이어받는다.
     if(as!=='tv'||!navigator.locks||typeof BroadcastChannel==='undefined'){
-      listen();return ()=>this.stream?.close()
+      listen();return closeStream
     }
     const channel='gs2-public-screen-'+room
     const feed=new BroadcastChannel(channel),stop=new AbortController()
@@ -58,10 +86,14 @@ export class Link<T extends State>{
     feed.onmessage=e=>{
       const msg=e.data
       if(leader){
-        if(msg?.kind==='hello'&&this.state&&!this.dead)send(this.state)
+        if(msg?.kind==='hello'&&this.state&&!this.dead){
+          send(this.state)
+          if(this.fieldLive)feed.postMessage({kind:'field',value:this.fieldLive})
+        }
       }else if(msg?.kind==='state'&&msg.value&&Array.isArray(msg.value.seats)&&!('me' in msg.value)&&!('pupils' in msg.value)){
         accept(msg.value)
-      }else if(msg?.kind==='retry')disconnected()
+      }else if(msg?.kind==='field'&&Number.isFinite(msg.value?.t))field(msg.value)
+      else if(msg?.kind==='retry')disconnected()
     }
     feed.postMessage({kind:'hello'})
     void navigator.locks.request(channel,{signal:stop.signal},async()=>{
@@ -70,19 +102,24 @@ export class Link<T extends State>{
       listen(next=>{accept(next);send(next)},()=>{
         disconnected()
         if(!stop.signal.aborted)feed.postMessage({kind:'retry'})
+      },data=>{
+        field(data)
+        if(!stop.signal.aborted)feed.postMessage({kind:'field',value:data})
       })
       await untilClosed
     }).catch(()=>{if(!stop.signal.aborted){leader=true;listen()}})
-    return ()=>{this.stream?.close();stop.abort();release();feed.close()}
+    return ()=>{closeStream();stop.abort();release();feed.close()}
   }
   let close=open()
   window.addEventListener('pagehide',()=>close())
   window.addEventListener('pageshow',e=>{if(e.persisted)close=open()})
  }
  now(){return Date.now()+this.drift}
+ get connected(){return !this.dead&&this.stream?.readyState===EventSource.OPEN}
  private receive(next:T){
   const old=this.state
   if(old&&old.epoch===next.epoch&&old.rev>=next.rev)return
+  if(old?.epoch!==next.epoch)this.fieldLive=undefined
   this.drift=next.serverTime-Date.now()
   this.state=next;this.resolve(next)
   for(const fn of this.handlers)try{fn(next,old)}catch(err){console.error(err)}
@@ -114,7 +151,7 @@ export class Link<T extends State>{
    }
    return visible()
  }
- send(type:string,data:Record<string,unknown>={},quiet=false,id:string=crypto.randomUUID()):Promise<boolean>{
+ send(type:string,data:Record<string,unknown>={},quiet=false,id:string=crypto.randomUUID(),receive?:(result:any)=>void):Promise<boolean>{
   const epoch=this.state?.epoch
   const task=async()=>{
     if(!this.state||epoch!==this.state.epoch)return false
@@ -124,6 +161,7 @@ export class Link<T extends State>{
      if(result.occupied){this.onOccupied?.(type==='join');return false}
      if(result.offline){if(!quiet)toast('학급에 다시 연결한 뒤 시도해 주세요.');return false}
      if(!res.ok){if(!quiet)toast(result.error);return false}
+     if(result.result!==undefined)receive?.(result.result)
      if(result.state){if(this.state.epoch===epoch)this.receive(result.state);return true}
      return await this.applied(epoch,result.epoch,result.rev)
     }catch{
@@ -135,6 +173,33 @@ export class Link<T extends State>{
   this.queue=result.then(()=>{})
   return result
  }
+ fieldLayout(){
+   const revision=this.state.layoutRev??0
+   if(this.layoutRequest?.revision===revision)return this.layoutRequest.result
+   const result=fetch('/api/field/layout'+this.query,{cache:'no-store'}).then(res=>{
+     if(!res.ok)throw Error('동네 활동을 불러오지 못했어요.')
+     return res.json() as Promise<FieldLayout>
+   }).catch(e=>{
+     if(this.layoutRequest?.result===result)this.layoutRequest=undefined
+     throw e
+   })
+   this.layoutRequest={revision,result}
+   return result
+ }
+ async act(type:string,data:Record<string,unknown>={},id=crypto.randomUUID()):Promise<FieldResult>{
+   const epoch=this.state?.epoch
+   if(!epoch)return {ok:false,reason:'학급에 다시 연결해 주세요.'}
+   const body=JSON.stringify({id,epoch,type,data})
+   for(let attempt=0;attempt<3&&epoch===this.state?.epoch;attempt++){
+     try{
+       const res=await fetch('/api/field'+this.query,{method:'POST',headers:{'Content-Type':'application/json'},body,signal:AbortSignal.timeout(2300)})
+       const result=await res.json()
+       if(typeof result.ok==='boolean')return result
+       if(result.error)return {ok:false,reason:result.error}
+     }catch{}
+   }
+   return {ok:false,reason:'학급 연결을 확인해 주세요.'}
+ }
  async greet(zone:Zone,kind:Greeting):Promise<boolean>{
    if(this.dead||!this.state)return false
    try{
@@ -144,6 +209,7 @@ export class Link<T extends State>{
  }
  position(p:Position){
    if(this.dead||!this.state)return
-   fetch('/api/position'+this.query,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({...p,epoch:this.state.epoch})}).catch(()=>{})
+   const me='me' in this.state?this.state.me:undefined
+   return fetch('/api/position'+this.query,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({warp:me?.warp,tool:me?.field?.tool,...p,epoch:this.state.epoch})}).catch(()=>{})
  }
 }

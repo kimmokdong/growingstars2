@@ -42,7 +42,7 @@ export async function createTown(options:TownPreparation={}) {
   await prep.run(.42,'공원',parkScenes(art))
   await prep.run(.44,'역과 도서관',publicSites(art,data))
   mark('street')
-  await makeNature(art,data.outer,prep)
+  const oak=await makeNature(art,data.outer,prep)
   mark('nature')
   await prep.run(options.renderer ? .914 : .98,'표면과 그림자',art.bakeParts())
   mark('bake')
@@ -52,6 +52,7 @@ export async function createTown(options:TownPreparation={}) {
   art.root.userData.preparation=prep.stats
   if(import.meta.env.DEV)art.root.userData.timings={...metrics,materials:art.timings}
   return {
+    oak,
     setSeason:seasons(art.root,art.lawns),
     root:art.root, tick:art.tick, walkable:walk.walkable, inYard:walk.inYard,
     roadAt:(x:number,z:number)=>walk.solid.road.contains(x,z,.2)&&!walk.solid.crossing.contains(x,z,-.2),

@@ -1,5 +1,7 @@
 import { Group } from 'three'
 import { insect } from '../activities/art.ts'
+import {createBug} from '../field/bugs/model.ts'
+import {parseVariant,species} from '../field/shared/bugs.ts'
 import { art,panel,Parts,release,tau,type V } from '../school/craft.ts'
 import { cases,labels } from './layout.ts'
 import { brass,cabinet,caption,ink,linen,maple,painted,quarter,signboard,teal,type Display } from './trim.ts'
@@ -16,6 +18,7 @@ function blossom(p:Parts,x:number,z:number,h:number,s:number,c:number) {
 export function garden():Display {
   const root=new Group(),p=new Parts(),b=cases.life
   const live=new Map<0|1,ReturnType<typeof insect>>()
+  const pins=new Map<string,ReturnType<typeof createBug>>()
   cabinet(p,b.w,b.d,.789,0x62824f)
   const back=art(640,330,c=>{
     const g=c.createLinearGradient(0,0,0,330)
@@ -70,14 +73,26 @@ export function garden():Display {
   const card=caption(root,p,[0,.534,b.d/2+.027],2.356,labels.life,.263)
   painted(root,p,'매화색 들꽃과 나비 온실')
   return {root,
-    update({life}){
+    update({life,variants=[]}){
       for(const [kind,w] of live) if(!life.includes(kind)){release(w.root);live.delete(kind)}
       for(const kind of life) if(!live.has(kind)){
         const w=insect(kind);live.set(kind,w);root.add(w.root)
         w.root.name=kind?'하늘빛 날개나비':'햇살무늬 나비'
         w.root.scale.setScalar(.825)
       }
-      card(life.length?life.map(k=>k?'하늘빛 날개나비':'햇살무늬 나비').join(' · '):'꽃밭에서 관찰한 나비를 전시해요')
+      for(const [key,model] of pins)if(!variants.includes(key)){model.dispose();pins.delete(key)}
+      for(const [i,key] of variants.entries()){
+        const bug=parseVariant(key)!
+        const model=pins.get(key)??createBug(bug.species,bug.pattern,species[bug.species].mm)
+        pins.set(key,model)
+        root.add(model.root)
+        model.root.position.set((i%6-2.5)*.413,1.15+Math.floor(i/6)*.34,.35)
+        model.root.rotation.x=-.87
+        model.root.scale.setScalar(.72)
+        model.pose({t:0,mode:'rest'})
+      }
+      const names=[...life.map(k=>k?'하늘빛 날개나비':'햇살무늬 나비'),...[...pins.values()].map(m=>m.root.name)]
+      card([...new Set(names)].join(' · ')||'동네에서 만난 곤충을 전시해요')
     },
     tick(t){
       for(const [kind,w] of live) {

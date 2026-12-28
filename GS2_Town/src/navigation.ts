@@ -3,6 +3,8 @@ import {distance,heading} from './activities/life'
 import type {SchoolSpot} from './school'
 import type {Item,Student,Zone} from './data'
 import {activities} from './data'
+import {hatch} from './field/closed'
+import type {Area} from './field/shared/ground'
 export type Geometry={walkable:(x:number,z:number,r?:number)=>boolean}
 export type RouteTo=Point&{label:string;key:string;range:number}
 export type Travel=Item|`P${number}`|`arena${number}`|`bus${number}`|'entrance'|'shelf'|'board'|'desk'|'exit'|'none'
@@ -204,7 +206,7 @@ const labelOffsets:Record<string,[number,number]>={
  arena2:[0,3],arena3:[-5,3],arena4:[.6,-3],arena5:[0,3],water:[2,-3.5],
  bus1:[0,3],bus2:[0,3],bus3:[-1,-3],bus4:[0,3],bus5:[0,3],bus6:[1,-3]
 }
-export function mapView(c:CanvasRenderingContext2D,p:Point,yaw:number,meters:number,mini:boolean,s:Student,nav:Navigator){
+export function mapView(c:CanvasRenderingContext2D,p:Point,yaw:number,meters:number,mini:boolean,s:Student,nav:Navigator,closed:Area[]=[]){
  const near=nearestBus(p)
  const central=Math.max(Math.abs(p.x),Math.abs(p.z))<168
  const origin=mini?p:central?{x:0,z:-6}:distance(p,near)>210?p:near
@@ -215,6 +217,7 @@ export function mapView(c:CanvasRenderingContext2D,p:Point,yaw:number,meters:num
  if(mini){c.translate(size/2,size/2);c.rotate(Math.PI/4);c.translate(-.715*size,-.715*size);drawMap(c,p,size*1.43,meters*1.43)}
  else drawMap(c,origin,size,meters)
  c.restore()
+ hatch(c,closed,xy)
  const radius=size*(mini?.038:.012)
  if(nav.path.length){
    c.beginPath();c.moveTo(xy(p).x,xy(p).y)

@@ -1,17 +1,25 @@
-export type Intent='interact'|'attack'|'dodge'|'skill'|'bag'|'profile'|'menu'|'map'|'home'|'cancel'|'face'|'outfit'|'greet'
-const actions:Record<string,Intent>={KeyG:'greet',KeyE:'interact',KeyJ:'attack',KeyK:'dodge',KeyU:'skill',KeyB:'bag',KeyI:'profile',Escape:'menu',KeyM:'map',Home:'home'}
+export type Intent='interact'|'next'|'attack'|'dodge'|'skill'|'skill2'|'tool1'|'tool2'|'tool3'|'slow'|'bag'|'profile'|'menu'|'map'|'home'|'cancel'|'face'|'outfit'|'greet'
+const actions:Record<string,Intent>={KeyG:'greet',KeyE:'interact',KeyJ:'attack',KeyK:'dodge',KeyU:'skill',KeyB:'bag',KeyI:'skill2',KeyP:'profile',Digit1:'tool1',Digit2:'tool2',Digit3:'tool3',Escape:'menu',KeyM:'map',Home:'home'}
 const motion=['KeyW','KeyA','KeyS','KeyD','ArrowLeft','ArrowUp','ArrowRight','ArrowDown','ShiftLeft','ShiftRight','Space']
 export class Controls{
  keys=new Set<string>()
  x=0;y=0
+ slow=false
+ private composing=false
  private finger=-1
  private held=new Map<number,string>()
  private knob:HTMLElement
  private stick:HTMLElement
- constructor(private scope:HTMLElement,private allow:()=>boolean,private input:(intent:Intent)=>void){
+ private allow:()=>boolean
+ private input:(intent:Intent)=>void
+ constructor(scope:HTMLElement,allow:()=>boolean,input:(intent:Intent)=>void){
+  this.allow=allow
+  this.input=input
   this.knob=scope.querySelector('#s-knob')!;this.stick=scope.querySelector('#s-stick')!
+  window.addEventListener('compositionstart',()=>{this.composing=true;this.clear()})
+  window.addEventListener('compositionend',()=>{this.composing=false;this.clear()})
   window.addEventListener('keydown',e=>{
-   if(!this.allow()||e.altKey||e.metaKey||e.ctrlKey||e.isComposing)return
+   if(!this.allow()||e.altKey||e.metaKey||e.ctrlKey||this.typing(e))return
    if(!motion.includes(e.code)&&!actions[e.code])return
    if(e.code==='Space'&&document.activeElement?.matches('button:focus-visible'))return
    e.preventDefault()
@@ -20,7 +28,9 @@ export class Controls{
    if(actions[e.code])this.input(actions[e.code])
   })
   window.addEventListener('keyup',e=>this.keys.delete(e.code))
-  for(const ev of ['blur','pagehide','resize','orientationchange'])window.addEventListener(ev,()=>this.clear())
+  for(const ev of ['blur','pagehide','resize','orientationchange'])window.addEventListener(ev,()=>{
+   this.composing=false;this.clear()
+  })
   document.addEventListener('visibilitychange',()=>this.clear())
   const update=(e:PointerEvent)=>{
     if(e.pointerId!==this.finger||!this.allow())return
@@ -56,10 +66,17 @@ export class Controls{
    if(e.detail>0)btn.blur()
   })
   const follow=scope.querySelector<HTMLButtonElement>('[data-press=follow]')!
-  follow.onkeydown=e=>{if(e.code==='Space'||e.code==='Enter'){e.preventDefault();e.stopPropagation();this.keys.add('Space')}}
+  follow.onkeydown=e=>{
+   if(e.code!=='Space'&&e.code!=='Enter')return
+   e.preventDefault();e.stopPropagation()
+   if(this.allow()&&!e.repeat&&!this.typing(e))this.keys.add('Space')
+  }
   follow.onkeyup=e=>{if(e.code==='Space'||e.code==='Enter')this.keys.delete('Space')}
   follow.onblur=()=>this.keys.delete('Space')
   scope.oncontextmenu=e=>e.preventDefault()
+ }
+ typing(e:KeyboardEvent){
+   return this.composing||e.isComposing||e.keyCode===229||e.target instanceof Element&&e.target.matches('input,textarea,[contenteditable=true]')
  }
  clear(){this.keys.clear();this.held.clear();this.finger=-1;this.x=this.y=0;this.knob.style.transform=''}
  holding(){
@@ -73,7 +90,7 @@ export class Controls{
    const y=this.y+any('KeyS','ArrowDown')-any('KeyW','ArrowUp')
    const length=Math.hypot(x,y),k=Math.SQRT1_2/Math.max(length,.01)
    const speed=length<.12?0:Math.min(length,1)
-   return {x:(x+y)*k,z:(y-x)*k,speed,slow:!!any('ShiftLeft','ShiftRight'),follow:!speed&&(!!any('Space')||[...this.held.values()].includes('follow'))}
+   return {x:(x+y)*k,z:(y-x)*k,speed,slow:this.slow||!!any('ShiftLeft','ShiftRight'),follow:!speed&&(!!any('Space')||[...this.held.values()].includes('follow'))}
  }
 }
 
@@ -90,7 +107,7 @@ export class Effects{
   window.addEventListener('pointerdown',unlock,true)
   window.addEventListener('keydown',unlock,true)
  }
- play(name:'tap'|'catch'|'swing'|'impact'|'hit'|'shutter'|'step'|'signal'|'dodge'|'open'|'alert'|'magic'|'arrive'|'splash'|'reel'|'bite'){ 
+ play(name:'tap'|'catch'|'swing'|'impact'|'hit'|'shutter'|'step'|'signal'|'dodge'|'open'|'alert'|'magic'|'arrive'|'splash'|'reel'|'bite',level?:number){
    const ctx=this.audio
    if(!ctx||!this.enabled||ctx.state!=='running')return
    const blip=(a:number,b:number,ms:number,gain:number,shape:OscillatorType='sine',wait=0)=>{
@@ -116,7 +133,11 @@ export class Effects{
     case 'hit':rustle(1250,.21,.25);blip(130,34,290,.136,'sawtooth');break
     case 'dodge':rustle(1540,.22,.27);blip(250,520,192,.033);break
     case 'step':rustle(830,.085,.13);blip(120,66,85,.032);break
-    case 'signal':blip(605,502,180,.062);break
+    case 'signal':{
+     const pitch=level===undefined?605:370+level*900
+     blip(pitch,pitch*.83,level===undefined?180:105,level===undefined?.062:.035)
+     break
+    }
     case 'arrive':rustle(1450,.56,.105);blip(840,770,310,.067);blip(1180,1120,355,.052,'sine',.125);break
     case 'splash':rustle(4100,.36,.28);rustle(1030,.24,.25);blip(195,89,120,.035);break
     case 'reel':rustle(3100,.071,.18);blip(430,225,86,.042,'triangle');break

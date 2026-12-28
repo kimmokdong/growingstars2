@@ -103,7 +103,7 @@ async function card(part,id,total){
 }
 async function dress(i){
  if(i===1){await pick('first');await pick('setup')}
- else{await press('i');await pick('face')}
+ else{await press('p');await pick('face')}
  await editorReady(p)
  await card('hair',5+i,8)
  await h.shot(p,'hair-'+(5+i),450)
@@ -251,7 +251,7 @@ try{
  for(let n=1;ms()<end;n++){
    await delay(Math.min(20000,Math.max(0,end-ms())))
    if(n%3===0){
-     await press('i');await p.locator('#s-panel [data-pick=face]').waitFor()
+     await press('p');await p.locator('#s-panel [data-pick=face]').waitFor()
      await press('Escape');await ready()
    }
    const s=await h.state()
@@ -281,7 +281,7 @@ try{
    if(role!=='tv'){assert.equal(main.streams.length,1);assert.deepEqual(main.drops,[])}
  }
  assert.ok(R.analysis.tv.clockChanges>=9)
- assert.ok(kept.at(-1).student.keys.KeyI>=10)
+ assert.ok(kept.at(-1).student.keys.KeyP>=10)
  assert.equal(kept.at(-1).student.stats.textures,kept[0].student.stats.textures)
  assert.deepEqual(h.errors,[])
  R.passed=true

@@ -2425,7 +2425,7 @@
     "bones": 29,
     "count": 1,
     "geometries": 1,
-    "triangles": 48604,
+    "triangles": 48830,
     "materials": 1,
     "materialTypes": [
       "MeshLambertMaterial"
@@ -2433,10 +2433,10 @@
     "textures": 0,
     "texels": 0,
     "views": [
-      48604,
-      48604,
-      48604,
-      48604
+      48830,
+      48830,
+      48830,
+      48830
     ],
     "footprint": [
       9492,
@@ -2446,8 +2446,8 @@
     ],
     "pixels": 9589,
     "calls": 1,
-    "visibleTriangles": 48604,
-    "hash": "b9f0dbdce80a84fb190858f386fd8e86c1b3e8a0dcb4d0e77fd4ef9c79271643",
+    "visibleTriangles": 48830,
+    "hash": "b4ff2face3b54aa50f60f668256551cab809c7542cece2713f1f227d2ca355b8",
     "status": "실제 3D 모델 4방향 렌더 확인 · 배치 검토 가능"
   },
   {
@@ -2482,7 +2482,7 @@
     "bones": 29,
     "count": 1,
     "geometries": 1,
-    "triangles": 48928,
+    "triangles": 49154,
     "materials": 1,
     "materialTypes": [
       "MeshLambertMaterial"
@@ -2490,10 +2490,10 @@
     "textures": 0,
     "texels": 0,
     "views": [
-      48928,
-      48928,
-      48928,
-      48928
+      49154,
+      49154,
+      49154,
+      49154
     ],
     "footprint": [
       9881,
@@ -2503,8 +2503,8 @@
     ],
     "pixels": 9962,
     "calls": 1,
-    "visibleTriangles": 48928,
-    "hash": "2b9e7e4ac847cbb7442f3fb79466832a48a6caf5c03ad881e1c484fdadee3b47",
+    "visibleTriangles": 49154,
+    "hash": "c0986bb2e8dddb4c206a763e9b727aec0d833c7ba3a9d4c3704eec906f8d2a20",
     "status": "실제 3D 모델 4방향 렌더 확인 · 배치 검토 가능"
   },
   {
@@ -2977,9 +2977,9 @@
     "up": "+Y",
     "front": "+Z",
     "size": [
-      1.0219,
-      1.3348,
-      2.0065
+      0.7947,
+      1.2653,
+      1.9551
     ],
     "pivot": "학생 발밑 중심",
     "origin": [
@@ -2996,7 +2996,7 @@
     "bones": 29,
     "count": 1,
     "geometries": 1,
-    "triangles": 49644,
+    "triangles": 49774,
     "materials": 1,
     "materialTypes": [
       "MeshLambertMaterial"
@@ -3004,21 +3004,21 @@
     "textures": 0,
     "texels": 0,
     "views": [
-      49644,
-      49644,
-      49644,
-      49644
+      49774,
+      49774,
+      49774,
+      49774
     ],
     "footprint": [
-      10306,
-      8045,
-      10113,
-      8086
+      10505,
+      8777,
+      10459,
+      8866
     ],
-    "pixels": 10413,
+    "pixels": 11096,
     "calls": 1,
-    "visibleTriangles": 49644,
-    "hash": "59ef3d214e36f4ee664a514f10ad884405c9a3d90302bbdb92abd18a2458dad1",
+    "visibleTriangles": 49774,
+    "hash": "5870a5dc8faea84013d1a79e7ddf6789c86046fb226ac099ac3a84801659abe1",
     "status": "실제 3D 모델 4방향 렌더 확인 · 배치 검토 가능"
   },
   {
@@ -3053,7 +3053,7 @@
     "bones": 29,
     "count": 1,
     "geometries": 1,
-    "triangles": 48604,
+    "triangles": 48830,
     "materials": 1,
     "materialTypes": [
       "MeshLambertMaterial"
@@ -3061,10 +3061,10 @@
     "textures": 0,
     "texels": 0,
     "views": [
-      48604,
-      48604,
-      48604,
-      48604
+      48830,
+      48830,
+      48830,
+      48830
     ],
     "footprint": [
       11654,
@@ -3074,8 +3074,8 @@
     ],
     "pixels": 11527,
     "calls": 1,
-    "visibleTriangles": 48604,
-    "hash": "64ca92530c73badf2622be8f895a3bed62927dca52f823cbd29a378b16163961",
+    "visibleTriangles": 48830,
+    "hash": "f021f419ec4a0fc80a87be8b179590868b78ec33d9c60cac62d153f9d5ed54e4",
     "status": "실제 3D 모델 4방향 렌더 확인 · 배치 검토 가능"
   },
   {
@@ -3110,7 +3110,7 @@
     "bones": 29,
     "count": 1,
     "geometries": 1,
-    "triangles": 48604,
+    "triangles": 48830,
     "materials": 1,
     "materialTypes": [
       "MeshLambertMaterial"
@@ -3118,10 +3118,10 @@
     "textures": 0,
     "texels": 0,
     "views": [
-      48604,
-      48604,
-      48604,
-      48604
+      48830,
+      48830,
+      48830,
+      48830
     ],
     "footprint": [
       10787,
@@ -3131,8 +3131,8 @@
     ],
     "pixels": 10314,
     "calls": 1,
-    "visibleTriangles": 48604,
-    "hash": "68b982f1df1db0994a5a583dfa2f8911aafee31ccd69922c80665c3598aaab7b",
+    "visibleTriangles": 48830,
+    "hash": "1fdf0c447eb3c832b49c05dc750949e74abf6542c43035ac54db4a25ca889226",
     "status": "실제 3D 모델 4방향 렌더 확인 · 배치 검토 가능"
   },
   {
@@ -3167,7 +3167,7 @@
     "bones": 29,
     "count": 1,
     "geometries": 1,
-    "triangles": 48604,
+    "triangles": 48830,
     "materials": 1,
     "materialTypes": [
       "MeshLambertMaterial"
@@ -3175,10 +3175,10 @@
     "textures": 0,
     "texels": 0,
     "views": [
-      48604,
-      48604,
-      48604,
-      48604
+      48830,
+      48830,
+      48830,
+      48830
     ],
     "footprint": [
       10961,
@@ -3188,8 +3188,8 @@
     ],
     "pixels": 11067,
     "calls": 1,
-    "visibleTriangles": 48604,
-    "hash": "6f17a96df8c55db70b113b1d7de02bece140739b659e1320b5ead7a8944ed313",
+    "visibleTriangles": 48830,
+    "hash": "6531bd4fbb414c214ba328461a0a234a29427b82a586f5483d82a8aae7cab516",
     "status": "실제 3D 모델 4방향 렌더 확인 · 배치 검토 가능"
   },
   {
@@ -3224,7 +3224,7 @@
     "bones": 29,
     "count": 1,
     "geometries": 1,
-    "triangles": 48604,
+    "triangles": 48830,
     "materials": 1,
     "materialTypes": [
       "MeshLambertMaterial"
@@ -3232,10 +3232,10 @@
     "textures": 0,
     "texels": 0,
     "views": [
-      48604,
-      48604,
-      48604,
-      48604
+      48830,
+      48830,
+      48830,
+      48830
     ],
     "footprint": [
       10190,
@@ -3245,8 +3245,8 @@
     ],
     "pixels": 9870,
     "calls": 1,
-    "visibleTriangles": 48604,
-    "hash": "1523979225e032381828ada9036b5ff1a2be7b285394f2d8b413979cb2022f26",
+    "visibleTriangles": 48830,
+    "hash": "e954a02fe5c51d994df1636d51c78fcc3302546be0f9609b4799c1d320a8d278",
     "status": "실제 3D 모델 4방향 렌더 확인 · 배치 검토 가능"
   },
   {

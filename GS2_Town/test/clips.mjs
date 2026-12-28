@@ -21,7 +21,7 @@ try{
   try{
     await delay(590)
     await p.keyboard.press(type==='battle'?'j':'e')
-    await waitState(p,s=>s.unlocked&&s.activity===type&&s.trial)
+    await waitState(p,s=>s.unlocked&&(type==='battle'?s.field.foes.attacks>0:s.activity===type&&s.trial))
     if(type==='battle'){
        const info=await clearBattle(p,mark)
        assert.ok(info.hits&&info.dodges&&info.skills)

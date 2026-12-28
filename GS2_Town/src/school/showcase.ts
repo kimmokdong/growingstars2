@@ -9,9 +9,9 @@ type Submission = SchoolData['shares'][number] & { owner?: string }
 // 서버가 소유자 정보를 생략한 공개 목록은 이미 정리된 순서대로 사용한다.
 export function selectedWorks(rows: Submission[], capacity: 4 | 8 | 12 = 12) {
   const slots: Submission[] = [], seen = new Map<string, number>()
-  for (const { owner, item, photo, fish, kind, arena } of rows) {
+  for (const { owner, item, photo, fish, kind, arena, variant } of rows) {
     const work = { item, photo: item === 'explore' ? photo : undefined, ...(fish ? { fish } : {}),
-      ...(arena ? { arena } : {}), ...(kind !== undefined ? { kind } : {}) }
+      ...(arena ? { arena } : {}), ...(kind !== undefined ? { kind } : {}), ...(variant ? { variant } : {}) }
     const key = owner ? JSON.stringify([owner, item]) : undefined
     const previous = key ? seen.get(key) : undefined
     if (previous !== undefined) slots[previous] = work
@@ -61,11 +61,11 @@ function place(root: Group, works: Submission[], top: number, redraw?: () => voi
     p.box(0xce8651, [0, top + lift / 2, -.114], [2.31, lift - .012, .256], 'wood')
     p.box(0xffd090, [0, top + lift - .012, -.114], [2.33, .024, .276], 'wood')
   }
-  for (const [i, { item, photo, fish, kind, arena }] of works.entries()) {
+  for (const [i, { item, photo, fish, kind, arena, variant:bug }] of works.entries()) {
     const slot = slots[i]
     const holder = group(root, slot.name, slot.xyz)
     const variant = variants.get(item) ?? 0
-    const model = souvenir(item, photo, variant, fish ?? arena ?? kind?.toString())
+    const model = souvenir(item, photo, variant, bug ?? fish ?? arena ?? kind?.toString())
     variants.set(item, variant + 1)
     model.userData.onPhotoReady = redraw
     model.rotation.y = sample ? -.132 : -.351

@@ -40,7 +40,7 @@ try{
  }
  await p.keyboard.press('m')
  await shot(p,'map-after',520);await btn(p,'close')
- await p.keyboard.press('i')
+ await p.keyboard.press('p')
  await btn(p,'album');await shot(p,'album',410)
  const own=await state('student')
  const photos=Object.values(own.me.photos)

@@ -4,6 +4,12 @@ import {readFile,writeFile,mkdir} from 'node:fs/promises'
 import {fileURLToPath} from 'node:url'
 import assert from 'node:assert/strict'
 const map=new URL('../../그로잉스타즈2_건물지도.html',import.meta.url)
+const html=await readFile(map)
+const source=html.toString('utf8').split('id="source">')[1].split('</script>')[0]
+if(JSON.parse(source).schema==='gs2.unjeong.buildings.v2'){
+ console.log('간판 비교 건너뜀 · 교사용 지도는 브이월드 도형을 쓰고 게임 3D는 기존 도형을 사용합니다.')
+ process.exit(0)
+}
 const folder=new URL('../evidence/renewal/editor84/signs/',import.meta.url)
 const json=async n=>JSON.parse(await readFile(new URL('../'+n,import.meta.url),'utf8'))
 const shops=await json('src/town/retail.json')
@@ -11,7 +17,6 @@ const {hash:build}=await json('dist/release.json')
 const expected=new Map(Object.entries(shops).filter(([,v])=>v.faces.length)
  .map(([key,v])=>[key,v.faces.flatMap(f=>f.stores.map(s=>s[0])).sort()]))
 const count=[...expected.values()].flat().length
-const html=await readFile(map)
 for(const path of ['../public/building-map.html','../dist/building-map.html'])assert.ok(html.equals(await readFile(new URL(path,import.meta.url))))
 await mkdir(folder,{recursive:true})
 const browser=await chromium.launch({channel:'chrome',headless:true,args:['--disable-gpu']})

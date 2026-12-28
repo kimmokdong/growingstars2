@@ -43,7 +43,7 @@ try {
  await cycle('yard')
  await choose(p,'life')
  await follow(p,36000)
- await waitState(p,q=>q.prompt==='곤충 관찰')
+ await waitState(p,q=>q.zone==='town'&&q.unlocked&&q.bugs.some(b=>b.species==='butterfly'))
  await cycle('town')
  await save('results',result)
  assert.equal(h.errors.length,0)

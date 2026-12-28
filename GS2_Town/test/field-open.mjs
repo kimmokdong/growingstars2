@@ -103,7 +103,7 @@ async function enter(item){
  const site=landmarks.find(q=>q.id===item)
  if((await read(p)).nav!==item)await choose(p,item)
  await follow(p,51000)
- const at=await wait(q=>q.point===item&&q.unlocked)
+ const at=await wait(q=>q.unlocked&&(item==='battle'?q.field.foes.enemies.length===4:q.point===item))
  const entry={item,site:point(site),start:point(at.hero),events:h.calls.length}
  report.activities.push(entry)
  assert.ok(!at.activity&&!at.field.anchor&&!at.paused&&at.zone==='town')
@@ -112,7 +112,7 @@ async function enter(item){
  await monitor()
  if(item==='life')await key('e')
  else await tap(item==='quest'?'#s-interact':'#s-attack')
- const joined=await wait(s=>s.activity===item&&s.unlocked)
+ const joined=await wait(s=>s.unlocked&&(item==='battle'?s.field.foes.attacks>at.field.foes.attacks:s.activity===item))
  entry.entered=point(joined.hero)
  assert.ok(same(at.hero,joined.hero)<.36,'진입 시 위치 변경')
  if(item==='life'){
@@ -131,12 +131,12 @@ async function enter(item){
   await shot('quest-open',280)
   await wait(q=>q.trial.phase==='crossing')
  }else{
-  assert.equal(at.field.paper.length,2)
-  assert.equal(joined.trial.attacks,1)
+  assert.ok(!joined.activity&&!joined.trial)
+  assert.equal(at.field.foes.enemies.length,4)
   await shot('battle-attack',105)
   await wait(q=>q.hero.action==='idle')
   await tap('#s-skill')
-  await wait(q=>q.trial.skills===1)
+  await wait(q=>q.field.foes.skills===1)
   await shot('battle-skill',240)
   await wait(q=>q.hero.action==='idle')
  }
@@ -144,7 +144,7 @@ async function enter(item){
 }
 async function leave(run){
  const {item,site}=run,limit=item==='life'?7.4:8.3
- const dir=item==='quest'?[-1,0]:[0,1]
+ const dir=item==='quest'?[-1,0]:item==='battle'?[0,-1]:[0,1]
  run.input=item==='life'?'WASD':'touch'
  const release=run.input==='touch'?await stick(...dir):await hold(p,screenDir(...dir))
  try{
@@ -154,12 +154,12 @@ async function leave(run){
    assert.ok(b)
    const btn={id:2,x:b.x+b.width/2,y:b.y+b.height/2,radiusX:5,radiusY:5,force:.58}
    await touch('touchStart',[heldStick,btn])
-   await wait(q=>q.trial?.dodges>0,1600)
+   await wait(q=>q.field.foes.dodges>0,1600)
    await shot('battle-dodge',55)
   }
-  await wait(q=>q.activity===item&&same(q.hero,site)>limit-1.88,13000)
+  await wait(q=>(item==='battle'?!q.activity:q.activity===item)&&same(q.hero,site)>limit-1.88,13000)
   await shot(item+'-leaving',0)
-  const end=await wait(q=>!q.activity&&!q.trial&&q.unlocked&&q.zone==='town',11000)
+  const end=await wait(q=>!q.activity&&!q.trial&&q.unlocked&&q.zone==='town'&&(item!=='battle'||same(q.hero,site)>limit),11000)
   run.exit=point(end.hero)
   assert.ok(same(end.hero,site)>limit-.08&&same(end.hero,site)<limit+1.38,'범위 이탈 시 같은 위치 유지')
   const after=await wait(q=>!q.activity&&same(q.hero,run.exit)>1.12,2600)
@@ -184,9 +184,9 @@ async function leave(run){
  run.events=h.calls.slice(run.events).map(v=>v.type)
  assert.ok(run.frames>8&&run.maxJump<1.05,'자리 이동이 끊기지 않아야 함')
  assert.ok(Object.values(run.interruptions).every(v=>v===0))
- assert.ok(samples.some(q=>q.item===item))
- assert.equal(await p.locator('.trial-widget,.paper-bar,.book-bar,#s-stop:visible,#s-receipt:visible').count(),0)
- assert.deepEqual(run.events.filter(v=>['start','home','zone','cancel','finish'].includes(v)),['start','cancel'])
+ assert.ok(samples.some(q=>item==='battle'?q.action==='attack'&&!q.item:q.item===item))
+ assert.equal(await p.locator('.trial-widget,.book-bar,#s-stop:visible,#s-receipt:visible').count(),0)
+ assert.deepEqual(run.events.filter(v=>['start','home','zone','cancel','finish'].includes(v)),item==='battle'?[]:['start','cancel'])
  console.log(item,JSON.stringify(run))
  await film.finish()
  await h.save('results',report)

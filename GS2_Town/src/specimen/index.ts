@@ -3,7 +3,7 @@ import { clamp,tau } from '../activities/art'
 import { frameFor,specimen } from './models'
 import { studio } from './studio'
 
-export type SpecimenView={turn(direction:number):void;play():void;dispose():void}
+export type SpecimenView={turn(direction:number):void;play():void;release(done:()=>void):void;dispose():void}
 type Reader=()=>{key:string;frame:number;angle:number;pitch:number;action:number;running:boolean;calls:number;triangles:number;textures:number;geometries:number;serial:number}
 const meters=new WeakMap<HTMLCanvasElement,Reader>()
 export function specimenMeter(canvas:HTMLCanvasElement){return meters.get(canvas)?.()}
@@ -48,6 +48,11 @@ export function mountSpecimen(canvas:HTMLCanvasElement,key:string):SpecimenView 
   let angle=actor.yaw, target=angle, tilt=actor.tilt
   let frame=0, time=.336, last=0, action=0, started=-10
   let raf=0, disposed=false, inside=true, attached=canvas.isConnected, visible=false
+  let departing:(()=>void)|undefined
+  const releaseBug=(done:()=>void)=>{
+    departing=done
+    play()
+  }
   let grab:{x:number;y:number;id:number}|undefined
   const motion=matchMedia('(prefers-reduced-motion: reduce)')
   const controller=new AbortController(),bindings={signal:controller.signal}
@@ -129,6 +134,12 @@ export function mountSpecimen(canvas:HTMLCanvasElement,key:string):SpecimenView 
     action=clamp((time-started)/2.14)
     if(action>=1)action=0
     actor.pose(motion.matches&&!action?.336:time,action)
+    if(departing){
+      const u=clamp((time-started)/.9)
+      actor.root.position.x=u*.9
+      actor.root.position.y+=key.startsWith('bug-butterfly')?u*.7:key.startsWith('bug-hopper')?.28*Math.abs(Math.sin(tau*u)):0
+      if(u>=1||motion.matches){departing();return}
+    }
     turntable.rotation.y=angle
     const aspect=canvas.width/canvas.height
     const {center,width,height}=frameFor(actor,tilt,action)
@@ -177,7 +188,7 @@ export function mountSpecimen(canvas:HTMLCanvasElement,key:string):SpecimenView 
     if(current===handle)current=undefined
     release(renderer)
   }
-  const handle={turn,play,dispose}
+  const handle={turn,play,release:releaseBug,dispose}
   current=handle
   meters.set(canvas,()=>({key,serial,frame,angle,pitch:tilt,action,running:!!raf,
     calls:renderer.info.render.calls,triangles:renderer.info.render.triangles,

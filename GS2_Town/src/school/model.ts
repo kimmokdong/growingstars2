@@ -5,6 +5,8 @@ import { exhibition } from './showcase.ts'
 import { activitySpots, collision, seatsFor, type SchoolData, type SchoolSpot, type SchoolZone, type Visitor } from './layout.ts'
 import { distantDesks, interior } from './rooms.ts'
 import { blackboard } from './surfaces.ts'
+import { createTank } from '../field/terrarium/model.ts'
+import { TERRARIUM } from '../field/shared/terrarium.ts'
 
 export function prepareInterior(zone: SchoolZone, redraw?: () => void) {
   const root = new Group()
@@ -27,6 +29,12 @@ export function createSchool(zone: SchoolZone, initial: SchoolData, redraw?: () 
   const ready = part.value
   const occupied = Array<boolean>(24).fill(false)
   const desks = zone === 'class' ? setupDesks(root, occupied, focus, redraw) : undefined
+  const terrarium = zone === 'class' ? createTank() : undefined
+  if (terrarium) {
+    terrarium.root.position.set(TERRARIUM.x, .7, TERRARIUM.z)
+    terrarium.root.rotation.y = Math.PI / 2
+    root.add(terrarium.root)
+  }
   const spots: SchoolSpot[] = []
   let plan = seatsFor(initial.layout)
   let pass = collision(zone, plan, occupied)
@@ -62,7 +70,7 @@ export function createSchool(zone: SchoolZone, initial: SchoolData, redraw?: () 
     const seatsOnly = !changed && data.seats.some((s, i) => last!.seats[i].seated !== s.seated)
     const posted = !last || data.board !== last.board
     const shared = !last || last.shares.length !== data.shares.length ||
-      data.shares.some(({ item, photo, owner, fish, kind, arena }, i) => item !== last!.shares[i].item ||
+      data.shares.some(({ item, photo, owner, fish, kind, arena, variant }, i) => item !== last!.shares[i].item || variant !== last!.shares[i].variant ||
         fish !== last!.shares[i].fish || kind !== last!.shares[i].kind || arena !== last!.shares[i].arena ||
         photo !== last!.shares[i].photo || owner !== last!.shares[i].owner)
     if (!changed && !seatsOnly && !posted && !shared && !landscape) return false
@@ -87,6 +95,7 @@ export function createSchool(zone: SchoolZone, initial: SchoolData, redraw?: () 
   update(initial)
   return {
     root,
+    terrarium,
     ready,
     update,
     spots,

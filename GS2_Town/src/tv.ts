@@ -1,4 +1,9 @@
 import './tv.css'
+import './field/tag/tag.css'
+import {TVField,screens} from './tv-field'
+import {terrariumScreen} from './field/terrarium/tv.ts'
+import './field/terrarium/style.css'
+import type {Summary} from './field/shared/litter.ts'
 import {pieceInfo} from './artworks'
 import {Link} from './sync'
 import {icon,picture} from './icons'
@@ -9,6 +14,7 @@ type Screen='home'|'lesson'|'recall'|'exhibit'|'break'
 function screen(s:Public):Screen{
  if(s.mode==='recall')return 'recall'
  if(s.mode==='lesson'||s.program==='lesson')return 'lesson'
+ if(s.program==='terrarium')return 'home'
  if(s.program!=='auto')return s.program
  return s.until||s.count?'break':'home'
 }
@@ -29,6 +35,7 @@ export async function start(){
  const app=byId('app')
  app.className='tv-screen'
  app.innerHTML=`<header class="v-head"><img src="/mark.svg" alt=""><h1>${className}</h1><span id="v-mode"></span><span id="v-date"></span><time id="v-clock"></time><button id="v-full">${icon('expand')} 전체 화면</button></header>
+ <section id="v-field" hidden></section>
  <div id="v-main">
   <section class="v-left">
     <div id="v-now"></div>
@@ -39,6 +46,7 @@ export async function start(){
     <canvas id="v-room" aria-label="우리 반 3D 교실"></canvas>
     <div id="v-flat" hidden></div>
     <div id="v-corner"></div>
+    <div id="v-clean" hidden>우리 반이 정리한 동네 <strong></strong><span></span><i></i></div>
     <div id="v-banner"></div>
     <div id="v-exhibits"></div>
   </section>
@@ -47,6 +55,14 @@ export async function start(){
  </div>
  <section id="v-bottom" role="status" aria-live="polite"></section>`
  const el=(id:string)=>byId('v-'+id)
+  const tank=terrariumScreen(()=>link.now())
+  screens.push(tank)
+  const field=new TVField(el('field'),el('main'),()=>link.now())
+ const clean=el('clean')
+ const number=clean.querySelector('strong')!
+ const recent=clean.querySelector('i')!
+ let total=-1
+ link.onField=data=>field.update(link.state,data)
  let model:ReturnType<typeof createTVClass>|undefined
  let prev='',minute='',workPage=-1,lastSection:Screen='home',lastRev=-1
  const full=el('full')
@@ -107,11 +123,26 @@ export async function start(){
  }
  function refresh(){
   const s=link.state,t=link.now(),kind=screen(s)
+  field.update(s)
+  const label=el('field').querySelector('.v-tank')?'테라리움':phrases[kind]
+  if(el('mode').textContent!==label)el('mode').textContent=label
   const newRev=prev!==s.epoch||lastRev!==s.rev
+  const data:Summary|undefined=s.field?.litter
+  clean.hidden=!data||kind!=='break'&&kind!=='home'
+  if(data){
+   if(prev!==s.epoch||total!==data.total){
+    total=data.total
+    number.textContent=total+'개'
+    clean.querySelector('span')!.textContent='목표까지 '+(data.goal-total)+'개'
+    recent.innerHTML=data.last?picture('litter-'+data.last.kind):''
+    if(data.last&&t-data.last.at<1800&&!matchMedia('(prefers-reduced-motion: reduce)').matches)
+     number.animate([{transform:'scale(1)'},{transform:'scale(1.28)'},{transform:'scale(1)'}],320)
+   }
+   recent.hidden=!data.last||t-data.last.at>=1800
+  }
   if(newRev){
    prev=s.epoch;lastRev=s.rev;workPage=-1
    app.dataset.view=kind;app.dataset.live=String(!!s.broadcast)
-   el('mode').textContent=phrases[kind]
    drawSchool(s)
    el('corner').innerHTML=icon('users')+' '+s.count+'명'
    const msg=s.broadcast?.text??s.board
@@ -134,5 +165,5 @@ export async function start(){
  }
  link.watch(refresh)
  setInterval(refresh,250)
- window.addEventListener('pagehide',e=>{if(!e.persisted)model?.dispose()})
+ window.addEventListener('pagehide',e=>{if(!e.persisted){field.dispose();model?.dispose()}})
 }

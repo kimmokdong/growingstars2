@@ -1,0 +1,13 @@
+#s-abilities #s-skill2{grid-row:1;grid-column:1;border-color:#ffac71}
+#s-abilities:has(#s-skill[hidden]){grid-template-rows:0 5.3em;row-gap:0}
+#s-abilities #s-skill2 span{padding:0 .48em}
+.gs-foe{flex-direction:column;align-items:center;gap:.18em;pointer-events:none}
+.gs-foe b{padding:.11em .6em;border-radius:1em;background:#392c48;color:#fff8cf;font-size:.88em}
+.gs-foe b+span{width:7.5em;height:.85em}
+.gs-foe[data-danger=true] span{border-color:#ffe487}
+.s-pop.gs-friend-hit{font-size:1.05em;color:#caefff}
+.gs-threat{position:absolute;left:0;top:0;display:grid;place-items:center;width:1.75em;height:1.75em;border-radius:50%;border:.13em solid #fffce5;background:#b13b22;color:white;box-shadow:var(--lift);font-size:1.55em;pointer-events:none}
+#s-field-card:has(.gs-foe-result){max-width:min(26em,39vw)}
+#s-field-card:has(.gs-foe-result) :is(b,small){white-space:pre-line;line-height:1.35}
+#s-field-card:has(.gs-foe-result) b{font-size:1.18em}
+@media(prefers-reduced-motion:reduce){.gs-foe i{transition:none}}

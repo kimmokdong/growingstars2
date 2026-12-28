@@ -1,6 +1,19 @@
 import {directory,labelCard,library} from './gallery-view'
 import './student.css'
+import './field/hud.css'
+import './field/terrarium/style.css'
+import './field/litter.css'
+import {guideToBin} from './field/litter'
+import {capacity,type Piece} from './field/shared/litter'
+import './field/puzzle/hud.css'
+import {bagTools} from './field/hud'
+import './field/finder.css'
+import './field/tag/tag.css'
+import {menu as tagMenu} from './field/tag/hud.ts'
+import {tools} from './field/motion'
 import {detail} from './fieldbook'
+import {boxHTML,bugHTML} from './field/bugs/view.ts'
+import type {Bug} from './field/shared/bugs.ts'
 import {greetPanel,greetings,greetingsLayer} from './greetings'
 import type {Greeting} from './data'
 import {photoFrame,attachCamera,type Lens} from './snap-view'
@@ -13,7 +26,6 @@ import {Stage,crowd} from './stage'
 import {Controls,Effects,type Intent} from './controls'
 import {Game,fields,type Prompt,type Prize} from './game'
 import {Course} from './activities/course'
-import {Battle} from './activities/battle'
 import {Fishing} from './river'
 import './activities/play.css'
 import {icon,picture} from './icons'
@@ -22,14 +34,14 @@ import {mapView,place,outside,nearestBus,observationNotes,type Travel} from './n
 import {distance} from './activities/life'
 import {getData} from './town/map'
 import {byId,esc,toast,left,items,activities,labels,zones,className,who,type Student,type Item} from './data'
-import {action,albumHTML,boardHTML,controlsHTML,deskHTML,drawerHTML,exhibitHTML,hudHTML,infoHTML,introHTML,menuHTML,photoHTML,prizeHTML,profileHTML,routesHTML} from './student-view'
+import {action,albumHTML,boardHTML,controlsHTML,deskHTML,drawerHTML,exhibitHTML,hudHTML,infoHTML,introHTML,menuHTML,pathsResult,photoHTML,prizeHTML,profileHTML,routesHTML,treasures} from './student-view'
 
 export async function start(){
  fields.quest=g=>new Course(g)
  fields.fish=g=>new Fishing(g)
  fields.battle=g=>{
    const id=g.me.activity!.site
-   return trip(id)?encounter(g,id,place(id)):new Battle(g)
+   return encounter(g,id,place(id))
  }
  const app=byId('app')
  app.className='student'
@@ -52,6 +64,7 @@ export async function start(){
    app.style.setProperty('--notice-edge',Math.ceil(bottom+9)+'px')
    app.dataset.longNotice=String(bottom>innerHeight*.14)
  }
+ let noticeShape=''
  new ResizeObserver(measureNotices).observe(notices)
  window.addEventListener('resize',measureNotices)
  const $=(s:string)=>app.querySelector<HTMLElement>(s)
@@ -171,26 +184,28 @@ export async function start(){
  }
  function inspect(id:string){
    const body=detail(state(),id)
-   if(!body)return
-   display('specimen','내 관찰 수첩','book',body,'fb-modal')
+   if(body)showModel('specimen','내 관찰 수첩',body,id)
+ }
+ function showModel(key:string,title:string,body:string,id:string){
+   display(key,title,'book',body,'fb-modal')
    pageId=id
    game.observing=true
    const target=panel.querySelector<HTMLCanvasElement>('[data-specimen]')!
    // 장면은 멈추고 도감에 필요한 작은 모형만 그린다. 닫은 뒤 끝난 요청은 버린다.
    void import('./specimen').then(({mountSpecimen})=>{
      if(!target.isConnected)return
-     model=mountSpecimen(target,id)
+     model=mountSpecimen(target,target.dataset.specimen!)
      target.dataset.ready='yes'
    }).catch(()=>{
      if(!target.isConnected)return
      const still=new Image()
      still.alt='관찰 자료'
-     still.src='/catalog/'+id+'.webp'
+     still.src=target.dataset.specimen?.startsWith('bug-')?panel.querySelector<HTMLImageElement>('.fb-log img')?.src??'':'/catalog/'+id+'.webp'
      target.replaceWith(still)
      panel.querySelectorAll<HTMLButtonElement>('.fb-controls button').forEach(b=>b.disabled=true)
      const help=panel.querySelector<HTMLElement>('.fb-help')
      if(help)help.innerText='모형을 지금 열 수 없어 사진으로 보여 줘요.'
-     button('backbook')?.focus()
+     button(key==='bug'?'bag':'backbook')?.focus()
    })
  }
  function backbook(){
@@ -231,7 +246,7 @@ export async function start(){
    case 'first':
     view('우리 반 확인','student',`<div class="s-intro-id"><img src="/mark.svg" alt=""><div><span>운정초 · 가상 학급</span><h3>${className}　${s.me.name}</h3></div></div><p>얼굴과 머리를 먼저 고르고, 다음에 옷과 가방을 맞춰요. 등교 후에도 다시 바꿀 수 있어요.</p>${action('setup','내 모습 만들기','arrow','s-major')+action('close','뒤로','back')}`)
     break
-   case 'menu':view('잠깐 쉬기','menu',menuHTML(fx.enabled,!!game.active,!game.active&&s.mode==='free'));break
+   case 'menu':view('잠깐 쉬기','menu',game.field.modules.tag.active()?tagMenu(fx.enabled,!!s.me.field?.tag?.watching):menuHTML(fx.enabled,!!game.active,!game.active&&s.mode==='free'));break
    case 'greet':{
     if(s.mode!=='free'||game.active){toast('자유 활동 때 잠깐 멈춰서 인사해요.');return}
     view('친구에게 인사하기','wave',greetPanel())
@@ -248,7 +263,14 @@ export async function start(){
     view(lens.label,'album',labelCard(s,lens),'s-desk-panel g-focus')
     break
    }
-   case 'bag':view('내 가방','bag',drawerHTML(s,stage.currentLook!));break
+   case 'bag':{
+    const pieces:Piece[]=s.me.field?.litter?.bag??[]
+    const clean=pieces.length?'<h3>주운 쓰레기 '+pieces.length+'/'+capacity+'</h3><div class="s-clean-bag">'+pieces.map(p=>picture('litter-'+p.kind)).join('')+'</div>':''
+    const route=pieces.length&&game.field.town?action('litter-route','분리함으로 가요','walk'):''
+    view('내 가방','bag',bagTools(game.field.tool,!!game.active||s.mode!=='free',action)+clean+route+boxHTML(s.me.field?.bugs)+action('treasures','보물 기록','star')+drawerHTML(s,stage.currentLook!))
+    break
+   }
+   case 'treasures':view('보물 기록','star',treasures(s.me.field?.finder));break
    case 'profile':view('내 학생증','student',profileHTML(s,face));break
    case 'album':view('탐험 기록','album',albumHTML(s));break
    case 'map':case 'districts':case 'hunts':case 'scenes':case 'journal':case 'ride':{
@@ -257,8 +279,8 @@ export async function start(){
     const ride=key==='ride'
     view(ride?place(boarding).name+' 정류장':'동네 안내',ride?'bus':'map',guide(s,key,game.nav,at,ride?boarding:''),'s-large a-guide')
     const map=el<HTMLCanvasElement>('map')
-    if(map)void getData().then(()=>{
-      if(map.isConnected)atlasCanvas(map.getContext('2d')!,key,at,game.hero.yaw,state(),game.nav,ride?boarding:'')
+    if(map)void Promise.all([getData(),stage.groundReady]).then(()=>{
+      if(map.isConnected)atlasCanvas(map.getContext('2d')!,key,at,game.hero.yaw,state(),game.nav,ride?boarding:'',stage.closed.areas)
     }).catch(()=>toast('지도를 다시 열어 주세요.'))
     break
    }
@@ -286,23 +308,83 @@ export async function start(){
    reward(r)
  }
  card.addEventListener('click',viewReceipt)
+ function viewFieldCard(){
+  return game.unlocked&&game.field.hud.details(({title,body,art,bug,actions})=>{
+   const buttons=bug&&findBug(bug.id)
+    ?actions+action('bug:'+bug.id,'돌려 보기','play')+action('journal','내 도감 보기','book')+action('home','내 자리로','home')
+    :action('close','닫기','check','s-major')
+   display('field-card',esc(title),'star',`<div class="s-field-detail">${art??''}<p>${esc(body)}</p></div>`+buttons)
+  })
+ }
+ el('field-card').addEventListener('click',viewFieldCard)
  function reward(r:Prize){
    if(r.arena||r.fish)return display('result',r.fish?'관찰하고 놓아줬어요':'도전을 마쳤어요',r.fish?'fish':'star',record(game.s,r),'s-reward')
    display('result',r.item==='life'?'곤충 관찰 카드':r.item==='explore'?'발견 도장 꾹!':'활동 성공','star',prizeHTML(r),'s-reward')
  }
  function intent(value:Intent){
   if(!game.unlocked)return
+  if(game.field.modules.tag.active()&&value!=='menu'){game.intent(value);return}
+  if(game.zone==='puzzle'&&['menu','cancel','interact','attack','tool1','tool2','tool3'].includes(value)){
+   if(game.field.modules.puzzle.intent(value))return
+  }
   if(['menu','profile','map','bag','home','cancel','greet'].includes(value)){menu(value);return}
   game.intent(value)
+ }
+ function findBug(id:string):Bug|undefined{
+   return state().me.field?.bugs?.box.find((b:Bug)=>b.id===id)
+ }
+ function showBug(b:Bug){
+   const s=state(),free=s.mode==='free'&&!s.me.activity
+   const html=bugHTML(b,s.me.field?.bugs?.book[b.species]?.best??b.mm,!!game.field.modules.terrarium.donate,free&&s.me.zone==='class',free)
+   showModel('bug','곤충통',html,b.id)
  }
  async function click(key:string){
   const [cmd,a,b]=key.split(':')
   const item=a as Item
   const s=state()
   if(game.busy)return
-  if(cmd!=='close')fx.play('tap')
+  if(cmd!=='close'&&cmd!=='tool')fx.play('tap')
   switch(cmd){
+   case 'tag-join':case 'tag-pass':case 'tag-watch':case 'tag-leave':
+    if(screen)dismiss()
+    return game.field.modules.tag.command(cmd)
+   case 'paths':case 'paths-last':
+    dismiss()
+    await game.field.modules.puzzle.start(cmd==='paths-last')
+    return
+   case 'tool':{
+    const tool=tools.find(t=>t===a)
+    if(screen==='bag'&&tool){game.field.select(tool);menu('bag',true)}
+    return
+   }
    case 'close':dismiss();return
+   case 'litter-route':dismiss();guideToBin(game);return
+   case 'keepbug':
+    game.field.hud.clear()
+    if(screen==='bug')menu('bag')
+    else if(screen)dismiss()
+    return
+   case 'bug':case 'donatebug':case 'releasebug':{
+    const bug=findBug(a)
+    if(!bug)return toast('곤충통에 없는 친구예요.')
+    if(cmd==='bug')return showBug(bug)
+    if(cmd==='donatebug'){
+     if(screen)dismiss()
+     game.field.modules.terrarium.donate?.(bug)
+     return
+    }
+    if(screen!=='bug')showBug(bug)
+    const result=await game.field.act('release',{id:a})
+    if(!result.ok)return toast(result.reason??'잠시 뒤 다시 놓아줘요.')
+    game.field.hud.clear()
+    toast('잘 가! 관찰 기록은 도감에 있어요.')
+    if(screen==='bug'&&pageId===a){
+     panel.querySelectorAll('button').forEach(b=>b.disabled=true)
+     if(model)model.release(()=>menu('bag'))
+     else menu('bag')
+    }
+    return
+   }
    case 'specimen':inspect(a);return
    case 'souvenir':souvenir(a??'entrance');return
    case 'backbook':backbook();return
@@ -324,7 +406,9 @@ export async function start(){
    case 'setup':return editor('face',true)
    case 'outfit':case 'face':return editor(cmd,false)
    case 'sound':fx.enabled=!fx.enabled;fx.play('tap');menu('menu',true);return
-   case 'end':case 'return':return game.cancel(cmd==='return')
+   case 'end':case 'return':
+    if(cmd==='end'&&game.zone==='puzzle'){dismiss();game.field.modules.puzzle.intent('cancel');return}
+    return game.cancel(cmd==='return')
 
     case 'visit':dismiss();return game.portalTo('gallery')
    case 'ride':return game.ride(boarding,a)
@@ -336,6 +420,7 @@ export async function start(){
    case 'put':case 'take':{
      if(await link.send('display',{item:cmd==='put'?item:null,point:item==='explore'?b:undefined,variant:item==='explore'?undefined:b})){
        if(screen==='desk')menu('desk',true)
+       else if(screen==='bug'){selected=currentDesk();menu('desk')}
        if(cmd==='put'){fx.play('catch');stage.hero.play('happy',.85)}
        toast(cmd==='put'?items[item]+'을 책상에 놓았어요.':'가방으로 옮겼어요.')
      }
@@ -360,8 +445,15 @@ export async function start(){
    try{await click(button.dataset.pick!)}finally{processing=false}
  })
  overlay.addEventListener('pointerdown',e=>{if(e.target===overlay)dismiss()})
+ window.addEventListener('keyup',e=>{if(e.code==='KeyR')game.field.modules.puzzle.key(false)})
+ window.addEventListener('blur',()=>game.field.modules.puzzle.key(false))
  window.addEventListener('keydown',e=>{
-   if(game.editor||e.defaultPrevented||e.altKey||e.metaKey||e.ctrlKey)return
+   if(game.editor||e.defaultPrevented||e.altKey||e.metaKey||e.ctrlKey||input.typing(e))return
+   if(screen==='bag'&&/^Digit[123]$/.test(e.code)){
+    e.preventDefault()
+    if(!e.repeat&&!processing)void click('tool:'+tools[Number(e.code.slice(-1))-1])
+    return
+   }
    // 키 하나를 길게 눌러도 '책상에 올리기'에서 '반에 공유'까지 이어지지 않게 한다.
    if(e.repeat&&(e.key==='Enter'||e.code==='Space')&&(screen||!game.playing)){e.preventDefault();return}
    // 활동 결과와 책상에서도 안내표의 귀환·지도 키가 바로 이어진다.
@@ -375,7 +467,21 @@ export async function start(){
      }
    }
    if(!screen&&game.playing){
-    if(e.code==='KeyR'&&!e.repeat&&!e.isComposing&&receipt){e.preventDefault();viewReceipt();return}
+    if(game.zone==='puzzle'&&e.code==='KeyR'){
+     e.preventDefault()
+     if(!e.repeat)game.field.modules.puzzle.key(true)
+     return
+    }
+    if(e.code==='Tab'&&game.field.town&&game.field.targets.count>1){
+     e.preventDefault()
+     if(!e.repeat)game.intent('next')
+     return
+    }
+    if(e.code==='KeyR'&&!e.repeat){
+     if(!viewFieldCard()&&receipt)viewReceipt()
+     e.preventDefault()
+     return
+    }
     if(e.code==='Enter'&&document.activeElement===canvas&&!e.repeat){e.preventDefault();game.intent('interact')}
     return
    }
@@ -386,6 +492,7 @@ export async function start(){
    if(e.code==='Escape'&&!e.repeat&&screen){
      e.preventDefault()
      if(screen==='specimen'){backbook();return}
+     if(screen==='bug'){menu('bag');return}
      const prior=stack.pop()
      if(prior&&(isAtlas(prior)||['menu','bag','album','profile'].includes(prior)))menu(prior,true)
      else dismiss()
@@ -397,10 +504,10 @@ export async function start(){
  })
  function showPrompt(p:Prompt|null){
   const btn=el<HTMLButtonElement>('interact')
-  const ready=!!p&&p.item==='battle'&&!game.active
+  const ready=p?.item==='battle'&&!game.active&&game.field.tool==='weapon'
   btn.hidden=!p||ready
   const abilities=el('abilities')
-  const armed=game.active==='battle'||ready
+  const armed=game.active==='battle'||game.field.town&&game.s.enabled.battle&&game.field.tool==='weapon'
   abilities.hidden=!armed||game.retrying||game.sending
   if(!abilities.hidden&&ready){
     const cooldown=$('#s-skill i')!
@@ -410,7 +517,7 @@ export async function start(){
    const label=p.text
    if(btn.dataset.text!==label){
     btn.dataset.text=label
-    btn.innerHTML=`<span>${p.item==='life'&&game.active?picture('net'):icon(p.icon)}</span><b>${esc(label)}</b><kbd>E</kbd>`
+    btn.innerHTML=`<span>${icon(p.icon)}</span><b>${esc(label)}</b><kbd>E</kbd>`
    }
   }
  }
@@ -437,7 +544,9 @@ export async function start(){
   }
   app.dataset.broadcast=String(!!s.broadcast)
   app.dataset.recall=String(s.mode==='recall')
-  measureNotices()
+  // 여럿이 함께 놀 때 상태가 자주 바뀌므로 안내가 달라졌을 때만 화면을 다시 잰다.
+  const shape=notice.hidden+'|'+(s.broadcast?.text??'')+'|'+ret.innerHTML.length+ret.hidden+game.playing
+  if(shape!==noticeShape){noticeShape=shape;measureNotices()}
   updateClock()
  }
  function updateClock(){
@@ -462,7 +571,8 @@ export async function start(){
   setTimeout(()=>note.remove(),940)
  }
  function updateActionButtons(){
-  el('abilities').hidden=game.active!=='battle'&&game.prompt?.item!=='battle'||game.retrying||game.sending
+  const battle=game.active==='battle'||game.field.town&&game.s.enabled.battle&&game.field.tool==='weapon'
+  el('abilities').hidden=!battle||game.retrying||game.sending
   el('stop').hidden=!game.active||game.sending
  }
  function draw(){
@@ -470,6 +580,7 @@ export async function start(){
   if(receipt&&(t>receiptUntil||!game.outdoors||game.active||!game.playing||s.mode!=='free'))hideReceipt()
   if(!game.playing||screen||game.editor)return
   drawGreetings(stage,s)
+  marker('closed',stage.active==='town'?stage.closed.message(link.now()):'',h.x,stage.greetings.has(s.me.id)?2.45:1.95,h.z)
   const hp=Math.max(0,Math.round(h.hp))
   const key=[game.zone,hp,s.mode,game.active,game.s.rev,game.retrying,game.sending].join()
   if(renderKey!==key){
@@ -480,7 +591,7 @@ export async function start(){
   const showMini=!el('minimap').hidden
   if(showMini&&updateMap<=t){
     const map=el<HTMLCanvasElement>('mini')
-    mapView(map.getContext('2d')!,h,h.yaw,56,true,s,nav)
+    mapView(map.getContext('2d')!,h,h.yaw,56,true,s,nav,stage.closed.areas)
     const region=nearestBus(h)
     const text=game.zone==='yard'?zones.yard:region.id==='bus0'?zones.town:region.name+' 일대'
     changed(el('zone'),icon('pin')+text)
@@ -495,7 +606,7 @@ export async function start(){
     const label=icon('compass')+'<b>'+dest.label+'</b><small>'+Math.ceil(d)+' m</small>'
     changed(el('where'),label)
     if(showMini)el('distance').textContent=steps?dest.label:'도착'
-    if(steps&&distance(h,dest)<6.15&&!game.active){
+    if(steps&&distance(h,dest)<6.15&&!game.active&&s.me.zone!=='tag'){
      // 학생과 화면 조작부에 겹치는 작은 깃발만 접는다. 바닥 경로와 방향·거리 안내는 유지한다.
      const target=stage.screen(dest.x,1.33,dest.z)
      const foot=stage.screen(h.x,0,h.z)
@@ -521,13 +632,7 @@ export async function start(){
     const p=stage.currentSeat
     marker('schoolnote',icon('star')+'내 자리',p.x,1.18,p.z)
   }
-  if(game.active==='life'){
-    const bug=game.garden.close.bug
-    if(!game.garden.locked&&game.garden.meadow.caught===null){
-      marker('spotmark',icon('leaf')+(bug.landed?'앉았어요':'날아가는 중'),bug.x,bug.h+.4,bug.z);mark=true
-    }
-    note='천천히 다가가 곤충 쪽을 보고, 꽃에 앉았을 때 채집해요.'
-  }else if(game.trial)note=game.trial.hint
+  if(game.trial)note=game.trial.hint
   else if(s.me.sit)note='내 책상을 눌러 일어나거나 기념품을 놓아요.'
   else if(game.zone==='gallery'){
     if(!game.prompt&&!dest)note='전시대 가까이 걸어가요. 길 찾기에서 볼 작품을 고를 수도 있어요.'
@@ -541,8 +646,8 @@ export async function start(){
     note=nav.busTo?nav.busTo.name+' 정류장으로 가는 셔틀을 타세요.':stopNotes[game.prompt.place!.id]
   }else if(game.prompt?.item==='fish')note='체험 데크에서 물고기를 관찰하고 놓아줘요.'
   else if(game.prompt?.item==='battle'){
-    const nearby=game.paper.near(h,1.96)||game.roaming.near(h,1.96)
-    const title=trip(game.prompt.place?.id??'')?.title??'숲 가장자리의 구깃이'
+    const nearby=game.roaming.near(h,1.96)
+    const title=trip(game.prompt.place?.id??'')?.title??'방해꾼 전투'
     note=nearby?'지금 공격하면 맞힐 수 있어요.':'가까이 다가가 공격해요. 그냥 지나가도 괜찮아요.'
     if(!mark&&game.prompt.place){
       const b=game.prompt.place
@@ -555,11 +660,11 @@ export async function start(){
     marker('spotmark',icon('camera')+p.name,p.x,1.9,p.z);mark=true
   }else if(game.zone==='class'&&arrival&&s.mode==='free'&&!game.active)note='내 책상을 살펴보거나 복도로 나가요. 길 찾기에서 목적지를 고를 수 있어요.'
   else if(s.mode==='lesson'&&!game.active)note='수업 시간이에요. 오늘의 칠판을 확인해 보세요.'
-  else if(game.prompt?.item==='life'&&!game.active)note='꽃밭에서 곤충을 관찰해요.'
-  if(game.active==='battle'||game.active==='quest'){
+  if(game.zone!=='puzzle'&&(game.active==='battle'||game.active==='quest')){
     const site=place(game.me.activity!.site)
     if(distance(site,h)>6.65&&!game.sending)note='조금 더 걸어가면 활동을 마치고 산책을 이어가요.'
   }
+  note=game.field.note()??note
   if(game.progress)note=game.progress+'　'+stage.townProgress+'%'
   if(game.retrying)note='기록이 도착하지 않았어요. 연결 후 E나 행동 버튼으로 다시 보내세요.'
   if(!mark)el('spotmark').hidden=true
@@ -578,7 +683,10 @@ export async function start(){
  }
  function receive(s:Student,prev?:Student){
   if(prev&&(s.epoch!==prev.epoch||prev.me.returnNo!==s.me.returnNo||prev.me.zone!==s.me.zone))el('world-text').querySelectorAll('.s-pop').forEach(n=>n.remove())
+  if(screen==='field-card'&&prev&&(s.me.zone!==prev.me.zone||s.mode!==prev.mode||s.me.returnNo!==prev.me.returnNo))dismiss()
   game.sync(s,prev)
+  if(!game.playing&&!game.editor&&prev?.me.field?.tag?.joined!==s.me.field?.tag?.joined)front.innerHTML=introHTML(s)
+  if(screen==='menu'&&prev&&(prev.me.zone==='tag'||s.me.zone==='tag')&&prev.me.zone!==s.me.zone)dismiss()
   if(screen==='occupied'&&prev?.me.online&&!s.me.online){
     dismiss();button('continue')?.focus({preventScroll:true});toast('이제 이 창에서 이어 할 수 있어요.')
   }
@@ -591,6 +699,13 @@ export async function start(){
   if(prev&&s.broadcast&&s.broadcast.at!==prev.broadcast?.at)fx.play('alert')
   status()
   if(!prev||!game.playing)return
+  if(prev.me.zone==='puzzle'&&s.me.zone!=='puzzle'){
+   const record=s.me.field?.puzzle?.record
+   if(record&&record.run===prev.me.activity?.id&&s.me.completedRun===record.run){
+    display('paths-result','별 종을 울렸어요!','star',pathsResult(record),'s-reward')
+   }
+  }
+  if(screen==='paths-result'&&(s.mode!=='free'||!s.enabled.quest))dismiss()
   if(!game.active&&prev.me.activity&&screen==='cancel')dismiss()
   if(screen==='greet'&&(s.mode!=='free'||game.active))dismiss()
   if(screen==='menu'&&(s.mode!==prev.mode||game.active!==prev.me.activity?.item))menu('menu',true)
@@ -599,13 +714,15 @@ export async function start(){
     if(s.mode!=='free'||s.me.activity||prev?.me.look&&JSON.stringify(prev.me.look)!==JSON.stringify(s.me.look))dismiss()
     else shooting?.update(s)
   }
+  if(screen==='bug'&&s.mode!=='free')dismiss()
   if(screen==='specimen'){
     if(s.mode!=='free')dismiss()
     else if(prev&&Object.keys(s.enabled).some(k=>prev.enabled[k as Item]!==s.enabled[k as Item]))inspect(pageId)
   }
   if(screen==='ride'&&s.mode!=='free')dismiss()
-  if(isAtlas(screen)||['profile','board','desk','shelf','view','library','ride','bag'].includes(screen))menu(screen,true)
+   if(isAtlas(screen)||['profile','board','desk','shelf','view','library','ride','bag','treasures'].includes(screen))menu(screen,true)
  }
  showTitle();link.watch(receive);setInterval(updateClock,230)
+ window.addEventListener('pagehide',e=>{if(!e.persisted)game.field.dispose()})
  game.loop()
 }

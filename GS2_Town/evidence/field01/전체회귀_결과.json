@@ -1,0 +1,292 @@
+{
+  "build": "1676d822c83b8b",
+  "node": "v24.14.0",
+  "checked": 251,
+  "tests": [
+    {
+      "label": "unit",
+      "exit": 0,
+      "seconds": 16.821,
+      "total": 216
+    },
+    {
+      "label": "arenas",
+      "exit": 0,
+      "seconds": 424.517,
+      "script": "42588b1081723c4f6ef42b3660c4e18824a5cec0358be8734a5da61e0683673a",
+      "validated": true,
+      "reused": true
+    },
+    {
+      "label": "shared",
+      "exit": 0,
+      "seconds": 36.278,
+      "script": "e6112063bd9636ceed1eb1279e41df212861aa6e62e95fbe1f38629abd1c48cd",
+      "validated": true,
+      "reused": true
+    },
+    {
+      "label": "classroom",
+      "exit": 0,
+      "seconds": 89.154,
+      "script": "46513b41e810fb84779dddd8c7d128b2c05f222d408a7759e3a4a0b15890ad84",
+      "validated": true,
+      "reused": true
+    },
+    {
+      "label": "day",
+      "exit": 0,
+      "seconds": 347.6,
+      "script": "d7b8e154f750ece55704eccc0f124d0a6ee3d1642b27b15d0ae668aaa22b45d3",
+      "validated": true,
+      "reused": true
+    },
+    {
+      "label": "catalog",
+      "exit": 0,
+      "seconds": 18.589,
+      "script": "21246ec2ecd4c668616c9d1a77bb831c21930356c4f71c5d747a62127427be05",
+      "validated": true,
+      "reused": true
+    },
+    {
+      "label": "recovery",
+      "exit": 0,
+      "seconds": 55.397,
+      "script": "bf1ea9e9883cb8acfe79f879b6ed5e821a33d385ddb3f89dcba8cc26838e8709",
+      "validated": true,
+      "reused": true
+    },
+    {
+      "label": "sights",
+      "exit": 0,
+      "seconds": 219.528,
+      "script": "31b9cf85619ad014b1d90bd6db33a43df489c094b3be0e960f95fad6ca51cc80",
+      "validated": true,
+      "reused": true
+    },
+    {
+      "label": "notice",
+      "exit": 0,
+      "seconds": 26.579,
+      "script": "46f0de16f707f4738101a820372122193888a3ba42d6c55b9fd3f606d5e44fd9",
+      "validated": true,
+      "reused": true
+    },
+    {
+      "label": "seasons",
+      "exit": 0,
+      "seconds": 54.817,
+      "script": "22472a90b8f178a658cbe3de5569bee8402c1c2476a8d5da9728bea95719e8c5",
+      "validated": true,
+      "reused": true
+    },
+    {
+      "label": "recall",
+      "exit": 0,
+      "seconds": 295.086,
+      "script": "304b0adede040b74dcbf899dcec19da1cf4a41299d6179ec200c769784f875ee",
+      "validated": true,
+      "reused": true
+    },
+    {
+      "label": "entrypoints",
+      "exit": 0,
+      "seconds": 20.335,
+      "script": "da629727d3a4e4d508cebe08aab02be5ef86ba1cfd232670333303da5782b7e8",
+      "validated": true,
+      "reused": true
+    },
+    {
+      "label": "atlas",
+      "exit": 0,
+      "seconds": 57.301,
+      "script": "aef48dad24315f9f2264c4d5d036e22dafb6cfc53b4aca9017f88d315be9bd87",
+      "validated": true,
+      "reused": true
+    },
+    {
+      "label": "seating",
+      "exit": 0,
+      "seconds": 187.429,
+      "script": "afd8ccd12c41e521cc503a517be2906b6041a6bf6c7d6ab03fcbd5162554c2f9",
+      "validated": true,
+      "reused": true
+    },
+    {
+      "label": "restart",
+      "exit": 0,
+      "seconds": 8.597,
+      "script": "1d09dc44ba9e5884f7c524628d74b4bf29e84bd0e08efc3f894cd4f4c1acc367",
+      "validated": true,
+      "reused": true
+    },
+    {
+      "label": "river",
+      "exit": 0,
+      "seconds": 137.295,
+      "script": "47d7eb669a366c3b6b62b5e6b4a459aa761b311a980f0dea7cf155b095337b00",
+      "validated": true,
+      "reused": true
+    },
+    {
+      "label": "screens",
+      "exit": 0,
+      "seconds": 12.058,
+      "script": "232906f0eae7a4d4aadfdb23032a173b57a11107001d5672ff2f5365f1f4b610",
+      "validated": true,
+      "reused": true
+    },
+    {
+      "label": "explore",
+      "exit": 0,
+      "seconds": 128.48,
+      "script": "cf2fcf52594dcb74a4733296fe92bda7c508e502491a3bf417802415a5e46413",
+      "validated": true,
+      "reused": true
+    },
+    {
+      "label": "tv-day",
+      "exit": 0,
+      "seconds": 14.387,
+      "script": "473ab22cb8a6ec17656dcacf8e3759b70676ad8827e6cd49bbe991a0910e585c",
+      "validated": true,
+      "reused": true
+    },
+    {
+      "label": "course",
+      "exit": 0,
+      "seconds": 103.519,
+      "script": "96decb05c1707665d4ae6c4c5e32f221e3ab5b390e01e34899058be563e38f89",
+      "validated": true,
+      "reused": true
+    },
+    {
+      "label": "hub",
+      "exit": 0,
+      "seconds": 5.242,
+      "script": "058f1daa19b64fc37f43f7f258a3de637e10b6d20fd75b3607f67f31dc344ac4",
+      "validated": true,
+      "reused": true
+    },
+    {
+      "label": "tablet",
+      "exit": 0,
+      "seconds": 91.175,
+      "script": "cdf3645f9ad476794700fe3b7b359cfffd819ba5dcfa9641b91b5e954c66bde6",
+      "validated": true,
+      "reused": true
+    },
+    {
+      "label": "roundtrip",
+      "exit": 0,
+      "seconds": 94.108,
+      "script": "d32e3c8e2e3336696467f558c6387c8ce618d676d4d1248f70105915a77bf1bc",
+      "validated": true,
+      "reused": true
+    },
+    {
+      "label": "souvenir",
+      "exit": 0,
+      "seconds": 73.582,
+      "script": "c1fe969ee05caceb1f0ad7dbfde59b3ec31bacfebea1ec1ea4e1f3990b44f436",
+      "validated": true,
+      "reused": true
+    },
+    {
+      "label": "battle",
+      "exit": 0,
+      "seconds": 87.785,
+      "script": "03aec105ab273a474c7932d3a7d00625d9660f3f15e49f98a8390f4376773cca",
+      "validated": true,
+      "reused": true
+    },
+    {
+      "label": "river-touch",
+      "exit": 0,
+      "seconds": 71.309,
+      "script": "5ea9bc200dc0a4184a5a315cd8e46c255399ac85f7ff021f9c282961ac3b2b93",
+      "validated": true,
+      "reused": true
+    },
+    {
+      "label": "gallery",
+      "exit": 0,
+      "seconds": 95.383,
+      "script": "9388979a515927376c783a5744959019dd1a84eac5abc8c5004f42f3963628a9",
+      "validated": true,
+      "reused": true
+    },
+    {
+      "label": "greeting",
+      "exit": 0,
+      "seconds": 37.223,
+      "script": "12e37f34014df413531213853c00faedea18837dd556dfd09c855fb959a697ce",
+      "validated": true
+    },
+    {
+      "label": "duplicate",
+      "exit": 0,
+      "seconds": 47.084,
+      "script": "fd68ced761db3f42aac9576fcf9389ef3f3394b0a82ad190a55a3eb90cd90afc",
+      "validated": true
+    },
+    {
+      "label": "perf",
+      "exit": 0,
+      "seconds": 65.878,
+      "script": "6b0102c11704ec73a5dfc7cba0e94ad13f5023275b1e8fec185d6aa8fe94e218",
+      "validated": true
+    },
+    {
+      "label": "class24",
+      "exit": 0,
+      "seconds": 49.943,
+      "script": "f104e6053121cf02d1cdc33add32ae4f6120117e0ab572f6b7eda62b2bed6588",
+      "validated": true
+    }
+  ],
+  "passed": true,
+  "environment": [
+    "2b90c9e96f8f84241d97423efa769303768f53df7ab23d5b71e6e9c62040bd64",
+    "7f5126107de12a3a6ec2955fef2d1dd94fa1bd0575e5718effc711e1d009fec6",
+    "e105778c4bbb02218a45d8254cd781263e77e110abd5e9557976e0ded077256c",
+    "1c9ad79734193ff75f7ff66f5405edaf33c3c10d13e73bb95039aef23ac88ffc",
+    "7fc9916c1a9d1c8430b866726f96ba8a5118207930e4bf82f8cd88d2cec0e3d9",
+    "26a309219401e247437a64a49d6eb4a1fbf613d93e02929668d32e7adf39f874",
+    "0c0650598505b6389f37c0b126c1a6404ec875cd98a9b39b4add4c063c77ba05",
+    "510d7791cf3f344629fa3ed238c83b52649a329881a91a241a2b3349c953740d",
+    "463e70d779dc1207e6ebeb58be43e7e7e75a03448d8a6998f8a805e433d40f20",
+    "f90c278d3e137669ab562dcb3812d5839031962f793388bf5c3bede4aa20e2b0",
+    "1fb34948983a83b463a1052cab22f748d1dc77f4446fb07e6b3bcdd91727a9e2",
+    "b9ef3744c2619d04f9f33b7d8c97faa456d6a2c2087021a777c72475f9dea777",
+    "b39943ae31e1fd11126148e3e1acb6c82bde1f4cc6741db75d97143e43b9be5f",
+    "f373ca128f35fc55605ce43821886c251c1b1f3e2ff122547a9228ee8936aea7",
+    "971a9ea7334fecb27c1e3a67201de8e3557cb25d3646eb81449eadfc63ca4207",
+    "d6faff312e0dfc7245d22b52b921cfda6548e2e35743081a07ed478d90c3868d",
+    "36ec22fbf9654cb4d6b993cec80a438111adf05cb9ab8e71b9f01aed93c2365e",
+    "34785fd2501d2d9cef3fac3a96031aaeb59f553381c91eaf2a7a1c0cf73c6ca9",
+    "b547ee2eeae53be54159d26705885c2ea17348860d07fbfe7fe59603eb969d02",
+    "f406f16cd5bb96fd6d6c33a396b13cb6d1a631c3469028a1e6e5b6616548bb85",
+    "82a3c700cb3e3359d0ac873482a5956283ec71c3dfeb90939851f33e6ff0dbd0",
+    "672c0dbe0976f203aa5bf258ae6e715c070f34973f519d46fa7e9f10d9ce78a7",
+    "2871d09d3c589f9b24db0a84758bb46d0285bcfaf3c8682e919d091235339a57",
+    "617805e2d5661f8f65bef27449adfce9265567d733bf522ed4e68717d8b855c9",
+    "8bdce7194f87375d2a9b7541998e8d2bc83c14ddc76140d9e5cf0d2833437e31",
+    "88d94caf4a45c1db54268dd9a8daa7f98fa25fd28a66a129c1ad63db6f18fb75",
+    "7e6de69b14cb1c646361dac22931f6ae2e24cda9ae632869bc9f488634519a6f",
+    "e9a83eeae1f07e3b9337e1415ead320683cb479ed20ebd5d345ada6db69a4213",
+    "862243201b842e308c53f19962292fc0e69dab1006c5f31cde03f5525682ece6",
+    "3d6f818b40af3519d95a0ae25faa649301797585a0b6ed2ef520d48be2f67a4a",
+    "4c12b3d825455e6ed2f3bb5dd103b543e6a01a730208d2ded00c2d6e868b6958",
+    "5fa044b8fd898167167bbdc67055ab910b992b115664b5870a81c82191d866a6",
+    "490d07f61286e9192d7c3dfc3adbd72ca22c0580eab845996e41e886dc644503"
+  ],
+  "base": "http://127.0.0.1:9241",
+  "independent": [
+    "http://127.0.0.1:9241",
+    "http://127.0.0.1:9243",
+    "http://127.0.0.1:9245"
+  ],
+  "seconds": 180.833
+}

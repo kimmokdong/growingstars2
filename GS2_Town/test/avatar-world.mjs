@@ -15,7 +15,7 @@ try{
     poses.push({name,zone:state.zone,look:state.look,hero:state.hero,stats:state.stats})
   }
   await shot('class')
-  await p.keyboard.press('i')
+  await p.keyboard.press('p')
   await p.locator('.s-card-id .s-photo img').waitFor()
   await shot('id')
   await btn(p,'close')

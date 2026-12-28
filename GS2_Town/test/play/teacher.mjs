@@ -1,0 +1,21 @@
+// 교사 화면에서만 조작: 구역 닫기/열기, 얼음땡 열기→시작→잠시 멈춤→종료, 기증 곤충 이름 숨기기, 긴급 소집
+import { start, wait, Pad } from './lib.mjs'
+const [,, cwd, out] = process.argv; process.chdir(cwd); const g = await start(cwd, out)
+try {
+  const ids = ['s01', 's06', 's07', 's08'], ps = []; for (const id of ids) ps.push(await g.open('student', id)); await Promise.all(ps.map(g.enter)); const t = await g.open('teacher'), tv = await g.open('tv')
+  await t.locator('[data-do="field"]').click(); await wait(900); await t.locator('[data-tab=zones]').click(); await g.shot(t, '1-panel'); for (const k of ['litter','finder','terrarium']) { await t.locator(`[data-tab=${k}]`).click(); await wait(150); await g.shot(t, '1-' + k) } await t.locator('[data-tab=zones]').click(); const text = await t.locator('#t-field').innerText(); console.log('섹션', text.split('\n').filter(v => v.trim()).slice(0, 60).join(' | ').slice(0, 900))
+  const areas = await t.locator('#t-field [data-id]').evaluateAll(l => l.map(b => [b.dataset.id, b.textContent.trim()])); console.log('구역', JSON.stringify(areas))
+  // A를 어느 구역 안에 세우고 그 구역을 닫는다
+  const layout = await fetch(`${g.base}/api/field/layout?as=teacher&room=${g.room}`).then(r => r.json()); const area = layout.layout.areas[0], c = [60, 34]; console.log('닫을 구역', area.id, area.name, c.map(v => v.toFixed(0)))
+  await g.teach('qa-move', { who: 's01', x: c[0], z: c[1], yaw: 0 }); await wait(2500); const a0 = (await g.read(ps[0])).hero; await wait(1200); console.log('구역 인원 표시', (await t.locator(`[data-count="${area.id}"]`).textContent()))
+  await t.locator(`#t-field [data-id="${area.id}"]`).click(); await wait(300); const ask = await t.locator('dialog:visible').last().innerText().catch(() => ''); console.log('확인창', ask.replace(/\n/g, ' / ').slice(-160)); await g.shot(t, '2-close'); await wait(1800); const a1 = (await g.read(ps[0])).hero; console.log('닫힌 뒤 학생 이동', a0.x.toFixed(1), a0.z.toFixed(1), '→', a1.x.toFixed(1), a1.z.toFixed(1)); await g.shot(ps[0], '3-out')
+  const pad = new Pad(ps[0]); await pad.dir(c[0] - a1.x, c[1] - a1.z); await wait(2500); await pad.stop(); const a2 = (await g.read(ps[0])).hero; console.log('다시 들어가려 할 때', a2.x.toFixed(1), a2.z.toFixed(1)); await g.shot(ps[0], '4-fence'); await ps[0].keyboard.press('m'); await wait(1200); await g.shot(ps[0], '5-map'); await ps[0].keyboard.press('Escape')
+  await t.locator(`#t-field [data-id="${area.id}"]`).click(); await wait(1200); console.log('다시 연 상태', (await t.locator(`#t-field [data-id="${area.id}"]`).textContent()).trim())
+  await t.locator('[data-tab=tag]').click(); t.on('dialog', d => d.accept()); const b = async n => { await t.locator(`#t-field button:has-text("${n}"):visible`).first().click(); await wait(700) }
+  const names = await t.locator('#t-field button:visible').allInnerTexts(); console.log('버튼', names.join(' | ')); await g.shot(t, '6-tag')
+  globalThis.b = b
+  for (const n of ['확인하기', '검사', '미리 보기', '초대', '모집', '열기']) if (names.some(v => v.includes(n))) { console.log('누름', n); await b(n); await g.shot(t, '7-' + n); if ((await g.state()).field.tag.phase !== 'none') break }
+  console.log('단계', (await g.state()).field.tag.phase); for (const p of ps) { await p.locator('[data-pick="tag-join"]:visible').first().click().catch(e => console.log('참가 버튼 없음')); await wait(200) } await wait(1800); await g.shot(t, '8-joined'); console.log('버튼', (await t.locator('#t-field button:visible').allInnerTexts()).join(' | '))
+  await b('시작'); await wait(3600); console.log('단계', (await g.state()).field.tag.phase); await g.shot(t, '9-play'); await b('멈춤').catch(async () => b('일시')); console.log('단계', (await g.state()).field.tag.phase); await g.shot(t, '10-pause')
+  const t0 = Date.now(); await b('긴급 소집'); console.log('확인', (await t.locator('dialog:visible').count())); await Promise.all(ps.map(p => g.until(p, s => s.zone === 'class' && s.mode === 'lesson', 9000, '착석'))).then(() => console.log('전원 착석', Date.now() - t0, 'ms')); await wait(400); await g.shot(ps[1], '11-recall'); for (const p of ps) { const s = await g.read(p); console.log(p.tag, s.zone, s.mode, JSON.stringify(s.hero.sit), s.hero.x.toFixed(1), s.hero.z.toFixed(1), s.hero.action) } console.log('경기', (await g.state()).field.tag.phase)
+} catch (e) { console.log('실패', e.stack.slice(0, 600)) } finally { await g.close() }

@@ -3,6 +3,7 @@ import {once} from 'node:events'
 import {setTimeout as pause} from 'node:timers/promises'
 import assert from 'node:assert/strict'
 import {fileURLToPath} from 'node:url'
+import {copyServer} from './server-files.mjs'
 process.chdir(fileURLToPath(new URL('..',import.meta.url)))
 // 열려 있는 학급에 어떤 명령도 보내지 않고 단일 시나리오를 검증한다.
 const [key,...flags]=process.argv.slice(2)
@@ -12,14 +13,12 @@ let cwd=process.cwd()
 if(source){
   // 개발 서버의 자동 갱신과 최적화 도중에도 검증하려는 한 버전을 그대로 유지한다.
   const {build}=await import('vite')
-  const {mkdir,copyFile,readdir}=await import('node:fs/promises')
   const {resolve}=await import('node:path')
   cwd=resolve('evidence/candidates',key)
-  await mkdir(resolve(cwd,'server'),{recursive:true})
+  await copyServer(cwd)
   await build({logLevel:'error',build:{outDir:resolve(cwd,'dist'),emptyOutDir:false}})
-  for(const file of await readdir('server'))if(file.endsWith('.mjs'))await copyFile(resolve('server',file),resolve(cwd,'server',file))
 }
-const server=spawn(process.execPath,['server/main.mjs'],{cwd,env:{...process.env,GS2_PORT:'0',GS2_LOAD:['class24','class-pages'].includes(key)?'1':'0'},windowsHide:true,stdio:['ignore','pipe','inherit']})
+const server=spawn(process.execPath,['server/main.mjs'],{cwd,env:{...process.env,GS2_FIELD_FILE:cwd+'/evidence/field-test-'+process.pid+'.json',GS2_PORT:'0',GS2_LOAD:['class24','class-pages'].includes(key)?'1':'0'},windowsHide:true,stdio:['ignore','pipe','inherit']})
 try{
  let info=''
  server.stdout.on('data',b=>info+=b)

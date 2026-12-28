@@ -1,6 +1,9 @@
 import type {Look} from './avatar/options'
+import {people,type Tool,type Motion} from './field/shared/people.ts'
+export {people,type Tool,type Motion}
+export type {Layout as FieldLayout} from './field/shared/ground.ts'
 export type Identity='teacher'|'student'|'tv'
-export type Zone='class'|'hall'|'yard'|'town'|'gallery'
+export type Zone='class'|'hall'|'yard'|'town'|'gallery'|'tag'|'puzzle'
 export type Season='spring'|'summer'|'autumn'|'winter'
 export const seasons:Record<Season,string>={spring:'봄',summer:'여름',autumn:'가을',winter:'겨울'}
 export type Item='life'|'explore'|'quest'|'battle'|'fish'
@@ -10,34 +13,41 @@ export type Mode='free'|'recall'|'lesson'
 export type Layout='pairs'|'groups'|'single'|'u'
 export type Greeting='wave'|'thanks'|'cheer'
 export type Gesture={id:string;zone:Zone;kind:Greeting;ts:number;epoch:string}
-export type Position={x:number;z:number;yaw:number;move:boolean;zone:Zone}
+export type Position={x:number;z:number;yaw:number;move:boolean;zone:Zone;warp?:number;tool?:Tool;act?:Motion}
+export type FieldAction=Motion
+export type FieldState=Record<string,any>
+export type FieldLive=FieldState & {t:number}
+export type FieldResult={ok:boolean;reason?:string}&FieldState
 export type Seat={id:string;name:string;online:boolean;seated?:boolean;look?: Look|null;zone?:Zone;simulation?:boolean;display:string|null;photo?:string;detail?:string}
 export type Pupil={
+ warp?:number;
  id:string;name:string;online:boolean;joined:boolean;simulation:boolean;zone:Zone;role:string;checked:boolean;look:Look|null;sit:boolean;
  activity:{item:Item;started:number;id:string;site:string}|null;at:number;latest:string;returnNo:number;display:string|null;bag:Item[];exhibitPoint:string|null
 }
 export type Person=Pupil & {note:string;found:string[]}
-export type Me=Pupil & {completedRun?:string;samples:Partial<Record<Item,string[]>>;featured:string|null;galleryFrom:'town'|'class'|null;battleLog:Record<string,BattleRecord>;catchBook:Record<string,CatchRecord>;photos:Record<string,string>;shared:Item[];position:Position|null}
-export type Exhibit={item:Item;ts:number;photo?:string;point?:string;kind?:0|1;arena?:string;fish?:string}
+export type Me=Pupil & {field?:FieldState & {tool:Tool};completedRun?:string;samples:Partial<Record<Item,string[]>>;featured:string|null;galleryFrom:'town'|'class'|null;battleLog:Record<string,BattleRecord>;catchBook:Record<string,CatchRecord>;photos:Record<string,string>;shared:Item[];position:Position|null}
+export type Exhibit={item:Item;ts:number;photo?:string;point?:string;kind?:0|1;arena?:string;fish?:string;variant?:string}
 export type Schedule={start:string;end:string;subject:string;bring:string}
 export type Entry={id:string;ts:number;student:string|null;zone:Zone|null;kind:string;text:string;detail:string}
 export interface Base{
- season:Season;epoch:string;rev:number;serverTime:number;mode:Mode;layout:Layout;program:'auto'|'home'|'exhibit'|'lesson';board:string;
+ // 학급 없이 실행하는 전투 연습 화면에는 동네 활동이 없다.
+ field?:FieldState;layoutRev?:number
+ season:Season;epoch:string;rev:number;serverTime:number;mode:Mode;layout:Layout;program:'auto'|'home'|'exhibit'|'lesson'|'terrarium';board:string;
  broadcast:{text:string;at:number}|null;until:number;returnAt:number;enabled:Record<Item,boolean>;doing:Record<Item,number>;
  timetable:Schedule[];menu:string;weather:string;count:number
 }
 export interface Public extends Base{seats:Seat[];shares:Exhibit[]}
 export interface Student extends Public{me:Me}
-export interface Teacher extends Base{seats:string[];pupils:Person[];shares:(Exhibit&{owner:string})[];logs:Entry[];canUndo:boolean}
+export interface Teacher extends Base{desk:FieldState;seats:string[];pupils:Person[];shares:(Exhibit&{owner:string})[];logs:Entry[];canUndo:boolean}
 export type State=Public|Student|Teacher
 export const categories:Item[]=['life','explore','quest','battle','fish']
 export const labels={life:'생활',explore:'탐험',quest:'모험',battle:'전투',fish:'낚시'}
 export const activities={life:'곤충 관찰',explore:'동네 탐험',quest:'학용품 모험',battle:'방해꾼 전투',fish:'소리천 낚시'}
 export const items={life:'나비 장식',explore:'동네 엽서',quest:'완주 배지',battle:'방해꾼 모형',fish:'물결 유리병'}
 export const names:Record<string,string>={...items,plant:'작은 화분',star:'별 모형',books:'책 꾸러미'}
-export const zones:Record<Zone,string>={class:'우리 교실',hall:'복도와 현관',yard:'운동장',town:'한빛마을',gallery:'반 전시관'}
+export const zones:Record<Zone,string>={class:'우리 교실',hall:'복도와 현관',yard:'운동장',town:'한빛마을',gallery:'반 전시관',tag:'얼음땡',puzzle:'나만의 모험'}
 export const layouts={pairs:'짝꿍 자리',groups:'4인 모둠',single:'개별 자리',u:'ㄷ자 자리'}
-export const programNames={auto:'자동 전환',home:'기본 화면',exhibit:'반 전시',lesson:'수업 화면'}
+export const programNames={auto:'자동 전환',home:'기본 화면',exhibit:'반 전시',lesson:'수업 화면',terrarium:'테라리움'}
 export const className='6학년 2반'
 export const modes={free:'자유 활동',recall:'교실 복귀',lesson:'수업 중'}
 export function esc(x:unknown){return String(x??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;').replaceAll("'",'&#39;')}
@@ -75,4 +85,10 @@ export function byId<T extends HTMLElement=HTMLElement>(id:string){return docume
 export const query=new URLSearchParams(location.search)
 export const room=['demo','studio','neighbor','test','test2','class24'].find(k=>query.get('room')===k)??'demo'
 const pupil=query.get('who')??'s01'
-export const who=room==='class24'&&/^s(?:0[1-9]|1\d|2[0-4])$/.test(pupil)?pupil:pupil==='s06'?'s06':'s01'
+export const who=people.includes(pupil)||room==='class24'&&/^s(?:0[1-9]|1\d|2[0-4])$/.test(pupil)?pupil:'s01'
+export function nextStudent(s:Student){
+ for(const id of people){
+  const seat=s.seats.find(p=>p.id===id)
+  if(seat&&!seat.online&&id!==s.me.id)return seat
+ }
+}
