@@ -1,21 +1,9 @@
 import * as THREE from 'three'
 import type {TownArt} from './art'
-import {WATER_LEVEL, hypot, random, segments, type Feature, type Pair} from './map'
+import {banks,brookDeck,detailPilot,fullTown,WATER_LEVEL, hypot, random, segments, type Feature, type Pair} from './map'
 import {Paint, corners, point, shade, sun, type V} from './paint'
 
-function banks(f:Feature) {
-  const n=(a:Pair,b:Pair):Pair=>{
-    const x=b[0]-a[0],z=b[1]-a[1],d=hypot(x,z)||1
-    return [-z/d,x/d]
-  }
-  return f.xy.map((p,i)=>{
-    const a=i?n(f.xy[i-1],p):n(p,f.xy[1])
-    const b=i+1<f.xy.length?n(p,f.xy[i+1]):a
-    const k=f.width*.5/Math.max(.59,1+a[0]*b[0]+a[1]*b[1])
-    const at=(s:number):Pair=>[p[0]+s*(a[0]+b[0])*k,p[1]+s*(a[1]+b[1])*k]
-    return [at(1),at(-1),at(1+.47/f.width),at(-1-.47/f.width)]
-  })
-}
+
 
 /** 두 수계는 지면을 실제로 잘라 내고 그 아래에 수면과 수변 사면을 둔다. */
 export function makeWater(art:TownArt,features:Feature[]) {
@@ -64,6 +52,14 @@ export function makeWater(art:TownArt,features:Feature[]) {
       'float shore=smoothstep(.937,.986,side+.025*rip-.025*tide);',
       'color=mix(color,vec3(.099,.315,.25),shore*.43);',
       'color=mix(color,sun,.52*fade*(1.-smoothstep(.003,.013,abs(side-.956-.027*rip))));',
+      ...(detailPilot?[
+        // 한빛 실개천의 흐름과 비스듬한 햇빛. 기존 수면 하나에만 반영한다.
+        'if(p.y < -130. && p.y > -260. && p.x > -425. && p.x < 510.){',
+        '  float glint=sin(15.*p.x-4.7*p.y+clock*2.3+3.2*tide);',
+        '  float curl=smoothstep(.81,.995,glint)*smoothstep(.48,.84,streak);',
+        '  color=mix(color,sun,.45*curl*fade*(1.-smoothstep(.76,.97,side)));',
+        '}'
+      ]:[]),
       'gl_FragColor=vec4(color,1.);',
       '#include <tonemapping_fragment>',
       '#include <colorspace_fragment>',
@@ -90,7 +86,19 @@ export function makeWater(art:TownArt,features:Feature[]) {
     m.name=f.name||'남서쪽 작은 물길'
     art.add(m)
   }
-  art.animators.push(t=>{clock.value=t%9000})
+  // 호수의 섬을 제외해 산책로가 물에 덮이지 않게 한다. 보행교는 수면보다 높다.
+  for(const lake of features.filter(f=>f.layer==='lake')){
+    const surface=new Paint(0,true)
+    surface.poly(lake.xy,-.029,0xffffff,lake.holes)
+    const geometry=surface.build()
+    const uv=geometry.getAttribute('uv')
+    for(let j=0;j<uv.count;j++)uv.setX(j,.5)
+    const mesh=new THREE.Mesh(geometry,water)
+    mesh.name=lake.name||'운정호수공원 수면'
+    art.add(mesh)
+  }
+  const reduced=detailPilot?matchMedia('(prefers-reduced-motion: reduce)'):null
+  art.animators.push(t=>{clock.value=reduced?.matches?0:t%9000})
   // 원본 하천 중심선이 지도 바깥으로 이어지므로 대지 끝도 더 멀리 둔다.
   art.brush(0,0,'grass',900).poly(corners(0,0,4610,4610),-.047,0xb0d18c,holes)
 }
@@ -100,6 +108,25 @@ const wood=[0xc7925c,0xc58c52,0xd39e67,0xb78659]
 const frame=0x675042
 
 export function riverDeck(art:TownArt) {
+  if(fullTown){
+    const {x,z}=brookDeck
+    const p=art.brush(x,z,'bare'),planks=art.brush(x,z,'timber')
+    p.box(x-.62,-.095,z,3.28,.15,4.38,frame)
+    for(let i=0;i<13;i++){
+      const u=x-2.12+i*.25
+      p.box(u,-.026,z,.24,.056,4.32,wood[i%4])
+      planks.floor(u,.003,z,.235,4.3,sun(wood[i%4],.08))
+    }
+    for(const v of [z-2.04,z+2.04]){
+      for(const u of [x-2.09,x-.62,x+.85]){
+        p.box(u,.33,v,.16,.77,.16,frame)
+        p.box(u,.732,v,.21,.09,.21,0xf7bd5a)
+      }
+      p.box(x-.62,.6,v,3.04,.09,.12,0xc78144)
+      p.box(x-.62,.27,v,3.04,.055,.06,0x936345)
+      art.walk.solid.segment([x-2.09,v],[x+.85,v],.083)
+    }
+  }
   const solid=art.walk.solid
   const d=art.brush(581,z)
   const plank=art.brush(581,z,'timber')

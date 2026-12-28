@@ -1,5 +1,7 @@
 # 운정 건물 지도와 게임 공간 자료
 
+[전체 지도 플레이와 재현 방법](전체지도_플레이.md) · `npm run pilot` → 콘솔의 **전체 지도 플레이** 주소 · [화면·영상·검증 결과](../evidence/map-pilot/full.html) · [이전 8단지 높이 비교](8단지_시범지구.md)
+
 [동네 답사와 전후 비교](../evidence/town/index.html) · [원문·보정 경로 대조](../evidence/town/grid900.png) · [게임 지도](../evidence/town/atlas.png) · [3D 수직 전경](../evidence/town/field/whole.png) · [학교 도형 대조](../evidence/town/plane.png) · [모델 51종](../evidence/town/assets.png)
 
 교사용 지도는 [선생님이 정한 53점 경계](area.json)를 사용한다. 북쪽은 와석순환로를 따라 운정호수공원 전체를 포함한다. 동쪽은 야당역 건물과 경의선 선로 바깥 12m, 남쪽은 하이파크로 높이의 수평선, 서쪽은 미래로에 이마트 블록과 한울마을 7단지를 더한 모양이다. 전체 보기의 가로와 세로는 약 2,025m와 2,325m다. 학교 아이콘을 누르면 운정초 주변으로 돌아간다.

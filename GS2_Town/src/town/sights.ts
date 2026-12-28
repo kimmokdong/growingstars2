@@ -186,7 +186,9 @@ function station(art:TownArt){
   w.shadow(0,1.883,6.981,3.48)
   const [q,v]=w.xy(6.71,4.115)
   bench(art,q,v,w.yaw)
-  lamp(art,626.57,-571.28,1.03)
+  // 검수판 광장에서는 횡단하는 보행선 북쪽 자전거 거치대 끝에 둔다.
+  if(art.data.boundary)lamp(art,626.62,-573.98,1.03)
+  else lamp(art,626.57,-571.28,1.03)
 }
 
 function pitch(art:TownArt){

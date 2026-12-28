@@ -1,3 +1,4 @@
+import {riseAt} from './town/terrain.ts'
 import * as T from 'three'
 import type {createTown} from './town'
 import {createAvatar,type Look,type Pose} from './avatar'
@@ -67,7 +68,7 @@ export function photoLens(renderer:T.WebGLRenderer,town:Town,look:Look){
    if(disposed)throw Error('촬영을 종료했어요.')
    const point=setting??angles[shot.site]
    if(!point)throw Error('방문한 장소를 선택해 주세요.')
-   const {x,z,y=0}=point,angle=deg(point.az),e=deg(point.tilt)
+   const {x,z}=point,y=(point.y??0)+riseAt(x,z),angle=deg(point.az),e=deg(point.tilt)
    const sn=Math.sin(angle),cs=Math.cos(angle)
    const r=(point.distance??3.17)*(shot.close?(shot.pose==='cheer'?.746:.63):1)
    const dx=r*.212*(shot.mirror?-1:1)*(point.side??1)

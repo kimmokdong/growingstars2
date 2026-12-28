@@ -1,0 +1,317 @@
+<!doctype html>
+<html lang="ko">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>동네 검수 지도 · 그로잉스타즈 2</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#1b433d;font:14px/1.5 "Pretendard","Malgun Gothic",sans-serif;letter-spacing:-.025em;background:#f7f8f3}
+header,nav,.row,footer{display:flex;gap:8px;align-items:center;flex-wrap:wrap}header{padding:15px 22px;background:#fffefa;border-bottom:1px solid #d3ded5}
+b,h1,h2,p{margin:0}h1{font-size:19px}h2{font-size:20px;line-height:1.4}small,.sub{font-size:12px;color:#567069}button,input,textarea,select,a{font:inherit;color:inherit;border:1px solid #cfddd5;border-radius:9px;background:white;padding:8px 11px;min-width:0;text-decoration:none}
+button,a{font-weight:700;cursor:pointer}button:hover,a:hover{background:#eef9ec;border-color:#88b0a1}button:disabled{opacity:.45;cursor:auto}.strong,[aria-pressed=true]{background:#146553;color:white;border-color:#146553}.strong:hover,[aria-pressed=true]:hover{background:#104a40}
+#icon{height:40px;width:40px;display:grid;place-items:center;background:#185f53;border-radius:13px;color:#f6e29f}
+.grow{flex:1}main{height:calc(100dvh - 78px);display:grid;grid-template-columns:auto clamp(345px,30%,440px)}
+#map{position:relative;min-height:0;overflow:hidden;background:#e4ebd9}canvas{width:100%;height:100%;display:block;touch-action:none;cursor:grab}
+nav,#area,#zoom,#legend,#save{position:absolute;background:#fffefaef;border:1px solid #d3ded5;border-radius:14px;box-shadow:0 4px 16px #244d3b12;padding:5px}
+nav{top:14px;left:14px;right:14px;gap:3px}nav button{border:0;background:transparent;font-size:13px;padding:9px}#area{left:14px;top:78px}#area select{font-size:13px;border:0;font-weight:bold}
+#zoom{right:15px;bottom:41px;display:grid;gap:4px}#zoom button{font-size:19px;padding:4px 13px}
+#legend{left:14px;bottom:35px;display:flex;gap:13px;padding:10px 13px;font-size:12px;flex-wrap:wrap;max-width:80%}
+.dot{vertical-align:middle;width:11px;height:11px;display:inline-block;border-radius:3px;margin-right:5px}
+#sourceNote{position:absolute;bottom:0;left:0;background:#fffefaad;font-size:11px;padding:4px 10px}
+aside{display:flex;flex-direction:column;background:#fffefa;border-left:1px solid #d3ded5;min-height:0}
+#search{margin:14px 16px 6px;padding:11px 13px;background:#f4f8f4}#queue{padding:5px 16px 10px;border-bottom:1px solid #dae5dd}#list{max-height:125px;overflow:auto}#list button{display:block;text-align:left;width:100%;font-size:13px;border:0;border-radius:6px;padding:6px 9px}#list button.on{background:#e2f1e8}
+#detail{padding:16px 20px 30px;overflow-y:auto;flex:1;min-height:0}.block{padding:14px 0;border-bottom:1px solid #e1e8df}.block:first-child{padding-top:0}.block:last-child{border:0}.block b{display:block;margin-bottom:8px}
+.tag{display:inline-block;font-size:12px;border-radius:7px;padding:3px 7px;margin-bottom:6px;background:#e3f0eb;font-weight:bold}
+.warning{color:#85402e;background:#ffeedf;padding:10px;border-radius:8px;margin-top:10px;font-size:13px}
+.shop{display:grid;grid-template-columns:auto 1fr auto;gap:8px;align-items:center;margin-top:9px}.shop summary{font-weight:700;cursor:pointer}.shop summary::marker{color:#39816e}.shop details a{display:inline-block;margin:5px 4px 0 0}#detail .shop details a{font-size:11px;padding:4px 6px}.shop select{font-size:13px;padding:7px}.shop input{grid-column:1/-1}
+textarea{resize:vertical;min-height:66px;width:100%}#detail button,#detail a,footer button{padding:7px 10px;font-size:13px}
+footer{border-top:1px solid #dce5dc;padding:12px 16px}#save{display:none;bottom:92px;left:50%;transform:translateX(-50%);background:#11493eee;color:white;padding:10px 16px;width:max-content;max-width:85%;z-index:5}#file{display:none}
+@media(max-width:950px){main{grid-template-columns:auto 330px}nav{top:7px;left:7px;right:7px}nav button{padding:6px}#area{top:95px;left:7px}header{padding:10px;gap:5px}#icon,#sub{display:none}}
+@media(max-width:720px){body{overflow:auto}main{height:auto;display:block}#map{height:54dvh}#detail{overflow:visible}#legend{display:none}#progress{width:100%;order:4}#area{top:98px}#zoom{bottom:25px}header button{font-size:12px}h1{font-size:16px}#queue{padding-bottom:6px}}
+</style>
+<header>
+<div id="icon"><svg width="27" height="27" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M2 6l7-3 6 3 7-3v15l-7 3-6-3-7 3zM9 3v15m6-12v15"/></svg></div>
+<div class="grow"><h1>동네 검수 지도</h1><div id="sub" class="sub"></div></div>
+<span id="progress"></span>
+<input id="file" type="file" accept=".json"><button id="load">불러오기</button><button class="strong" id="export">검수 결과 저장 ↓</button>
+</header>
+<main>
+<section id="map">
+<canvas id="c" aria-label="게임 건물 지도. 드래그로 이동, 휠로 확대, 건물을 눌러 검수"></canvas>
+<nav id="filter"></nav>
+<div id="area"><select id="place" aria-label="구역 바로가기"><option>전체 구역</option><option>한빛마을 8단지</option><option>야당역 상권</option><option>운정호수공원</option><option>이마트</option><option>한빛 실개천</option><option>운정초</option></select></div>
+<div id="zoom"><button id="plus" aria-label="확대">＋</button><button id="minus" aria-label="축소">−</button><button id="home" title="전체 구역">⌂</button></div>
+<div id="legend"><span><i class="dot" style="background:#ec795b"></i>위치·존재</span><span><i class="dot" style="background:#f6be54"></i>영업 미확인</span><span id="heldKey"><i class="dot" style="border:2px dashed #9253a9"></i>미반영 후보</span><span><i class="dot" style="background:#3d9d82"></i>검수 완료</span></div>
+<div id="save" role="status"></div><div id="sourceNote">© OpenStreetMap contributors · ODbL　게임용 배치 · 주소·영업 상태 확인은 개별 링크에서 해 주세요.</div>
+</section>
+<aside>
+<input id="search" placeholder="건물명, 동 번호, 주소, 간판 검색" aria-label="건물 및 점포 검색">
+<div id="queue"><div class="row"><span class="grow" id="count"></span><button id="prev" aria-label="이전 건물">‹</button><button id="next">다음 건물 ›</button></div><div id="list"></div></div>
+<div id="detail"></div>
+<footer><span class="grow sub" id="state">이 브라우저에 자동 저장</span><button id="moveNext" class="strong">다음 미확인 →</button></footer>
+</aside>
+</main>
+<script type="application/json" id="data">__REVIEW__</script>
+<script>
+'use strict'
+const $=id=>document.getElementById(id),data=JSON.parse($('data').textContent),rows=data.rows
+const key='gs2.town.review.2',canvas=$('c'),ctx=canvas.getContext('2d')
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';')
+const kinds={apartments:'아파트',commercial:'상가',retail:'상가',office:'업무 시설',school:'학교',church:'교회',parking:'주차 시설'}
+const title=b=>[b.name,b.number&&!b.name?.includes(b.number+'동')?b.number+'동':''].filter(Boolean).join(' ')||kinds[b.kind]||'이름 없는 건물'
+const ord=(a,b)=>Number(!!a.held)-Number(!!b.held)||(b.score||0)-(a.score||0)||a.z-b.z
+const notes=new Map(),index=new Map()
+const shape=(xy,holes=[],closed=true)=>{
+ const p=new Path2D()
+ for(const r of [xy,...(holes||[])]){r.forEach(([x,z],i)=>i?p.lineTo(x,z):p.moveTo(x,z));if(closed)p.closePath()}
+ return p
+}
+for(const b of rows){
+ const xx=b.xy.map(p=>p[0]),zz=b.xy.map(p=>p[1])
+ b.x=(Math.min(...xx)+Math.max(...xx))/2;b.z=(Math.min(...zz)+Math.max(...zz))/2
+ b.size=Math.max(10,Math.max(...xx)-Math.min(...xx),Math.max(...zz)-Math.min(...zz))
+ b.path=shape(b.xy,b.holes);index.set(b.key,b)
+ b.q=[title(b),b.address,b.id,b.teacherId,...b.shops.map(s=>s.label)].join(' ').toLowerCase().replaceAll(' ','')
+ b.signature=JSON.stringify([b.id,b.xy,b.shops,b.held||false])
+}
+rows.sort(ord)
+const background=data.paths.map(p=>({...p,path:shape(p.xy,p.holes,['park','lake','campus','playground'].includes(p.layer))}))
+const boundary=shape(data.boundary),crossings=data.crossings.map(r=>shape(r,[],false))
+const total=rows.filter(b=>!b.held).length
+const hasHeld=rows.length>total
+$('heldKey').hidden=!hasHeld
+$('sub').textContent='게임 건물 '+total+'개  ·  대표 간판 '+rows.flatMap(b=>b.shops).length+'개  ·  '+data.batch.date+' 검수 적용'
+let W,H,scale=1,x0=0,z0=0,current=rows.find(b=>b.id===634835859)||rows[0],filter='all',query='',pin=false,toastTimer
+function toast(msg){$('save').textContent=msg;$('save').style.display='block';clearTimeout(toastTimer);toastTimer=setTimeout(()=>$('save').style.display='none',3400)}
+const buildingStates=['미확인','있음','없음','위치 수정','보류']
+const shopStates=['미확인','영업 중','폐업','상호 변경','위치 다름','보류']
+// 검수 당시의 기본값과 이후 개인 수정 기록을 분리한다.
+function blank(b){
+ const state=b.operating?'영업 중':'미확인'
+ return {building:b.confirmed?'있음':'미확인',shops:b.shops.map(()=>({state,edit:''})),
+   siteState:b.shopSite&&!b.shops.length?state:undefined,note:'',pin:null}
+}
+const entry=b=>notes.get(b.key)||blank(b)
+const openSite=b=>b.shopSite&&entry(b).building!=='없음'&&(b.shops.length?entry(b).shops.some(s=>['미확인','보류'].includes(s.state)||s.state==='상호 변경'&&!s.edit.trim()):['미확인','보류'].includes(entry(b).siteState))
+const openGeo=b=>{const r=entry(b);return (r.building==='위치 수정'&&!r.pin&&!r.note.trim())||!!(b.causes.length||b.held)&&['미확인','보류'].includes(r.building)}
+const done=b=>(b.confirmed||b.operating||notes.has(b.key))&&!openSite(b)&&!openGeo(b)&&entry(b).building!=='보류'&&(entry(b).building!=='미확인'||b.shopSite)
+const pending=b=>openSite(b)||openGeo(b)
+const filters=[
+ ['all','전체',b=>true],['shops','영업 미확인',openSite],['geo','위치·존재 의심',b=>!b.held&&openGeo(b)],['held','미반영 후보',b=>b.held&&openGeo(b)],['saved','내 기록',b=>notes.has(b.key)]].filter(([id])=>id!=='held'||hasHeld)
+function matches(b){return filters.find(f=>f[0]===filter)[2](b)&&(!query||b.q.includes(query))}
+const groups=[[0,0,0],[107,-106,280],[541,-552,340],[229,-1360,820],[-779,-231,300],[74,-179,330],[20,-33,270]]
+function view(x,z,span){
+ if(!span){
+  const xs=data.boundary.map(p=>p[0]),zs=data.boundary.map(p=>p[1])
+  x0=(Math.min(...xs)+Math.max(...xs))/2;z0=(Math.min(...zs)+Math.max(...zs))/2
+  scale=Math.min((W-75)/(Math.max(...xs)-Math.min(...xs)),(H-159)/(Math.max(...zs)-Math.min(...zs)))
+ }else{x0=x;z0=z;scale=Math.min(9,Math.min(W,H)/span)}
+ scale=Math.max(.04,scale);draw()
+}
+function draw(){
+ const c=ctx,s=scale
+ c.save();c.clearRect(0,0,W,H);c.translate(W/2,H/2);c.scale(s,s);c.translate(-x0,-z0)
+ c.lineCap='round';c.lineJoin='round'
+ const fill=(p,col)=>{c.fillStyle=col;c.fill(p,'evenodd')}
+ const line=(p,col,w)=>{c.strokeStyle=col;c.lineWidth=w;c.stroke(p)}
+ for(const [layer,color] of [['park','#c4ddb5'],['playground','#e7cf96'],['campus','#f4eacf'],['lake','#85c7dc']])for(const p of background)if(p.layer===layer)fill(p.path,color)
+ for(const l of ['path','rail','road','water'])for(const p of background)if(p.layer===l&&!p.bridge)line(p.path,({path:'#fffbea',rail:'#879693',road:'#afbcbb',water:'#52adcd'})[l],Math.max(p.width,.7/s))
+ for(const p of background)if(p.bridge)line(p.path,p.layer==='path'?'#edcf96':'#afbcbb',p.width)
+ if(s>.92)for(const p of crossings){c.setLineDash([.55,.42]);line(p,'#fffdf0',3.2);c.setLineDash([])}
+ c.setLineDash([7/s,5/s]);line(boundary,'#246852',1.7/s);c.setLineDash([])
+ const focus=b=>b===current
+ for(const b of [...rows.filter(b=>!focus(b)),current]){
+  if(Math.abs(b.x-x0)>W/(2*s)+b.size||Math.abs(b.z-z0)>H/(2*s)+b.size)continue
+  const active=focus(b)
+  const match=matches(b)
+  c.globalAlpha=match||active?1:.2
+  if(active)line(b.path,'white',7/s)
+  if(b.held){
+    c.setLineDash([5/s,3/s])
+    fill(b.path,'#b074c333');line(b.path,done(b)?'#188565':'#9253a9',2/s);c.setLineDash([])
+  }else{
+   fill(b.path,done(b)?'#56b096':openGeo(b)?'#ee8465':openSite(b)?'#f8c467':b.kind==='apartments'?'#a0b9c9':'#c0c7bb')
+   line(b.path,openGeo(b)?'#bd5739':openSite(b)?'#ac7226':'#65847e',.85/s)
+  }
+  if(active)line(b.path,'#0a4943',2.7/s)
+  if(openSite(b)&&openGeo(b)){c.fillStyle='#ffdd6d';c.beginPath();c.arc(b.x,b.z,3.9/s,0,Math.PI*2);c.fill()}
+  const pin=notes.get(b.key)?.pin
+  if(pin){const p=new Path2D();p.moveTo(b.x,b.z);p.lineTo(...pin);line(p,'#d34035',2/s);c.fillStyle='#d34035';c.beginPath();c.arc(...pin,5/s,0,Math.PI*2);c.fill()}
+ }
+ c.globalAlpha=1
+ function label(x,z,t,col='#234a42'){
+   c.textAlign='center';c.font='bold '+(12/s)+'px sans-serif';c.lineWidth=3.7/s;c.strokeStyle='#fffefa'
+   c.strokeText(t,x,z);c.fillStyle=col;c.fillText(t,x,z)
+ }
+ if(s<.84){
+  for(const [x,z,t] of [[222,-1477,'운정호수공원'],[631,-567,'야당역'],[-786,-231,'이마트'],[0,-8,'운정초'],[125,-143,'8단지']])label(x,z,t)
+ }else for(const b of rows)if(b!==current&&matches(b)&&b.size*s>62&&Math.abs(b.x-x0)<W/s&&Math.abs(b.z-z0)<H/s){
+    label(b.x,b.z,b.number?b.number+'동':title(b).slice(0,Math.min(14,Math.floor(b.size*s/13))))
+ }
+ if(s>=.8)label(current.x,current.z,title(current),'#003b35')
+ c.restore()
+}
+function resize(){W=canvas.clientWidth;H=canvas.clientHeight;const d=Math.min(2,devicePixelRatio);canvas.width=W*d;canvas.height=H*d;ctx.setTransform(d,0,0,d,0,0);draw()}
+new ResizeObserver(resize).observe(canvas)
+function zoom(k,x=W/2,z=H/2){const before=scale;scale=Math.min(22,Math.max(.04,k*scale));x0+=(x-W/2)*(1/before-1/scale);z0+=(z-H/2)*(1/before-1/scale);draw()}
+$('plus').onclick=()=>zoom(1.5);$('minus').onclick=()=>zoom(1/1.5)
+$('place').onchange=()=>{
+ const [x,z,span]=groups[$('place').selectedIndex]
+ query='';$('search').value=''
+ if(span){
+  const closest=rows.filter(matches).sort((a,b)=>Math.hypot(a.x-x,a.z-z)-Math.hypot(b.x-x,b.z-z))[0]
+  if(closest)select(closest,false)
+ }
+ view(x,z,span)
+}
+$('home').onclick=()=>{$('place').selectedIndex=0;view(0,0,0)}
+canvas.onwheel=e=>{e.preventDefault();zoom(Math.exp(-.0016*e.deltaY),e.offsetX,e.offsetY)}
+let drag=null
+canvas.onpointerdown=e=>{canvas.setPointerCapture(e.pointerId);drag=[e.clientX,e.clientY,x0,z0]}
+canvas.onpointermove=e=>{if(drag){x0=drag[2]+(drag[0]-e.clientX)/scale;z0=drag[3]+(drag[1]-e.clientY)/scale;draw()}}
+canvas.onpointercancel=()=>drag=null
+canvas.onpointerup=e=>{
+ if(!drag)return
+ const moved=Math.hypot(drag[0]-e.clientX,drag[1]-e.clientY)>4;drag=null
+ if(moved)return
+ const x=x0+(e.offsetX-W/2)/scale,z=z0+(e.offsetY-H/2)/scale
+ if(pin){change(r=>{r.pin=[+x.toFixed(2),+z.toFixed(2)];r.building='위치 수정'});setPin(false);panel();return}
+ ctx.save();ctx.resetTransform()
+ const hit=rows.filter(b=>ctx.isPointInPath(b.path,x,z,'evenodd')).sort((a,b)=>Number(matches(b))-Number(matches(a))||Number(a.held)-Number(b.held)||a.size-b.size)
+ ctx.restore()
+ if(hit.length)select(hit[(hit.indexOf(current)+1)%hit.length],false)
+}
+function setPin(on){pin=on;canvas.style.cursor=pin?'crosshair':'grab';if(on&&scale<1.8)view(current.x,current.z,Math.max(120,current.size*3));if(on)toast('수정할 위치를 지도에서 한 번 눌러 주세요.')}
+function select(b,center=true){
+ if(!b)return
+ current=b;setPin(false)
+ if(center)view(b.x,b.z,Math.max(b.size*3.4,120))
+ panel();$('detail').scrollTop=0;refresh()
+}
+function next(dir,only=false){
+ const i=rows.indexOf(current)
+ for(let j=1;j<=rows.length;j++){
+   const b=rows[(i+j*dir+rows.length)%rows.length]
+   if(matches(b)&&(!only||pending(b))){select(b);return}
+ }
+ toast('선택한 필터에서 남은 건물이 없습니다.')
+}
+$('prev').onclick=()=>next(-1);$('next').onclick=()=>next(1);$('moveNext').onclick=()=>next(1,true)
+$('search').oninput=e=>{
+ query=e.target.value.toLowerCase().replaceAll(' ','')
+ const b=rows.find(matches)
+ if(query&&b)select(b);else refresh()
+}
+function refresh(){
+ $('filter').innerHTML=filters.map(([key,name,fn])=>'<button data-f="'+key+'" aria-pressed="'+(filter===key)+'">'+name+' '+rows.filter(fn).length+'</button>').join('')
+ $('filter').querySelectorAll('button').forEach(el=>el.onclick=()=>{
+   filter=el.dataset.f;const b=rows.find(matches)
+   if(b)select(b,scale>.8);else refresh()
+ })
+ const list=rows.filter(matches)
+ const n=list.indexOf(current)
+ $('count').textContent=(n>=0?(n+1)+' / ':'')+list.length+'개 건물'
+ $('progress').textContent='검수 완료 '+rows.filter(done).length+'건  ·  내 기록 '+notes.size+'건'
+ $('moveNext').disabled=!list.some(pending)
+ $('list').replaceChildren()
+ if(query)for(const b of list.slice(0,20)){
+   const el=document.createElement('button');el.className=b===current?'on':''
+   el.textContent=title(b)+' · '+(b.address||b.id||'미반영');el.onclick=()=>select(b);$('list').append(el)
+ }
+ draw()
+}
+function panel(){
+ const b=current,r=entry(b),x=b.x,z=b.z
+ const lat=(37.70792-z/110990.96).toFixed(6),lng=(126.75402+x/88179.68).toFixed(6)
+ const host=location.protocol==='file:'?'http://127.0.0.1:'+data.port:location.origin
+ const q=encodeURIComponent('파주시 '+(b.address||title(b)))
+ const link=(url,txt)=>'<a target="_blank" rel="noopener noreferrer" href="'+url+'">'+txt+' ↗</a>'
+ let html='<div class="block"><span class="tag">'+(b.held?'교사 지도 후보 · 게임 미반영':'게임 건물 '+b.id+(b.levels?' · '+b.levels+'층':''))+'</span><h2>'+esc(title(b))+'</h2>'+
+ '<p class="sub">'+esc(b.address||'도로명 미확정')+'　'+lat+', '+lng+'</p>'+
+ (b.causes.length&&openGeo(b)?'<div class="warning">'+esc(b.causes.join(' · '))+'</div>':'')+
+ '<div class="row" style="margin-top:10px">'+link('https://map.naver.com/p/search/'+q,'네이버지도')+link('https://map.kakao.com/link/map/'+encodeURIComponent(title(b))+','+lat+','+lng,'카카오맵')+(b.held?'':link(host+'/pilot8?play=site-'+b.id,'게임에서 보기'))+'</div></div>'
+ html+='<div class="block"><b>이 위치에 건물이 있나요?</b><div class="row">'+buildingStates.map(v=>'<button data-b="'+v+'" aria-pressed="'+(r.building===v)+'">'+v+'</button>').join('')+'</div>'
+ if(r.building==='위치 수정')html+='<p style="margin-top:8px">'+(r.pin?'수정 위치 '+r.pin.join(', '):'지도에서 실제 위치를 찍거나 아래에 설명해 주세요.')+' <button id="pin">'+(pin?'핀 취소':'위치 찍기')+'</button></p>'
+ html+='</div>'
+ if(b.shopSite&&r.building!=='없음'){
+   html+='<div class="block"><b>게임 간판과 영업 상태</b><p class="sub">'+(b.operating?'기본값은 게임용으로 일괄 지정한 영업 중입니다. ':'')+'상호를 누르면 점포별 지도 검색을 열 수 있습니다.</p>'
+   for(const [i,s] of b.shops.entries()){
+     const t=r.shops[i],search=encodeURIComponent('파주시 '+s.label+' '+(b.address||title(b)))
+     const lookup='<details><summary>'+esc(s.label)+'</summary>'+link('https://map.naver.com/p/search/'+search,'네이버')+link('https://map.kakao.com/link/search/'+search,'카카오')+'</details>'
+     html+='<div class="shop"><small>'+s.floor+'</small>'+lookup+'<select aria-label="'+esc(s.label)+' 영업 상태" data-shop="'+i+'">'+shopStates.map(v=>'<option '+(t.state===v?'selected':'')+'>'+v+'</option>').join('')+'</select>'+
+       (t.state==='상호 변경'||t.state==='위치 다름'||t.edit?'<input placeholder="실제 이름, 위치 또는 층" data-edit="'+i+'" value="'+esc(t.edit)+'">':'')+'</div>'
+   }
+   html+=b.shops.length?'<button id="all" style="margin-top:10px">미확인 간판만 모두 영업 중으로</button>':
+     '<label class="row" style="margin-top:9px">대표 간판 없음 · 상가 상태<select id="siteState">'+['미확인','영업 중','폐업','보류'].map(v=>'<option '+(r.siteState===v?'selected':'')+'>'+v+'</option>').join('')+'</select></label><input id="storeNote" style="width:100%;margin-top:9px" placeholder="간판 없음 · 실제 점포 또는 용도 입력" value="'+esc(r.storeNote)+'">'
+   html+='</div>'
+ }
+ html+='<div class="block"><b>수정할 내용</b><textarea id="note" placeholder="예) 빈 땅이에요. 편의점은 맞은편 1층으로 옮겼어요.">'+esc(r.note)+'</textarea><div class="row"><button id="center">지도 가운데로</button><button id="undo">이 건물 기록 지우기</button></div></div>'
+ const div=$('detail'),top=div.scrollTop;div.innerHTML=html;div.scrollTop=top
+ $('center').onclick=()=>select(b)
+ $('undo').onclick=()=>{if(notes.has(b.key)&&confirm('이 건물의 검수 기록만 지울까요?')){notes.delete(b.key);setPin(false);save();panel()}}
+ div.querySelectorAll('[data-b]').forEach(el=>el.onclick=()=>{
+   const v=el.dataset.b;setPin(v==='위치 수정')
+   change(r=>{r.building=v;if(v!=='위치 수정')r.pin=null});panel()
+ })
+ if($('pin'))$('pin').onclick=()=>{setPin(!pin);panel()}
+ div.querySelectorAll('[data-shop]').forEach(el=>el.onchange=()=>{change(r=>{r.shops[+el.dataset.shop].state=el.value});panel()})
+ div.querySelectorAll('[data-edit]').forEach(el=>el.oninput=()=>change(r=>r.shops[+el.dataset.edit].edit=el.value))
+ if($('siteState'))$('siteState').onchange=e=>change(r=>r.siteState=e.target.value)
+ if($('all'))$('all').onclick=()=>{change(r=>r.shops.forEach(s=>{if(s.state==='미확인')s.state='영업 중'}));panel()}
+ for(const k of ['note','storeNote'])if($(k))$(k).oninput=e=>change(r=>r[k]=e.target.value)
+}
+function change(fn){
+ const r=entry(current);fn(r);r.updated=new Date().toISOString()
+ notes.set(current.key,r);save()
+}
+function packet(complete=false){
+ const selected=complete?rows.filter(b=>b.confirmed||b.operating||notes.has(b.key)):[...notes.keys()].map(k=>index.get(k))
+ return {format:'gs2-site-check/2',batch:data.batch,exported:new Date().toISOString(),gameBuildings:total,items:selected.map(b=>{
+   const r=entry(b)
+   return {key:b.key,gameId:b.id,teacherId:b.teacherId,held:!!b.held,name:title(b),address:b.address,
+    baseline:!notes.has(b.key),xy:[b.x,b.z],signature:b.signature,flags:b.causes,
+    answers:{updated:data.batch.date,...r,shops:r.shops.map((s,i)=>({...b.shops[i],...s}))}}
+ })}
+}
+function save(){
+ try{localStorage.setItem(key,JSON.stringify(packet()));$('state').textContent='이 브라우저에 저장됨'}
+ catch{$('state').textContent='자동 저장 불가 · 결과를 파일로 저장하세요'}
+ refresh()
+}
+function restore(doc,merge=false){
+ if(doc.format!=='gs2-site-check/2'||!Array.isArray(doc.items))throw Error('검수 결과 JSON 파일을 선택해 주세요.')
+ let skipped=0,count=0
+ for(const item of doc.items){
+   const b=index.get(item?.key),r=item?.answers
+   // 같은 검수본의 일괄 적용분은 이미 포함돼 있다. 개인 기록을 덮어쓰지 않는다.
+   if(item?.baseline&&doc.batch?.date===data.batch.date)continue
+   if(!b||b.signature!==item.signature||!r||!buildingStates.includes(r.building)||typeof r.note!=='string'||
+     !Array.isArray(r.shops)||b.shops.length!==r.shops.length||
+     r.shops.some((s,i)=>!s||s.label!==b.shops[i].label||!shopStates.includes(s.state)||typeof s.edit!=='string')||
+     r.pin!==null&&(!Array.isArray(r.pin)||r.pin.length!==2||!r.pin.every(v=>Number.isFinite(v)&&Math.abs(v)<5000))||
+     typeof r.updated!=='string'||(merge&&notes.get(b.key)?.updated>r.updated)){skipped++;continue}
+   const initial=blank(b)
+   const prior=(value,defaultValue)=>!doc.batch&&value==='미확인'?defaultValue:value
+   notes.set(b.key,{building:prior(r.building,initial.building),
+    siteState:initial.siteState&&['미확인','영업 중','폐업','보류'].includes(r.siteState)?r.siteState:initial.siteState,
+    shops:r.shops.map((s,i)=>({state:prior(s.state,initial.shops[i].state),edit:s.edit})),pin:r.pin,note:r.note,
+    storeNote:String(r.storeNote??''),updated:r.updated});count++
+ }
+ if(merge||skipped)toast(count+'건 복원 · 변경된 도형이나 다른 버전 '+skipped+'건 건너뜀')
+}
+$('export').onclick=()=>{
+ const a=document.createElement('a');a.download='그로잉스타즈2_검수결과_'+new Date().toISOString().slice(0,19).replace(/\D/g,'')+'.json'
+ a.href=URL.createObjectURL(new Blob([JSON.stringify(packet(true),null,2)],{type:'application/json'}));a.click()
+ setTimeout(()=>URL.revokeObjectURL(a.href),2000)
+ toast('일괄 적용분과 직접 수정한 기록을 함께 저장했습니다.')
+}
+$('load').onclick=()=>$('file').click()
+$('file').onchange=async e=>{
+ const f=e.target.files[0];if(!f)return
+ try{restore(JSON.parse(await f.text()),true);save();setPin(false);panel()}
+ catch{toast('검수 결과 JSON 파일을 확인해 주세요.')}
+ e.target.value=''
+}
+try{const raw=localStorage.getItem(key);if(raw)restore(JSON.parse(raw))}catch{$('state').textContent='저장 기록을 확인해 주세요'}
+resize();view(0,0,0);refresh();panel()
+</script>
+</html>

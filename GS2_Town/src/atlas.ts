@@ -1,7 +1,7 @@
 import {type Student,type Item} from './data'
 import {icon,picture} from './icons'
 import {mapView,nearestBus,stops,place,outside,explorePlaces,type Navigator} from './navigation'
-import {drawMap,TOWN_RADIUS,type Point} from './town/map'
+import {drawMap,inPlayArea,fullTown,TOWN_RADIUS,type Point} from './town/map'
 import {distance} from './activities/life'
 import {creatureNames,type Kind} from './creatures'
 import {expeditions,trip,stopFor,stopNotes} from './expeditions'
@@ -33,10 +33,10 @@ function busHTML(s:Student,nav:Navigator,p:Point,boarding=''){
  const nearest=boarding?place(boarding):nearestBus(p)
  const suggested=boarding?nav.busTo?.id:''
  return `<div class="a-regions">
- <div><canvas width="1024" height="1024" id="s-map" aria-label="일곱 정류장이 있는 동네 전도"></canvas>
+ <div><canvas width="1024" height="1024" id="s-map" aria-label="정류장이 있는 동네 전도"></canvas>
  <small>© OpenStreetMap contributors · ODbL<br>횡단보도와 셔틀은 게임용이에요. 실제 교통 안내와 달라요.</small></div>
  <section><h3>${boarding?'어디로 갈까요?':'가까운 정류장 · '+nearest.name}</h3>
- <div class="a-stops">${stops.map((b,j)=>{
+ <div class="a-stops">${stops.filter(inPlayArea).map((b,j)=>{
    const current=b.id===boarding,recommended=b.id===suggested
    const sub=current?'지금 여기':stopNotes[b.id]
    return `<button class="${recommended?'a-best':''}" data-pick="${boarding?'ride:':'go:'}${b.id}" ${!can(s)||current?'disabled':recommended?'autofocus':''}>
@@ -51,7 +51,7 @@ function scenes(s:Student){
  <div class="a-sights">${explorePlaces.map(l=>{
   const photo=s.me.photos[l.id]
   return `<article>${photo?`<button data-pick="photo:${l.id}" aria-label="${l.name} 엽서 크게 보기"><img src="${photo}" alt=""></button>`:`<div>${icon('camera')}<span>${l.hint??'학교 서쪽 놀이터'}</span></div>`}
-   <button data-pick="go:${l.id}" ${can(s,'explore')?'':'disabled'}><span><small>${stopFor(l.id).name} · ${l.id.substring(1)}번</small>${photo||l.trail?l.name:'놀이터 찾기'}</span>${icon('compass')}</button>
+   <button data-pick="go:${l.id}" ${can(s,'explore')&&inPlayArea(l)?'':'disabled'}><span><small>${inPlayArea(l)?stopFor(l.id).name:'경계 밖'} · ${l.id.substring(1)}번</small>${photo||l.trail?l.name:'놀이터 찾기'}</span>${icon('compass')}</button>
    </article>`
  }).join('')}</div>`
 }
@@ -61,9 +61,9 @@ function hunts(s:Student){
   <button data-pick="go:battle" ${can(s,'battle')?'':'disabled'}>${picture('battle')}<span><small>숲 가장자리 · 운정초</small><strong>구깃이와 클립 대장</strong>친구와 함께 공격해요.</span>${icon('compass')}</button>
   ${expeditions.map(({id,grade,foes,title})=>{
     const record=s.me.battleLog[id]
-    return `<button data-pick="go:${id}" ${can(s,'battle')?'':'disabled'}>
+    return `<button data-pick="go:${id}" ${can(s,'battle')&&inPlayArea(place(id))?'':'disabled'}>
     <span class="a-cast">${monster(foes[0])}${foes.length>1?monster(foes[1]):''}</span>
-    <span><small>${grade} · ${place(id).name}</small><strong>${title}</strong>${record?`${record.wins}회 완료 · 최고 ${record.fastest.toFixed(1)}초`:foes.length>2?'방해꾼 네 종류':foes.map(k=>creatureNames[k]).join(' · ')}</span>
+    <span><small>${inPlayArea(place(id))?grade:'경계 밖'} · ${place(id).name}</small><strong>${title}</strong>${record?`${record.wins}회 완료 · 최고 ${record.fastest.toFixed(1)}초`:foes.length>2?'방해꾼 네 종류':foes.map(k=>creatureNames[k]).join(' · ')}</span>
     ${record?icon('check'):icon('compass')}</button>`
   }).join('')}</div>
   <small>개인 기록은 내 도감에서 볼 수 있어요. 교실로 돌아가도 남고, 시연을 초기화하면 지워져요.</small>`
@@ -94,22 +94,27 @@ export function record(s:Student,r:Prize){
 }
 export function atlasCanvas(c:CanvasRenderingContext2D,key:string,p:Point,yaw:number,s:Student,nav:Navigator,boarding:string,closed:Area[]=[]){
  if(key==='map'){mapView(c,p,yaw,614,false,s,nav,closed);return}
- const n=c.canvas.width,diameter=TOWN_RADIUS*2.06,k=n/diameter
- const x=(v:Point)=>n/2+v.x*k,y=(v:Point)=>n/2+v.z*k
- drawMap(c,{x:0,z:0},n,diameter)
+ const n=c.canvas.width,diameter=fullTown?2450:TOWN_RADIUS*2.06,k=n/diameter
+ const center=fullTown?{x:92,z:-662}:{x:0,z:0}
+ const x=(v:Point)=>n/2+(v.x-center.x)*k,y=(v:Point)=>n/2+(v.z-center.z)*k
+ drawMap(c,center,n,diameter)
  hatch(c,closed,v=>({x:x(v),y:y(v)}))
  c.save()
  c.beginPath();c.rect(0,0,n,n);c.arc(n/2,n/2,TOWN_RADIUS*k,0,Math.PI*2,true)
- c.fillStyle='#faf4dca8';c.fill('evenodd')
+ if(!fullTown){c.fillStyle='#faf4dca8';c.fill('evenodd')}
  const disc=(a:number,b:number,r:number,color:string)=>{
   c.fillStyle=color;c.beginPath();c.arc(a,b,r,0,Math.PI*2);c.fill()
  }
  const word=(t:string,a:number,b:number,color:string,size=33)=>{
   c.font=size+'px Jua, sans-serif';c.textAlign='center';c.textBaseline='middle';c.fillStyle=color;c.fillText(t,a,b)
  }
+ if(fullTown){
+  word('운정호수공원',x({x:152,z:0}),y({x:0,z:-1400}),'#154760',31)
+  word('이마트',x({x:-788,z:0}),y({x:0,z:-274}),'#4b3923',29)
+ }
  const green='#184f46'
  const nearest=nearestBus(p)
- for(const [j,b] of stops.entries()){
+ for(const [j,b] of stops.filter(inPlayArea).entries()){
   const a=x(b),h=y(b),on=b.id===boarding||(!boarding&&nearest===b),goal=b.id===nav.busTo?.id
   const tone=goal?'#bd5828':on?'#087a63':green
   const ww=Math.max(130,b.name.length*36+42)
@@ -121,6 +126,6 @@ export function atlasCanvas(c:CanvasRenderingContext2D,key:string,p:Point,yaw:nu
  }
  if(distance(nearest,p)<48){disc(x(nearest)+27,y(nearest)+15,15,'white');disc(x(nearest)+27,y(nearest)+15,11,'#ee673b')}
  else {disc(x(p),y(p),20,'white');disc(x(p),y(p),14,'#ee673b')}
- word('↑ 북',74,56,green,36);word('반경 900 m',n-113,n-46,green,29)
+ word('↑ 북',74,56,green,36);word(fullTown?'점선 · 이동 경계':'반경 900 m',n-113,n-46,green,29)
  c.restore()
 }

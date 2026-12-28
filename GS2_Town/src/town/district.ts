@@ -1,16 +1,19 @@
+import {civicBuilding,civicFront} from './civic'
+import {roofDetails,roofing} from './roofscape'
 import {apartmentApproach,apartmentTrim} from './apartments'
 import * as THREE from 'three'
 import {TownArt} from './art'
+import {plazaWall} from './pilotStreet'
 import {Wall,storefrontRow} from './buildings'
 import {hypot,inside,segments,type Bounds,type Feature,type Pair,type Point} from './map'
 import {mix,shade,sun} from './paint'
 
 type Front={a:Pair;b:Pair;feature:Feature;index:number;main:boolean}
-type Chunk={faces:Front[];bounds:Bounds;group?:THREE.Group;distance:number}
+type Chunk={signs?:TownArt['hangingSigns'];faces:Front[];bounds:Bounds;group?:THREE.Group;distance:number}
 const hues=[0xcc7650,0x467e87,0x789f91,0xd79064,0x707e94,0xf0bb62,0xa86772]
 const tints=[0xede6d9,0xf0ebcf,0xd7e7e3,0xefd9b9,0xe1e9dc]
 const stone=0x988673,ivory=0xfff5de
-const accent=(b:Feature)=>b.kind==='school'?0xc9644d:b.kind==='library'?0x488880:b.kind==='train_station'?0x336498:hues[b.id%hues.length]
+const accent=(b:Feature)=>b.kind==='school'?0xc9644d:b.kind==='library'?0x488880:b.kind==='train_station'?0x336498:hues[Math.abs(b.id)%hues.length]
 const excluded=(b:Feature)=>[603742883,645296328].includes(b.id)
 const seam=(b:Feature,a:Pair,d:Pair)=>b.member&&a[0]===d[0]&&a[1]===d[1]
 
@@ -21,7 +24,7 @@ function shell(art:TownArt,wall:Front) {
   const apt=b.kind==='apartments',station=b.kind==='train_station'
   const brick=['school','library','church','kindergarten'].includes(b.kind)
   const accentColor=accent(b)
-  const color=station?0xd0deda:brick?0xf8e8d3:tints[(b.id+i%3)%tints.length]
+  const color=station?0xd0deda:brick?0xf8e8d3:tints[(Math.abs(b.id)+i%3)%tints.length]
   const tint=brick?0xffdec1:color
   const material=art.brush(w.x,w.z,brick?'masonry':'stonework',52)
   const width=w.width
@@ -30,9 +33,9 @@ function shell(art:TownArt,wall:Front) {
     [[0,0],[s,0],[s,t],[0,t]],[shade(tint,.157),shade(tint,.157),tint,tint])
   if(width<1.1)return
   const top=h-.48
-  const first=Math.min(story*.95,h)
+  const first=Math.min(b.plaza?3.59:story*.95,h)
   const bay=Math.max(1,Math.round(width/(apt?3.43:3.82)))
-  const col=(i+b.id%4)%4*.25,row=(i+b.id%2)%2*.5
+  const col=(i+Math.abs(b.id)%4)%4*.25,row=(i+Math.abs(b.id)%2)%2*.5
   if(width>2.21&&top>first+.56&&!['warehouse','church'].includes(b.kind)){
     const [x,z]=w.xy(0,.028)
     const over=art.brush(x,z,'windows',55)
@@ -73,6 +76,8 @@ function nearFront(art:TownArt,front:Front){
   const w=new Wall(art,front.a,front.b),width=w.width
   const c=accent(b),h=b.height/b.levels
   if(width<1.36)return
+  if(art.data.boundary&&!b.plaza&&civicFront(b,i))return
+  if(b.plaza){plazaWall(w,b,i);return}
   if(storefrontRow(w,b,i))return
   w.box(0,.163,.07,width,.339,.15,0xb2a899,0x907b67)
   w.box(0,.347,.079,width+.04,.051,.18,0xeadac2)
@@ -130,6 +135,13 @@ function nearby(art:TownArt,lots:Chunk[]){
     lot.group.removeFromParent()
     lot.group.traverse(o=>{if(o instanceof THREE.Mesh)o.geometry.dispose()})
     lot.group.clear()
+    if(lot.signs?.length){
+      for(const sign of lot.signs){
+        const i=art.hangingSigns.indexOf(sign)
+        if(i>=0)art.hangingSigns.splice(i,1)
+      }
+      lot.signs=undefined
+    }
     lot.group=undefined
     active.delete(lot)
   }
@@ -139,6 +151,9 @@ function nearby(art:TownArt,lots:Chunk[]){
     detail.architecture=true
     for(const front of lot.faces){detail.footprint(front.feature);nearFront(detail,front)}
     detail.bake()
+    // 간판과 실루엣 검사를 같은 수명으로 관리한다. 보행 충돌은 추가하지 않는다.
+    lot.signs=detail.hangingSigns
+    art.hangingSigns.push(...lot.signs)
     detail.root.name='주변 건물 가까운 층'
     lot.group=detail.root
     art.root.add(detail.root)
@@ -183,12 +198,13 @@ export function* makeDistrict(art:TownArt,features:Feature[]){
     art.footprint(b)
     const contour=b.xy
     const [x,z]=contour[0]
-    const tint=b.kind==='library'?0x7ea28b:b.kind==='train_station'?0x42789c:mix(0xb1beb3,0xb6af96,(b.id%5)/5)
+    const tint=b.kind==='library'?0x7ea28b:b.kind==='train_station'?0x42789c:art.data.boundary?roofing(b):mix(0xb1beb3,0xb6af96,(Math.abs(b.id)%5)/5)
     art.brush(x,z,'roof',92).poly(contour,b.height,tint,b.holes)
     const roof=art.brush(x,z,'solid',80)
     const [x1,z1,x2,z2]=b.bounds
     const cx=(x1+x2)/2,cz=(z1+z2)/2
-    if(inside(contour,cx,cz)&&!b.holes&&Math.min(x2-x1,z2-z1)>9){
+    if(art.data.boundary)roofDetails(art,b,b.height,tint,true)
+    else if(inside(contour,cx,cz)&&!b.holes&&Math.min(x2-x1,z2-z1)>9){
       roof.box(cx,b.height+.23,cz,3.78,.45,2.11,0xd2ccba)
       roof.box(cx,b.height+.493,cz,3.86,.12,2.17,0xe4e6d9)
       roof.box(cx,b.height+.569,cz,3.02,.088,1.5,0x83939b)
@@ -203,8 +219,9 @@ export function* makeDistrict(art:TownArt,features:Feature[]){
       segments(path,true,(a,d,i)=>{
         if(hypot(a[0]-d[0],a[1]-d[1])<.14||seam(b,a,d))return
         const [u,v]=sign>0?[d,a]:[a,d]
-        const front:Front={a:u,b:v,feature:b,index:i,main:i===id&&path===contour&&!excluded(b)}
+        const front:Front={a:u,b:v,feature:b,index:path!==contour&&b.plaza?-1:i,main:i===id&&path===contour&&!excluded(b)}
         shell(art,front)
+        if(art.data.boundary&&path===contour&&civicFront(b,i))civicBuilding(new Wall(art,u,v),b)
         const key=Math.floor((a[0]+d[0])/96)+'/'+Math.floor((a[1]+d[1])/96)
         let lot=chunks.get(key)
         if(!lot){lot={faces:[],bounds:[a[0],a[1],a[0],a[1]],distance:Infinity};chunks.set(key,lot)}

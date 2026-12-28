@@ -1,11 +1,11 @@
 import type { Group, Object3D } from 'three'
 
-// 외형은 카드와 색상 견본 번호만 전달한다. 능력치나 진행 상태가 들어갈 자리가 없다.
+// 외형은 카드 번호와 견본 번호 또는 24비트 색만 전달한다. 능력치나 진행 상태가 들어갈 자리가 없다.
 export interface Look {
   type: number; face: number; eyes: number; brows: number; nose: number; mouth: number; hair: number
   skin: number; hairColor: number; eyeColor: number
   top: number; bottom: number; shoes: number; bag: number; weapon: number
-  topColor: number; bagColor: number
+  topColor: number; bagColor: number; bottomColor:number; shoesColor:number
 }
 export type Expression = 'neutral' | 'smile' | 'focus' | 'joy'
 export type Tool = 'weapon' | 'net' | 'finder'
@@ -16,6 +16,7 @@ export interface Pose {
   time: number
   move: number
   combo: number
+  wake?: number
   armed?: boolean
   tool?: Tool
   expression?: Expression
@@ -39,7 +40,7 @@ export interface EditorOptions {
 }
 
 export const skinTone='#ffc79f'
-export const fixedLook=(look:Look):Look=>({...look,skin:1})
+export const fixedLook=(look:Look):Look=>({...look,bottomColor:look.bottomColor??0,shoesColor:look.shoesColor??0,skin:1})
 export const hairColors = ['#242f53','#372c31','#684135','#924d39','#b97848','#79518a','#2e5b61','#484c6c']
 export const eyeColors = ['#76412d','#3b3549','#437955','#436cac','#724f93','#b77628']
 export const topColors = ['#ffbf16','#f27399','#73dfbf','#a683eb','#4279da','#fafff9','#f76b4a','#2e5465']
@@ -47,27 +48,36 @@ export const bagColors = ['#0faeac','#ef96b5','#72beec','#9f7acb','#2157b5','#ff
 
 export const cards = {
   type: ['남학생','여학생'],
-  face: ['달걀형','동그란형','갸름한형'],
-  eyes: ['동그란 눈','또렷한 눈','순한 눈'],
-  brows: ['부드러운 활','단정한 일자','힘찬 눈썹'],
-  nose: ['작은 코','오뚝한 코'],
-  mouth: ['작은 미소','편안한 입','올라간 입꼬리'],
-  hair: ['바람 숏컷','포근한 앞머리','구름 곱슬','가벼운 단발','높이 묶은 머리','긴 생머리','리본 양갈래','옆가르마 숏컷'],
+  face: ['달걀형','동그란형','갸름한형','복숭아형','네모난 턱','통통한 볼'],
+  eyes: ['동그란 눈','또렷한 눈','순한 눈','반달눈','고양이 눈','초롱눈'],
+  brows: ['부드러운 활','단정한 일자','힘찬 눈썹','가는 초승달','도톰한 눈썹'],
+  nose: ['작은 코','오뚝한 코','둥근 코','짧은 코'],
+  mouth: ['작은 미소','편안한 입','올라간 입꼬리','수줍은 미소','활짝 미소'],
+  hair: ['바람 숏컷','포근한 앞머리','구름 곱슬','가벼운 단발','높이 묶은 머리','긴 생머리','리본 양갈래','옆가르마 숏컷','사과 머리','물결 단발','양쪽 당고','쉼표 머리'],
   top: ['별빛 후드','맨투맨','바시티 재킷','반팔 티셔츠','소풍 조끼','누빔 재킷'],
-  bottom: ['반바지','조거 팬츠','플리츠 치마'],
-  shoes: ['러닝화','하이탑','슬립온'],
+  bottom: ['반바지','조거 팬츠','플리츠 치마','와이드 팬츠'],
+  shoes: ['러닝화','하이탑','슬립온','레인 부츠'],
   bag: ['별 배낭','버클 가방','크로스백','벗기','현장학습 가방'],
   weapon: ['혜성 연필','파도 자','보관'],
 } as const
-export const colors = { hairColor: hairColors, eyeColor: eyeColors, topColor: topColors, bagColor: bagColors }
+export const colors = { hairColor: hairColors, eyeColor: eyeColors, topColor: topColors, bagColor: bagColors,
+  bottomColor:['#21355f','#4988b3','#b48b6a','#e0bb7d','#795387','#46755f','#fa8194','#353944'],
+  shoesColor:['#fffef9','#314867','#ef576a','#f6ab32','#68c0aa','#9d7abb','#1b82cd','#393c46'] }
+// 기존 카드 번호는 유지하고 RGB를 별도 범위에 넣어 검정과 첫 견본도 구분한다.
+export const rgbBase=256
+export function pigment(part:Swatch,id:number,stock=colors[part][0]){
+  return id>=rgbBase?'#'+(id-rgbBase).toString(16).padStart(6,'0'):id?colors[part][id]??stock:stock
+}
 export type Part = keyof typeof cards
 export type Swatch = keyof typeof colors
 export const labels: Record<Part|Swatch,string> = {
-  type:'기본 유형',face:'얼굴형',eyes:'눈매',brows:'눈썹',nose:'코',mouth:'입매',hair:'헤어',
+  type:'성별',bottomColor:'하의 색',shoesColor:'신발 색',face:'얼굴형',eyes:'눈매',brows:'눈썹',nose:'코',mouth:'입매',hair:'헤어',
   hairColor:'머리색',eyeColor:'눈동자색',top:'상의',bottom:'하의',shoes:'신발',bag:'가방',
   weapon:'무기',topColor:'상의 색',bagColor:'가방 색',
 }
 export const swatchNames: Record<Swatch,string[]> = {
+  bottomColor:['기본','청바지','모카','모래','포도','솔잎','산딸기','흑연'],
+  shoesColor:['기본','남색','체리','망고','민트','라벤더','파랑','차콜'],
   hairColor:['밤하늘','흑갈색','초콜릿','적갈색','꿀밤색','자두빛','청록빛','회보라'],
   eyeColor:['갈색','흑갈색','숲빛','바다색','보랏빛','호박색'],
   topColor:['햇살','딸기','민트','라일락','파랑','우유','코랄','짙은 청록'],
@@ -76,7 +86,7 @@ export const swatchNames: Record<Swatch,string[]> = {
 
 const base: Look = {
   type:0,face:0,eyes:0,brows:0,nose:0,mouth:0,hair:0,skin:1,hairColor:0,eyeColor:0,
-  top:0,bottom:0,shoes:0,bag:0,weapon:0,topColor:0,bagColor:0,
+  top:0,bottom:0,shoes:0,bag:0,weapon:0,topColor:0,bagColor:0,bottomColor:0,shoesColor:0,
 }
 export const presets=['햇살','벚꽃','푸른 하늘','라일락']
 const students: Look[] = [

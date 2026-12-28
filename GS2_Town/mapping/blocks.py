@@ -497,6 +497,8 @@ def chosen(b, schema=VERSION):
 
 
 def preview_sign(s):
+    if s.get('display','').strip():
+        return s['display'].strip()
     if s.get('choice')=='show' or s.get('source')=='user':
         return sign(s)
     return representatives.sign_name(s,sign,LABELS)
@@ -559,22 +561,30 @@ def layouts(data):
     return out
 
 
-EDIT_FIELDS={'name','number','kind','address','height','levels','front','note','status','shops','facade','roof','visible'}
+EDIT_FIELDS={'name','number','kind','address','height','levels','front','note','status','shops','facade','roof','visible','checked'}
 def apply_edits(data,diff):
     if diff.get('schema')!=data['schema']:
         raise ValueError('그로잉스타즈2 건물 편집 파일이 아닙니다.')
     table = {b['id']:b for b in data['buildings']}
     for key, patch in diff['edits'].items():
+        if 'xy' in patch and data['schema']==EDITOR_VERSION:
+            xy=patch['xy']
+            if not (isinstance(xy,list) and 3<=len(xy)<=64 and all(isinstance(p,list) and len(p)==2 and
+                    all(type(n) in (int,float) and math.isfinite(n) for n in p) for p in xy)
+                    and within_area(xy,data['area'],closed=True) and abs(area(xy))>=1):
+                raise ValueError('지도 영역(테두리) 안에 건물 도형을 그려 주세요.')
+            if key in table:
+                b=table[key]
+                if b.get('holes'):
+                    raise ValueError('중정이 있는 건물은 원래 윤곽을 유지하세요.')
+                xs,ys=zip(*xy)
+                b.update(xy=xy,bounds=[min(xs),min(ys),max(xs),max(ys)],area=round(abs(area(xy))),front=-1)
+                b['pos']=center(b)
         if key not in table:
             if not re.fullmatch(r'u[\w-]{4,60}',key) or not isinstance(patch.get('xy'),list):
                 raise ValueError('도형을 찾을 수 없습니다. '+key)
             xy=patch['xy']
-            if data['schema']==EDITOR_VERSION:
-                if not (3<=len(xy)<=64 and all(isinstance(p,list) and len(p)==2 and
-                        all(type(n) in (int,float) and math.isfinite(n) for n in p) for p in xy)
-                        and within_area(xy,data['area'],closed=True) and abs(area(xy))>=1):
-                    raise ValueError('지도 영역(테두리) 안에 건물 도형을 그려 주세요.')
-            elif not (3<=len(xy)<=64 and all(len(p)==2 and math.hypot(*p)<=1050 for p in xy) and abs(area(xy))>=1):
+            if data['schema']!=EDITOR_VERSION and not (3<=len(xy)<=64 and all(len(p)==2 and math.hypot(*p)<=1050 for p in xy) and abs(area(xy))>=1):
                 raise ValueError('추가한 도형을 확인하세요.')
             xs,ys=zip(*xy)
             a=dict(id=key,xy=xy,bounds=[min(xs),min(ys),max(xs),max(ys)],holes=[],name='',osm=0,
@@ -591,7 +601,7 @@ def apply_edits(data,diff):
                 raise ValueError('용도 오류')
             if k=='shops':
                 if not isinstance(v,list) or any(u['kind'] not in LABELS or
-                   not all(isinstance(u.get(j,''),str) for j in ('name','floor','detail','source')) for u in v):
+                   not all(isinstance(u.get(j,''),str) for j in ('name','floor','detail','source','display')) for u in v):
                     raise ValueError('상가 목록 오류')
             elif k in ['height','levels','front']:
                 if v=='' and k!='front':
@@ -642,7 +652,8 @@ def main(args=None):
         if opts.preview:
             return
     if not opts.edits:
-        html=(BASE/'editor.html').read_text(encoding='utf-8')
+        from environment_editor import template
+        html=template()
         assert html.count('__DATA__')==1
         ready=html.replace('__DATA__',compact(official()))
         save(OUTPUT,ready)

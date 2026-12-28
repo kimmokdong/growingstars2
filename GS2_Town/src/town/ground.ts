@@ -1,3 +1,4 @@
+import {Surfaces} from './surfaces'
 import {TAU,TOWN_RADIUS, hypot, segments, type MapData,type Feature, type Pair, type Polyline} from './map'
 import {makeWater} from './river'
 import {deckStart,deckEnd,railLanes,laneZ,roadStart} from './railDeck'
@@ -5,7 +6,7 @@ import retail from './retail.json'
 import { Paint, mix, point, sun, corners } from './paint'
 import type { TownArt } from './art'
 
-function ribbon(p:Paint,path:Pair[],width:number,y:number,color:number,shift=0,closed=false) {
+function ribbon(p:Paint,path:Pair[],width:number,y:number,color:number,shift=0,closed=false,outer?:number) {
   if(path.length<2)return
   const normal=(a:Pair,b:Pair):Pair=>{
     const u=b[0]-a[0],v=b[1]-a[1],r=Math.max(.001,hypot(u,v))
@@ -21,57 +22,78 @@ function ribbon(p:Paint,path:Pair[],width:number,y:number,color:number,shift=0,c
   })
   segments(path,closed,(_,__,i)=>{
     const a=pts[i],b=pts[(i+1)%pts.length]
-    p.quad(a[0],a[1],b[1],b[0],color)
+    p.quad(a[0],a[1],b[1],b[0],color,undefined,outer===undefined?undefined:
+      shift>0?[outer,color,color,outer]:[color,outer,outer,color])
   })
 }
 
 /** 차로와 보행로 사이에 경계석·갓길·포장 띠를 둔다. 폭은 추정값이다. */
-function road(art:TownArt,f:Feature,data:MapData) {
+function road(art:TownArt,f:Feature,data:MapData,plan?:Surfaces) {
   if(f.tunnel)return
   // 입체 상판 양끝까지만 지면 포장을 연장한다. 강과 철길에 아래 차선이 겹치지 않는다.
   if(f.id===402146075&&f.bridge&&f.xy.length===3){
     const [a,b,c]=f.xy,west=roadStart(data)
     if(a[0]>deckEnd&&b[0]<deckEnd&&b[0]>west&&c[0]<west){
       const at=(u:Pair,v:Pair,x:number):Pair=>[x,u[1]+(x-u[0])*(v[1]-u[1])/(v[0]-u[0])]
-      road(art,{...f,xy:[a,at(a,b,deckEnd-.1)],bridge:false},data)
-      road(art,{...f,xy:[at(b,c,west+.1),c],bridge:false},data)
+      road(art,{...f,xy:[a,at(a,b,deckEnd-.1)],bridge:false},data,plan)
+      road(art,{...f,xy:[at(b,c,west+.1),c],bridge:false},data,plan)
       return
     }
   }
   const [x,z]=f.xy[0],p=art.brush(x,z,'road',95),paint=art.brush(x,z,'bare',95)
   const w=f.width
   const high=f.kind==='trunk'||f.kind==='trunk_link'
+  if(plan&&f.sidewalk)for(const s of [-1,1]){
+    ribbon(art.brush(x,z,'concrete',95),f.xy,.48,-.0353,0xcabc9f,s*(w*.5+2.36),f.closed,0xa6c286)
+    ribbon(paint,f.xy,.38,-.033,0xaea896,s*(w*.5+.41),f.closed,0xded7be)
+  }
   if(f.sidewalk)ribbon(art.brush(x,z,'tile',95),f.xy,w+4.4,-.034,0xe6ddc7)
   ribbon(art.brush(x,z,'concrete',95),f.xy,w+.45,-.032,high?0xbebfbe:0xcacac4)
   ribbon(p,f.xy,w,-.03,f.kind==='service'?0x949e9e:high?0x79888f:0x859399,0,f.closed)
-  if(f.kind!=='service'){
+  if(plan)plan.paint(paint,f)
+  else if(f.kind!=='service')for(const line of [f.xy]){
     for(const n of [-1,1]){
-      ribbon(paint,f.xy,.105,-.025,high?0xf6f2db:0xf8cb65,n*(w/2-.27))
-      ribbon(paint,f.xy,.16,-.024,0x626d76,n*(w/2-.095))
+      ribbon(paint,line,.105,-.025,high?0xf6f2db:0xf8cb65,n*(w/2-.27))
+      ribbon(paint,line,.16,-.024,0x626d76,n*(w/2-.095))
     }
-    if(!high&&w>5.5)ribbon(paint,f.xy,.135,-.02,0xf4c459)
-    if(high||w>=10)segments(f.xy,false,(a,b)=>{
+    if(!high&&w>5.5)ribbon(paint,line,.135,-.02,0xf4c459)
+    if(high||w>=10)segments(line,false,(a,b)=>{
       const u=b[0]-a[0],v=b[1]-a[1],d=hypot(u,v)
       if(d<3)return
-      for(let i=1;i<d-2;i+=7.5){
+      for(let i=1.45;i<d-1.45;i+=7.5){
         const x=a[0]+u*i/d,z=a[1]+v*i/d
-        if(hypot(x,z)>TOWN_RADIUS+45)continue
+        if(!data.boundary&&hypot(x,z)>TOWN_RADIUS+45)continue
         const n=high?0:2.9
         paint.floor(x-v*n/d,-.019,z+u*n/d,2.8,.135,0xf8f5da,Math.atan2(-v,u))
         if(n)paint.floor(x+v*n/d,-.019,z-u*n/d,2.8,.135,0xf8f5da,Math.atan2(-v,u))
       }
     })
   }
-  for(const [u,v] of [f.xy[0],f.xy[f.xy.length-1]])if(hypot(u,v)<TOWN_RADIUS+45)
+  for(const [u,v] of [f.xy[0],f.xy[f.xy.length-1]])if(data.boundary||hypot(u,v)<TOWN_RADIUS+45)
     p.disk(u,-.026,v,w/2,w/2,high?0x79888f:0x859399)
 }
 
-function path(art:TownArt,line:Polyline,style:'school'|'main'|'branch'|'bike'){
+function path(art:TownArt,line:Polyline,style:'school'|'main'|'branch'|'bike',plan?:Surfaces){
   const [x,z]=line.xy[0],w=line.width
   const tile=art.brush(x,z,style==='branch'?'concrete':style==='school'?'tile':'brick',45)
   const trim=art.brush(x,z,'bare',45)
   const c=style==='school'?0xf9ebd6:style==='main'?0xf2dfbd:style==='bike'?0xb78e7c:0xe8d8b9
   const k=style==='branch'?-.012:style==='main'?-.010:style==='school'?-.008:-.014
+  if(plan){
+    // 보행 포장 전체를 차도 아래에 두고 지나가는 길의 경계석만 끊는다.
+    const level=-.0338+(k+.014)*.18,earth=style==='branch'
+    const shoulder=art.brush(x,z,earth?'sand':'concrete',45)
+    for(const side of [-1,1])ribbon(shoulder,line.xy,earth?.54:.35,-.0359,earth?0xdbc298:0xc6b59b,
+      side*(w*.5+(earth?.27:.17)),false,0xa8c780)
+    ribbon(trim,line.xy,w+.21,-.0351,earth?0xdbca9e:0xdbcdb1)
+    ribbon(tile,line.xy,w,level,c)
+    for(const [x,z] of [line.xy[0],line.xy.at(-1)!]){
+      shoulder.disk(x,-.0359,z,w/2+.24,w/2+.24,earth?0xc6bc8b:0xb5b28f)
+      tile.disk(x,level,z,w/2,w/2,c)
+    }
+    plan.edging(trim,line,level+.00012,earth)
+    return
+  }
   ribbon(trim,line.xy,w+.21,-.018,0x948773)
   ribbon(trim,line.xy,w+.15,-.016,0xd9ccaa)
   ribbon(tile,line.xy,w,k,c)
@@ -98,7 +120,7 @@ function path(art:TownArt,line:Polyline,style:'school'|'main'|'branch'|'bike'){
 type ShopWall={edge:number;stores:string[][]}
 const shops:Record<number,{faces:ShopWall[]}>=retail
 function shopLane(art:TownArt,b:Feature,roads:Feature[]){
-  const entry=shops[b.id]
+  const entry=b.frontage??shops[b.id]
   if(b.base||!entry?.faces.length)return
   const [x,z]=b.xy[0],tiles=art.brush(x,z,'tile',95)
   let area=0
@@ -108,6 +130,16 @@ function shopLane(art:TownArt,b:Feature,roads:Feature[]){
   // 서로 맞붙는 두 블록은 같은 UV 좌표, 같은 색으로 이어진다.
   ribbon(tiles,b.xy,edge+.18,-.0378,0xe3d8c6,side*(edge-.18)/2,true)
   ribbon(tiles,b.xy,.15,-.0374,0xc3b399,side*(edge-.076),true)
+  if(b.id===1182992142&&b.plaza){
+    // 단지 안길에서 동쪽 상가의 두 코너로 이어지는 짧은 보행로.
+    for(const [u,v,t] of [[26.1,-110.53,-99.35],[37.8,-103.25,-99.16]]){
+      const a:Pair=[u,v],c:Pair=[u,t]
+      art.shopPaving.segment(a,c,1.64)
+      art.walk.preferred.segment(a,c,1.52)
+      tiles.stripe(a,c,-.0376,3.28,0xc5a888)
+      tiles.stripe(a,c,-.0375,3,0xeadcc6)
+    }
+  }
   for(const f of entry.faces){
     const a=b.xy[f.edge],c=b.xy[(f.edge+1)%b.xy.length]
     if(!a||!c)continue
@@ -207,7 +239,7 @@ function track(art:TownArt,f:Feature){
     const dx=b[0]-a[0],dz=b[1]-a[1],d=hypot(dx,dz)
     for(let i=.41;i<d;i+=.84){
       const u=a[0]+dx*i/d,v=a[1]+dz*i/d
-      if(hypot(u,v)>TOWN_RADIUS+32)continue
+      if(!art.data.boundary&&hypot(u,v)>TOWN_RADIUS+32)continue
       const p=art.brush(u,v,'bare',40)
       p.floor(u,-.018,v,.225,2.63,0x6c5347,Math.atan2(-dz,dx))
       if(f.id===402146071&&i%28<.84&&(v< -252||v> -230)){
@@ -251,6 +283,23 @@ function walkway(art:TownArt,f:Feature){
     return
   }
   draw(f.xy)
+  if(art.data.boundary&&(f.id===476098893||f.id===-806)){
+    // 호수 보행교 난간은 통행 폭 바깥쪽에 둔다. 보행 가능 영역은 교량 데이터가 정한다.
+    segments(f.xy,false,(a,b)=>{
+      const dx=b[0]-a[0],dz=b[1]-a[1],d=hypot(dx,dz)
+      if(d<.1)return
+      for(const side of [-1,1]){
+        const u=side*dz/d*f.width*.5,v=-side*dx/d*f.width*.5
+        for(const h of [.35,.75])p.beam([a[0]+u,h,a[1]+v],[b[0]+u,h,b[1]+v],.102,.097,h>.5?0xe7ad68:0x457876)
+        const n=Math.ceil(d/1.95)
+        for(let i=0;i<n;i++){
+          const x=a[0]+u+i*dx/n,z=a[1]+v+i*dz/n
+          p.post(x,z,-.1,.83,.071,0x346466)
+          p.box(x,.841,z,.188,.12,.188,0xffeab5)
+        }
+      }
+    })
+  }
   if(f.id===643634225||f.id===643634176){
     segments(f.xy,false,(a,b)=>{
       const dx=b[0]-a[0],dz=b[1]-a[1],l=hypot(dx,dz)
@@ -268,6 +317,7 @@ export function* makeGround(art:TownArt,data:MapData=art.data) {
   const grass=art.brush(0,0,'grass',900)
   makeWater(art,data.features)
   const roads=data.features.filter(f=>f.layer==='road'&&!f.tunnel&&!f.bridge)
+  const plan=data.boundary?new Surfaces(data):undefined
   let at=0
   for(const f of data.features) {
     if(++at%8===1)yield at/data.features.length
@@ -280,12 +330,12 @@ export function* makeGround(art:TownArt,data:MapData=art.data) {
     if(f.layer==='campus')grass.poly(f.xy,-.039,0xaed188)
     if(f.layer==='pitch')pitch(art,f)
     if(f.layer==='playground')art.brush(x,z,'rubber').poly(f.xy,-.021,0xe7a171)
-    if(f.layer==='road')road(art,f,data)
+    if(f.layer==='road')road(art,f,data,plan)
     if(f.layer==='building')shopLane(art,f,roads)
     if(f.layer==='path'){
       if(f.crossing)crossing(art,f)
       else if(f.bridge)walkway(art,f)
-      else path(art,f,f.kind==='cycleway'?'bike':'main')
+      else path(art,f,f.kind==='alley'?'branch':f.kind==='cycleway'?'bike':'main',plan)
     }
     if(f.kind==='turning_circle') {
       const r=f.width/2
@@ -310,7 +360,7 @@ export function* makeGround(art:TownArt,data:MapData=art.data) {
       }
       continue
     }
-    path(art,t,t.id==='G0'||t.id==='G1'?'school':'branch')
+    path(art,t,t.id==='G0'||t.id==='G1'?'school':'branch',plan)
   }
   // 현관 앞 낮은 포장과 화단이 운동장 모래와 섞이지 않도록 한다.
   const tile=art.brush(29,-3,'tile')

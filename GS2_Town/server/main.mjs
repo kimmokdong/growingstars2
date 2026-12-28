@@ -2,15 +2,17 @@ import http from 'node:http'
 import fs from 'node:fs'
 import path from 'node:path'
 import {fileURLToPath} from 'node:url'
+import {SchoolTraffic,sendMovement} from './traffic.mjs'
 import {pictureWriter} from './frames.mjs'
 import {Classroom,ActionError} from './session.mjs'
 import {sameZone} from '../src/field/shared/people.ts'
 import {visibleLayout} from './field/layout.mjs'
-import {world} from './world.mjs'
+import {world,createWorld} from './world.mjs'
 const build='2027.3.0'
 const root=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..')
 process.chdir(root)
 const dev=process.argv.includes('--dev')
+const pilotLab=dev&&process.argv.includes('--pilot8')
 const host='127.0.0.1'
 const defaultPort=Number(process.env.GS2_PORT||(dev?5303:5302))
 const rooms=new Map(), clients=new Set(), release=new Map()
@@ -48,7 +50,13 @@ function leave(tag,room,who,pane){
  release.set(tag,timer)
 }
 function getRoom(k){
- if(!rooms.has(k))rooms.set(k,new Classroom(Date.now(),k==='class24'))
+ if(!rooms.has(k)){
+  const traffic=pilotLab&&k==='traffic'
+  const room=new Classroom(Date.now(),k==='class24'||traffic,
+   pilotLab&&(k==='test'||traffic)?createWorld(process.env.GS2_FIELD_FILE,true):undefined)
+  if(traffic)room.traffic=new SchoolTraffic(Date.now())
+  rooms.set(k,room)
+ }
  return rooms.get(k)
 }
 const json=(r,status,value)=>{
@@ -66,10 +74,21 @@ function live(client,now){
  const data=room.field.live(as,who,now,previous)
  if(data)res.write('event: field\ndata: '+JSON.stringify(data)+'\n\n')
 }
+function sendClock(c,now){
+ if(c.as!=='student'||!c.room.traffic)return
+ const clock=c.room.traffic.clock
+ if(clock===c.clock&&now-c.clockAt<10000)return
+ c.clockAt=now;c.clock=clock
+ c.res.write('event: traffic\ndata: '+JSON.stringify({...clock,now})+'\n\n')
+}
 let nextLive=0
 const beat=setInterval(()=>{
  const now=Date.now()
- for(const r of rooms.values())if(r.tick(now))notify(r)
+ for(const r of rooms.values()){
+  const changed=r.tick(now)
+  if(r.traffic?.tick(r,now)||changed)notify(r)
+ }
+ for(const c of clients)if(c.room.traffic)sendClock(c,now)
  if(now>=nextLive){
   nextLive=now+100
   for(const c of clients)live(c,now)
@@ -79,16 +98,32 @@ beat.unref()
 setInterval(()=>{for(const c of clients)c.res.write(': heartbeat\n\n')},10000).unref()
 const pages=new Set(['/','/student','/teacher','/tv','/assets-lab'])
 const mime={'.html':'text/html; charset=utf-8','.css':'text/css; charset=utf-8','.js':'text/javascript; charset=utf-8','.mjs':'text/javascript; charset=utf-8','.woff2':'font/woff2','.woff':'font/woff','.json':'application/json; charset=utf-8','.glb':'model/gltf-binary','.webp':'image/webp','.png':'image/png','.jpg':'image/jpeg','.svg':'image/svg+xml','.txt':'text/plain; charset=utf-8','.webm':'video/webm','.geojson':'application/geo+json'}
-async function payload(req){
+async function payload(req,limit=170000){
  const parts=[];let size=0
- for await(const buf of req){size+=buf.length;if(size>170000)throw new ActionError('요청 크기를 줄여 주세요.');parts.push(buf)}
+ for await(const buf of req){size+=buf.length;if(size>limit)throw new ActionError('요청 크기를 줄여 주세요.');parts.push(buf)}
  try{return JSON.parse(Buffer.concat(parts).toString('utf8'))}catch{throw new ActionError('잘못된 요청이에요.')}
 }
 async function api(req,res,url){
  const {pathname,searchParams:q}=url
+ const areaFile=path.join(root,'evidence/map-pilot/world.json')
+ if(pilotLab&&pathname==='/api/pilot8/world'&&req.method==='GET'){
+  res.writeHead(200,{'Content-Type':'application/json; charset=utf-8','Cache-Control':'no-store'})
+  res.end(await fs.promises.readFile(areaFile));return
+ }
+ if(pilotLab&&pathname==='/api/pilot8'&&req.method==='POST'&&req.headers.origin==='http://'+req.headers.host){
+  const {packet,props}=await payload(req,2900000)
+  const trial=getRoom(q.get('room')==='traffic'?'traffic':'test').field.world
+  const {applyPilot}=await import('../src/town/pilot.ts')
+  if(packet?.full){
+   const {expandArea}=await import('../src/town/pilotDistrict.ts')
+   const area=JSON.parse(await fs.promises.readFile(areaFile,'utf8'))
+   trial.preview(packet,props,(data,edits)=>{applyPilot(data,edits);expandArea(data,area)})
+  }else trial.preview(packet,props,applyPilot)
+  return json(res,200,{ok:true,center:trial.walkable(86,-74),edge:trial.walkable(91.66,-74)})
+ }
  if(pathname==='/api/health')return json(res,200,{app:'gs2-town',dev,build,port:server.address().port})
  const as=q.get('as'),who=q.get('who')||'s01',key=q.get('room')||'demo'
- const allowed=['demo','studio','neighbor','test','test2'].includes(key)||capacityLab&&key==='class24'
+ const allowed=['demo','studio','neighbor','test','test2'].includes(key)||capacityLab&&key==='class24'||pilotLab&&key==='traffic'
  if(!allowed||!['teacher','tv','student'].includes(as)||!getRoom(key).accepts(who))return json(res,400,{error:'시연 주소를 확인해 주세요.'})
  const room=getRoom(key)
  if(room.tick(Date.now(),false))notify(room)
@@ -97,7 +132,7 @@ async function api(req,res,url){
   if(req.headers.origin)res.setHeader('Access-Control-Allow-Origin',req.headers.origin)
   res.writeHead(200,{'Content-Type':'text/event-stream; charset=utf-8','Cache-Control':'no-cache, no-transform','Connection':'keep-alive','X-Accel-Buffering':'no'})
   res.write('retry: 800\n\n')
-  const client={res,room,as,who,tag,pane,previous:new Map(),pack:q.get('pictures')==='1'?pictureWriter():undefined}
+  const client={res,room,as,who,tag,pane,previous:new Map(),moves:new Map(),pack:q.get('pictures')==='1'?pictureWriter():undefined}
   clients.add(client)
   let restored=false
   if(as==='student'){
@@ -111,6 +146,7 @@ async function api(req,res,url){
    }
   }
   if(!restored)push(client)
+  sendClock(client,Date.now())
   live(client,Date.now())
   res.once('close',()=>{
    clients.delete(client)
@@ -153,10 +189,13 @@ async function api(req,res,url){
   const position=body?.epoch===room.s.epoch&&room.position(who,body)
   if(rev!==room.s.rev)notify(room)
   if(position){
+   const now=Date.now()
    const frame='event: move\ndata: '+JSON.stringify({id:who,...position})+'\n\n'
    for(const c of clients)if(c.as==='student'&&c.room===room&&c.who!==who){
     const p=room.pupil(c.who)
-    if(p.online&&sameZone(p.zone,position.zone))c.res.write(frame)
+    if(!p.online||!sameZone(p.zone,position.zone)){c.moves.delete(who);continue}
+    if(!sendMovement(c.moves,who,p.position,position,now))continue
+    c.res.write(frame)
    }
   }
   res.writeHead(204);res.end();return
@@ -197,6 +236,13 @@ const server=http.createServer(async(req,res)=>{
   if(url.pathname.startsWith('/api/'))return await api(req,res,url)
   if(url.pathname==='/favicon.ico'){res.writeHead(204);res.end();return}
   if(req.method!=='GET'&&req.method!=='HEAD')return json(res,405,{error:'읽기 전용'})
+  // 자체 CSP를 가진 검수 HTML에는 Vite의 HMR 스크립트를 주입하지 않는다.
+  if(pilotLab&&vite&&url.pathname==='/pilot8'){
+   const editor=path.join(root,'evidence/map-pilot/editor.html')
+   if(!fs.existsSync(editor))return json(res,404,{error:'먼저 python -X utf8 mapping/pilot.py를 실행하세요.'})
+   res.writeHead(200,{'Content-Type':'text/html; charset=utf-8','Cache-Control':'no-store'})
+   res.end(await fs.promises.readFile(editor));return
+  }
   if(vite)return vite.middlewares(req,res)
   let f=decodeURIComponent(url.pathname.replace(/\/$/,'')||'/')
   if(pages.has(f))f='/index.html'
@@ -221,6 +267,7 @@ if(dev){
 }
 function links(port,reused){
   const base='http://'+host+':'+port
+  if(pilotLab)console.log('전체 지도 플레이  '+base+'/pilot8?play=brook')
   console.log('\n그로잉스타즈 2 · 시연 학급 · '+(dev?'개발용':'최적화 빌드')+(reused?' · 실행 중인 학급 연결':''))
   for(const [name,url]of Object.entries({'실행 도구':'/','학생 게임':'/student','교사 관리':'/teacher','교실 TV':'/tv'}))console.log('  '+name+'  '+base+url)
   if(!reused)console.log('이 창을 열어 두세요. Ctrl+C로 종료하면 이 가상 학급이 초기화됩니다.\n')

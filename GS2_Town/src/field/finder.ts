@@ -1,3 +1,4 @@
+import {riseAt} from '../town/terrain.ts'
 import * as T from 'three'
 import {Painted,clamp,disk,disposeAll,flat,mesh,ring,tau} from '../activities/art.ts'
 import type {Game} from '../game'
@@ -110,7 +111,7 @@ export function create(game:Game,field:FieldPlay):FieldModule{
   const open=(p:{x:number;z:number})=>[[.36,0],[-.36,0],[0,.36],[0,-.36]].every(([a,b])=>stage.can(p.x+a,p.z+b))
   const point=spots.find(open)??spots[0]
   const root=new T.Group()
-  root.position.set(point.x,0,point.z)
+  root.position.set(point.x,riseAt(point.x,point.z),point.z)
   root.rotation.y=Math.atan2(stage.camera.position.x-point.x,stage.camera.position.z-point.z)
   root.add(box.root)
   stage.scene.add(root)
@@ -202,7 +203,7 @@ export function create(game:Game,field:FieldPlay):FieldModule{
   const flash=1-phase
   light.material.color.set(band===5?'#ffde64':band?'#75ffe3':'#326972')
   light.material.color.multiplyScalar(.45+flash*strength)
-  waves.position.set(hero.x,.018,hero.z)
+  waves.position.set(hero.x,.018+riseAt(hero.x,hero.z),hero.z)
   waves.visible=band>0
   for(const [i,wave] of ripples.entries()){
    const t=clamp(phase*1.4-i*.38)

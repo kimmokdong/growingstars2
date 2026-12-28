@@ -35,7 +35,7 @@ body:has(.student){overscroll-behavior:none;background:#c8dfc4;overflow:hidden}
 body:has(.student #s-overlay.s-desk-panel:not([hidden])) #toast{left:31%;bottom:7%;max-width:47vw}
 #s-title::after{content:"";position:absolute;inset:auto 0 0;height:5%;background:linear-gradient(transparent,#ffe7b47a);pointer-events:none}
 #s-hud button,#s-stick{pointer-events:auto}
-#s-top-left,#s-top-right,#s-messages,#s-helpbox,.s-action-area,#s-minimap,#s-hint,#s-alert,#s-stop,#s-location,#s-schoolnote,#s-spotmark,#s-credit,#s-crowd{position:absolute}
+#s-top-left,#s-top-right,#s-messages,#s-helpbox,.s-action-area,#s-radar,#s-hint,#s-alert,#s-stop,#s-location,#s-schoolnote,#s-spotmark,#s-credit,#s-crowd{position:absolute}
 #s-top-left,#s-top-right{top:max(env(safe-area-inset-top),var(--pad))}
 #s-top-left{left:max(env(safe-area-inset-left),var(--pad));display:grid;justify-items:start;gap:.63em}
 #s-top-right{right:max(env(safe-area-inset-right),var(--pad));display:flex;gap:.6em}
@@ -90,9 +90,15 @@ body:has(.student #s-overlay.s-desk-panel:not([hidden])) #toast{left:31%;bottom:
  #s-editor:not([hidden])~#s-messages #s-broadcast{max-width:29vw;padding:.56em .7em;gap:.32em;line-height:1.32}
  #s-editor:not([hidden])~#s-messages #s-broadcast .gs-icon{align-self:flex-start}
 }
-#s-minimap{right:var(--pad);top:calc(var(--pad) + 4.2em);width:min(12.4vw,22vh);aspect-ratio:1;min-width:106px;border-radius:50%;padding:.33em;background:var(--glass);box-shadow:var(--float)}
+#s-radar{right:max(env(safe-area-inset-right),var(--pad));top:calc(max(env(safe-area-inset-top),var(--pad)) + 4.2em);width:max(106px,min(12.4vw,22vh))}
+#s-minimap{display:block;position:relative;width:100%;aspect-ratio:1;border-radius:50%;padding:.33em;background:var(--glass);box-shadow:var(--float)}
 #s-mini{width:100%;height:100%;border-radius:100%;display:block}
-#s-minimap>span{position:absolute;top:5%;right:11%;background:#174a3d;color:white;border-radius:100%;width:1.58em;height:1.58em;font-size:.8em;display:grid;place-items:center}
+#s-minimap>span{position:absolute;top:20%;left:80%;transform:translate(-50%,-50%);background:#174a3d;color:white;border-radius:100%;width:1.58em;height:1.58em;font-size:.8em;display:grid;place-items:center}
+#s-radar[data-north=true] #s-minimap>span{top:8%;left:50%}
+#s-views{margin-top:1.05em;display:grid;grid-template-columns:1fr 1fr;padding:.21em;border-radius:2em;background:var(--glass);box-shadow:var(--lift)}
+#s-views button{border-radius:2em;min-height:2.35em;padding:.35em 0;background:transparent;color:#174a3d;font-size:.92em;white-space:nowrap}
+#s-views button[aria-pressed=true]{background:#1b5647;color:#fff}
+@media(max-height:520px){#s-views{position:absolute;right:calc(100% + .65em);top:0;width:100%;margin-top:0}}
 #s-distance{position:absolute;left:50%;transform:translateX(-50%);bottom:-.55em;font-size:.94em;line-height:1.92;padding:0 .96em;border-radius:3em;white-space:nowrap;background:#1b5647;color:white;box-shadow:var(--lift)}
 #s-credit{bottom:.56em;right:.9em;font-family:'Nunito Variable','Malgun Gothic',sans-serif;font-size:.66em;color:white;font-weight:700;text-shadow:0 1px 3px #123a2b,0 0 3px #143e2d;letter-spacing:0}
 #s-crowd{left:50%;transform:translateX(-50%);top:1.7em;color:#175644;padding:.54em 1em;border-radius:3em;background:#fff7d9}
@@ -228,7 +234,7 @@ body:has(.student #s-overlay.s-desk-panel:not([hidden])) #toast{left:31%;bottom:
 @media(pointer:coarse),(hover:none){#s-stick{display:flex}#s-keys,#s-interact kbd,#s-abilities kbd,#s-top-right small,#s-follow kbd{display:none}
   /* 전투 진입/종료 때도 엄지 아래의 이동 중심을 유지하고 그만하기 버튼 자리를 확보한다. */
   #s-hud #s-helpbox{left:max(4.3vw,env(safe-area-inset-left));bottom:calc(max(5vh,var(--pad) + 3.3em) + env(safe-area-inset-bottom))}
-  #s-abilities{font-size:1.2em}#s-interact{font-size:1.3em}#s-top-right button{min-width:3.45em;min-height:3.45em}.s-action-area{right:4vw;bottom:6vh}#s-route{font-size:1.04em}#s-minimap{top:calc(var(--pad) + 4.6em)}}
+  #s-abilities{font-size:1.2em}#s-interact{font-size:1.3em}#s-top-right button{min-width:3.45em;min-height:3.45em}.s-action-area{right:4vw;bottom:6vh}#s-route{font-size:1.04em}#s-radar{top:calc(max(env(safe-area-inset-top),var(--pad)) + 4.6em)}}
 @media(min-aspect-ratio:1/1) and (max-width:958px){
   #s-top-right button:first-child{padding:.55em}
   #s-top-right button:first-child span{display:none}

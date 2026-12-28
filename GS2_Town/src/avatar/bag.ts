@@ -1,5 +1,5 @@
 import { Bone, Vector3 } from 'three'
-import { bagColors, type Look } from './options.ts'
+import { pigment, type Look } from './options.ts'
 import { CANVAS,HARD,METAL,Tailor,mixTone,tone,type XYZ } from './shape.ts'
 import { piping,stitch,tau } from './fabric.ts'
 import { size } from './shirt.ts'
@@ -199,7 +199,7 @@ function tripBag(t:Tailor,c:string){
 
 export function bag(t:Tailor,look:Look,pelvis:Bone,spine:Bone){
   const m=t.low?7:t.studio?26:12
-  const c=bagColors[look.bagColor],edge=tone(c,.479)
+  const c=pigment('bagColor',look.bagColor),edge=tone(c,.479)
   const small=look.bag===2,flap=look.bag===1
   const straps=t.joint('어깨끈',spine)
   const base=-(size.torso*.78+.019)

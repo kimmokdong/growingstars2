@@ -97,6 +97,19 @@ export const gameCrossings:Crossing[]=plan.map(([road,name,a,b,width,span],i)=>(
   id:'X'+(i+1),road,name,a,b,width,span
 }))
 
+// 점선 경계 안에서 차도에 갇힌 구역의 게임용 횡단보도. 긴 축은 도로에 수직이다.
+function link(road:number,name:string,x:number,z:number,nx:number,nz:number,span:number):Crossing{
+  const r=(span*.5+1.75)/Math.hypot(nx,nz)
+  return {id:'D'+road,road,name,a:[x-nx*r,z-nz*r],b:[x+nx*r,z+nz*r],width:3.8,span}
+}
+export const districtCrossings=gameCrossings.concat([
+  link(302744405,'한울로 마트 앞',-787,-212.55,.026,-1,11),
+  link(556029778,'미래로 상점가',-689.91,-111.49,1,.045,11),
+  link(302745464,'가온로 공원길',-236.83,-1333.69,.14,.99,6.3),
+  link(890560587,'심학산로 동쪽',676.04,-995.44,.196,-.98,11),
+  link(768068049,'소리천로 산책길',862.02,-1238.05,-.93,-.36,6.3)
+])
+
 // 앞문에서 한빛로 북쪽 횡단부를 거쳐 꽃밭으로 이어지는 보행 전용 구간.
 // 직경 16m 회차 공간의 바깥 둘레에 놓아 자동차 회차 공간 자체를 열지 않는다.
 export const gateWalks:Pair[][]=[
@@ -107,10 +120,10 @@ export const gateWalks:Pair[][]=[
   [[58.65,-56.56],gameCrossings[2].a]
 ]
 
-export function nearestCrossing(x:number,z:number){
+export function nearestCrossing(x:number,z:number,crossings=gameCrossings){
   let best:{crossing:Crossing;from:Pair;to:Pair;distance:number}|undefined
   let limit=80*80
-  for(const crossing of gameCrossings){
+  for(const crossing of crossings){
     const {a,b}=crossing
     const left=(a[0]-x)**2+(a[1]-z)**2,right=(b[0]-x)**2+(b[1]-z)**2
     const d=Math.min(left,right)

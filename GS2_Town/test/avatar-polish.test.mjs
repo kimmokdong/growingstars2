@@ -42,11 +42,11 @@ function fringe(mesh){
   }
 }
 
-test('모든 머리와 세 얼굴형에서 눈·눈썹의 윗선이 앞머리 아래로 보임',t=>{
+test('모든 머리와 얼굴형에서 눈·눈썹의 윗선이 앞머리 아래로 보임',t=>{
   assert.equal(skinTone,'#ffc79f')
   let closest=Infinity,poses=0
-  for(let hair=0;hair<cards.hair.length;hair++)for(let face=0;face<3;face++)for(let brows=0;brows<3;brows++){
-    const a=createAvatar({...defaultLook(),hair,face,brows,eyes:(face+brows)%3},{studio:true})
+  for(let hair=0;hair<cards.hair.length;hair++)for(let face=0;face<cards.face.length;face++)for(let brows=0;brows<cards.brows.length;brows++){
+    const a=createAvatar({...defaultLook(),hair,face,brows,eyes:(face+brows)%cards.eyes.length},{studio:true})
     const gap=fringe(a.root.children[0])
     for(const expression of ['neutral','focus','joy','smile']){
       a.pose({...idle,expression})

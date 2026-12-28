@@ -1,3 +1,4 @@
+import {fullTown} from './town/map'
 import {choicesForDesk,fromDesk,pieceInfo,workCaption} from './artworks'
 import {icon,picture} from './icons'
 import {className,esc,items,names,activities,labels,zones,categories,clock,type Student,type Item} from './data'
@@ -36,7 +37,13 @@ export const hudHTML=()=>`
   <button id="s-greet" data-action="greet" title="인사하기 G" aria-label="인사하기">${icon('wave')}<small>G</small></button>
   <button data-action="menu" title="메뉴 Esc" aria-label="메뉴">${icon('menu')}</button>
  </div>
- <button id="s-minimap" data-action="map" aria-label="동네 지도 열기" hidden><canvas id="s-mini" width="252" height="252"></canvas><span>북</span><div id="s-distance"></div></button>
+ <div id="s-radar">
+  <button id="s-minimap" data-action="map" aria-label="동네 지도 열기" hidden><canvas id="s-mini" width="252" height="252"></canvas><span>북</span><div id="s-distance"></div></button>
+  <div id="s-views" role="group" aria-label="동네 시점" hidden>
+   <button id="s-north" aria-pressed="false" title="화면 위쪽을 북쪽으로 맞추기">북쪽 ↑</button>
+   <button id="s-quarter" aria-pressed="false" title="기존 대각선 시점으로 보기">쿼터뷰</button>
+  </div>
+ </div>
  <div id="s-world-text"></div>
   <div id="s-closed" class="s-hello self" role="status" hidden></div>
  <div id="s-location" hidden></div>
@@ -131,7 +138,7 @@ export function exhibitHTML(s:Student){
  return `${pathsButton(s)}${s.mode==='free'?action('visit','작은 전시관에 들어가기','album','s-major'):''}<p>함께 모은 작품 <b>${(n>4?n+'점':n+' / 4')+(n>=4?' · 목표 달성':'')}</b></p>${n?`<div class="s-exhibit">${s.shares.map((r,i)=>`<figure>${pieceInfo(r).art}<figcaption>${workCaption(r)}</figcaption></figure>`).join('')}</div>`:'<p>책상에 기념품을 올리고 ‘반에 공유’를 누르면 여기에서 함께 볼 수 있어요.</p>'}${action('close','돌아가기','back')}`
 }
 const tips:Record<Item,string>={
- fish:'소리천 체험 데크에서 찌를 던져요. 입질이 오면 낚싯대를 들고, 물고기가 쉴 때 줄을 감아 보세요. 물고기는 관찰 후 놓아줘요.',
+ fish:(fullTown?'가까운 한빛 실개천이나 소리천':'소리천')+' 체험 데크에서 찌를 던져요. 입질이 오면 낚싯대를 들고, 물고기가 쉴 때 줄을 감아 보세요. 물고기는 관찰 후 놓아줘요.',
  life:'숫자 2로 잠자리채를 들어요. 살금살금 다가가서 선이 굵어지면 J로 휘둘러요.',
  explore:'교문 밖 산책길에서 지도에 없는 놀이터를 찾아요. 가까이 가면 풍경을 찍을 수 있어요.',
  quest:'잔디 마당의 별 발판을 밟고 E를 눌러요. 접이식 자를 펼치고 얼룩을 지운 뒤 신호에 맞춰 불을 켜요.',
@@ -179,7 +186,7 @@ export function routesHTML(s:Student,target:Travel){
  <small>© OpenStreetMap contributors · ODbL<br>게임용 재구성 · 실제 길 안내에 쓰지 마세요.</small></div>
  <div class="s-dest"><h3>어디로 갈까요?</h3>
  ${pathsButton(s)}
- ${categories.map(k=>spot(k,activities[k],picture(k),!s.enabled[k]||s.mode!=='free'||!!s.me.activity)).join('')}
+ ${categories.map(k=>spot(k,k==='fish'&&fullTown?'가까운 낚시터':activities[k],picture(k),!s.enabled[k]||s.mode!=='free'||!!s.me.activity)).join('')}
  ${spot('desk','내 책상',icon('desk'),!!s.me.activity)+spot('shelf','전시대 · 전시관',icon('album'),!!s.me.activity)+spot('board','오늘의 칠판',icon('board'),!!s.me.activity)}
  ${action('go:none','안내 끄기','close','',s.me.activity?'disabled':'')}</div></div>`
 }

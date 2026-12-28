@@ -1,3 +1,4 @@
+import {riseAt} from '../../town/terrain.ts'
 import * as T from 'three'
 import {createAvatar,defaultLook,type Pose} from '../../avatar/index.ts'
 import {disposeAll,clamp} from '../../activities/art.ts'
@@ -107,8 +108,8 @@ class Camera{
   f.height+=(height-f.height)*k
   const u=f.height*w/h/2,big=T.MathUtils.clamp(u/11,1,1.9)
   Object.assign(cam,{left:-u,right:u,top:f.height/2,bottom:-f.height/2})
-  cam.position.set(f.x+90*Math.sin(az)*Math.cos(el),.85+90*Math.sin(el),f.z+90*Math.cos(az)*Math.cos(el))
-  cam.lookAt(f.x,.85,f.z)
+  cam.position.set(f.x+90*Math.sin(az)*Math.cos(el),riseAt(f.x,f.z)+.85+90*Math.sin(el),f.z+90*Math.cos(az)*Math.cos(el))
+  cam.lookAt(f.x,.85+riseAt(f.x,f.z),f.z)
   cam.updateProjectionMatrix()
   cam.updateMatrixWorld()
   town.setSeason(s.season??'spring')
@@ -132,13 +133,13 @@ class Camera{
     root.rotation.y=p.yaw??0
     m.avatar.pose(m.pose)
    }
-   root.position.set(p.x,deckHeight(p.x,p.z),p.z)
+   root.position.set(p.x,deckHeight(p.x,p.z)+riseAt(p.x,p.z),p.z)
    root.scale.setScalar(big)
   }
   this.marks.size=big
   const point=new T.Vector3()
   this.marks.draw(players,now,p=>{
-   point.set(p.x,deckHeight(p.x,p.z)+1.79*big,p.z).project(cam)
+   point.set(p.x,deckHeight(p.x,p.z)+riseAt(p.x,p.z)+1.79*big,p.z).project(cam)
    return {x:w*(1+point.x)/2,y:h*(1-point.y)/2,inside:true}
   },'',reduce)
   renderer.render(this.scene,cam)

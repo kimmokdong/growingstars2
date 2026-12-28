@@ -1,3 +1,4 @@
+import {riseAt} from '../town/terrain.ts'
 import * as T from 'three'
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js'
 import type {Place} from './life'
@@ -138,7 +139,7 @@ export class Sparks{
  burst(p:Place,y:number,type:Spark,n=12,scale=1){
    for(let i=0;i<n;i++){
     const a=i*2.4+Math.random()*.5,r=(Math.random()*.83+.47)*scale*(type==='dust'?.6:1.9)
-    this.pool.push({age:0,duration:.29+Math.random()*(type==='gold'?.78:.34),p:new T.Vector3(p.x,y,p.z),
+    this.pool.push({age:0,duration:.29+Math.random()*(type==='gold'?.78:.34),p:new T.Vector3(p.x,y+riseAt(p.x,p.z),p.z),
      v:new T.Vector3(r*Math.cos(a),(.9+Math.random()*3.1)*scale,r*Math.sin(a)),scale:(.022+Math.random()*.05)*scale,hue:new T.Color(palettes[type][i%3]),kind:type})
    }
    if(this.pool.length>190)this.pool.splice(0,this.pool.length-190)

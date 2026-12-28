@@ -1,5 +1,5 @@
 import type {TownArt} from './art'
-import {underpasses,type MapData,type Pair} from './map.ts'
+import {fullTown,underpasses,type MapData,type Pair} from './map.ts'
 import type {V} from './paint'
 
 /**
@@ -12,7 +12,8 @@ export const railLanes=[
   {id:933635264,x:609.392,z:-239.241,dx:135.4,dz:4.107,offset:0}
 ]
 type Lane=typeof railLanes[number]
-export const deckStart=615.85,deckEnd=645.1,deckHalf=1.16,deckTop=3.112
+export const districtEnd=639.1
+export const deckStart=615.85,deckEnd=fullTown?districtEnd:645.1,deckHalf=1.16,deckTop=3.112
 export function roadStart(data:MapData){
   let left=Infinity
   underpasses(data,x=>left=Math.min(left,x))
@@ -21,8 +22,8 @@ export function roadStart(data:MapData){
 const up=624.38,down=633.78
 const rise=deckTop/(up-deckStart),fall=deckTop/(deckEnd-down)
 export const laneZ=(lane:Lane,x:number)=>lane.z+(x-lane.x)*lane.dz/lane.dx+lane.offset
-export const railPath=(lane:Lane,d=0):[Pair,Pair]=>[
-  [deckStart,laneZ(lane,deckStart)+d],[deckEnd,laneZ(lane,deckEnd)+d]
+export const railPath=(lane:Lane,d=0,end=deckEnd):[Pair,Pair]=>[
+  [deckStart,laneZ(lane,deckStart)+d],[end,laneZ(lane,end)+d]
 ]
 function onDeck(x:number,z:number){
   return x>=deckStart&&x<=deckEnd&&

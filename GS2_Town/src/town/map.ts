@@ -1,11 +1,11 @@
-import {gameCrossings,gateWalks} from './crossings.ts'
+import {gameCrossings,districtCrossings,gateWalks} from './crossings.ts'
 
 /** 수평 좌표 1칸 = 1m. X는 동쪽, Z는 남쪽. 관찰 좌표를 등록 시설점과 구분한다. */
 export type Point = { x: number; z: number }
 export const TOWN_RADIUS=900
 export const WATER_LEVEL=-.21
 /** 남쪽 간선도로와 공사 구역 너머의 별도 게임 권역. 현장 도로 판별에는 사용하지 않는다. */
-export const isSouth=(p:Point)=>p.z>142
+export const isSouth=(p:Point)=>!fullTown&&p.z>142
 export type Landmark = Point & {
   id:string;name:string;radius:number;face?:number;photo?:Point
   /** 게임용 안내가 끝나는 지점과 관찰 단서. 촬영 각도만 도 단위이다. */
@@ -16,7 +16,11 @@ export type Bounds = [number, number, number, number]
 export type Polyline = { xy: Pair[]; bounds: Bounds; width: number }
 export type Trail = Polyline & { id: string }
 export type Feature = Polyline & {
-  id: number; kind: string; layer: 'building'|'node'|'path'|'road'|'pitch'|'parcel'|'campus'|'green'|'playground'|'park'|'water'|'rail'|'wall'|'parking'
+  bankWidths?:number[]
+  plaza?:import('./pilotDistrict.ts').Plaza
+  surveyed?:{height:number;levels:number}
+  frontage?:{faces:{edge:number;stores:string[][]}[]}
+  id: number; kind: string; layer: 'building'|'node'|'path'|'road'|'pitch'|'parcel'|'campus'|'green'|'playground'|'park'|'water'|'lake'|'rail'|'wall'|'parking'
   closed: boolean; inside: boolean; levels: number; base: number; height: number
   number: string; sidewalk: boolean; lanes: string; name: string; source: string
   holes?:Pair[][];member?:number;crossing?:string;tunnel?:boolean;bridge?:boolean;restricted?:boolean
@@ -25,7 +29,7 @@ export type Pad = {
   id: string; x: number; z: number; area: number; floor: string; xy: Pair[]; bounds: Bounds
   raw: Pair; move: number; reason: string
 }
-export type MapData = { features: Feature[]; pads: Pad[]; trails: Trail[];core?:MapData;outer?:MapData }
+export type MapData = { crossings?:typeof gameCrossings;boundary?:Pair[];features: Feature[]; pads: Pad[]; trails: Trail[];core?:MapData;outer?:MapData;pilotPacket?:unknown;planting?:Feature[] }
 
 function viewpoint(id:string, name:string, x:number, z:number, tx:number, tz:number): Landmark {
   return {id,name,x,z,radius:2.9,face:Math.atan2(tx-x,tz-z),photo:{x:tx,z:tz}}
@@ -157,6 +161,38 @@ export function squaredToSegment(x:number,z:number,ax:number,az:number,bx:number
 }
 
 let active: MapData | undefined
+// 개발 서버의 별도 시연 학급에서만 읽는다. 일반 주소와 배포용 빌드는 기존 지도를 사용한다.
+const trial=import.meta.env?.DEV&&typeof location!=='undefined'?new URLSearchParams(location.search):null
+export const preset=trial?.get('style')||'D'
+export const pilot=trial&&['test','test2','traffic'].includes(trial.get('room')??'')&&location.hostname==='127.0.0.1'
+  ?trial.get('pilot')||'':''
+export const fullTown=pilot==='8'&&preset==='D'
+export const trafficPilot=fullTown&&trial?.get('room')==='traffic'
+export const environmentPilot=fullTown&&trial?.get('environment')!=='off'
+/** 환경 시범에서만 새 디테일을 켠다. 같은 배치와 위치에서 이전 모델로도 볼 수 있다. */
+export const detailPilot=environmentPilot&&trial?.get('detail')!=='before'&&!trial?.get('start')?.startsWith('envBefore-')
+// 낚시 기록과 도감은 기존 물가 활동을 공유한다. 지점 판정과 캐스팅 원점도 한곳에서 정한다.
+export const brookDeck:Landmark={id:'water',name:'한빛 실개천',x:111.2,z:-187.7,radius:1.65,face:Math.PI/2}
+export function fishingDeck(p:Point,river:Landmark){
+  return fullTown&&Math.hypot(p.x-brookDeck.x,p.z-brookDeck.z)<=brookDeck.radius?brookDeck:river
+}
+
+// 지면 구멍, 물가 메시, 실개천 충돌이 같은 윤곽을 쓴다.
+export function banks(f:Feature) {
+  const n=(a:Pair,b:Pair):Pair=>{
+    const x=b[0]-a[0],z=b[1]-a[1],d=hypot(x,z)||1
+    return [-z/d,x/d]
+  }
+  return f.xy.map((p,i)=>{
+    const a=i?n(f.xy[i-1],p):n(p,f.xy[1])
+    const b=i+1<f.xy.length?n(p,f.xy[i+1]):a
+    const w=f.bankWidths?.[i]??f.width
+    const k=w*.5/Math.max(.59,1+a[0]*b[0]+a[1]*b[1])
+    const at=(s:number):Pair=>[p[0]+s*(a[0]+b[0])*k,p[1]+s*(a[1]+b[1])*k]
+    return [at(1),at(-1),at(1+.47/w),at(-1-.47/w)]
+  })
+}
+export const townFeatures=()=>active?.features
 export async function getData() {
   if (active) return active
   const read=async (name:string)=>{
@@ -168,10 +204,33 @@ export async function getData() {
   if (!core.features.some(f=>f.id===641490972) || core.pads.length!==5 || !land.features.some(f=>f.id===469324159))
     throw Error('운정초 지도 구성이 잘못되었습니다.')
   const outer={features:land.features,pads:[],trails:links.trails}
-  active={core,outer,features:core.features.concat(outer.features),trails:core.trails.concat(outer.trails),pads:core.pads}
+  if(import.meta.env.DEV&&pilot==='8'){
+    const {applyPilot}=await import('./pilot')
+    const packet=JSON.parse(localStorage.getItem('gs2.pilot8.game')||'null')
+    core.planting=core.features
+    applyPilot(core,packet)
+    if(fullTown){
+      const {expandArea}=await import('./pilotDistrict.ts')
+      const response=await fetch('/api/pilot8/world')
+      if(!response.ok)throw Error('전체 검수 지도를 생성해 주세요.')
+      expandArea(core,await response.json(),outer)
+      if(environmentPilot){
+        const {photoPlan}=await import('./pilotSchoolPlan')
+        photoPlan(core,landmarks)
+      }
+    }
+    core.pilotPacket={...packet,full:fullTown}
+  }
+  active={core,outer,boundary:core.boundary,features:core.features.concat(outer.features),trails:core.trails.concat(outer.trails),pads:core.pads}
+  if(fullTown){
+    // 안길로 바뀐 차도의 옛 횡단보도는 지도, 노면, 길 안내에서 함께 뺀다.
+    const roads=new Set(active.features.filter(f=>f.layer==='road'&&!f.tunnel).map(f=>f.id))
+    active.crossings=core.crossings=districtCrossings.filter(c=>roads.has(c.road))
+  }
   return active
 }
 
+export const inPlayArea=(p:Point)=>!active?.boundary||inside(active.boundary,p.x,p.z)
 export function drawMap(c:CanvasRenderingContext2D,p:Point,size:number,meters:number) {
   c.save()
   c.fillStyle='#cce0b7'
@@ -207,11 +266,18 @@ export function drawMap(c:CanvasRenderingContext2D,p:Point,size:number,meters:nu
     else if(f.layer==='campus') line(f.xy,'#889a91',.5,true,'#eee5c5')
     else if(f.layer==='parcel' && f.kind==='construction') line(f.xy,'',0,true,'#cbbfad')
   }
+  for(const f of view)if(f.layer==='lake'){
+    line(f.xy,'#459ab6',.6,true,'#68bcd4')
+    for(const ring of f.holes??[])line(ring,'',0,true,'#9bc384')
+  }
   for (const f of view) {
     if(f.layer==='pitch') line(f.xy,'',0,true,f.kind==='basketball'?'#7ab8b1':'#f0cd8e')
     if(f.layer==='playground') line(f.xy,'#b0765d',.5,true,'#e9a283')
+  }
+  // 보도는 차로보다 먼저 한 번에 그려 사거리 안에 테두리가 가로지르지 않게 한다.
+  for(const f of view)if(f.layer==='road'&&f.sidewalk&&!f.tunnel)line(f.xy,'#edeadd',f.width+4.5)
+  for(const f of view) {
     if(f.layer==='road') {
-      if(f.sidewalk&&!f.tunnel) line(f.xy,'#edeadd',f.width+4.5)
       line(f.xy,f.tunnel?'#aab6ac':'#92a2a7',f.width)
     }
     if(f.kind==='turning_circle') disk(f.xy[0][0],f.xy[0][1],f.width/2,'#92a2a7')
@@ -223,7 +289,7 @@ export function drawMap(c:CanvasRenderingContext2D,p:Point,size:number,meters:nu
   for(const path of data.trails)if(visible(path.bounds))line(path.xy,'#fff3cd',path.width)
   if(meters<560){
     for(const path of gateWalks)line(path,'#fff3cd',1.81)
-    for(const {a,b,width,span} of gameCrossings){
+    for(const {a,b,width,span} of data.crossings??gameCrossings){
       const x=(a[0]+b[0])*.5,z=(a[1]+b[1])*.5
       if(Math.abs(x-p.x)>r+span||Math.abs(z-p.z)>r+span)continue
       const dx=b[0]-a[0],dz=b[1]-a[1]
@@ -255,6 +321,8 @@ export function drawMap(c:CanvasRenderingContext2D,p:Point,size:number,meters:nu
     disk(a.x,a.z,a.radius,'#89bd81')
   }
   fenceSegments(data,(a,b)=>line([a,b],'#797f78',.5))
-  c.beginPath(); c.arc(0,0,TOWN_RADIUS,0,TAU); c.lineWidth=1/k;c.strokeStyle='#809781';c.stroke()
+  if(data.boundary){
+    c.setLineDash([7/k,5/k]);line(data.boundary,'#397e69',2/k,true);c.setLineDash([])
+  }else{c.beginPath();c.arc(0,0,TOWN_RADIUS,0,TAU);c.lineWidth=1/k;c.strokeStyle='#809781';c.stroke()}
   c.restore()
 }

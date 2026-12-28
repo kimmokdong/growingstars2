@@ -10,16 +10,24 @@ const sections=[
   [.187,.023,-.032],[.19,.002,-.049],
 ]
 const white='#fffef9',steel='#aec3dc',honey='#ffb32a',blue='#284a76'
-export function shoes(t:Tailor,id:number,side:number){
+export function shoes(t:Tailor,id:number,side:number,dye?:string){
   const m=t.low?6:t.studio?24:12
   const high=id===1,slip=id===2
-  const accent=high?'#36568f':slip?'#283b63':'#fcab29'
+  const boot=id===3
+  const upper=dye??(boot?'#ffbd31':white)
+  const accent=dye?(slip?dye:tone(dye,.53)):high?'#36568f':slip?'#283b63':'#fcab29'
   const sole=slip?'#ffedd1':steel
   const a=size.ankle
   t.material=HARD
   t.rows(sole,[[-a,.069,.134,.047,0,.873],[-a+.009,.076,.143,.049],[-a+.029,.076,.143,.049]],m,.701)
+  if(boot){
+    t.rows(upper,[[-.062,.076,.142,.049],[-.025,.077,.142,.049],[.009,.072,.119,.029],[.038,.069,.078,0],[.133,.074,.08,-.003]],m,.84)
+    t.rows(tone(upper,.57),[[.12,.076,.082,-.003],[.141,.076,.083,-.003],[.14,.051,.069,-.003]],m)
+    if(!t.low)t.star(white,0,.071,.08,.022,1)
+    return
+  }
   if(t.low) {
-    t.rows(slip?accent:white,[[-.061,.076,.142,.049],[-.026,.074,.139,.042],[.025,.064,.074,.002]],m,.638)
+    t.rows(slip?accent:upper,[[-.061,.076,.142,.049],[-.026,.074,.139,.042],[.025,.064,.074,.002]],m,.638)
     if(high)t.rows(accent,[[-.036,.077,.081],[.079,.061,.064]],m)
     return
   }
@@ -37,7 +45,7 @@ export function shoes(t:Tailor,id:number,side:number){
     return [x,bottom+(h-bottom)*Math.pow(sat(1-(x/w)**2),.359)+off,z]
   }
   t.material=CLOTH
-  t.surface(slip?accent:white,t.studio?16:9,sections.length-1,(u,v)=>{
+  t.surface(slip?accent:upper,t.studio?16:9,sections.length-1,(u,v)=>{
     const z=sections[Math.round(v*(sections.length-1))][0],w=shape(z)[0]
     return top(-w*Math.sin((u-.5)*Math.PI),z,0)
   })

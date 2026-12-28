@@ -1,6 +1,8 @@
 import * as THREE from 'three'
 import type { TownArt } from './art'
-import type { Packed } from './paint'
+import {Packed} from './paint'
+import {followTerrain} from './terrainMesh'
+import {field} from './terrain.ts'
 import { landmarks } from './map'
 
 /** 이동하지 않는 기구는 주광 방향으로 수평면에 한 번 투영한다.
@@ -132,9 +134,17 @@ export class FixedShadows {
       ].join('\n')
     })
     const geo=new THREE.BufferGeometry()
-    geo.setAttribute('position',new THREE.Float32BufferAttribute(vertices,3))
-    geo.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2))
-    geo.setIndex(index)
+    const pos=new Float32Array(vertices),tex=new Float32Array(uv)
+    if(field){
+      const raised=followTerrain(new Packed(pos,new Int8Array(pos.length),new Uint16Array(pos.length),tex,new Uint32Array(index)))
+      geo.setAttribute('position',new THREE.BufferAttribute(raised.positions,3))
+      geo.setAttribute('uv',new THREE.BufferAttribute(raised.uv!,2))
+      geo.setIndex(new THREE.BufferAttribute(raised.index,1))
+    }else{
+      geo.setAttribute('position',new THREE.BufferAttribute(pos,3))
+      geo.setAttribute('uv',new THREE.BufferAttribute(tex,2))
+      geo.setIndex(index)
+    }
     const mesh=new THREE.Mesh(geo,mat)
     mesh.name='운동장과 놀이기구 · 정적 그림자'
     mesh.renderOrder=-2

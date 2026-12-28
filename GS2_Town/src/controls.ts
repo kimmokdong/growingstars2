@@ -1,3 +1,5 @@
+import {quarterView} from './town/compass.ts'
+
 export type Intent='interact'|'next'|'attack'|'dodge'|'skill'|'skill2'|'tool1'|'tool2'|'tool3'|'slow'|'bag'|'profile'|'menu'|'map'|'home'|'cancel'|'face'|'outfit'|'greet'
 const actions:Record<string,Intent>={KeyG:'greet',KeyE:'interact',KeyJ:'attack',KeyK:'dodge',KeyU:'skill',KeyB:'bag',KeyI:'skill2',KeyP:'profile',Digit1:'tool1',Digit2:'tool2',Digit3:'tool3',Escape:'menu',KeyM:'map',Home:'home'}
 const motion=['KeyW','KeyA','KeyS','KeyD','ArrowLeft','ArrowUp','ArrowRight','ArrowDown','ShiftLeft','ShiftRight','Space']
@@ -84,13 +86,13 @@ export class Controls{
    for(const held of this.held.values())if(held==='interact')return true
    return false
  }
- read(){
+ read(view=quarterView){
    const any=(...codes:string[])=>codes.some(k=>this.keys.has(k))?1:0
    const x=this.x+any('KeyD','ArrowRight')-any('KeyA','ArrowLeft')
    const y=this.y+any('KeyS','ArrowDown')-any('KeyW','ArrowUp')
-   const length=Math.hypot(x,y),k=Math.SQRT1_2/Math.max(length,.01)
+   const length=Math.hypot(x,y),k=1/Math.max(length,.01)
    const speed=length<.12?0:Math.min(length,1)
-   return {x:(x+y)*k,z:(y-x)*k,speed,slow:this.slow||!!any('ShiftLeft','ShiftRight'),follow:!speed&&(!!any('Space')||[...this.held.values()].includes('follow'))}
+   return {x:(x*view.z+y*view.x)*k,z:(y*view.z-x*view.x)*k,speed,slow:this.slow||!!any('ShiftLeft','ShiftRight'),follow:!speed&&(!!any('Space')||[...this.held.values()].includes('follow'))}
  }
 }
 

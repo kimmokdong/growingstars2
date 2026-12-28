@@ -1,3 +1,5 @@
+import {fishingDeck,fullTown} from './town/map'
+import {screenSide} from './town/compass'
 import {directory,labelCard,library} from './gallery-view'
 import './student.css'
 import './field/hud.css'
@@ -73,6 +75,12 @@ export async function start(){
  }
  let editing:ReturnType<typeof openEditor>|undefined
  let screen='',selected=-1,face='',faceKey='',renderKey='',lastMenu='',lastMask='',updateMap=0,lastSignal=0
+ const radar=el('radar'),views=el('views'),north=el('north'),quarter=el('quarter')
+ for(const button of [north,quarter])button.onclick=()=>{
+  if(!stage.canTurnView)return
+  stage.northUp=button===north
+  button.blur()
+ }
  let focusBack:HTMLElement|null=null
  let stack:string[]=[]
  let model:SpecimenView|undefined
@@ -140,6 +148,13 @@ export async function start(){
   updateFace();status()
   // 길 찾기용 지도를 먼저 읽고, 실제 3D 동네는 교실에서 여유가 생길 때 준비한다.
   void getData().catch(()=>{})
+  if(import.meta.env.DEV){
+   const {pilot}=await import('./town/map')
+   if(['8','original','nohole','closed'].includes(pilot)){
+    const {visit}=await import('./town/pilot')
+    await visit(game)
+   }
+  }
  }
  function editor(step:'face'|'outfit',first:boolean,look=stage.currentLook!){
   if(game.active||game.editor||game.busy||game.hero.live&&game.hero.action!=='happy'){
@@ -521,15 +536,24 @@ export async function start(){
    }
   }
  }
+ function updateZoneLabel(){
+  const s=state()
+  const district=s.me.zone==='town'&&stage.active==='town'?nearestBus(game.hero):undefined
+  const {x,z}=game.hero
+  const garden=fullTown&&z< -1010?(Math.hypot(x-380,z+1173)<10?'호수공원 장미원':
+    Math.hypot(x-370,z+1186)<14?'연꽃 쉼터':Math.hypot(x-316,z+1146)<12?'꽃시계 광장':
+    x>=18&&x<148&&Math.abs(z+1547.48+.045*(x-21.8))<8?'호수공원 벚꽃길':'운정호수공원'):''
+  const vicinity=fullTown&&stage.active==='town'?(garden?garden:Math.hypot(x+787,z+231)<87?'이마트 파주운정점':x>465&&z< -485?'야당역 일대':''):''
+  const zoneName=game.active==='fish'?fishingDeck(game.hero,place('water')).name:vicinity? vicinity:trip(s.me.activity?.site??'')?place(s.me.activity!.site).name:
+    district&&district.id!=='bus0'?district.name+' 일대':zones[s.me.zone]
+  changed(el('zone'),icon('pin')+zoneName)
+ }
  function status(){
   const s=state()
   hud.dataset.mode=s.mode;hud.dataset.phase=game.active??'roam'
   el('name').textContent=s.me.name
   el('crowd').hidden=!crowd
-  const district=s.me.zone==='town'&&stage.active==='town'?nearestBus(game.hero):undefined
-  const zoneName=game.active==='fish'?'소리천 체험 데크':trip(s.me.activity?.site??'')?place(s.me.activity!.site).name:
-    district&&district.id!=='bus0'?district.name+' 일대':zones[s.me.zone]
-  changed(el('zone'),icon('pin')+zoneName)
+  updateZoneLabel()
   el('minimap').hidden=!outside(s.me.zone)||game.active==='fish'
   el('credit').hidden=!outside(s.me.zone)
   el('greet').hidden=s.mode!=='free'||!!game.active
@@ -589,12 +613,19 @@ export async function start(){
    el('hp').textContent=hp+' / 100';el('health').style.width=hp+'%'
   }
   const showMini=!el('minimap').hidden
+  const direction=stage.viewDirection
+  const hideViews=!showMini||!stage.canTurnView
+  if(views.hidden!==hideViews)views.hidden=hideViews
+  if(showMini&&radar.dataset.north!==String(direction.az===0)){
+    radar.dataset.north=String(direction.az===0)
+    north.setAttribute('aria-pressed',radar.dataset.north)
+    quarter.setAttribute('aria-pressed',String(direction.az!==0))
+    updateMap=0
+  }
   if(showMini&&updateMap<=t){
     const map=el<HTMLCanvasElement>('mini')
-    mapView(map.getContext('2d')!,h,h.yaw,56,true,s,nav,stage.closed.areas)
-    const region=nearestBus(h)
-    const text=game.zone==='yard'?zones.yard:region.id==='bus0'?zones.town:region.name+' 일대'
-    changed(el('zone'),icon('pin')+text)
+    mapView(map.getContext('2d')!,h,h.yaw,56,true,s,nav,stage.closed.areas,direction)
+    updateZoneLabel()
     updateMap=t+.14
   }
   const dest=nav.target,steps=nav.path.length
@@ -616,7 +647,7 @@ export async function start(){
        marker('spotmark',icon('flag')+dest.label,dest.x,1.33,dest.z);mark=true
        const flag=el('spotmark'),box=flag.getBoundingClientRect()
        const clipped=box.left<5||box.top<5||box.right>innerWidth-5||box.bottom>innerHeight-10
-       flag.hidden=clipped||[el('top-left'),el('top-right'),el('minimap'),notices,el('helpbox'),el('interact').parentElement!].some(node=>{
+       flag.hidden=clipped||[el('top-left'),el('top-right'),radar,notices,el('helpbox'),el('interact').parentElement!].some(node=>{
          const r=node.getBoundingClientRect()
          return r.width>0&&r.height>0&&box.left<r.right+6&&box.right>r.left-6&&box.top<r.bottom+6&&box.bottom>r.top-10
        })
@@ -640,8 +671,7 @@ export async function start(){
   }
   else if(nav.clue&&game.outdoors&&!game.prompt){
     const p=nav.clue,dx=p.x-h.x,dz=p.z-h.z
-    const compass=['오른쪽','오른쪽 아래','아래','왼쪽 아래','왼쪽','왼쪽 위','위','오른쪽 위']
-    note=compass[(Math.round(Math.atan2(dx+dz,dx-dz)*4/Math.PI)+8)%8]+'에서 '+(p.hint??observationNotes[p.id])+'을 찾아요.'
+    note=screenSide(dx,dz,direction)+'에서 '+(p.hint??observationNotes[p.id])+'을 찾아요.'
   }else if(game.prompt?.id==='bus'){
     note=nav.busTo?nav.busTo.name+' 정류장으로 가는 셔틀을 타세요.':stopNotes[game.prompt.place!.id]
   }else if(game.prompt?.item==='fish')note='체험 데크에서 물고기를 관찰하고 놓아줘요.'

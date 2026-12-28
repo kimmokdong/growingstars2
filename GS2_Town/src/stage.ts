@@ -1,8 +1,11 @@
+import {riseAt,gradeX,gradeZ} from './town/terrain.ts'
 import * as T from 'three'
 import {createAvatar,defaultLook,type Action,type Avatar,type Look,type Pose,type Tool} from './avatar'
 import {createSchool,prepareInterior,displayPoint,seatsFor,type SchoolData,type SchoolZone,type Seat as Desk} from './school'
 import {createGallery,type Gallery,type GallerySpot} from './gallery'
 import {createTown,type Point} from './town'
+import {fullTown} from './town/map'
+import {elevation,northView,quarterView} from './town/compass'
 import {deckHeight,deckPitch} from './town/railDeck'
 import {distance,difference,heading} from './activities/life'
 import {clamp,disposeAll,groundShade,mesh,ring,Sparks,insect} from './activities/art'
@@ -30,7 +33,7 @@ export type School=ReturnType<typeof createSchool>
 export const crowd=query.get('crowd')==='1'
 const qa=query.get('qa')==='1'
 const view=new T.Vector3(),axis=new T.Vector3(),matrix=new T.Matrix4()
-const facing=Math.PI*.25,elevation=48*Math.PI/180
+const facing=quarterView.az
 const same=(a:Look|null,b:Look)=>!!a&&JSON.stringify(a)===JSON.stringify(b)
 const looks=(id:string,look?:Look|null)=>look??defaultLook(+id.slice(1)-1)
 export class Hero{
@@ -117,6 +120,8 @@ export class Stage{
  private reused=0
  remotes=new Map<string,Position>()
  serverNow=()=>Date.now()
+ trafficClock:()=>import('./field/shared/traffic').Clock|undefined=()=>undefined
+ wakeAt=-10
  school?:School
  private interiors=new Map<SchoolZone,School>()
  private hallPlan?:ReturnType<typeof prepareInterior>
@@ -134,6 +139,12 @@ export class Stage{
  private planned=false
  townProgress=0
  active:ReturnType<typeof sceneKey>='class'
+ northUp=fullTown
+ get canTurnView(){
+  const me=this.data.me
+  return this.active==='town'&&outside(me.zone)&&me.activity?.item!=='quest'&&me.activity?.item!=='fish'
+ }
+ get viewDirection(){return this.northUp&&this.canTurnView?northView:quarterView}
  seats:Desk[]=[]
  at=0
  private data!:Student
@@ -286,6 +297,7 @@ export class Stage{
      progress:(amount:number)=>{this.townProgress=Math.round(amount*100)}
    }).then(town=>{
      this.town=town
+     if(town.traffic)town.traffic.sample=()=>({now:this.serverNow(),clock:this.trafficClock()})
      if(this.ground)this.closed.update(this.closed.areas,this.ground,town)
      town.setSeason(this.data?.season??'spring')
      town.root.visible=false
@@ -374,6 +386,9 @@ export class Stage{
    const cur=this.data.seats[p.index],root=p.avatar.root,chair=this.seats[p.index]
    const sit=crowd||!!cur.seated
    const remote=this.remotes.get(id)
+   if(this.active==='town'&&!crowd&&remote&&distance(this.hero,remote)>52){
+    root.visible=false;p.shadow.visible=false;continue
+   }
    const n=p.index
    const next=sit?chair.chair:remote??(this.active==='class'?chair.stand:this.active==='hall'?{x:0,z:-3.65}:this.gallery?.entry??place('entrance'))
    const distanceTo=distance(root.position,next)
@@ -384,9 +399,9 @@ export class Stage{
    p.step+=p.v/(p.v>2*dt?1.65:1.05)
    root.rotation.y=p.yaw+(sit?.045*Math.sin(t*.85+n*3.6):0)
    root.visible=this.deskFocus<0&&!this.galleryFocus
-   root.position.y=deckHeight(root.position.x,root.position.z)
+   root.position.y=deckHeight(root.position.x,root.position.z)+riseAt(root.position.x,root.position.z)
    p.shadow.position.copy(root.position);p.shadow.position.y+=.011;p.shadow.visible=root.visible&&!sit
-   p.shadow.rotation.z=deckPitch(root.position.x,root.position.z)
+   p.shadow.rotation.set(-Math.atan(gradeZ(root.position.x,root.position.z)),0,deckPitch(root.position.x,root.position.z)+Math.atan(gradeX(root.position.x,root.position.z)),'ZXY')
    const age=t+n*2.59
    const pose:Pose={action:sit?'sit':p.v>.015?p.v>2*dt?'run':'walk':'idle',time:age,phase:p.step%1,move:Math.min(1,p.v/Math.max(.01,dt)),combo:0,expression:Math.sin(age*.6)>0?'smile':'neutral'}
    const action=this.greetPose(id,peerPose(pose,remote,now))
@@ -502,13 +517,15 @@ export class Stage{
   if(this.active==='town')return !!this.town?.walkable(x,z,.2)&&!this.ground?.blocked(x,z,.2)
   return !!this.school?.walkable(x,z,.2)
  }
- move(x:number,z:number,within?:(x:number,z:number)=>boolean){
+ move(x:number,z:number,within?:(x:number,z:number)=>boolean,manual=false){
   const h=this.hero,count=Math.max(1,Math.ceil(Math.hypot(x,z)/.065))
   if(this.active==='town'&&this.ground&&this.town&&this.closed.areas.length){
    this.closed.push(h,x,z,this.serverNow(),this.ground,this.town.walkable)
   }
   const dx=x/count,dz=z/count
-  const allowed=(x:number,z:number)=>this.can(x,z)&&(!within||within(x,z))
+  const traffic=this.active==='town'?this.town?.traffic:undefined
+  const allowed=(x:number,z:number)=>(this.can(x,z)||manual&&traffic?.manual(x,z,.2)&&!this.ground?.blocked(x,z,.2))&&
+    !traffic?.blocked(x,z)&&(!within||within(x,z))
   for(let i=0;i<count;i++){
     if(allowed(h.x+dx,h.z+dz)){h.x+=dx;h.z+=dz}
     else if(allowed(h.x+dx,h.z)&&Math.abs(dx)>.0001)h.x+=dx
@@ -526,8 +543,9 @@ export class Stage{
     const dx=(q.x-bx)/d,dz=(q.z-bz)/d
     bx+=dx*rest;bz+=dz*rest
     const size=(1+.2*Math.sin(t*4.7-n*.58))*(n<3?.96:1.09)
-    matrix.makeScale(size,1,size);matrix.setPosition(bx,.045+deckHeight(bx,bz),bz)
-    matrix.elements[1]=size*Math.tan(deckPitch(bx,bz))
+    matrix.makeScale(size,1,size);matrix.setPosition(bx,.045+deckHeight(bx,bz)+riseAt(bx,bz),bz)
+    matrix.elements[1]=size*(Math.tan(deckPitch(bx,bz))+gradeX(bx,bz))
+    matrix.elements[9]=size*gradeZ(bx,bz)
     this.dots.setMatrixAt(n,matrix);this.glow.setMatrixAt(n,matrix)
     rest=.455;n++;d=Math.hypot(q.x-bx,q.z-bz)
    }
@@ -548,7 +566,7 @@ export class Stage{
  }
  private cameraFrame(dt:number,spanOverride?:number){
   const h=this.hero,a=this.aspect,reduce=window.matchMedia('(prefers-reduced-motion: reduce)').matches
-  let az=facing,el=elevation,span=spanOverride??Math.max(8.35,Math.min(13.7,14.4/a))
+  let az=this.viewDirection.az,el=elevation,span=spanOverride??Math.max(8.35,Math.min(13.7,14.4/a))
   if(this.intro){
    span=Math.max(2.07,2.9/a)
    const push=a<.96?0:span*a*.178
@@ -580,7 +598,7 @@ export class Stage{
     return
   }
   if(this.frameAnchor){
-    this.focus.set(this.frameAnchor.x,this.frameAnchor.height??.58,this.frameAnchor.z)
+    this.focus.set(this.frameAnchor.x,(this.frameAnchor.height??.58)+riseAt(this.frameAnchor.x,this.frameAnchor.z),this.frameAnchor.z)
     az=this.frameAnchor.az??az;el=this.frameAnchor.el??el
     span=Math.max(span,(this.frameAnchor.width??10.5)/a)
   }else if(this.puzzle){
@@ -595,7 +613,7 @@ export class Stage{
   }else{
     const room=this.active==='class'
     const x=h.x,z=h.z,lead=room?.175:0
-    this.focus.set(x*(1-lead),.79+h.y*.4+deckHeight(x,z),z*(1-lead))
+    this.focus.set(x*(1-lead),.79+h.y*.4+deckHeight(x,z)+riseAt(x,z),z*(1-lead))
   }
   if(!this.fitted||reduce)this.aim.copy(this.focus)
   else this.aim.lerp(this.focus,1-Math.exp(-dt*12))
@@ -605,18 +623,19 @@ export class Stage{
   this.ortho(span,az,el)
  }
  screen(x:number,y:number,z:number){
-  view.set(x,y+deckHeight(x,z),z).project(this.camera)
+  view.set(x,y+deckHeight(x,z)+riseAt(x,z),z).project(this.camera)
   return {x:(.5+view.x*.5)*this.w,y:(.5-view.y*.5)*this.h,inside:Math.abs(view.x)<1&&Math.abs(view.y)<1&&Math.abs(view.z)<=1}
  }
  subject(t:number){
   const h=this.hero,o=this.avatar.root
   const sit=!this.intro&&this.data.me.sit&&this.active==='class'
   o.visible=this.deskFocus<0&&!this.galleryFocus
-  const y=h.y+deckHeight(h.x,h.z),pitch=deckPitch(h.x,h.z)
+  const y=h.y+deckHeight(h.x,h.z)+riseAt(h.x,h.z)
+  const pitch=deckPitch(h.x,h.z)+Math.atan(gradeX(h.x,h.z)),roll=-Math.atan(gradeZ(h.x,h.z))
   o.position.set(h.x,y,h.z);o.rotation.y=this.intro?h.dir+.06*Math.sin(t*.51):h.dir
   this.cast.position.set(h.x+.03,y+.02,h.z+.01)
-  this.cast.rotation.z=pitch
-  this.circle.rotation.set(-Math.PI/2,0,pitch,'ZXY')
+  this.cast.rotation.set(roll,0,pitch,'ZXY')
+  this.circle.rotation.set(-Math.PI/2+roll,0,pitch,'ZXY')
   this.edge.rotation.copy(this.circle.rotation)
   this.cast.visible=o.visible&&!sit
   this.floor.visible=!this.intro&&this.deskFocus<0&&!this.galleryFocus
@@ -624,6 +643,7 @@ export class Stage{
   this.edge.visible=this.circle.visible=!sit
   this.edge.scale.setScalar(1+.025*Math.sin(t*2.35));this.circle.scale.copy(this.edge.scale)
   const action:Pose=this.intro?{action:'idle',time:t,phase:0,move:0,combo:0,expression:'smile'}:this.greetPose(this.data.me.id,h.pose(t,sit))
+  if(sit&&t-this.wakeAt<2.3)action.wake=Math.max(0,Math.min(1,(2.3-t+this.wakeAt)/1.37))
   this.avatar.pose(this.tagPose?.(this.data.me.id,action)??action)
  }
  draw(dt:number,nav:Navigator,span?:number,afterPose?:()=>void){
@@ -632,13 +652,14 @@ export class Stage{
   this.subject(t)
   this.peersFrame(dt,t)
   this.school?.tick(t,{x:h.x,z:h.z,seated:!this.intro&&this.data.me.sit,seatedIndex:this.at})
-  if(this.active==='town')this.town?.tick(t,h)
+  if(this.active==='town')this.town?.tick(t,h,this.viewDirection)
   this.gallery?.tick(t,h)
   this.puzzle?.tick(t,h)
   this.pointer(nav);this.sparks.tick(dt)
   this.cameraFrame(dt,span)
   afterPose?.()
   this.renderer.render(this.scene,this.camera)
+  if(this.active==='town')this.town?.silhouette?.draw(this.renderer,this.camera,this.avatar.root,this.viewDirection)
   if(this.firstDraw){this.transfers.at(-1)!.draw=performance.now()-started;this.firstDraw=false}
   this.blank=false
   this.samples()
@@ -663,14 +684,14 @@ export class Stage{
   const mark=place(id),p=mark.photo??mark
   const old=this.aim.clone()
   const az=mark.azimuth==null?(mark.face??-Math.PI*.75)+Math.PI:T.MathUtils.degToRad(mark.azimuth)
-  this.aim.set(p.x,mark.aimHeight??.51,p.z)
+  this.aim.set(p.x,(mark.aimHeight??.51)+riseAt(p.x,p.z),p.z)
   const h=this.hero
   this.town?.setRange(1.65);this.town?.tick(this.time,p)
   this.floor.visible=false
   this.ortho((mark.span??16.6)*Math.max(1,(480/292)/this.aspect),az,mark.elevation==null?.87:T.MathUtils.degToRad(mark.elevation))
   this.renderer.render(this.scene,this.camera)
   const photo=this.capture(480,292,.79)
-  this.town?.setRange(1);this.town?.tick(this.time,h)
+  this.town?.setRange(1);this.town?.tick(this.time,h,this.viewDirection)
   this.aim.copy(old);this.floor.visible=true
   this.cameraFrame(.016);this.renderer.render(this.scene,this.camera)
   return photo

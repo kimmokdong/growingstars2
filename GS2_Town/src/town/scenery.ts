@@ -1,3 +1,4 @@
+import {riseAt} from './terrain.ts'
 import * as THREE from 'three'
 import type {TownArt} from './art'
 import {Wall} from './buildings'
@@ -16,10 +17,19 @@ export function stops(art:TownArt){
   const colors=[0x318c78,0x6e9044,0xb6644f,0x6185b3,0x328999,0x3b6da0,0xc87935]
   for(const stop of landmarks.filter(l=>l.id.startsWith('bus'))){
     const seq=Number(stop.id.slice(3)),c=colors[seq]
-    const yaw=[0,1.12,.51,.08,.49,.32,.31][seq]
+    // 운정초는 승하차점과 셔틀 목적지를 보존하고 지붕과 기둥만 보도 서쪽 잔디로 물린다.
+    const schoolBay=seq===0&&!!art.data.boundary
+    const yaw=schoolBay ? .92 : [0,1.12,.51,.08,.49,.32,.31][seq]
     const [x,z]=seq===5?[582.17,-525.46]:offset(stop.x,stop.z,0,-2.56,yaw)
     const w=frame(art,x,z,yaw,3.72),p=w.p
     const tile=art.brush(x,z,'tile')
+    if(schoolBay){
+      // 대각선 대기선에서 보도 안쪽 경계까지 같은 바닥으로 연결한다.
+      const [a,b]=w.xy(-2.27,1.41),[c,d]=w.xy(2.27,1.41)
+      tile.quad([a,-.016,b],[63.35,-.016,b],[63.35,-.016,d],[c,-.016,d],0xeee5d2)
+      art.walk.preferred.segment([stop.x,stop.z],[64.62,stop.z],.86)
+      art.shelters.push({x,z,rx:2.01,rz:2.21,top:2.51})
+    }
     tile.floor(x,-.009,z,4.54,2.84,0xeee5d2,yaw)
     w.box(0,.038,-.192,3.92,.104,1.23,0xe6c999,0xa7896c)
     w.box(0,.491,-.535,3.71,.751,.122,0x6b897d)
@@ -37,7 +47,7 @@ export function stops(art:TownArt){
     bench(art,bx,bz,yaw,0xd3935a)
     w.box(1.162,1.211,-.331,.833,1.388,.135,ivory)
     w.box(1.162,1.762,-.255,.827,.205,.061,c)
-    w.text('마을버스',1.164,1.77,-.217,.603,.16,0xffffff)
+    w.text(schoolBay?'빠른이동':'마을버스',1.164,1.77,-.217,.603,.16,0xffffff)
     w.panel(1.064,1.094,-.243,.043,.841,c)
     for(let j=0;j<6;j++){
       const y=.745+j*.144
@@ -56,12 +66,13 @@ export function stops(art:TownArt){
     w.text(stop.name,0,2.074,.96,Math.min(2.43,stop.name.length*.239),.248,ivory)
     for(const s of [-1,1])w.box(s*1.858,2.078,.953,.112,.121,.084,0xffc968)
     w.shadow(0,.18,3.81,1.978)
-    const [u,v]=w.xy(-2.191,.53)
+    const post=schoolBay?2.191:-2.191
+    const [u,v]=w.xy(post,.53)
     p.post(u,v,0,2.54,.052,dark,9)
     p.post(u,v,0,.441,.127,c,9)
-    p.rod(w.at(-2.191,2.5,.489),w.at(-2.191,2.5,.586),.394,ivory,20)
-    p.rod(w.at(-2.191,2.5,.583),w.at(-2.191,2.5,.596),.339,c,20)
-    w.text('B',-2.191,2.533,.61,.373,.42,ivory)
+    p.rod(w.at(post,2.5,.489),w.at(post,2.5,.586),.394,ivory,20)
+    p.rod(w.at(post,2.5,.583),w.at(post,2.5,.596),.339,c,20)
+    w.text('B',post,2.533,.61,.373,.42,ivory)
     art.walk.solid.dot(u,v,.139)
     art.walk.solid.polygon(corners(x,z,3.73,1.1,yaw))
     for(let j=0;j<10;j++){
@@ -194,7 +205,7 @@ function wind(art:TownArt){
     blades.ellipsoid(0,0,.131*r,.171*r,.171*r,.082*r,ivory,12,6)
     blades.ellipsoid(0,0,.221*r,.083*r,.083*r,.048*r,gold,10,5)
     const mesh=new THREE.Mesh(blades.build(),art.material('solid'))
-    mesh.position.set(u+.141,h,v+.295)
+    mesh.position.set(u+.141,h+riseAt(u,v),v+.295)
     mesh.rotation.y=.31
     art.add(mesh)
     art.animators.push(t=>{if(mesh.visible)mesh.rotation.z=(j%2?-1:1)*(.84*t+Math.sin(t*.45)*.28+j*.75)})

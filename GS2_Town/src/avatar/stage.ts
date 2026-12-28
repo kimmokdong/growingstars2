@@ -138,7 +138,7 @@ export function openStage(host:HTMLElement,area:HTMLElement,initial:Look,step:St
     base.scale.setScalar(seat.visible?1.428:1)
     const wide=look.hair===4||look.hair===5
     const faceWidth=look.hair===6?.738:.537+(wide?.24:.039)*Math.abs(Math.sin(yaw))
-    const faceSpan=Math.max(.548,faceWidth*ah/aw)
+    const faceSpan=Math.max(look.hair===8?.688:look.hair===10?.592:.548,faceWidth*ah/aw)
     const outfitSpan=Math.max(1.658,(attack?2.535:look.weapon!==2?1.79:1.117)*ah/aw)
     const h=face?faceSpan:outfitSpan
     const blend=!span||attack&&span<h?1:1-Math.exp(-dt*12)

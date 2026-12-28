@@ -1,3 +1,4 @@
+import {riseAt} from '../../town/terrain.ts'
 import * as T from 'three'
 import {Painted,disposeAll,tau} from '../../activities/art.ts'
 import {deckHeight} from '../../town/railDeck.ts'
@@ -15,7 +16,7 @@ export function boundary(arena:Region){
   const parts=Math.ceil(length/1.5)
   for(let j=0;j<parts;j++){
    const t=(j+.5)/parts,a=x+(u-x)*t,b=z+(v-z)*t
-   const h=deckHeight(a,b)
+   const h=deckHeight(a,b)+riseAt(a,b)
    chalk.box('#fffef3',a,h+.04,b,length/parts+.025,.019,.13,yaw)
    chalk.box('#f7f5e1',a,h+.034,b,length/parts*.72,.012,.035,yaw)
    if(j%5!==0)continue
@@ -103,7 +104,7 @@ export class Marks{
    ice.visible=frozen
    stars.visible=!frozen&&(p.guard??0)>now
    if(ice.visible||stars.visible){
-    const y=deckHeight(p.x,p.z)
+    const y=deckHeight(p.x,p.z)+riseAt(p.x,p.z)
     ice.position.set(p.x,y,p.z)
     stars.position.copy(ice.position)
     ice.scale.setScalar(this.size)

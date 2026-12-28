@@ -1,15 +1,42 @@
-import {dist, feature, fenceSegments, inside, segments, squaredToSegment, isSouth, underpasses, TOWN_RADIUS as R, type MapData, type Pair, type Point} from './map.ts'
-import {gameCrossings,gateWalks} from './crossings.ts'
+import {campusGate} from './campuses.ts'
+import {banks,dist, feature, fenceSegments, inside, segments, squaredToSegment, isSouth, underpasses, TOWN_RADIUS, type MapData, type Pair, type Point} from './map.ts'
+import {gameCrossings,districtCrossings,gateWalks} from './crossings.ts'
 
-import {railLanes,railPath,deckHalf} from './railDeck.ts'
+import {districtEnd,railLanes,railPath,deckHalf} from './railDeck.ts'
 
 const bucket = (x:number,z:number) => Math.floor(x/8) + Math.floor(z/8)*2048
-type Barrier = { x:number;z:number;u:number;v:number;r:number;polygon?:Pair[] }
+type Barrier = { x:number;z:number;u:number;v:number;r:number;polygon?:Pair[];holes?:Pair[][] }
 
 /** 충돌과 길찾기는 같은 스냅샷을 쓴다. 지면의 길과 차도는 별개다. */
 export class Space {
+  record?:(b:Barrier)=>void
   private cells=new Map<number,Barrier[]>()
-  private add(b:Barrier){
+  // 호수처럼 긴 다각형은 현재 8m 행에 걸친 변만 교차 검사한다.
+  private bands=new WeakMap<Pair[],Map<number,number[]>>()
+  private interior(points:Pair[],x:number,z:number){
+    if(points.length<96)return inside(points,x,z)
+    let rows=this.bands.get(points)
+    if(!rows){
+      rows=new Map()
+      for(let i=0;i<points.length;i++){
+        const a=points[i][1],b=points[(i+points.length-1)%points.length][1]
+        for(let k=Math.floor(Math.min(a,b)/8);k<=Math.floor(Math.max(a,b)/8);k++){
+          const indices=rows.get(k)
+          if(indices)indices.push(i)
+          else rows.set(k,[i])
+        }
+      }
+      this.bands.set(points,rows)
+    }
+    let on=false
+    for(const i of rows.get(Math.floor(z/8))??[]){
+      const a=points[i],b=points[(i+points.length-1)%points.length]
+      if((a[1]>z)!==(b[1]>z)&&x<(b[0]-a[0])*(z-a[1])/(b[1]-a[1])+a[0])on=!on
+    }
+    return on
+  }
+  add(b:Barrier){
+    this.record?.(b)
     const pad=b.r+1.6
     const x1=Math.floor((Math.min(b.x,b.u)-pad)/8),x2=Math.floor((Math.max(b.x,b.u)+pad)/8)
     const z1=Math.floor((Math.min(b.z,b.v)-pad)/8),z2=Math.floor((Math.max(b.z,b.v)+pad)/8)
@@ -27,16 +54,17 @@ export class Space {
   box(x:number,z:number,w:number,d:number) {
     this.polygon([[x-w/2,z-d/2],[x+w/2,z-d/2],[x+w/2,z+d/2],[x-w/2,z+d/2]])
   }
-  polygon(points:Pair[],padding=.015) {
+  polygon(points:Pair[],padding=.015,holes?:Pair[][]) {
     const xs=points.map(p=>p[0]),zs=points.map(p=>p[1])
-    this.add({x:Math.min(...xs),z:Math.min(...zs),u:Math.max(...xs),v:Math.max(...zs),r:padding,polygon:points})
+    this.add({x:Math.min(...xs),z:Math.min(...zs),u:Math.max(...xs),v:Math.max(...zs),r:padding,polygon:points,holes})
+    for(const hole of holes??[])segments(hole,true,(a,b)=>this.segment(a,b,padding))
     segments(points,true,(a,b)=>this.segment(a,b,padding))
   }
   private hit(cell:Barrier[]|undefined,x:number,z:number,r:number) {
     if(!cell)return false
     for(const b of cell) {
       if(b.polygon){
-        if(x>=b.x&&x<=b.u&&z>=b.z&&z<=b.v&&inside(b.polygon,x,z))return true
+        if(x>=b.x&&x<=b.u&&z>=b.z&&z<=b.v&&this.interior(b.polygon,x,z)&&!b.holes?.some(h=>this.interior(h,x,z)))return true
       } else if(squaredToSegment(x,z,b.x,b.z,b.u,b.v)<(b.r+r)**2)return true
     }
     return false
@@ -60,14 +88,18 @@ class StreetSpace extends Space{
   readonly crossing=new Space()
   readonly bridge=new Space()
   override contains(x:number,z:number,r=0){
+    return this.blocked(x,z,r,false)
+  }
+  blocked(x:number,z:number,r:number,allowLane:boolean){
     return super.contains(x,z,r)||
       (this.rails.contains(x,z,r)&&!this.raisedWalk.contains(x,z,-r))||
-      (this.road.contains(x,z,r)&&(r>=1.2||!this.crossing.contains(x,z,-r)))||
+      (!allowLane&&this.road.contains(x,z,r)&&(r>=1.2||!this.crossing.contains(x,z,-r)))||
       (this.water.contains(x,z,r)&&(r>=1.2||!this.bridge.contains(x,z,-r)))
   }
 }
 
-const SIDE=2*R+1
+// 격자 주소의 오프셋이다. 실제 이동 영역은 지도별 경계로 판정한다.
+const R=2048,SIDE=2*R+1
 const key=(x:number,z:number) => x+R+(z+R)*SIDE
 const toPoint=(id:number):Point=>({x:id%SIDE-R,z:Math.floor(id/SIDE)-R})
 // 1m 격자 324만 개를 항상 잡아두지 않고 탐색한 64×64m 구역만 사용한다.
@@ -126,9 +158,11 @@ export class Walking {
   readonly solid=new StreetSpace()
   readonly preferred=new Space()
   private campus: Pair[]
+  private boundary?:Pair[]
+  private rim=new Space()
   private pages:Cells[]=[]
   private cells(x:number,z:number){
-    const id=((x+R)>>6)+(((z+R)>>6)<<5)
+    const id=((x+R)>>6)+(((z+R)>>6)<<6)
     return this.pages[id]??=new Cells()
   }
   get pageCount(){return this.pages.filter(Boolean).length}
@@ -136,6 +170,8 @@ export class Walking {
   private links=new Map<number,Point[]>()
   private cached:{from:Point;to:Point;path:Point[]}[]=[]
   constructor(data:MapData,defer=false) {
+    this.boundary=data.boundary
+    if(data.boundary)segments(data.boundary,true,(a,b)=>this.rim.segment(a,b,0))
     this.campus=feature(data,641490972).xy
     if(!defer)for(const _ of this.setup(data)){}
   }
@@ -143,8 +179,18 @@ export class Walking {
     let i=0
     for(const f of data.features) {
       if(++i%32===0)yield i/data.features.length
-      if(f.layer==='building' && !f.base)this.solid.polygon(f.xy,.035)
-      if(f.layer==='campus' && f.id!==641490972)this.solid.polygon(f.xy,.1)
+      if(f.layer==='building' && !f.base)this.solid.polygon(f.xy,.035,f.surveyed?f.holes:undefined)
+      if(f.layer==='campus'&&f.id!==641490972){
+        const gate=data.boundary&&campusGate(f)
+        if(!gate)this.solid.polygon(f.xy,.1)
+        else{
+          for(const [a,b] of gate.fence)this.solid.segment(a,b,.17)
+          for(const end of [gate.left,gate.right])this.solid.dot(...end,.53)
+          this.preferred.segment(gate.step(-6),gate.step(6),2.65)
+          this.preferred.segment(gate.step(6),gate.field.center,2.6)
+          this.preferred.dot(...gate.field.center,gate.field.w*.56)
+        }
+      }
       if(f.layer==='road'&&!f.tunnel)segments(f.xy,f.closed,(a,b)=>this.solid.road.segment(a,b,f.width*.5+.14))
       if(f.kind==='turning_circle')this.solid.dot(f.xy[0][0],f.xy[0][1],f.width*.5+.14)
       if(f.layer==='path'&&!f.restricted)segments(f.xy,false,(a,b)=>{
@@ -152,7 +198,11 @@ export class Walking {
         if(f.bridge||f.crossing&&f.crossing!=='unmarked')this.solid.crossing.segment(a,b,f.width*.5)
         if(f.bridge)this.solid.bridge.segment(a,b,f.width*.5)
       })
-      if(f.layer==='water')segments(f.xy,false,(a,b)=>this.solid.water.segment(a,b,f.width*.5))
+      if(f.layer==='lake')this.solid.water.polygon(f.xy,.03,f.holes)
+      if(f.layer==='water'&&f.kind==='brook'){
+        const sides=banks(f)
+        this.solid.water.polygon([...sides.map(q=>q[0]),...sides.map(q=>q[1]).reverse()],0)
+      }else if(f.layer==='water')segments(f.xy,false,(a,b)=>this.solid.water.segment(a,b,f.width*.5))
       if(f.layer==='rail')segments(f.xy,false,(a,b)=>this.solid.rails.segment(a,b,f.width*.5+.24))
       if(f.layer==='wall')segments(f.xy,false,(a,b)=>this.solid.segment(a,b,f.width*.5+.24))
       if(f.layer==='parking'||f.layer==='parcel'&&f.kind==='construction')this.solid.polygon(f.xy,.09)
@@ -160,9 +210,10 @@ export class Walking {
     // 철로와 평면에서 만나는 통로는 없다. 실재하는 두 보행교 상판 안쪽을 따라갈 때만 반대편에 닿는다.
     for(const lane of railLanes){
       if(!data.features.some(f=>f.id===lane.id&&f.layer==='path'&&f.bridge&&!f.restricted))continue
-      this.solid.raisedWalk.segment(...railPath(lane),deckHalf)
-      this.preferred.segment(...railPath(lane),deckHalf+.19)
-      for(const side of [-1,1])this.solid.segment(...railPath(lane,side*deckHalf),.07)
+      const end=data.boundary?districtEnd:undefined
+      this.solid.raisedWalk.segment(...railPath(lane,0,end),deckHalf)
+      this.preferred.segment(...railPath(lane,0,end),deckHalf+.19)
+      for(const side of [-1,1])this.solid.segment(...railPath(lane,side*deckHalf,end),.07)
     }
     // 소리천 산책로는 야당과선교의 지상 차로와 높이가 다르다. 아래를 통과하는 보행로 폭만 허용한다.
     underpasses(data,(x,z,yaw,width,depth)=>{
@@ -173,7 +224,7 @@ export class Walking {
     // 차도 예외는 양쪽 보도까지 이어지는 흰 띠에만 한정한다. 보도까지는 길 찾기
     // 가중치와 식재 회피 폭을 함께 예약해 나무·가로등이 입구를 막지 않게 한다.
     const roads=new Set(data.features.filter(f=>f.layer==='road'&&!f.tunnel).map(f=>f.id))
-    for(const {road,a,b,width} of gameCrossings){
+    for(const {road,a,b,width} of data.boundary?districtCrossings:gameCrossings){
       if(!roads.has(road))continue
       this.solid.crossing.segment(a,b,width*.5)
       this.preferred.segment(a,b,width*.5+.21)
@@ -182,7 +233,12 @@ export class Walking {
     fenceSegments(data,(a,b)=>this.solid.segment(a,b,.14))
   }
   inYard=(p:Point)=>inside(this.campus,p.x,p.z)
-  walkable=(x:number,z:number,r=.22)=>x*x+z*z<=(R-r)*(R-r)&&!this.solid.contains(x,z,r)
+  walkable=(x:number,z:number,r=.22,allowLane=false)=>{
+    if(this.boundary){
+      if(!inside(this.boundary,x,z)||this.rim.contains(x,z,r))return false
+    }else if(!(x*x+z*z<=(TOWN_RADIUS-r)**2))return false
+    return !this.solid.blocked(x,z,r,allowLane)
+  }
 
   clear(p:Point,q:Point,r=.3,prefer=false,spacing=.16) {
     const dx=q.x-p.x,dz=q.z-p.z, n=Math.max(1,Math.ceil(Math.hypot(dx,dz)/spacing))
@@ -209,7 +265,7 @@ export class Walking {
   }
 
   private cost(x:number,z:number) {
-    if(x*x+z*z>=R*R)return 1
+    if(Math.abs(x)>=R||Math.abs(z)>=R)return 1
     return this.cells(x,z).weight[local(x,z)] ||= (!this.walkable(x,z,.45)?1:this.preferred.contains(x,z)?2:4)
   }
   private anchor(p:Point) {
@@ -255,7 +311,7 @@ export class Walking {
       for(let dz=-1;dz<=1;dz++)for(let dx=-1;dx<=1;dx++){
         if(!(dx||dz))continue
         const u=x+dx,v=z+dz,j=i+dx+dz*SIDE
-        if(u*u+v*v>=R*R)continue
+        if(Math.abs(u)>=R||Math.abs(v)>=R)continue
         const near=this.cells(u,v),index=local(u,v)
         if(near.visited[index]===-run)continue
         const c=this.cost(u,v)
@@ -283,6 +339,26 @@ export class Walking {
       result.push(chain[j]); i=j
     }
     return result
+  }
+  // 북쪽 호수와 학교 사이 큰길은 기존 보행교로만 건넌다. 각 구간을 실제 충돌 데이터로 다시 찾는다.
+  private lakePath(from:Point,to:Point){
+    const points=[{x:-110,z:-665},{x:-304,z:-993},{x:-130,z:-1200}]
+    const lo=Math.min(from.z,to.z),hi=Math.max(from.z,to.z)
+    const mid=points.filter(p=>p.z>lo+15&&p.z<hi-15)
+    if(from.z<to.z)mid.reverse()
+    const path:Point[]=[]
+    let a=from
+    for(const b of [...mid,to]){
+      let part=this.localPath(a,b,3.7)
+      if(!part.length){
+        const back=this.localPath(b,a,3.7)
+        if(!back.length)return []
+        part=[...back.slice(0,-1).reverse(),{x:b.x,z:b.z}]
+      }
+      path.push(...part)
+      a=b
+    }
+    return path
   }
   private longPath(from:Point,to:Point){
     const near=(q:Point)=>{
@@ -321,7 +397,7 @@ export class Walking {
   private eastPath(from:Point,to:Point){
     const east=(q:Point)=>q.x>645&&q.z< -180
     if(!east(from)&&!east(to))return []
-    const fork={x:727,z:-256},access=spine[27]
+    const fork=this.boundary?{x:640,z:-247.34}:{x:727,z:-256},access=spine[27]
     const nodes=[from]
     if(!east(from)&&from.x<515)nodes.push(access)
     nodes.push(fork)
@@ -355,7 +431,7 @@ export class Walking {
     return reverse.length?[...reverse.slice(0,-1).reverse(),{x:to.x,z:to.z}]:[]
   }
   route=(from:Point,to:Point):Point[]=>{
-    if(isSouth(from)!==isSouth(to))return []
+    if(!this.boundary&&isSouth(from)!==isSouth(to))return []
     if(!this.walkable(to.x,to.z))return []
     if(!this.walkable(from.x,from.z)){
       const first=this.rejoin(from,to)
@@ -381,7 +457,8 @@ export class Walking {
       if(this.clear(from,cached.path[segment],.24))return cached.path.slice(segment)
     }
     const far=!isSouth(from)&&dist(from,to)>235&&Math.max(Math.hypot(from.x,from.z),Math.hypot(to.x,to.z))>300
-    let path=far?this.eastPath(from,to):[]
+    let path=far&&this.boundary&&Math.min(from.z,to.z)<-875?this.lakePath(from,to):[]
+    if(!path.length&&far)path=this.eastPath(from,to)
     if(!path.length&&far)path=this.longPath(from,to)
     if(!path.length)path=this.localPath(from,to)
     // 야당역과 송학1길은 직선으로는 가깝지만 과선교까지 돌아가야 한다.

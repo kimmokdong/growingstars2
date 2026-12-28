@@ -86,7 +86,7 @@ export function* growOuter(g:Garden,data:MapData){
   const greens=data.features.filter(f=>f.layer==='park'||f.layer==='green')
   const courts=data.features.filter(f=>f.layer==='pitch'||f.layer==='playground')
   const open=(x:number,z:number,r:number,edge:number)=>{
-    if(x*x+z*z>911*911||reserved(x,z,r)||walk.preferred.contains(x,z,edge)||g.skipped.contains(x,z,r)||walk.solid.contains(x,z,r))return false
+    if((data.boundary?!inside(data.boundary,x,z):x*x+z*z>911*911)||reserved(x,z,r)||walk.preferred.contains(x,z,edge)||g.skipped.contains(x,z,r)||walk.solid.contains(x,z,r))return false
     for(const c of courts)if(x>c.bounds[0]-.5&&z>c.bounds[1]-.5&&x<c.bounds[2]+.5&&z<c.bounds[3]+.5&&inside(c.xy,x,z))return false
     return true
   }
@@ -202,12 +202,13 @@ export function* growOuter(g:Garden,data:MapData){
       }
     })
   }
+  const limit=data.boundary?2048:900
   for(const [idx,park] of greens.entries()){
     yield .77+.17*idx/greens.length
     const [a,b,c,d]=park.bounds
-    for(let x=Math.max(a,-900);x<Math.min(c,900);x+=9.742){
+    for(let x=Math.max(a,-limit);x<Math.min(c,limit);x+=9.742){
       yield
-      for(let z=Math.max(b,-900);z<Math.min(d,900);z+=8.151){
+      for(let z=Math.max(b,-limit);z<Math.min(d,limit);z+=8.151){
         const u=x+rng()*7.37,v=z+rng()*7.31
         if(u*u+v*v<307*307||!inside(park.xy,u,v)||populated(u,v,10))continue
         const key=districtTrees[Math.floor(rng()*districtTrees.length)]
@@ -225,6 +226,7 @@ export function* growOuter(g:Garden,data:MapData){
         for(let i=rng()*.877;i<length;i+=.877+rng()*2.43){
           const r=s*(stream.width*.5+.091+rng()*.467)
           const x=a[0]+(dx*i-dz*r)/length,z=a[1]+(dz*i+dx*r)/length
+          if(stream.kind==='brook'&&x>107&&x<122&&Math.abs(z+187.7)<3.5)continue
           if(x*x+z*z>911*911||reserved(x,z,.44)||walk.preferred.contains(x,z,.144))continue
           if(rng()>.5)g.rock(x,z,.38+rng()*.411,'river')
           else g.place('ferns',x,z,.946+rng()*1.233)

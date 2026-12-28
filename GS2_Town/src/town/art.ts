@@ -1,6 +1,9 @@
+import {riseAt} from './terrain.ts'
+import {followTerrain,terrainPatches} from './terrainMesh'
 import * as THREE from 'three'
 import { type MapData, type Point, type Feature } from './map'
-import { BuildingCover, type SightLine } from './cover'
+import { BuildingCover, type SightLine, wallCutout,closedCover } from './cover'
+import {northView,quarterView} from './compass'
 import { Space, type Walking } from './walk'
 import { Paint, type Packed } from './paint'
 import { paneParts } from './facade'
@@ -28,6 +31,10 @@ export class TownArt {
   get letters():Letters{return this.parent?this.parent.letters:this.bank??=new Letters()}
   // 조경에서만 쓰는 포장 영역이다. 학생 보행과 길찾기를 막지 않는다.
   readonly shopPaving = new Space()
+  // 돌출 간판은 시야만 가린다. 보행용 장애물에는 등록하지 않는다.
+  readonly hangingSigns: {x:number;z:number;half:number;base:number;top:number;label:string;floor:number}[]=[]
+  // 처마·놀이대처럼 비어 있는 아래쪽과 외곽을 가진 시설은 통행과 시야 경계를 따로 둔다.
+  readonly shelters: {x:number;z:number;rx:number;rz:number;top:number}[]=[]
   readonly focus = new THREE.Vector3()
   readonly cover={value:true}
   architecture=false
@@ -37,7 +44,7 @@ export class TownArt {
     const host=this.parent??this
     this.owner=b&&!host.sample?(host.cuts??=new BuildingCover()).register(b):0
   }
-  readonly animators: ((t:number,p:Point)=>void)[]=[]
+  readonly animators: ((t:number,p:Point,view:SightLine)=>void)[]=[]
   readonly lawns: THREE.BufferGeometry[]=[]
   readonly disposeCallbacks:(()=>void)[]=[]
   private areas=new Map<string,Draw>()
@@ -45,6 +52,7 @@ export class TownArt {
   private materials=new Map<MaterialKey,THREE.Material>()
   private lastX=Infinity
   private lastZ=Infinity
+  private lastView?:SightLine
   private reach=1
   get range(){return this.reach}
   readonly timings:Record<string,number>={}
@@ -56,29 +64,35 @@ export class TownArt {
   occluder(mat:THREE.Material,facade=false){
     if(this.sample)return mat
     const roofs=facade?(this.cuts??=new BuildingCover()):undefined
-    mat.customProgramCacheKey=()=> roofs?'gs2-town-facade-v5':'gs2-town-view-v5'
+    mat.customProgramCacheKey=()=> roofs?(closedCover?'gs2-town-height-v1':wallCutout?'gs2-town-facade-v5':'gs2-town-closed-v1'):'gs2-town-view-v5'
     mat.onBeforeCompile=shader=>{
       shader.uniforms.townPlayer={value:this.focus}
       shader.uniforms.townCover=this.cover
       if(roofs)shader.uniforms.townMasks={value:roofs.switches}
-      const flags=roofs?'attribute float townLot;\nuniform sampler2D townMasks;\nvarying float townFade;\n':''
+      const flags=roofs?'attribute float townLot;\nuniform sampler2D townMasks;\nvarying float townFade;\nvarying float townY;\n':''
       shader.vertexShader=flags+'uniform vec3 townPlayer;\nvarying vec2 townFrame;\nvarying vec3 townDelta;\n'+shader.vertexShader
         .replace('#include <project_vertex>',String.raw`#include <project_vertex>
-          ${roofs?'townFade = texelFetch(townMasks,ivec2(int(townLot),0),0).r;':''}
+          ${roofs?'townY = position.y; townFade = texelFetch(townMasks,ivec2(int(townLot),0),0).r;':''}
           townDelta = mvPosition.xyz - ( viewMatrix * vec4( townPlayer, 1.0 ) ).xyz;
           townFrame = vec2(1./projectionMatrix[0][0],1./projectionMatrix[1][1]);
         `)
-      shader.fragmentShader=(roofs?'#define TOWN_WALL\nvarying float townFade;\n':'')+'uniform bool townCover;\nvarying vec2 townFrame;\nvarying vec3 townDelta;\n'+shader.fragmentShader
+      shader.fragmentShader=(roofs?'#define TOWN_WALL\nvarying float townFade;\nvarying float townY;\n':'')+'uniform bool townCover;\nvarying vec2 townFrame;\nvarying vec3 townDelta;\n'+shader.fragmentShader
         .replace('#include <clipping_planes_fragment>',String.raw`#include <clipping_planes_fragment>
           #ifdef TOWN_WALL
           // 동일한 건물의 창문, 간판, 벽, 지붕에 같은 화면 좌표의 전환 무늬를 적용한다.
           // 뒤쪽 벽이 남거나 창문 사이로 바닥이 비치지 않는다.
           if(townFade>.001){
             if(townFade>.998)discard;
+            ${closedCover?'#define SEALED_ROOF':''}
+            #ifdef SEALED_ROOF
+            if(townY > townFade*25.5-.025)discard;
+            #else
             float grain=fract(52.982*fract(dot(floor(gl_FragCoord.xy),vec2(.06711056,.00583715))));
             if(grain<townFade)discard;
+            #endif
           }
           #endif
+          ${roofs&&!wallCutout?'#if 0':''}
           if (townCover && townDelta.z > 0.055 && townFrame.y < 23.) {
             float depth = smoothstep(2.7, 9.0, townDelta.z);
             float radial = length( townDelta.xy / mix(vec2(0.60,0.83), vec2(2.45,1.95), depth) );
@@ -87,6 +101,7 @@ export class TownArt {
               if(smoothstep(0.80,1.25,radial) < dither + .001) discard;
             }
           }
+          ${roofs&&!wallCutout?'#endif':''}
         `)
     }
     return mat
@@ -169,18 +184,23 @@ export class TownArt {
         yield
       }
       const packed=batch.pack()
-      if(!this.sample&&(key==='solid'||key==='building')){
+      if(!this.sample&&(key==='solid'||key==='building'&&!closedCover)){
         const t=performance.now()
         shadows.add(packed,key==='building')
         casting+=performance.now()-t
       }
-      const pending={batch:packed,key,name,mat:this.material(key)}
-      if(this.sample||this.parent||key==='grass'){
-        const mesh=surface(pending)
-        if(key==='grass')this.lawns.push(mesh.geometry)
-        this.add(mesh,this.parent?Infinity:21)
-      }else{
-        this.regions.push({pending,bounds:packed.bounds,reach:21})
+      const terrain=import.meta.env.DEV&&this.data.boundary&&!this.sample&&!packed.lots
+        ?followTerrain(packed,key==='grass'):packed
+      const parts=import.meta.env.DEV&&terrain!==packed?terrainPatches(terrain):[terrain]
+      for(const part of parts){
+        const pending={batch:part,key,name,mat:this.material(key)}
+        if(this.sample||this.parent||key==='grass'){
+          const mesh=surface(pending)
+          if(key==='grass')this.lawns.push(mesh.geometry)
+          this.add(mesh,this.parent?Infinity:21)
+        }else{
+          this.regions.push({pending,bounds:part.bounds,reach:21})
+        }
       }
     }
     this.areas.clear()
@@ -194,25 +214,28 @@ export class TownArt {
     this.cover.value=factor<1.1
     this.lastX=Infinity
   }
-  tick=(t:number,p:Point,view?:SightLine)=>{
+  tick=(t:number,p:Point,view:SightLine=quarterView)=>{
     // 과선교에서는 발밑의 보도와 옆 차도를 가림 대상으로 잘라내지 않는다.
-    this.focus.set(p.x,.84+deckHeight(p.x,p.z),p.z)
+    this.focus.set(p.x,.84+riseAt(p.x,p.z)+deckHeight(p.x,p.z),p.z)
     this.cuts?.update(p,this.cover.value,this.root,()=>this.material('roof'),view)
-    if(view||Math.abs(this.lastX-p.x)+Math.abs(this.lastZ-p.z)>.65) {
-      this.lastX=p.x;this.lastZ=p.z
+    // 고정 시점은 제자리에서 전환해도 한 번 갱신한다. 편집기의 자유 회전은 기존대로 갱신한다.
+    const fixed=view===quarterView||view===northView
+    if(!fixed||this.lastView!==view||Math.abs(this.lastX-p.x)+Math.abs(this.lastZ-p.z)>.65) {
+      this.lastX=p.x;this.lastZ=p.z;this.lastView=view
       const half=Math.max(9.02,4.3*window.innerWidth/Math.max(1,window.innerHeight)+1.09)
       // 보이지 않는 구역은 등록 정보만 남긴다. 매 프레임 수천 개의 월드 행렬을 갱신하지 않는다.
+      const floor=riseAt(p.x,p.z)
       for(const region of this.regions) {
         const {bounds,reach}=region
         const pad=reach*this.reach
         let active=p.x>=bounds.min.x-pad&&p.x<=bounds.max.x+pad&&p.z>=bounds.min.z-pad&&p.z<=bounds.max.z+pad
-        if(active&&this.reach<=1&&(!view||Math.abs(view.x-.7071)<.001&&Math.abs(view.z-.7071)<.001)){
-          const left=((bounds.min.x-p.x)-(bounds.max.z-p.z))*.707107
-          const right=((bounds.max.x-p.x)-(bounds.min.z-p.z))*.707107
-          const far=((bounds.max.x-p.x)+(bounds.max.z-p.z))*.707107
-          const near=((bounds.min.x-p.x)+(bounds.min.z-p.z))*.707107
+        if(active&&this.reach<=1&&(fixed||Math.abs(view.x-.7071)<.001&&Math.abs(view.z-.7071)<.001)){
+          const left=(bounds.min.x-p.x)*view.z-(bounds.max.z-p.z)*view.x
+          const right=(bounds.max.x-p.x)*view.z-(bounds.min.z-p.z)*view.x
+          const far=(bounds.max.x-p.x)*view.x+(bounds.max.z-p.z)*view.z
+          const near=(bounds.min.x-p.x)*view.x+(bounds.min.z-p.z)*view.z
           const depth=Math.max(8.34,Math.min(11,7.7/Math.max(.6,window.innerWidth/window.innerHeight)))
-          active=left<=half&&right>=-half&&far>=-depth+.85*bounds.min.y&&near<=Math.min(16.6,depth+.94*bounds.max.y)
+          active=left<=half&&right>=-half&&far>=-depth+.85*(bounds.min.y-floor)&&near<=Math.min(16.6,depth+.94*(bounds.max.y-floor))
         }
         if(active&&region.pending){
           region.obj=surface(region.pending)
@@ -223,7 +246,7 @@ export class TownArt {
         else if(!active&&obj?.parent===this.root)this.root.remove(obj)
       }
     }
-    for(const f of this.animators)f(t,p)
+    for(const f of this.animators)f(t,p,view)
   }
   dispose=()=>{
     this.cuts?.dispose()

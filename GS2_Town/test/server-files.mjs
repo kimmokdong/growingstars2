@@ -1,7 +1,7 @@
 import {cp,mkdir,copyFile,readdir} from 'node:fs/promises'
 import {resolve} from 'node:path'
 
-const town=['walk','map','crossings','railDeck'].map(name=>'src/town/'+name+'.ts')
+const town=['walk','map','campuses','crossings','railDeck'].map(name=>'src/town/'+name+'.ts')
 const folders=['server','src/field/shared']
 
 export async function copyServer(cwd){

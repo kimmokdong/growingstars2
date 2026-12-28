@@ -49,7 +49,7 @@ const apparel:Partial<Record<Format,string[]>>={
 function isolate(mesh:SkinnedMesh,look:Look,names:string[],yaw:number,pitch:number):Crop{
   const g=mesh.geometry,index=g.index!
   const a=g.attributes
-  const visible=mesh.skeleton.bones.map(b=>names.includes(b.name)&&(b.name!=='종아리'||look.bottom===1))
+  const visible=mesh.skeleton.bones.map(b=>names.includes(b.name)&&(b.name!=='종아리'||(look.bottom===1||look.bottom===3)))
   const next:number[]=[],p=new Vector3()
   let left=Infinity,bottom=Infinity,right=-Infinity,top=-Infinity
   for(let i=0;i<index.count;i++){
@@ -76,10 +76,11 @@ function photoBooth(){
   const draw=(look:Look,format:Format)=>{
     const include=look.weapon===2&&format==='weapon'||look.bag===3&&format==='bag'
     const names=include?undefined:apparel[format]
-    const key=format+'|'+JSON.stringify(names?[look[format as Part],format==='top'?look.topColor:format==='bag'?look.bagColor:0]:look)
+    const key=format+'|'+JSON.stringify(names?[look[format as Part],format==='top'?look.topColor:format==='bag'?look.bagColor:format==='bottom'?look.bottomColor:format==='shoes'?look.shoesColor:0]:look)
     const cached=images.get(key)
     if(cached)return cached
     let [span,height,yaw=0,pitch=0,x=0]=crops[format]
+    if(look.hair===8&&(format==='type'||format==='hair'||format==='portrait'))span=.76
     if(look.hair===6){
       if(format==='portrait')span=.711
       if(format==='hair'){span=.751;yaw=-.244}

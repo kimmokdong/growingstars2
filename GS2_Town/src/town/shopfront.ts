@@ -12,6 +12,9 @@ const decor:Record<string,Finish>={
   dining:[0x343e53,0x546c82,0x363f52,0], fruit:[0x526936,0x99b951,0x526d35,1],
   pharmacy:[0x237c74,0x46a58b,0x197466,3], salon:[0x85576c,0xd78f97,0x865769,1],
   laundry:[0x386886,0x5ba3c2,0x346889,2], stationery:[0x855235,0xefb24b,0x276e74,0],
+  tailor:[0x365572,0x7db0b3,0x30566b,0],
+  waffle:[0x88512a,0xf0ac43,0x74402c,1],
+  unmanned:[0x225774,0x59c7bf,0x164765,3],
   flowers:[0x49684f,0xe69093,0x4c7258,1], academy:[0x305369,0x5199ad,0x2a596c,3],
   estate:[0x844835,0xdaa25d,0x924b39,3], glasses:[0x375468,0x568597,0x334e61,3],
   book:[0x683f38,0xb95849,0x76433e,0], other:[0x645c78,0x9991c2,0x635a7a,2],
@@ -30,7 +33,7 @@ const variants:Record<string,Finish[]>={
 }
 
 /** 벽과 같은 메시로 굽는 작은 부조. 좌표는 문장 또는 진열품의 중심에 대한 상대 크기다. */
-class Relief {
+export class Relief {
   constructor(readonly w:Wall,readonly x:number,readonly y:number,readonly z:number,readonly s:number){}
   at(x:number,y:number,k:number){return this.w.at(this.x+x*this.s,this.y+y*this.s,this.z+k*.003)}
   rect(x:number,y:number,b:number,h:number,c:number,k=0){
@@ -73,6 +76,17 @@ class Relief {
     }
     this.rect(0,-.179,.83,.127,ink,2)
     this.line(.042,-.181,.139,-.456,.082,ink,3)
+  }
+  waffle(){
+    this.oval(0,0,.535,.534,0xbd6427,0,16)
+    this.oval(0,0,.47,.469,0xffca65,1,16)
+    for(let i=-1;i<=1;i++){
+      const h=i?.381:.455
+      this.line(i*.218,-h,i*.218,h,.043,0xbf722f,2)
+      this.line(-h,i*.218,h,i*.218,.043,0xbf722f,2)
+    }
+    this.oval(.114,.168,.164,.161,ivory,3,10)
+    this.oval(.209,.217,.102,.103,0xd74836,4,9)
   }
   house(){
     this.rect(0,-.114,.79,.58,honey)
@@ -151,6 +165,16 @@ class Relief {
     switch(type){
       case 'toys':this.bear();break
       case 'studio':this.palette();break
+      case 'waffle':this.waffle();break
+      case 'unmanned':
+        for(const d of [-1,1])this.line(.264*d,.27,.37*d,.53,.142,brass)
+        this.oval(0,-.038,.478,.419,0x218c9a,1,14)
+        for(const d of [-1,1]){
+          this.oval(.17*d,.048,.069,.088,ink,2,8)
+          this.rect(.107*d,-.214,.11,.115,paper,2)
+        }
+        this.rect(0,-.155,.451,.052,ink,3)
+        break
       case 'scoops':this.cone();break
       case 'frost':this.shavedIce();break
       case 'market':
@@ -199,6 +223,14 @@ class Relief {
           this.oval(.265*a,-.28,.093,.102,ivory,2,7)
         }
         break
+      case 'tailor':
+        for(const d of [-1,1]){
+          this.oval(.211*d,-.251,.193,.186,red,0,12)
+          this.oval(.211*d,-.251,.104,.098,paper,1,10)
+          this.line(.103*d,-.109,-.365*d,.427,.089,ink,2)
+        }
+        this.oval(0,.014,.061,.061,brass,3,8)
+        break
       case 'laundry':
         this.rect(0,0,.876,1,blue)
         this.oval(0,-.055,.34,.34,paper,1,12)
@@ -239,7 +271,7 @@ class Relief {
 
 
 // 작은 물건을 반복하는 대신 진열창 한 칸에 큰 완성품 한 점씩 놓는 업종.
-const featureWindow=(type:string)=>type==='toys'||type==='studio'||type==='scoops'||type==='frost'
+const featureWindow=(type:string)=>type==='toys'||type==='studio'||type==='scoops'||type==='frost'||type==='tailor'||type==='waffle'
 
 // 선반의 단면과 매대 앞틀을 유리 뒤 서로 다른 깊이에 둔다.
 function wares(w:Wall,type:string,x:number,y:number,s:number,i:number){
@@ -285,6 +317,26 @@ function wares(w:Wall,type:string,x:number,y:number,s:number,i:number){
         }
       }
       break
+    case 'waffle':
+      r.case(0,.071,.85,.133,0x9a512b)
+      new Relief(w,x,y+.479*s,.194,s*.724).waffle()
+      break
+    case 'tailor':{
+      // 옷걸이에 건 셔츠, 앞섶과 단추를 창마다 다른 천 색으로 만든다.
+      const fabric=[red,blue,lilac,jade][i%4]
+      r.line(-.45,.974,.45,.974,.039,ink)
+      r.line(0,.84,0,.98,.04,honey,1)
+      for(const d of [-1,1]){
+        r.line(0,.856,d*.298,.705,.054,brass,1)
+        r.line(.148*d,.702,.379*d,.492,.216,fabric,2)
+        r.line(.302*d,.459,.447*d,.587,.043,ivory,3)
+      }
+      r.case(0,.396,.454,.655,fabric)
+      r.line(0,.721,0,.081,.025,ivory,3)
+      for(const d of [-1,1])r.line(.137*d,.741,0,.602,.067,ivory,3)
+      for(let k=0;k<3;k++)r.oval(0,.218+k*.136,.022,.022,ink,4,6)
+      break
+    }
     case 'scoops':case 'frost':
       if(type==='frost'||i%3===2){
         new Relief(w,x,y+.415*s,.19,s*.805).shavedIce(i%2?0xffaf33:0xdd4558)
@@ -506,7 +558,50 @@ function wares(w:Wall,type:string,x:number,y:number,s:number,i:number){
   }
 }
 
+// 무인매장 유리 너머에 냉장고 두 칸, 봉지 과자, 셀프 계산기를 순서대로 배치한다.
+function selfService(w:Wall,x:number,width:number,top:number){
+  const step=width/4,navy=0x204359,mint=0x53c8bd
+  const packs=[0xf5b846,0xde604a,0x67bb82,0xffe9ae,0x649cdd,0xab82bb]
+  w.box(x,top/2,.139,width,top,.056,navy)
+  w.box(x,.175,.218,width,.35,.207,mint)
+  for(let i=0;i<4;i++){
+    const u=x+(i-1.5)*step
+    w.panel(u,1.405,.18,step-.07,2.07,i<2?0x497d94:0x375c6b)
+    w.box(u,2.207,.356,step-.041,.281,.358,i===3?0xd28421:0x248d93)
+    w.text(['음료','냉장','간식','셀프계산'][i],u,2.208,.542,i===3?.938:.514,.207,paper)
+    if(i===3){
+      w.box(u,.769,.252,.666,.886,.162,ivory)
+      w.box(u,1.462,.283,.729,.932,.146,navy)
+      w.panel(u,1.518,.359,.634,.684,0xa4e4df)
+      w.panel(u,1.735,.364,.517,.077,0x1e7773)
+      for(let j=0;j<6;j++)w.panel(u+(j%3-1)*.182,1.537-Math.floor(j/3)*.178,.366,.144,.128,packs[j])
+      w.box(u,1.052,.364,.495,.092,.125,ink)
+      w.panel(u,1.052,.429,.267,.024,0xff614f)
+      w.panel(u,.819,.342,.291,.052,ink)
+      continue
+    }
+    for(let row=0;row<3;row++){
+      const y=.436+.532*row
+      w.box(u,y,.221,step-.042,.061,.157,ivory)
+      const n=i===2?3:5
+      for(let j=0;j<n;j++){
+        const px=u+(j+.5-n/2)*(step-.13)/n,c=packs[(i*3+row+j)%packs.length]
+        const size=i===2?.286:.16
+        w.box(px,y+.201,.225,size,.33,.092,c)
+        w.panel(px,y+.199,.274,size*.77,.104,ivory)
+        if(i===2)w.panel(px,y+.375,.274,size+.025,.05,sun(c,.15))
+        else w.box(px,y+.402,.217,.099,.07,.076,i?mint:paper)
+      }
+    }
+    if(i<2){
+      w.panel(u+step*.38,1.226,.293,.034,1.574,0x9cd4df)
+      w.box(u+(i?-.43:.43)*step,1.277,.318,.048,.458,.087,ivory)
+    }
+  }
+}
+
 function showWindow(w:Wall,x:number,width:number,top:number,type:string,variant:number,frame:number){
+  if(type==='unmanned')return selfService(w,x,width,top)
   const ledge=.475,glazing=top-ledge,mid=ledge+glazing/2
   w.glass(x,mid,.125,width,glazing,variant+3,0xbbc9d1)
   w.wood(x,.253,.163,width,.413,0xebceb0)
@@ -638,7 +733,7 @@ function entry(w:Wall,x:number,b:number,top:number,frame:number,variant:number,t
   w.mat(x,.559,b+.077,.495,mix(frame,ink,.38),.015)
 }
 
-function fascia(w:Wall,x:number,b:number,y:number,h:number,name:string,type:string,tint:number,detail:boolean){
+export function fascia(w:Wall,x:number,b:number,y:number,h:number,name:string,type:string,tint:number,detail:boolean){
   const r=h*.388
   const light=type==='pharmacy'||type==='flowers'||type==='salon'||type==='stationery'||type==='glasses'||type==='laundry'
   const board=light?ivory:tint
@@ -682,7 +777,7 @@ function fascia(w:Wall,x:number,b:number,y:number,h:number,name:string,type:stri
 }
 
 /** 점포 한 칸. 건물 원래 경계와 바닥 높이를 유지한다. 같은 변형 번호는 같은 진열 순서를 쓴다. */
-export function storefront(w:Wall, u:number, width:number, height:number, label:string, type:string, variant:number, detailed=true){
+export function storefront(w:Wall, u:number, width:number, height:number, label:string, type:string, variant:number, detailed=true, independent=false){
   const k=Math.abs(Math.trunc(variant))
   if(type==='stationery'&&/완구|코코\s*동패/.test(label))type='toys'
   if(type==='cafe'){
@@ -702,7 +797,7 @@ export function storefront(w:Wall, u:number, width:number, height:number, label:
   const awning=k%5===2?mix(cloth,ground,.243):cloth
   const h=Math.min(.932,Math.max(.621,height*.219))
   const top=height-h-.104
-  const leaf=Math.min(1.297,Math.max(.94,width*.238))
+  const leaf=independent?Math.min(width*.29,type==='market'?1.87:type==='snack'?1.01:1.27):Math.min(1.297,Math.max(.94,width*.238))
   const side=k%2?1:-1
   const door=u+side*(width/2-leaf/2-.232)
   const divider=door-side*(leaf/2+.067)
@@ -712,6 +807,10 @@ export function storefront(w:Wall, u:number, width:number, height:number, label:
   if(detailed){
     showWindow(w,windowAt,size,top,type,k,frame)
     entry(w,door,leaf,top,frame,k,-side)
+    if(type==='unmanned'){
+      w.panel(door,1.947,.308,leaf-.084,.326,0x13536b)
+      w.text('무인마트',door,1.949,.316,leaf-.215,.244,ivory)
+    }
     for(const x of [u-width/2+.112,divider,u+width/2-.112]){
       const cap=x===divider?.122:.172
       w.box(x,top/2,.171,cap,top,.184,ivory,0xd0a277)

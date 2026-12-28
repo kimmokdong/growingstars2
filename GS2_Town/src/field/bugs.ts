@@ -1,3 +1,4 @@
+import {riseAt} from '../town/terrain.ts'
 import {CircleGeometry,Group,RingGeometry} from 'three'
 import {disposeAll,flat,mesh} from '../activities/art.ts'
 import type {Game} from '../game'
@@ -132,13 +133,13 @@ export function create(game:Game,field:FieldPlay):FieldModule{
     }
     model.root.visible=distance(hero,p)<20
     if(!model.root.visible)continue
-    model.root.position.set(p.x,p.h,p.z)
+    model.root.position.set(p.x,p.h+riseAt(p.x,p.z),p.z)
     model.root.rotation.set(b.tree?-Math.PI/2:0,p.yaw,0,'YXZ')
     model.pose({t:now/1000,mode:p.mode,phase:p.phase})
    }
    fan.visible=field.town&&field.tool==='net'&&game.s.enabled.life
    if(fan.visible){
-    fan.position.set(hero.x,.063,hero.z)
+    fan.position.set(hero.x,.063+riseAt(hero.x,hero.z),hero.z)
     fan.rotation.y=hero.yaw
     ready.visible=!!aimAt(list,hero,now+contact)
     edge.visible=!ready.visible

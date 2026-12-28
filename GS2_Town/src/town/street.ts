@@ -1,8 +1,10 @@
 import * as THREE from 'three'
 import type {TownArt} from './art'
-import {TAU,fenceSegments,feature,hypot,lerp,segments,type Pair} from './map'
+import {TAU,environmentPilot,fenceSegments,feature,hypot,lerp,segments,type Pair} from './map'
 import {Paint,corners,offset,point,shade,sun,type V} from './paint'
 import {gameCrossings, gateWalks, type Crossing} from './crossings'
+import {detailPilot} from './map.ts'
+import {wireFence,photoGate} from './pilotGate'
 
 const iron=0x385b60,ironDark=0x2a454b,gateGreen=0x2e7269,stone=0xe5cead,cap=0xc8654e
 const wood=0xd8894d,ivory=0xfff5e0,gold=0xf2bd66
@@ -55,6 +57,7 @@ export function lamp(art:TownArt,x:number,z:number,k=1) {
 }
 
 export function fence(art:TownArt,a:Pair,b:Pair,school:boolean) {
+  if(detailPilot&&school)return wireFence(art,a,b)
   const dx=b[0]-a[0],dz=b[1]-a[1],n=Math.max(1,Math.round(hypot(dx,dz)/(school?2.74:3.55)))
   const at=(i:number):Pair=>[a[0]+dx*i/n,a[1]+dz*i/n]
   const yaw=Math.atan2(-dz,dx)
@@ -93,6 +96,7 @@ export function fence(art:TownArt,a:Pair,b:Pair,school:boolean) {
 }
 
 export function gate(art:TownArt) {
+  if(detailPilot)return photoGate(art)
   const c=art.brush(51,4)
   for(const side of [-1,1]){
     const x=51.06,z=3.95+2.51*side
@@ -187,7 +191,7 @@ function yard(art:TownArt){
   goal(art,-1)
   goal(art,1)
   for(const z of [13,21,32,39])bench(art,8.87,z,Math.PI/2)
-  for(const z of [19,27,36])bench(art,51.4,z,-Math.PI/2)
+  for(const z of [19,27,36])bench(art,environmentPilot&&z===27?54.48:51.4,z,-Math.PI/2)
   for(const z of [10.1,25.8,43.6])lamp(art,7.81,z)
   for(const x of [10,24,39,49])bench(art,x,48.65,Math.PI)
   for(const x of [14,43])lamp(art,x,48.55)
@@ -226,12 +230,21 @@ function yard(art:TownArt){
   const g=flags.build()
   const attr=g.getAttribute('position')
   const m=new THREE.Mesh(g,art.material('solid'))
+  m.name='운동장 줄 깃발'
   art.add(m)
+  const reduce=detailPilot?matchMedia('(prefers-reduced-motion: reduce)'):null
+  const tips=Array.from({length:22},(_,i)=>attr.getY(i*3+2))
   art.animators.push(t=>{
-    if(!m.visible)return
+    if(!m.visible||!m.parent)return
+    if(reduce?.matches)t=0
     for(let i=0;i<22;i++){
       const a=t*3.1+i*.41
-      attr.setZ(i*3+2,47.057+Math.cos(a)*.15+Math.sin(a*1.7)*.054)
+      if(detailPilot){
+        // 윗줄 두 꼭짓점은 고정한다. 바람이 지나갈 때 아랫단이 들리도록 길이를 유지한다.
+        const swing=.24+.32*Math.sin(2.11*t-i*.196)+.13*Math.cos(a*1.6)
+        attr.setY(i*3+2,tips[i]+.501*(1-Math.cos(swing)))
+        attr.setZ(i*3+2,46.89+.501*Math.sin(swing))
+      }else attr.setZ(i*3+2,47.057+Math.cos(a)*.15+Math.sin(a*1.7)*.054)
     }
     attr.needsUpdate=true
   })
@@ -326,16 +339,17 @@ function schoolApproaches(art:TownArt){
 export function* makeStreet(art:TownArt) {
   gate(art)
   schoolApproaches(art)
-  for(const crossing of gameCrossings)paintCrossing(art,crossing)
+  for(const crossing of art.data.crossings??gameCrossings)paintCrossing(art,crossing)
   yield .07
   const spans:[Pair,Pair,boolean][]=[]
   fenceSegments(art.data,(a,b)=>spans.push([a,b,true]))
-  for(const id of [641490973,642080936])segments(feature(art.data,id).xy,true,(a,b)=>spans.push([a,b,false]))
+  if(!art.data.boundary)for(const id of [641490973,642080936])segments(feature(art.data,id).xy,true,(a,b)=>spans.push([a,b,false]))
   for(const [a,b,inSchool] of spans){fence(art,a,b,inSchool);yield}
   yard(art)
   yield .45
   for(const [x,z,yaw] of [
-    [58.98,36.96,Math.PI/2],[59.3,44.41,Math.PI/2],[48.59,55.14,0],
+    // 전체 지도에서는 이 자리에 운정초 셔틀 대기소 안의 벤치가 들어온다.
+    ...(!art.data.boundary?[[58.98,36.96,Math.PI/2]]:[]),[59.3,44.41,Math.PI/2],[48.59,55.14,0],
     [28.24,54.77,0],[-1.51,54.87,0],[-30.41,54.2,0],[-47.71,53.73,0],
     [-91.87,53.77,0],[-114.74,53.2,0],[-158.57,53.71,0],[-59.3,8.1,-Math.PI/2],
     [-58.89,-13.92,-Math.PI/2],[-123.58,18.02,-Math.PI/2],[-85.2,18.35,0],

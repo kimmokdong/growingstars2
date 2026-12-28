@@ -1,3 +1,4 @@
+import {fullTown} from './map'
 import * as THREE from 'three'
 import { random, TAU } from './map'
 
@@ -47,7 +48,7 @@ function masonry(brick:boolean){
   strip(c,0,0,512,512,brick?'#b99781':'#bcb4a9')
   for(let j=0;j<512/h;j++)for(let i=0;i<=512/w;i++){
     const x=i*w-(brick&&j%2?w/2:0),y=j*h
-    const tint=Math.round(232+23*rnd())
+    const tint=Math.round(fullTown?218+37*rnd():232+23*rnd())
     const color=brick?[tint,tint-3-Math.floor(21*rnd()),tint-10-Math.floor(22*rnd())]:
       [tint,tint-Math.floor(rnd()*5),tint-Math.floor(rnd()*10)]
     c.fillStyle='rgb('+color.join(',')+')'
@@ -65,7 +66,7 @@ function masonry(brick:boolean){
       c.fillStyle='#8c7c654d';c.beginPath();c.arc(s,y+7.5,1.6,0,TAU);c.fill()
     }
   }
-  grain(c,brick?8762:1862,brick?16:12)
+  grain(c,brick?8762:1862,fullTown?21:brick?16:12)
   return painted(c)
 }
 function roofTiles(){
@@ -81,8 +82,19 @@ function roofTiles(){
     fade(c,x+2,y+2,124,124,'#ffffff25','#81928d18',i%2===0)
     strip(c,x+4,y+4,3,3,'#747f7938')
     strip(c,x+120,y+4,3,3,'#747f7938')
+    if(fullTown){
+      // 방수 시트 접합부와 방수 보수 자국. 고정 난수로 렌더링마다 같은 질감을 유지한다.
+      strip(c,x+2,y+2,124,4,'#77848139')
+      strip(c,x+6,y+3,112,1,'#faffefbf')
+      for(const u of [x+6,x+121])for(const v of [y+8,y+119]){
+        strip(c,u-2,v-2,4,4,'#55646166')
+        strip(c,u-1,v-2,2,2,'#ffffffbf')
+      }
+      for(let k=0;k<19;k++)strip(c,x+7+rnd()*80,y+10+rnd()*102,1+rnd()*34,1+2*rnd(),k%2?'#ffffff29':'#56665f14')
+      if((i+2*j)%7===1)strip(c,x+15,y+51,57,36,'#7e928a1e')
+    }
   }
-  grain(c,690,14)
+  grain(c,690,fullTown?23:14)
   return painted(c)
 }
 

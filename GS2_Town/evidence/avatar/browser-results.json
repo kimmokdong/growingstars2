@@ -2,15 +2,15 @@
   "browser": "159.0.8154.113",
   "checks": [
     "F01 · 두 유형의 기본 제안과 직접 선택한 헤어·색 유지",
-    "F02 · 얼굴 여섯 부위와 눈 단독 교체, 카드 단일 선택, 수치 입력 없음",
-    "F03 · 피부 한 색 고정, 머리색과 눈동자색 유지, 부위 기본값과 되돌리기",
+    "F02 · 얼굴 섞기와 헤어 보존",
+    "F03 · 피부 한 색 고정, 머리색 유지, 부위 기본값과 되돌리기",
     "F04 · 정면과 좌우 45도 및 측면, Q/R·정면, 네 표정 전환",
     "F05 · 전신 착장, 걸음·달리기·앉기·휘두르기·대기와 후면 확인",
     "기본 유형 두 가지 × 이전 피부 번호 6개 학생증 일치 및 옛 값 재적용",
     "F06 · 등교·취소·신발 단독 변경·다시 적용, 동일 외형의 투명 PNG 생성",
-    "키보드 탭·방향키·Enter·Esc와 완성 예시 등교",
+    "키보드 탭·방향키·Enter·Esc와 무작위 얼굴로 등교",
     "F07 · 20회 열기·회전·취소, 입력 중복과 메시·본 텍스처 잔류 없음",
-    "태블릿 터치·드래그·정면 복귀와 4개 해상도 × 12개 탭의 영역 검증"
+    "태블릿 터치·드래그·정면 복귀와 4개 해상도 × 7개 탭의 영역 검증"
   ],
   "layouts": [
     {
@@ -23,41 +23,6 @@
     {
       "w": 1280,
       "h": 720,
-      "part": "face",
-      "overflow": 0,
-      "scroll": 0
-    },
-    {
-      "w": 1280,
-      "h": 720,
-      "part": "eyes",
-      "overflow": 0,
-      "scroll": 0
-    },
-    {
-      "w": 1280,
-      "h": 720,
-      "part": "brows",
-      "overflow": 0,
-      "scroll": 0
-    },
-    {
-      "w": 1280,
-      "h": 720,
-      "part": "nose",
-      "overflow": 0,
-      "scroll": 0
-    },
-    {
-      "w": 1280,
-      "h": 720,
-      "part": "mouth",
-      "overflow": 0,
-      "scroll": 0
-    },
-    {
-      "w": 1280,
-      "h": 720,
       "part": "hair",
       "overflow": 0,
       "scroll": 0
@@ -101,41 +66,6 @@
       "w": 1366,
       "h": 768,
       "part": "type",
-      "overflow": 0,
-      "scroll": 0
-    },
-    {
-      "w": 1366,
-      "h": 768,
-      "part": "face",
-      "overflow": 0,
-      "scroll": 0
-    },
-    {
-      "w": 1366,
-      "h": 768,
-      "part": "eyes",
-      "overflow": 0,
-      "scroll": 0
-    },
-    {
-      "w": 1366,
-      "h": 768,
-      "part": "brows",
-      "overflow": 0,
-      "scroll": 0
-    },
-    {
-      "w": 1366,
-      "h": 768,
-      "part": "nose",
-      "overflow": 0,
-      "scroll": 0
-    },
-    {
-      "w": 1366,
-      "h": 768,
-      "part": "mouth",
       "overflow": 0,
       "scroll": 0
     },
@@ -191,41 +121,6 @@
     {
       "w": 1024,
       "h": 768,
-      "part": "face",
-      "overflow": 0,
-      "scroll": 0
-    },
-    {
-      "w": 1024,
-      "h": 768,
-      "part": "eyes",
-      "overflow": 0,
-      "scroll": 0
-    },
-    {
-      "w": 1024,
-      "h": 768,
-      "part": "brows",
-      "overflow": 0,
-      "scroll": 0
-    },
-    {
-      "w": 1024,
-      "h": 768,
-      "part": "nose",
-      "overflow": 0,
-      "scroll": 0
-    },
-    {
-      "w": 1024,
-      "h": 768,
-      "part": "mouth",
-      "overflow": 0,
-      "scroll": 0
-    },
-    {
-      "w": 1024,
-      "h": 768,
       "part": "hair",
       "overflow": 0,
       "scroll": 0
@@ -269,41 +164,6 @@
       "w": 768,
       "h": 1024,
       "part": "type",
-      "overflow": 0,
-      "scroll": 0
-    },
-    {
-      "w": 768,
-      "h": 1024,
-      "part": "face",
-      "overflow": 0,
-      "scroll": 0
-    },
-    {
-      "w": 768,
-      "h": 1024,
-      "part": "eyes",
-      "overflow": 0,
-      "scroll": 0
-    },
-    {
-      "w": 768,
-      "h": 1024,
-      "part": "brows",
-      "overflow": 0,
-      "scroll": 0
-    },
-    {
-      "w": 768,
-      "h": 1024,
-      "part": "nose",
-      "overflow": 0,
-      "scroll": 0
-    },
-    {
-      "w": 768,
-      "h": 1024,
-      "part": "mouth",
       "overflow": 0,
       "scroll": 0
     },

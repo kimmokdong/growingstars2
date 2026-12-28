@@ -1,5 +1,5 @@
 import * as T from 'three'
-import {inside,segments,type Feature,type Point,type Pair} from './map'
+import {inside,segments,type Feature,type Point,type Pair,pilot,preset,fullTown} from './map'
 import {Paint,point,offset,corners,shade,mix} from './paint'
 
 const primary={x:Math.SQRT1_2,z:Math.SQRT1_2,slope:.9}
@@ -96,7 +96,37 @@ function lowRoof(b:Feature){
   return paint.build()
 }
 
-type Lot={feature:Feature;index:number;lid?:T.Mesh}
+export const closedCover=pilot==='8'||pilot==='closed'
+export const wallCutout=!closedCover&&pilot!=='nohole'
+const gradual=pilot==='8'&&preset==='B'
+
+// 각 높이에서 카메라 쪽으로 쏜 선분이 실제 벽을 만나는지 검사한다. 중정과 띄운 연결동을 구별한다.
+export function blocksSight(b:Feature,p:Point,view=primary,margin=0,height=b.height){
+  const slope=view.slope,base=b.base*b.height/b.levels
+  const [x0,z0,x1,z1]=b.bounds
+  const max=(height+(b.frontage?1.36:.55))*slope+margin
+  if(x1<p.x+Math.min(0,max*view.x)-1||z1<p.z+Math.min(0,max*view.z)-1||
+     x0>p.x+Math.max(0,max*view.x)+1||z0>p.z+Math.max(0,max*view.z)+1)return false
+  const radius=(b.kind==='apartments'?.56:.39)+margin
+  for(const path of [b.xy,...(b.holes??[])]){
+    let a=path.at(-1)!
+    for(const q of path){
+      const dx=a[0]-p.x,dz=a[1]-p.z,ex=q[0]-a[0],ez=q[1]-a[1]
+      a=q
+      const d=dx*view.x+dz*view.z,e=ex*view.x+ez*view.z
+      const s=dx*view.z-dz*view.x,t=ex*view.z-ez*view.x
+      // 길이 방향 구간을 인물의 가로 폭으로 자르고 발·몸·머리 범위를 연속으로 덮는다.
+      if(Math.min(s,s+t)>radius||Math.max(s,s+t)<-radius)continue
+      const lo=t?Math.max(0,((t>0?-radius:radius)-s)/t):0
+      const hi=t?Math.min(1,((t>0?radius:-radius)-s)/t):1
+      if(d+Math.max(e*lo,e*hi)>=Math.max(.015,(base-1.62)*slope-margin)&&
+         d+Math.min(e*lo,e*hi)<=max)return true
+    }
+  }
+  return false
+}
+
+type Lot={feature:Feature;index:number;lid?:T.Mesh;until?:number;from?:number;to?:number;start?:number;top?:number}
 export class BuildingCover{
   private ids=new Map<Feature,Lot>()
   private values=new Uint8Array(1024)
@@ -106,6 +136,7 @@ export class BuildingCover{
   private z=Infinity
   private enabled=false
   private view=primary
+  private settle=false
   constructor(){
     this.switches.needsUpdate=true
   }
@@ -118,15 +149,55 @@ export class BuildingCover{
     return index
   }
   update(p:Point,enabled:boolean,root:T.Group,mat:()=>T.Material,view=primary){
-    if(this.view.x===view.x&&this.view.z===view.z&&this.view.slope===view.slope&&this.enabled===enabled&&Math.abs(this.x-p.x)+Math.abs(this.z-p.z)<.045)return
+    if(fullTown)return
+    if(!this.settle&&this.view.x===view.x&&this.view.z===view.z&&this.view.slope===view.slope&&this.enabled===enabled&&Math.abs(this.x-p.x)+Math.abs(this.z-p.z)<.045)return
+    const dx=p.x-this.x,dz=p.z-this.z,step=Math.hypot(dx,dz)
+    const advance=gradual?1.98:.34
+    const ahead=closedCover&&step>.004&&step<.7?{x:p.x+advance*dx/step,z:p.z+advance*dz/step}:null
+    const now=closedCover?performance.now():0
+    this.settle=false
     this.view=view;this.x=p.x;this.z=p.z;this.enabled=enabled
     let changed=false
     for(const lot of this.ids.values()){
       const {feature:b,index}=lot
-      const fade=enabled?Math.round(clamp(screenCover(b,p,view),0,1)*255):0
+      let fade=0
+      if(enabled&&closedCover){
+        const old=this.values[index]!==0
+        const smooth=gradual&&b.surveyed&&b.kind==='apartments'
+        const nowBlocked=blocksSight(b,p,view,old?.23:0)
+        const anticipate=ahead&&b.height>5&&blocksSight(b,ahead,view)
+        if(nowBlocked||anticipate){
+          fade=255;lot.until=now+165
+          if(ahead)this.settle=true
+        }else if(old&&step<2&&now<(lot.until??0)){
+          fade=255;this.settle=true
+        }
+        if(smooth&&(fade||old)){
+          // 현관은 원래 크기 그대로 둔다. 1층까지 시야에 걸리는 경우에만 기단으로 전환한다.
+          const full=b.height-.29,lobby=b.height/b.levels+.12
+          const low=blocksSight(b,p,view,lot.to===.34?.76:.32,lobby)
+          const close=low||ahead&&blocksSight(b,ahead,view,.48,lobby)
+          const goal=!fade?full:!nowBlocked&&!anticipate?lot.to??.34:close?.34:lobby
+          if(lot.to!==goal){
+            lot.from=lot.top??full;lot.to=goal;lot.start=now
+          }
+          const duration=goal<(lot.from??full)?325:435
+          const t=step>2?1:clamp((now-lot.start!)/duration,0,1)
+          let top=T.MathUtils.lerp(lot.from!,goal,t*t*(3-2*t))
+          // 급회전·저프레임에서는 동작 완료보다 인물 시야를 우선한다.
+          if(nowBlocked&&top>goal&&blocksSight(b,p,view,0,top))top=goal
+          if(top!==goal)this.settle=true
+          else lot.from=goal
+          lot.top=top
+          // 0은 원형, 255는 낮은 옥상. 나머지는 월드 높이 10cm 단위로 절단면을 표시한다.
+          fade=top>=full-.001&&goal===full?0:top<=.39?255:Math.round(top*10)
+        }
+      }else if(enabled)fade=Math.round(clamp(screenCover(b,p,view),0,1)*255)
+      if(!enabled){lot.top=lot.to=undefined}
       if(this.values[index]===fade)continue
       this.values[index]=fade;changed=true
       if(fade&&!b.base&&!lot.lid){
+        // 뚜껑에는 건물/중앙 잘라내기 콜백이 없는 불투명 재질을 공유한다.
         const m=this.roof??=mat().clone()
         m.name='낮춰 보이는 옥상'
         lot.lid=new T.Mesh(lowRoof(b),m)
@@ -134,6 +205,10 @@ export class BuildingCover{
         lot.lid.matrixAutoUpdate=false
       }
       if(lot.lid){
+        if(closedCover){
+          lot.lid.position.y=fade&&fade!==255?fade/10-.34:0
+          lot.lid.updateMatrix()
+        }
         if(fade&&!lot.lid.parent)root.add(lot.lid)
         else if(!fade)lot.lid.removeFromParent()
       }

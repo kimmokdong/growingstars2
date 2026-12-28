@@ -1,6 +1,9 @@
 import {readFile,writeFile} from 'node:fs/promises'
 import {pathToFileURL} from 'node:url'
 
+const [layer,plan]=await Promise.all(['../mapping/environment-editor.js','../src/town/environment.json']
+ .map(f=>readFile(new URL(f,import.meta.url),'utf8')))
+const environment=layer.replace(/\r\n?/g,'\n').replace('__ENVIRONMENT__',()=>plan.trim().replaceAll('<','\\u003c'))
 const template=new URL('../mapping/editor.html',import.meta.url)
 const output=new URL('../public/building-map.html',import.meta.url)
 
@@ -17,7 +20,7 @@ export function rebuild(editor,html){
  const raw=sourceJSON(html)
  if(editor.split('__DATA__').length!==2)throw Error('지도 틀의 원본 위치를 확인해 주세요.')
  // 원본의 공백, 숫자 표기와 이스케이프를 그대로 보존한다.
- const ready=editor.replace(/\r\n?/g,'\n').replace('__DATA__',()=>raw)
+ const ready=editor.replace(/\r\n?/g,'\n').replace('__DATA__',()=>raw).replace('/* 환경 배치 */',()=>environment)
  if(sourceJSON(ready)!==raw)throw Error('지도 원본이 달라졌습니다.')
  return ready
 }

@@ -1,7 +1,7 @@
 import * as THREE from 'three'
 import { type TownArt } from './art'
 import { bench } from './street'
-import {hypot, lerp, segments, TAU, type Pad, type Pair} from './map'
+import {hypot, lerp, segments, TAU, environmentPilot, type Pad, type Pair} from './map'
 import {Paint,corners,offset,point,mix,shade,sun,type V} from './paint'
 
 const lemon=0xffcf4d,red=0xe8614b,sea=0x30a89c,mint=0x79d6b7,navy=0x3b5776
@@ -419,7 +419,8 @@ export function padSample(art:TownArt,pad:Pad) {
     const d=new Device(art,pad.x,pad.z)
     surface(d,pad)
     switch(pad.id) {
-      case 'P0':schoolSand(d);break
+      // 사진지도 시범판은 모래 경계만 공유하고 조합 놀이대와 충돌을 함께 만든다.
+      case 'P0':if(!environmentPilot||art.sample)schoolSand(d);break
       case 'P1':baby(d);break
       case 'P2':skyway(d);break
       case 'P3':breeze(d);break

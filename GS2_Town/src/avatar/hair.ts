@@ -1,5 +1,5 @@
 import { Vector3, type Bone } from 'three'
-import { hairColors, type Look } from './options.ts'
+import { pigment, type Look } from './options.ts'
 import { CLOTH, HAIR, METAL, Tailor, mixTone, tone, type XYZ } from './shape.ts'
 
 const pi=Math.PI,tau=pi*2
@@ -72,12 +72,13 @@ function twins(t:Tailor,base:string){
 export function makeHair(t:Tailor,head:Bone,spine:Bone,look:Look){
   t.at(head)
   t.material=HAIR
-  const base=hairColors[look.hairColor]
+  const base=pigment('hairColor',look.hairColor)
   const soft=tone(base,.801),mid=tone(base,1.094)
   const low=t.low,studio=t.studio
-  const short=look.hair===0, split=look.hair===1, curls=look.hair===2
-  const bob=look.hair===3, pony=look.hair===4, long=look.hair===5
-  const twin=look.hair===6,swept=look.hair===7
+  const apple=look.hair===8,wave=look.hair===9,buns=look.hair===10,comma=look.hair===11
+  const short=look.hair===0, split=look.hair===1||apple, curls=look.hair===2
+  const bob=look.hair===3||wave, pony=look.hair===4, long=look.hair===5
+  const twin=look.hair===6,swept=look.hair===7||comma
   const crown=short?.081:split?.014:pony?-.056:long?-.078:swept?.138:.025
   const peak=1.012
   const count=curls?13:pony?12:10
@@ -108,7 +109,7 @@ export function makeHair(t:Tailor,head:Bone,spine:Bone,look:Look){
     const fall=bob||long?smooth(.505,.075,y):0
     const x=crown*smooth(.731,peak,y)
     const folded=bob||long?.086*smooth(.244,.024,y):0
-    const r=radius+offset-folded
+    const r=radius+offset-folded+(wave?.091*Math.cos(13*y+angle*4)*fall*(1-smooth(1.6,2.4,Math.abs(angle))):0)
     const d=Math.cos(angle)
     return [x+Math.sin(angle)*r*(.987+.038*fall),y,d*r*(.996+.038*fall)-.067-.047*fall]
   }
@@ -130,7 +131,7 @@ export function makeHair(t:Tailor,head:Bone,spine:Bone,look:Look){
     return pos
   }
 
-  const nx=low?36:studio?108:64,ny=low?7:studio?18:11
+  const nx=low?31:studio?108:64,ny=low?7:studio?18:11
   t.surface((u,v)=>{
     const theta=(u-.5)*tau
     const mod=Math.cos(theta*count+1.143*Math.sin(3*theta+3*v)+.962*Math.sin(7.62*v-.38))
@@ -147,7 +148,7 @@ export function makeHair(t:Tailor,head:Bone,spine:Bone,look:Look){
   let tuftID=0
   function tuft(color:string,nodes:Knot[],fine=false){
     if(fine&&low)return
-    const n=low?6:studio?(fine?14:18):10,m=low?4:studio?(fine?13:16):9
+    const n=low?6:studio?(fine?12:16):9,m=low?4:studio?(fine?11:14):8
     const path=Array.from({length:m+1},(_,i)=>{
       const v=i/m
       return spline(nodes,v*(.528+.472*smooth(0,.341,v)))
@@ -155,7 +156,9 @@ export function makeHair(t:Tailor,head:Bone,spine:Bone,look:Look){
     const id=tuftID++,rounded=Math.abs(nodes[0][0])<.855&&!fine&&nodes[0][1]>.438
     t.surface((u,v)=>{
       const f=Math.cos((u-.5)*tau)
-      return tone(color,(.774+.228*f+.113*smooth(.01,.34,v))*(1-.04*Math.cos(3*tau*u)))
+      // 다발의 곡선을 따라 밝은 결이 서로 다른 위치에서 가늘게 이어진다.
+      const stripe=tau*(u*4+v*.17+.048*Math.cos(v*6+id))
+      return tone(color,(.746+.223*f+.133*smooth(.01,.34,v))*(1+.095*Math.cos(stripe)+.059*Math.sin(2*stripe)))
     },n,m,(u,v)=>{
       const row=Math.round(v*m),[theta,y,w,r]=path[row]
       const prev=path[Math.max(0,row-1)],next=path[Math.min(m,row+1)]
@@ -166,7 +169,7 @@ export function makeHair(t:Tailor,head:Bone,spine:Bone,look:Look){
       const tip=1-smooth(.012,.291,v)
       const softEnd=(rounded?(curls||bob?.086:.067):fine?.02:.019)*tip*Math.sqrt(v/.176)
       const depth=Math.cos(a)*(Math.max(.001,r)*(.883-.216*tip)+softEnd*.272)
-      const width=Math.max(.001,w)*(1-.129*tip)+softEnd
+      const width=Math.max(.001,w)*(1-.37*tip)+softEnd*.41
       const curve=slope*(rounded?.132:.162)*width*(1-smooth(.41,.811,v))
       const lift=rounded?.015*k*k*Math.sin(v*pi)**.68:.005*k*k*tip*Math.min(1,v*13)
       const dy=(.019*k*k+.004*k)*Math.sin(v*pi)+lift-curve*k
@@ -176,7 +179,43 @@ export function makeHair(t:Tailor,head:Bone,spine:Bone,look:Look){
       return sphere(theta+width*k,Math.min(peak,y+dy),depth+.023*Math.sin(pi*v)-.009*v-tuck)
     },0,(u,v)=>[id*.34+.153*Math.sin(tau*(u-.5)),.878*v,2,Math.max(0,Math.cos((u-.5)*tau))])
   }
-  if(short){
+  // 머리카락 끝은 이마나 귓가 쪽으로 흐르고 뿌리 쪽으로 촘촘하게 모인다.
+  if(!low){
+    for(let i=0;i<18;i++){
+      const angle=i*tau/18+.07*Math.sin(5*i)
+      const root=angle>pi?angle-tau:angle
+      const start=Math.abs(root)<1.17?.77:Math.max(.35,hairline(root))
+      const tilt=.083*Math.sin(i*2.11)+(swept?.112:.029)
+      // 머리카락의 가는 결은 얇은 띠로 그려 삼각형 수를 제한한다.
+      t.surface(tone(base,i%2?1.38:.74),1,studio?10:6,(u,v)=>{
+        const a=root+tilt*Math.sin(v*2.9)+(u-.5)*.028*Math.sin(v*pi)
+        const y=mix(start,.983,v)
+        return sphere(a,y,.05*(1-v)+.01)
+      })
+    }
+  }
+  if(apple||buns)for(const s of apple?[0]:[-1,1]){
+    const x=s*.67,z=apple?-.28:-.397,y=apple?1.026:.879
+    t.oval(base,[x,y,z],apple?[.261,.148,.238]:[.326,.185,.31],low?6:10,low?4:7)
+    if(!low)for(let i=0;i<5;i++){
+      const a=i*1.257
+      t.oval(tone(base,.8+i*.096),[x+Math.cos(a)*.118,y+.024,z+Math.sin(a)*.134],[.186,.159,.19],studio?9:6,studio?6:4)
+    }
+    t.material=CLOTH
+    t.oval(apple?'#72d1ac':'#ef8f9b',[x,y-.091,z+.167],[.22,.045,.122],low?5:8,low?3:4)
+    if(!low)t.oval('#ffd899',[x+.055,y-.086,z+.266],[.064,.04,.055],8,4)
+    t.material=HAIR
+    if(apple&&!low)stream(t,mid,[[0,1.07,z,.083],[.16,1.214,z,.089],[.4,1.187,z+.12,.031],[.47,1.124,z+.15,.001]],[0,0,1],1)
+  }
+  if(wave)for(const side of [-1,1])for(let i=0;i<(low?1:3);i++){
+    const a=side*(1.043+i*.26)
+    tuft(i%2?mid:base,[[a-.12*side,.047,.002,.015],[a+.07*side,.158,.116,.162],[a-.066*side,.334,.14,.109],[a+.09*side,.62,.175,.124],[a,.921,.01,.01]])
+  }
+  if(comma){
+    tuft(mid,[[.097,.563,.001,.004],[-.124,.572,.085,.11],[-.28,.682,.156,.166],[-.22,.83,.248,.124],[.124,.989,.01,.012]])
+    tuft(base,[[.768,.38,.003,.003],[.684,.589,.159,.089],[.393,.797,.223,.128],[.134,.986,.002,.005]])
+    tuft(soft,[[-.835,.44,.003,.003],[-.763,.68,.206,.12],[-.469,.806,.194,.162],[.076,.968,.003,.002]])
+  }else if(short){
     // 옆으로 넘긴 앞머리의 아래쪽은 눈썹과 가까운 둥근 S자, 위쪽은 가르마로 모인다.
     tuft(base,[[-.957,.389,.004,.003],[-.843,.537,.169,.071],[-.706,.724,.249,.101],[-.47,.893,.259,.069],[-.026,.991,.007,.006]])
     tuft(mid,[[-.796,.531,.009,.004],[-.59,.57,.194,.125],[-.308,.636,.316,.157],[-.051,.787,.302,.119],[.211,.978,.014,.005]])

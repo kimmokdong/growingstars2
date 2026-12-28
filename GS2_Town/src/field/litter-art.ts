@@ -1,3 +1,4 @@
+import {riseAt} from '../town/terrain.ts'
 import * as T from 'three'
 import {Painted,mesh,flat} from '../activities/art.ts'
 import {picture} from '../icons.ts'
@@ -81,7 +82,7 @@ function labels(root:T.Group){
 
 export function station(parent:T.Group,bin:Bin){
  const root=new T.Group()
- root.position.set(bin.center[0],0,bin.center[1])
+ root.position.set(bin.center[0],riseAt(...bin.center),bin.center[1])
  root.rotation.y=bin.yaw
  parent.add(root)
  const p=new Painted()

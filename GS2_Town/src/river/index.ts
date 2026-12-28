@@ -6,14 +6,14 @@ import type {Intent} from '../controls'
 import {icon} from '../icons'
 import {place} from '../navigation'
 import {Painted,clamp,ring,disk,disposeAll} from '../activities/art'
-import {WATER_LEVEL as water} from '../town/map'
+import {fishingDeck,brookDeck,WATER_LEVEL as water} from '../town/map'
 import {Cast,pools} from './cast'
 import {makeFish} from './fish'
 import {line3,makeRod,makeFloat,Ripples} from './tackle'
 import {Stance} from './stance'
 import './river.css'
 
-const deck=place('water')
+const river=place('water')
 const tau=Math.PI*2
 const curve=(v:number)=>{const n=clamp(v);return n*n*(3-2*n)}
 const names={aim:'던질 곳 고르기',cast:'찌가 날아가요',wait:'입질 기다리기',bite:'지금이에요!',reel:'줄 감기',watch:'물고기 관찰',release:'다시 소리천으로',again:'다시 해봐요',done:'관찰 완료'}
@@ -63,7 +63,10 @@ export class Fishing implements Trial{
    if(this.stance.ready)return this.cast.hint
    return this.stance.queued?'준비가 끝나면 바로 던져요.':'물가를 향해 낚싯대를 펼쳐요.'
  }
+ private deck:typeof river
  constructor(g:Game){
+  const deck=this.deck=fishingDeck(g.hero,river)
+  const site=deck===brookDeck?'한빛 실개천':'소리천'
   this.game=g
   this.stance=new Stance(g,deck)
   this.cast=new Cast(signal=>{
@@ -88,7 +91,7 @@ export class Fishing implements Trial{
     case 'done':void this.save();break
    }
   })
-  this.root.name='소리천 · 체험 낚시'
+  this.root.name=site+' · 체험 낚시'
   g.stage.scene.add(this.root)
   this.root.add(this.rod.root,this.float,this.pick,this.shadow)
   disk(this.pick,.39,'#b6fff5',0,.003,0,.18)
@@ -107,7 +110,7 @@ export class Fishing implements Trial{
   this.root.visible=this.pick.visible=this.shadow.visible=false
   this.gauge.hidden=true
   this.gauge.className='trial-widget river-gauge'
-  this.gauge.innerHTML=`<header>${icon('fish')}<b></b><span>소리천</span></header>
+  this.gauge.innerHTML=`<header>${icon('fish')}<b></b><span>${site}</span></header>
    <nav>${pools.map((p,i)=>`<button type="button" data-pool="${i}">${p.name}</button>`).join('')}</nav>
    <section class="river-gauges">
     <div><span>감은 줄</span><div><i></i></div><b></b></div>
@@ -150,7 +153,7 @@ export class Fishing implements Trial{
      this.last=state
      this.gauge.dataset.phase=phase
      this.gauge.dataset.fight=String(c.resist)
-     this.status.textContent=view?c.species.name:r?c.resist?'힘겨루기 · 손 떼기':'지금 감아요':names[phase]
+     this.status.textContent=view?c.species.name:r?c.resist?'힘겨루기 · 손 떼기':'지금 감아요':phase==='release'&&this.deck===brookDeck?'다시 실개천으로':names[phase]
      this.load.textContent=view?c.length+' cm':a?'←  →':c.pool.name
      this.dial.hidden=!a
      this.main.hidden=!r
@@ -186,7 +189,7 @@ export class Fishing implements Trial{
    this.display+=(show-this.display)*(1-Math.exp(-dt*6.34))
    this.stance.frame(this.display)
    // 물 가장자리의 X축은 고정하고 물결과 물고기만 현재 서 있는 줄에 맞춘다.
-   const lane=g.hero.z,x=deck.x+at.x,z=lane+at.z
+   const deck=this.deck,lane=g.hero.z,x=deck.x+at.x,z=lane+at.z
    this.sea.set(x,water+.029,z)
    if(pulling){
      this.sea.x+=(deck.x+1.29-x)*c.reeled+.13*c.shake*Math.sin(t*13)

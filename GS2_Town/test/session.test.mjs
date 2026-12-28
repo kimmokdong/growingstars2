@@ -363,3 +363,14 @@ test('가상 위치는 같은 구역의 유한 좌표만 수신한다',()=>{
  assert.equal(snap('tv').seats[0].position,undefined)
  assert.throws(()=>student('zone',{zone:'town'}),ActionError)
 })
+
+test('확장 외형과 RGB 양 끝을 보존하고 잘못된 색상은 거부한다',()=>{
+ const {snap,student}=fixture()
+ const custom={...look,hair:11,face:5,eyes:5,brows:4,mouth:4,nose:3,bottom:3,shoes:3,
+   hairColor:0x6755de+256,topColor:256,bottomColor:0xffffff+256,bagColor:7,shoesColor:0x12ab34+256}
+ student('join',{look:custom})
+ assert.deepEqual(snap().me.look,{...custom,skin:1})
+ for(const n of [-1,8,255,256.5,0x1000000+256,'#ffffff']){
+  assert.throws(()=>student('look',{look:{...custom,shoesColor:n}}),ActionError)
+ }
+})

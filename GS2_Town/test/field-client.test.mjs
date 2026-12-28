@@ -4,6 +4,7 @@ import {Group,Vector3} from 'three'
 import {createAvatar,defaultLook} from '../src/avatar/index.ts'
 import {idle} from '../src/avatar/options.ts'
 import {Controls} from '../src/controls.ts'
+import {northView,quarterView,screenSide} from '../src/town/compass.ts'
 import {FieldPlay} from '../src/field/index.ts'
 import {started,peerPose} from '../src/field/motion.ts'
 import {request} from '../src/field/request.ts'
@@ -123,6 +124,24 @@ class ElementStub extends EventTarget{
  insertAdjacentHTML(){}
  remove(){}
 }
+
+test('48도 동네 시점을 바꿔도 이동 키와 길 안내가 같은 화면 방향을 가리킨다',()=>{
+ const input=Object.create(Controls.prototype)
+ Object.assign(input,{x:0,y:0,keys:new Set(['KeyW']),slow:false})
+ for(const view of [northView,quarterView]){
+  const up=input.read(view)
+  assert.equal(up.x+view.x,0)
+  assert.equal(up.z+view.z,0)
+  assert.equal(screenSide(up.x,up.z,view),'위')
+  input.keys.add('ArrowRight')
+  const diagonal=input.read(view)
+  assert.ok(Math.abs(Math.hypot(diagonal.x,diagonal.z)-1)<1e-10)
+  assert.equal(screenSide(diagonal.x,diagonal.z,view),'오른쪽 위')
+  input.keys.delete('ArrowRight')
+ }
+ assert.equal(screenSide(0,-1,northView),'위')
+ assert.equal(screenSide(0,-1,quarterView),'오른쪽 위')
+})
 
 test('키를 계속 누른 채 화면을 바꾸거나 글자를 조합해도 새 동작을 시작하지 않는다',t=>{
  const win=new EventTarget(),doc=new ElementStub()

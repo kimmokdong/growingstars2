@@ -14,7 +14,7 @@ const activityName={life:'곤충 관찰',explore:'동네 탐험',quest:'도구 �
 const itemName={life:'나비 장식',explore:'동네 엽서',quest:'완주 배지',battle:'방해꾼 모형',fish:'물결 유리병'}
 const locationName={class:'우리 교실',hall:'복도·현관',yard:'운동장',town:'동네',gallery:'반 전시관'}
 export {people}
-const avatarCounts={type:2,face:3,eyes:3,brows:3,nose:2,mouth:3,hair:8,skin:6,hairColor:8,eyeColor:6,top:6,bottom:3,shoes:3,bag:5,weapon:3,topColor:8,bagColor:8}
+const avatarCounts={type:2,face:6,eyes:6,brows:5,nose:4,mouth:5,hair:12,skin:6,hairColor:8,eyeColor:6,top:6,bottom:4,shoes:4,bag:5,weapon:3,topColor:8,bagColor:8,bottomColor:8,shoesColor:8}
 const choices=(v,list)=>{if(!list.includes(v))throw new ActionError('선택할 수 없는 값이에요.');return v}
 export class ActionError extends Error {}
 const need=(ok,reason)=>{if(!ok)throw new ActionError(reason)}
@@ -30,7 +30,9 @@ function appearance(input){
   // 시연 세션을 다시 열거나 이전 형식의 선택값을 보내도 전신 기본 피부색은 동일하다.
   if(key==='skin'){out.skin=1;continue}
   const v=input?.[key]
-  need(Number.isInteger(v)&&v>=0&&v<count,'외모 선택을 다시 확인해 주세요.')
+  if((key==='bottomColor'||key==='shoesColor')&&v===undefined)continue
+  const dye=key.endsWith('Color')&&key!=='eyeColor'&&v>=256&&v<256+0x1000000
+  need(Number.isInteger(v)&&v>=0&&(v<count||dye),'외모 선택을 다시 확인해 주세요.')
   out[key]=v
  }
  return out
@@ -59,6 +61,7 @@ function initial(now,lab=false){
  }
 }
 const owns=(p,item)=>p.bag.includes(item)
+import {trafficRoad} from '../src/field/shared/traffic.ts'
 export class Classroom {
  constructor(now=Date.now(),lab=false,world,options){
   this.now=now
@@ -394,7 +397,8 @@ export class Classroom {
   }
   if(sameZone(p.zone,'town')||p.zone==='tag'){
    // 화면과 같은 반지름이면 경계에 닿은 자리를 반올림 차이로 거절하므로 조금 너그럽게 본다.
-   if(!this.field.world.walkable(v.x,v.z,.18))return
+   if(!this.field.world.walkable(v.x,v.z,.18)&&
+     !(this.traffic&&!p.activity&&trafficRoad(v.x,v.z)&&this.field.world.trafficStep(v.x,v.z)))return
   }else if(Math.max(Math.abs(v.x),Math.abs(v.z))>=450)return
   const position={x:v.x,z:v.z,yaw:v.yaw,move:!!v.move,zone:p.zone,warp:p.warp,tool:p.field.tool}
   if(v.act!==undefined){

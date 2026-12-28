@@ -1,3 +1,4 @@
+import {riseAt} from '../town/terrain.ts'
 import * as T from 'three'
 import {Painted,disposeAll} from '../activities/art.ts'
 import {segments,type Point} from '../town/map.ts'
@@ -66,7 +67,7 @@ function fence(parent:T.Group,paths:Span[]){
   let last:T.Vector3|undefined
   for(let i=0;i<=count;i++){
    const x=a.x+(b.x-a.x)*i/count,z=a.z+(b.z-a.z)*i/count
-   const y=deckHeight(x,z)
+   const y=deckHeight(x,z)+riseAt(x,z)
    posts.push(new T.Matrix4().makeTranslation(x,y,z))
    if(length>=1.5&&i%gap===Math.floor(Math.min(gap,count)/2)){
     signs.push(new T.Matrix4().makeRotationY(Math.PI/4).setPosition(x,y+1.01,z))

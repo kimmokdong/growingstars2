@@ -1,5 +1,5 @@
 import type {Wall} from './buildings'
-import type {Feature} from './map'
+import {detailPilot,type Feature} from './map.ts'
 import {mix,shade,sun} from './paint'
 import complex from './complex.json'
 
@@ -11,14 +11,14 @@ const opening=(cell:number)=>Math.min(2.36,canopyWidth(cell)-1.06)
 
 // 단지명과 동 번호를 분리해 간판 글자를 재사용한다. 긴 명칭은 현관에서 읽기 쉬운 형태로 줄인다.
 function lobbyName(b:Feature){
- const title=names[String(b.id)]?.replace(/^일산하이파크시티(\d+)단지.*$/,'하이파크시티 $1단지').replace(/아파트$/,'')
+ const title=(names[String(b.id)]||(b.source==='pilot'?b.name:''))?.replace(/^일산하이파크시티(\d+)단지.*$/,'하이파크시티 $1단지').replace(/아파트$/,'')
  const label=b.number?.trim()
  return {title,tag:label?label.endsWith('동')?label:label+'동':''}
 }
 
 /** 나무를 심기 전에 현관 앞 여유 공간을 한 번만 표시한다. 장애물이나 차도는 열지 않는다. */
-export function apartmentApproach(w:Wall,u:number,cell:number){
- if(!w.art.sample)w.art.walk.preferred.segment(w.xy(u,.15),w.xy(u,2),opening(cell)*.5+.47)
+export function apartmentApproach(w:Wall,u:number,cell:number,paths=w.art.walk.preferred){
+ if(!w.art.sample)paths.segment(w.xy(u,.15),w.xy(u,2),opening(cell)*.5+.47)
 }
 
 /** 아파트 1층의 기존 현관 한 칸만 바꾼다. 창의 반복 간격과 상층 입면은 건드리지 않는다. */
@@ -33,9 +33,10 @@ export function apartmentTrim(w:Wall,b:Feature,index:number){
  const door=opening(cell)
  const jamb=(span-door)*.5
  const {title,tag}=lobbyName(b)
- const color=trims[(Number.parseInt(b.number,10)||b.id)%trims.length]
+ const color=trims[(Number.parseInt(b.number,10)||Math.abs(b.id))%trims.length]
  const stone=mix(ivory,color,.18),frame=shade(color,.39)
  const radius=span*.5
+ const localDoor=detailPilot&&!district&&title==='한빛마을 8단지'&&/^81[456]동$/.test(tag)&&span>3.53&&jamb>.74
  if(!district)apartmentApproach(w,u,cell)
 
  // 입구의 목재 벽과 유리 미닫이문. 연속된 외벽 하단 띠를 가리고 바깥쪽 통로는 그대로 둔다.
@@ -62,6 +63,7 @@ export function apartmentTrim(w:Wall,b:Feature,index:number){
   w.p.tri(w.at(cap,lintel-.398,.277),w.at(cap,lintel,.78),w.at(cap,lintel,.277),stone)
   w.box(edge,lintel-.079,.447,.264,.157,.645,ivory,stone)
   // 빛과 아래 받침을 하나의 작은 벽등에 묶는다.
+  if(localDoor&&side>0)continue
   const lamp=u+side*(door*.5+(jamb-.25)*.5)
   w.panel(lamp,1.237,.254,.181,.484,frame)
   w.box(lamp,1.236,.299,.142,.374,.099,0xffedb5,0xffc578)
@@ -107,5 +109,53 @@ export function apartmentTrim(w:Wall,b:Feature,index:number){
   const at=u+(span-numWidth)*.5-.049
   w.panel(at,lintel+.207,front+.031,numWidth-.047,.327,ink)
   w.text(tag,at,lintel+.21,front+.045,Math.min(numWidth-.093,tag.length*.251),.386,brass)
+ }
+
+ if(localDoor){
+  const control=u+door*.5+(jamb-.25)*.5
+  // 현관의 호출장치와 자동문 감지기. 전용 물체는 벽 안쪽·매트 위로 한정한다.
+  w.box(control,1.242,.289,.252,.683,.126,0x425a62,ink)
+  w.panel(control,1.237,.355,.219,.645,0x243c44)
+  w.panel(control,1.438,.359,.169,.159,0x7dc2c0)
+  w.panel(control,1.468,.363,.116,.026,ivory)
+  w.panel(control,1.428,.363,.074,.014,ivory)
+  for(let i=0;i<3;i++)for(const j of [-1,0,1])
+   w.panel(control+j*.053,1.278-i*.059,.361,.037,.035,0xcbd1c9)
+  w.panel(control,1.003,.36,.125,.059,0xffc461)
+  w.box(u,lintel-.084,.294,.398,.096,.091,0x1c3040)
+  w.panel(u,lintel-.084,.347,.126,.035,0x85ddc4)
+  for(const side of [-1,1]){
+   const mid=u+side*door*.25
+   w.panel(mid,.647,.243,door*.5-.077,.061,0xfdf3d7)
+   w.panel(mid,.599,.244,door*.5-.077,.021,0x6b9390)
+   w.panel(mid,1.583,.238,.338,.308,color)
+   w.text('자동',mid,1.588,.249,.253,.181,ivory)
+   const jambEdge=u+side*(radius-.151)
+   for(const y of [.512,.941,1.393,1.854])w.panel(jambEdge,y,.311,.236,.018,stone)
+   w.box(jambEdge,lintel-.127,.757,.17,.089,.331,frame)
+   w.box(jambEdge,lintel-.182,.757,.141,.029,.263,0xffe890)
+  }
+  // 유리 고정대 오른쪽에 위에서 읽히는 동 번호를 새긴다.
+  for(const v of [.18,1.064])w.box(u,top+.034,v,span-.303,.046,.058,ivory)
+  const number=u+span*.5-.683
+  const [nx,nz]=w.xy(number,.641)
+  w.box(number,top+.059,.641,.876,.063,.543,frame)
+  w.art.brush(nx,nz,'fascia',36).floor(nx,top+.095,nz,.71,.427,brass,w.yaw,w.art.letters.uv(tag.replace(/동$/,'')))
+  for(const side of [-1,1])w.box(u+side*(radius-.158),top+.032,.614,.095,.046,.956,frame)
+  // 매트 바깥 점형 블록과 좁은 배수 틈을 별도로 둔다. 동선의 높이와 충돌은 변하지 않는다.
+  for(const step of [-1,0,1]){
+   const cx=u+step*.338
+   const [a,b]=w.xy(cx,1.461)
+   w.p.floor(a,.009,b,.327,.317,0xf2b345,w.yaw)
+   for(const dx of [-.093,0,.093])for(const dz of [-.088,0,.088]){
+    const [x,z]=w.xy(cx+dx,1.461+dz)
+    w.p.floor(x,.013,z,.043,.046,0xffdf85,w.yaw)
+   }
+  }
+  for(const side of [-1,1]){
+   const mid=u+side*(radius-.413)
+   w.p.floor(...w.at(mid,.007,.89),.145,1.066,0x8c8d82,w.yaw)
+   for(let i=0;i<9;i++)w.p.floor(...w.at(mid,.01,.428+i*.113),.091,.039,0x435054,w.yaw)
+  }
  }
 }

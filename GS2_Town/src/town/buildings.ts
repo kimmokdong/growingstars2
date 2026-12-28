@@ -1,9 +1,14 @@
+import {civicBuilding,civicFront} from './civic'
+import {roofDetails,roofing} from './roofscape'
 import {apartmentTrim} from './apartments'
 import retail from './retail.json'
 import {storefront} from './shopfront'
+import {smallShops,plazaWall,sideSigns} from './pilotStreet'
 import { type TownArt } from './art'
 import { hypot, inside, segments, type Feature, type Pair } from './map'
 import { corners, mix, offset, Paint, point, shade, sun, type V } from './paint'
+import {detailPilot} from './map.ts'
+import {easternWing,entranceRunner,upperStep} from './pilotSchoolWalls'
 
 const cream=0xffedd2, ivory=0xfff6e6, clay=0xcd6854, sky=0x7ac3cb, teal=0x347274
 const blue=0x426a82, pane=0x628c9f, stone=0xb2aa98, goldTrim=0xf4b760
@@ -26,6 +31,11 @@ export class Wall {
   }
   xy(u:number,v:number):Pair{return offset(this.x,this.z,u,v,this.yaw)}
   at(u:number,y:number,v:number):V{return point(this.xy(u,v),y)}
+  /** 벽의 부착 위치에서 남쪽(+Z)을 바라보는 돌출 간판 면을 만든다. */
+  southFace(u:number,v:number,width:number){
+    const [x,z]=this.xy(u,v)
+    return new Wall(this.art,[x-width/2,z],[x+width/2,z])
+  }
   box(u:number,y:number,v:number,w:number,h:number,d:number,c:number,low=c) {
     const [x,z]=this.xy(u,v)
     this.p.box(x,y,z,w,h,d,c,this.yaw,low)
@@ -113,7 +123,7 @@ export class Wall {
   }
 }
 
-function schoolDoor(w:Wall) {
+function schoolDoor(w:Wall,photo=false) {
   const u=(29-w.x)/Math.cos(w.yaw)
   const {p,art}=w
   w.box(u,1.59,.036,5.76,3.24,.24,0xf3d7ad)
@@ -128,11 +138,11 @@ function schoolDoor(w:Wall) {
       const i=u+s*(.525+col*1.02)
       const c=col===0?0x67a2ad:0x5a8e9a
       w.box(i,1.16,.195,.99,2.29,.085,0xf0eddd)
-      w.glass(i,1.286,.249,.907,1.915,col===0?2:6,col===0?0xb6ebef:0xabc8d5)
+      w.glass(i,1.286,.249,.907,1.915,col===0?2:6,photo?(col===0?0x5ae6ba:0x6ed7b5):col===0?0xb6ebef:0xabc8d5)
       w.box(i,.773,.266,.92,.059,.041,0xf6e9d0)
       w.box(i,1.933,.267,.92,.05,.046,0xece8e0)
       w.box(i,.25,.259,.933,.095,.029,0xaac4bf)
-      if(col===0)w.box(i+s*.466,1.219,.269,.058,2.211,.066,ivory)
+      if(col===0)w.box(i+s*.466,1.219,.269,.058,2.211,.066,photo?railColor:ivory)
       if(!col){
         w.box(u+s*.166,1.08,.327,.056,.57,.07,0xe0af62)
         for(const y of [.83,1.33])w.box(u+s*.166,y,.29,.049,.06,.13,stone)
@@ -205,6 +215,7 @@ function schoolDoor(w:Wall) {
       w.box(u+side*1.713,.068+k*.061,1.448-k*.358,width,.026,.05,0xf1dec6)
     }
   }
+  if(photo)return entranceRunner(w,u)
   const [fx,fz]=w.xy(u,.66)
   floor.floor(fx,-.002,fz,2.301,.78,0x627c77,w.yaw)
   for(let j=-9;j<=9;j++){
@@ -219,6 +230,7 @@ function schoolDoor(w:Wall) {
 
 function school(art:TownArt,b:Feature,w:Wall,edge:number){
   const main=b.id===642080883,portal=main&&edge===13
+  if(detailPilot&&main&&edge>=9&&edge<=11)return easternWing(w,edge,b.height,b.levels)
   const h=b.height/b.levels
   const facade=b.id===643634171?0xdf9b64:main?0xe3795b:0xc17a57
   const columns=Math.max(1,Math.round(w.width/3.55))
@@ -247,7 +259,7 @@ function school(art:TownArt,b:Feature,w:Wall,edge:number){
     }
   }
   w.box(-w.width*.5+.105,bottom+(b.height-bottom)*.5,.095,.26,b.height-bottom,.22,0xeab790)
-  if(portal)schoolDoor(w)
+  if(portal)schoolDoor(w,detailPilot)
 }
 
 function apartments(art:TownArt,b:Feature,w:Wall,index:number,num:number) {
@@ -282,8 +294,9 @@ function apartments(art:TownArt,b:Feature,w:Wall,index:number,num:number) {
       for(let j=0;j<n;j++){
         const u=(j+.5)*w.width/n-w.width/2
         const size=w.width/n-.89
-        if(j===0&&wide&&index%2===1){
+        if(j===0&&wide&&(index%2===1||b.surveyed&&w.width>10)){
           apartmentTrim(w,b,index)
+          if(b.surveyed)art.shopPaving.segment(w.xy(u,.1),w.xy(u,5.2),2.45)
         } else if(size>1.5)w.window(u,1.44,Math.min(size,2.9),1.39,3,j+num)
       }
     }
@@ -303,8 +316,8 @@ function apartments(art:TownArt,b:Feature,w:Wall,index:number,num:number) {
       w.skin(u,.08,.249,.334,2.826,mix(accent,ivory,.61),true)
     }
   }
-  if(w.width>=4.2&&index%2===0) {
-    const u=-w.width*.5+1.26
+  if(w.width>=4.2&&index%2===0&&(!b.surveyed||w.width>6)) {
+    const u=b.surveyed&&w.width>10?w.width*.5-1.26:-w.width*.5+1.26
     w.box(u,.5*h,.1,1.54,h,.178,mix(accent,ivory,.27))
     w.box(u+.76,.5*h,.187,.085,h,.04,ivory)
     w.box(u-.76,.5*h,.187,.085,h,.04,ivory)
@@ -316,8 +329,13 @@ function apartments(art:TownArt,b:Feature,w:Wall,index:number,num:number) {
       }
     }
     w.box(u,h*.78,.19,2.35,3.75,.27,0xf1e7d8)
-    w.text(b.number,u,h*.78,.346,2.2,1.32,0x415a69)
-    if(w.width>8) {
+    if(b.surveyed){
+      w.panel(u,h*.78,.342,2.28,3.59,accent)
+      w.text('한빛',u,h*.78+.96,.36,1.32,.49,ivory)
+      w.box(u,h*.78-.96,.37,1.27,.094,.045,0xffcb73)
+    }
+    w.text(b.number,u,h*.78,b.surveyed?.366:.346,2.2,1.32,b.surveyed?ivory:0x415a69)
+    if(w.width>8&&!b.surveyed) {
       w.box(u,1.56,.22,.91,.73,.15,teal)
       w.text(b.number,u,1.56,.32,.78,.42,ivory)
       w.box(u,2.088,.208,.543,.062,.213,railColor)
@@ -369,6 +387,7 @@ export function storefrontRow(w:Wall,b:Feature,index:number){
   const cell=Math.min(w.width/n,7.32)
   const h=Math.min(4.23,Math.max(2.85,step-.04))
   const detailed=n<=9
+  sideSigns(w,b,front.stores,front.upper.slice(0,n).map(s=>s[0]))
   for(let i=0;i<n;i++){
     const [label,type]=front.stores[i]
     const u=(i+.5-n*.5)*cell
@@ -413,7 +432,7 @@ function shop(_art:TownArt,b:Feature,w:Wall,index:number) {
     else w.window(u,1.41,part-.4,2.37,4,i,true)
   }
   const main=storefrontRow(w,b,index)
-  if(!main&&w.width>=6&&index%2===1){
+  if(!main&&!b.plaza&&w.width>=6&&index%2===1){
     const name=b.id===878663716?'충만한교회':b.id===642080909?'한빛키즈어린이집':streets[b.id]?.title
     if(!name)return
     w.box(0,1.33,.182,2.346,2.63,.2,0x845839)
@@ -429,24 +448,48 @@ function shop(_art:TownArt,b:Feature,w:Wall,index:number) {
   }
 }
 
+// 2026학년도 배치도에서 5층은 북쪽 교사동 일부에만 있다. 기본 도형과 보행 판정은 그대로 둔다.
+function upperWing(art:TownArt,b:Feature){
+  const x=14.8,z=-15.031,a=-.0366,wide=50.5,depth=13.2
+  const h=b.height,top=h+upperStep,ring=corners(x,z,wide,depth,a)
+  const color=0xe8a57c
+  art.shelters.push({x,z,rx:wide/2+.35,rz:depth/2+.95,top:top+.38})
+  for(const [i,pos] of ring.entries()){
+    const w=new Wall(art,ring[(i+1)%4],pos)
+    w.skin(0,h-.31,0,w.width,upperStep+.31,color,true,0xbf7658,.1)
+    w.box(0,h+.133,.124,w.width,.382,.308,0xc77853)
+    w.box(0,h+.36,.141,w.width,.084,.358,cream)
+    const n=i%2?3:14,pitch=w.width/n
+    for(let j=0;j<n;j++)w.window(pitch*(j+.5-n/2),h+1.829,pitch-.75,1.695,4,i+j,true,false)
+    w.box(0,top-.2,.082,w.width+.131,.32,.273,0xf6d5ac)
+    w.box(0,top,.108,w.width+.269,.108,.415,ivory)
+  }
+  art.brush(x,z,'roof',48).poly(ring,top-.056,0x8ea39e)
+  // 실외기는 태양광의 서쪽에 모은다. 체육관 금속 지붕 속을 뚫고 나오는 자동 배치를 피한다.
+  const zone=corners(1,-15.55,19.6,10.4,a)
+  roofDetails(art,{...b,xy:zone,bounds:[-9,-21,11,-10]},top-.056,0x8ea39e,false)
+}
+
 function roof(art:TownArt,b:Feature,points:Pair[]) {
   const [x,z]=points[0],p=art.brush(x,z,'bare',42)
   const h=b.height
   const apartment=b.kind==='apartments'
   const school=b.kind==='school'
-  const v=school?0x859e8a:apartment?0xb3c0b9:0xbebdb2
-  art.brush(x,z,'roof',48).poly(points,h-.29,v)
+  const v=art.data.boundary?roofing(b):school?0x859e8a:apartment?0xb3c0b9:0xbebdb2
+  art.brush(x,z,'roof',48).poly(points,h-.29,v,b.holes)
   const trim=art.brush(x,z,'solid',42)
   segments(points,true,(a,d)=>{
     trim.beam(point(a,h-.17),point(d,h-.17),.24,.34,school?ivory:0xe4dcd2)
     trim.beam(point(a,h-.015),point(d,h-.015),.29,.038,0xf2ebdf)
   })
+  if(detailPilot&&b.id===642080883)return upperWing(art,b)
+  if(art.data.boundary)return roofDetails(art,b,h-.29,v,false)
   const [u0,v0,u1,v1]=b.bounds
   let n=0
-  const max=school?18:5
+  const max=b.frontage?(b.levels>1?3:0):school?18:5
   for(let x=u0+4.2;x<u1-3.3&&n<max;x+=school?10.4:8.2)for(let z=v0+3.6;z<v1-2.2&&n<max;z+=school?8.6:6.2){
     if(!corners(x,z,5.8,3.7).every(pt=>inside(points,...pt)))continue
-    const solar=school&&n%3!==1
+    const solar=(school||b.frontage)&&n%3!==1
     const height=solar?.281:.475
     p.floor(x+.18,h-.267,z-.227,5.026,3.219,shade(v,.27))
     p.box(x,h-.29+height/2,z,4.711,height,2.851,0xd7cfc3)
@@ -516,8 +559,15 @@ export function* buildingParts(art:TownArt,selection?:number[]) {
         w.shadow(0,-.24,w.width*.8,1.05)
         if(w.width>6)w.shadow(0,-.69,w.width*.84,2.43)
       }
+      if(art.data.boundary&&civicFront(b,i)){
+        civicBuilding(w,b)
+        if(!b.plaza)continue
+      }
       if(b.kind==='apartments')apartments(art,b,w,i,num)
       else if(b.kind==='school')school(art,b,w,i)
+      else if(b.plaza?.sides&&!b.frontage?.faces.some(f=>f.edge===i))shop(art,b,w,i)
+      else if(b.plaza)plazaWall(w,b,i)
+      else if(b.frontage)smallShops(w,b,i)
       else shop(art,b,w,i)
     }
     yield

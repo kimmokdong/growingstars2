@@ -1,6 +1,6 @@
 import * as THREE from 'three'
 import {paintFinishes} from '../school/finishes'
-import {random, TAU} from './map'
+import {random, TAU,fullTown} from './map'
 import type {UV} from './paint'
 import { architectureMap, type FacadeKey } from './facade'
 
@@ -101,7 +101,7 @@ function surface(type:MaterialKey) {
     fill(wood?'#7a6967':brick?'#bca699':'#bfc0b7')
     const w=n/(brick?7:wood?2:4),h=n/(brick?12:wood?11:4)
     for(let z=0;z<n-.01;z+=h)for(let x=(brick&&Math.round(z/h)%2?-w*.5:0);x<n-.01;x+=w){
-      const v=238+Math.floor(rng()*17)
+      const v=fullTown&&!wood?224+Math.floor(rng()*31):238+Math.floor(rng()*17)
       c.fillStyle='rgb('+[v,v-(brick?Math.round(rng()*17):3),v-(brick?Math.round(rng()*28):6)]+')'
       c.beginPath();c.roundRect(x+1,z+1,w-2,h-2,brick?3:1);c.fill()
       c.fillStyle='#ffffffb4';c.fillRect(x+2,z+1,w-4,1.5)
@@ -115,13 +115,21 @@ function surface(type:MaterialKey) {
     }
     noise(3300,1.5,'#716b6439','#ffffffaf',.82)
   } else if(type==='road') {
-    fill('#eeece9');noise(21800,2.3,'#3e434933','#fbfff987')
+    fill('#eeece9')
+    if(fullTown){
+      flecks(120,32,'#74807d1b',.64)
+      noise(25500,1.78,'#48515a31','#f8fff58b')
+    }else noise(21800,2.3,'#3e434933','#fbfff987')
     flecks(380,4,'#71767a32',.67);flecks(410,3,'#fffef66d',.83)
     flecks(96,13,'#aba6991f',.52)
   } else if(type==='rubber') {
     fill('#f8f4f3');noise(15100,2.6,'#7c639444','#fffaf6af',.85)
     flecks(390,3,'#ad77694f',.53)
   } else {
+    if(fullTown&&type==='concrete'){
+      flecks(460,21,'#b4967532',.56)
+      flecks(580,6,'#755f4f39',.69)
+    }
     flecks(134,27,'#b2998011',.62);flecks(90,17,'#f8f3dc42',.61)
     noise(14600,2.13,'#87776748','#fffcea8c',.8)
     flecks(900,3,'#bbb39f28',.61)

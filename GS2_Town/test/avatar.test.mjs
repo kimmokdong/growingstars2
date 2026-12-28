@@ -264,3 +264,15 @@ test('학생 에셋은 식별자가 다르고 실제 착장 리그가 하나씩 
   }
   t.diagnostic(`학생 견본 ${avatarAssets.length}개`)
 })
+
+test('얼굴 섞기 한 번을 되돌릴 수 있고 이미 고른 옷과 머리, 색은 그대로다',()=>{
+ const old={...defaultLook(),hair:11,topColor:256+0x1259a7,shoesColor:256}
+ const draft=new Draft(old,false)
+ draft.shuffle(()=>.999)
+ const next={...old,face:5,eyes:5,brows:4,nose:3,mouth:4,eyeColor:5}
+ assert.deepEqual(draft.look,next)
+ draft.change('type',1)
+ assert.deepEqual(draft.look,{...next,type:1})
+ draft.undo();draft.undo()
+ assert.deepEqual(draft.look,old)
+})

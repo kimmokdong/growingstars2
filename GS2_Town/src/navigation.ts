@@ -1,4 +1,5 @@
-import {drawMap,landmarks,isSouth,trailEnd,type Landmark,type Point} from './town/map'
+import {brookDeck,fullTown,inPlayArea,drawMap,landmarks,isSouth,trailEnd,type Landmark,type Point} from './town/map'
+import {quarterView} from './town/compass'
 import {distance,heading} from './activities/life'
 import type {SchoolSpot} from './school'
 import type {Item,Student,Zone} from './data'
@@ -14,7 +15,7 @@ export const badges=landmarks.filter(p=>p.id.startsWith('arena'))
 export const forActivity=(option:string):Item|undefined=>option.startsWith('arena')?'battle':option.startsWith('P')?'explore':
  ['life','quest','battle','explore','fish'].includes(option)?option as Item:undefined
 export function nearestBus(p:Point){
- const list=stops.filter(b=>isSouth(b)===isSouth(p))
+ const list=stops.filter(b=>inPlayArea(b)&&isSouth(b)===isSouth(p))
  return list.reduce((a,b)=>distance(p,a)<distance(p,b)?a:b)
 }
 export const outside=(zone:Zone)=>zone==='yard'||zone==='town'
@@ -151,7 +152,7 @@ export class Navigator{
      return this.via(p,door)??{...door,label:'학교 현관',key:'entrance',range:1.32}
    }
    if(action==='explore'||action.startsWith('P')){
-     const options=action==='explore'?explorePlaces:[place(action)]
+     const options=action==='explore'?explorePlaces.filter(inPlayArea):[place(action)]
      const hidden=options.filter(l=>!s.me.photos[l.id])
      const pool=hidden.length?hidden:options
      let search=pool.find(l=>l.id===this.probe)
@@ -171,6 +172,9 @@ export class Navigator{
    }
    const k=action==='exit'?'gate':action==='fish'?'water':action,mark=place(k)
    if(!mark)return null
+   if(fullTown&&k==='water'&&distance(p,brookDeck)<distance(p,mark)){
+     return this.via(p,brookDeck)??{...brookDeck,label:'실개천 낚시',key:'brook',range:.65}
+   }
    const label=k==='gate'?'교문':activities[action as Item]??mark.name
    return this.via(p,mark)??{...mark,label,key:k,range:k==='life'?2.7:k==='gate'?.4:k==='water'?.85:1.4}
  }
@@ -206,15 +210,15 @@ const labelOffsets:Record<string,[number,number]>={
  arena2:[0,3],arena3:[-5,3],arena4:[.6,-3],arena5:[0,3],water:[2,-3.5],
  bus1:[0,3],bus2:[0,3],bus3:[-1,-3],bus4:[0,3],bus5:[0,3],bus6:[1,-3]
 }
-export function mapView(c:CanvasRenderingContext2D,p:Point,yaw:number,meters:number,mini:boolean,s:Student,nav:Navigator,closed:Area[]=[]){
+export function mapView(c:CanvasRenderingContext2D,p:Point,yaw:number,meters:number,mini:boolean,s:Student,nav:Navigator,closed:Area[]=[],view=quarterView){
  const near=nearestBus(p)
  const central=Math.max(Math.abs(p.x),Math.abs(p.z))<168
  const origin=mini?p:central?{x:0,z:-6}:distance(p,near)>210?p:near
  if(!mini)meters=central?386:origin===p?292:Math.min(meters,Math.max(287,distance(p,origin)*2.46,near.id==='bus6'?498:0))
- const size=c.canvas.width,k=size/meters,a=mini?Math.SQRT1_2:1,b=mini?Math.SQRT1_2:0
+ const size=c.canvas.width,k=size/meters,a=mini?view.z:1,b=mini?view.x:0
  const xy=(v:Point)=>({x:size/2+k*((v.x-origin.x)*a-(v.z-origin.z)*b),y:size/2+k*((v.x-origin.x)*b+(v.z-origin.z)*a)})
  c.save()
- if(mini){c.translate(size/2,size/2);c.rotate(Math.PI/4);c.translate(-.715*size,-.715*size);drawMap(c,p,size*1.43,meters*1.43)}
+ if(mini&&view.az){c.translate(size/2,size/2);c.rotate(view.az);c.translate(-.715*size,-.715*size);drawMap(c,p,size*1.43,meters*1.43)}
  else drawMap(c,origin,size,meters)
  c.restore()
  hatch(c,closed,xy)
@@ -225,7 +229,8 @@ export function mapView(c:CanvasRenderingContext2D,p:Point,yaw:number,meters:num
    c.lineWidth=radius*1.1;c.strokeStyle='#fffaf1';c.stroke()
    c.lineWidth=radius*.68;c.strokeStyle='#197657';c.stroke()
  }
- for(const mark of landmarks){
+ for(const mark of fullTown?[...landmarks,brookDeck]:landmarks){
+   if(!inPlayArea(mark))continue
    if(mark.id.startsWith('P')&&!s.me.photos[mark.id])continue
    if(!mini&&mark.id.startsWith('bus')&&!central&&mark.id!==near.id)continue
    const m=xy(mark)
@@ -246,7 +251,7 @@ export function mapView(c:CanvasRenderingContext2D,p:Point,yaw:number,meters:num
    }
  }
  const h=xy(p)
- c.save();c.translate(h.x,h.y);c.rotate(-yaw+(mini?Math.PI*.25:0));c.scale(radius,radius)
+ c.save();c.translate(h.x,h.y);c.rotate(-yaw+(mini?view.az:0));c.scale(radius,radius)
  c.beginPath();c.moveTo(0,1.55);c.lineTo(-1.03,-1);c.lineTo(0,-.63);c.lineTo(1.03,-1);c.closePath()
  c.lineJoin='round';c.strokeStyle='white';c.lineWidth=.52;c.stroke();c.fillStyle='#ed6046';c.fill();c.restore()
 }

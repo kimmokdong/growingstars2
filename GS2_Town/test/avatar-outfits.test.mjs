@@ -14,14 +14,14 @@ const oldCards={
 const modes=[{lite:true},{},{studio:true}]
 const actions=['idle','walk','run','sit','attack','skill','dodge','happy','hurt','tool','gather']
 
-test('기존 외형 번호와 첫 모습 유지, 다섯 실착 모델이 도감에 추가된다',()=>{
+test('기존 외형 번호와 첫 모습 유지, 새 실착 모델이 도감에 추가된다',()=>{
   assert.equal(skinTone,'#ffc79f')
   assert.deepEqual(presets,['햇살','벚꽃','푸른 하늘','라일락'])
   assert.deepEqual(presets.map((_,i)=>{
     const {hair,top,bag,skin}=defaultLook(i)
     return [hair,top,bag,skin]
   }),[[0,0,0,1],[4,1,1,1],[2,2,2,1],[5,3,0,1]])
-  assert.deepEqual([cards.hair.length,cards.top.length,cards.bag.length],[8,6,5])
+  assert.deepEqual([cards.hair.length,cards.top.length,cards.bag.length],[12,6,5])
   for(const [field,names] of Object.entries(oldCards)){
     assert.deepEqual(cards[field].slice(0,names.length),names)
     for(let i=names.length;i<cards[field].length;i++){

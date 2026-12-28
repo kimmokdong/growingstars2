@@ -1,3 +1,4 @@
+import {riseAt} from '../../town/terrain.ts'
 import {Group,Mesh,type BufferGeometry,type Material} from 'three'
 import {Painted,disposeAll,flowers,tau} from '../../activities/art.ts'
 import {distance,sites,type Point,type Segment} from '../shared/bugs.ts'
@@ -41,6 +42,7 @@ export function plants(home:Habitat,leafy:()=>{geometry:BufferGeometry;mat:Mater
  for(const [i,group] of groups.entries()){
   const p=places[i]
   group.position.set(tree?home.center[0]:p.x,0,tree?home.center[1]:p.z)
+  group.position.y=riseAt(group.position.x,group.position.z)
   root.add(group)
  }
  let crown:Mesh|undefined

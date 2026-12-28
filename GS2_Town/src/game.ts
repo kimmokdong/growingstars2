@@ -3,6 +3,9 @@ import {Navigator,indoorRoute,nearestSpot,place,explorePlaces,badges,stops,forAc
 import {distance,heading} from './activities/life'
 import {Roaming} from './roaming'
 import {CourseField,courseStart} from './activities/course-field'
+import {fishingDeck} from './town/map'
+import {screenSide} from './town/compass'
+import {wakeReason} from './field/shared/traffic'
 import {nearestCrossing} from './town/crossings'
 import {Effects,type Controls,type Intent} from './controls'
 import {toast,who,activities,items,query,type Item,type Student,type Zone,type FieldAction} from './data'
@@ -55,10 +58,15 @@ export class Game{
  private crossingPoint?:Point
  private leaving=false
  get roadTip(){
+   const traffic=this.stage.town?.traffic
+   if(traffic&&this.outdoors){
+    const message=traffic.tip(this.hero.x,this.hero.z)
+    if(message)return message
+   }
    if(this.crossingPoint)return '흰 띠를 따라 반대편 보도까지 걸어요.'
    if(!this.curb||this.stage.time>this.curbUntil)return ''
    const {from}=this.curb,dx=from[0]-this.hero.x,dz=from[1]-this.hero.z
-   const side=['오른쪽','오른쪽 아래','아래','왼쪽 아래','왼쪽','왼쪽 위','위','오른쪽 위'][(Math.round(Math.atan2(dx+dz,dx-dz)*4/Math.PI)+8)%8]
+   const side=screenSide(dx,dz,this.stage.viewDirection)
    return '횡단보도까지 '+side+' '+Math.ceil(Math.hypot(dx,dz))+' m'
  }
  roaming:Roaming
@@ -104,6 +112,7 @@ export class Game{
   if(link.state.layoutRev!==undefined)stage.loadGround(link.fieldLayout())
   this.field=new FieldPlay(this)
   stage.serverNow=()=>link.now()
+  stage.trafficClock=()=>link.traffic
   this.hero.onPlay=()=>{
    this.action=started(this.hero.action,link.now(),this.hero.combo)
    if(this.action)this.transmit(true)
@@ -136,7 +145,7 @@ export class Game{
  get unlocked(){return this.playing&&!this.busy&&!this.paused&&!this.editor&&!this.finishing}
  inspect(){
   const h=this.hero,nav=this.nav,p=this.prompt
-  return {playing:this.playing,zone:this.zone,mode:this.s.mode,at:this.stage.at,
+  return {playing:this.playing,zone:this.zone,mode:this.s.mode,at:this.stage.at,northUp:this.stage.viewDirection.az===0,
    puzzle:this.field.modules.puzzle.inspect(),
    tag:this.field.modules.tag.inspect(),
    transfers:this.stage.transfers,townProgress:this.stage.townProgress,retrying:this.retrying,season:this.s.season,station:this.galleryGoal,lens:this.stage.galleryFocus?.id,feature:this.me.featured,origin:this.me.galleryFrom,
@@ -222,6 +231,14 @@ export class Game{
     if(landed){
      this.busy=false;this.finishing=false;this.award=undefined;this.retry=undefined;this.request++
      this.stage.enter('class',-1)
+     if(s.me.latest===wakeReason){
+      this.stage.wakeAt=this.stage.time
+      const veil=document.createElement('div')
+      veil.style.cssText='position:fixed;inset:0;background:#163a42;pointer-events:none;z-index:250'
+      document.body.append(veil)
+      veil.animate([{opacity:1},{opacity:1,offset:.28},{opacity:0}],{duration:1250,fill:'forwards'}).finished.then(()=>veil.remove())
+      window.setTimeout(()=>toast('교실에서 눈을 떴어요. 횡단보도에서 초록불과 차가 멈춘 걸 확인해요.',5200),860)
+     }
      this.nav.set(s.mode==='lesson'?'board':'life')
      this.announce(s.mode==='lesson'?'수업 준비':'내 책상')
      this.fx.play('open')
@@ -285,7 +302,7 @@ export class Game{
  async enterActivity(item:Item,point?:string,first?:Intent){
   if(this.busy||this.active||!this.outdoors||item==='life')return
   if(this.zone!=='town'){toast('교문 밖에서 시작할 수 있어요.');return}
-  const drive=this.controls.read()
+  const drive=this.controls.read(this.stage.viewDirection)
   this.busy=true
   if(item!=='battle')this.controls.clear()
   try{
@@ -366,6 +383,7 @@ export class Game{
    finally{this.progress='';this.busy=false}
  }
  private crossing=false
+ private trafficFollow=false
  private crossingCheck(){
   if(this.active||this.crossing||!this.stage.town||!this.outdoors||this.busy||fieldZones.has(this.zone))return
   const yard=this.stage.town.inYard(this.hero)
@@ -398,7 +416,7 @@ export class Game{
    this.stage.refocus();this.stage.sparks.clear();this.sent='';this.sentAt=0
    this.prompt=null;this.announce(there.name+' 정류장')
    this.fx.play('arrive')
-   this.stage.town?.tick(this.stage.time,this.hero)
+   this.stage.town?.tick(this.stage.time,this.hero,this.stage.viewDirection)
    this.transmit()
  }
  private clearCrossing(){
@@ -409,7 +427,7 @@ export class Game{
    if(!town||this.active||this.zone!=='town'||this.s.mode!=='free'||this.crossingPoint||t<this.curbCheck)return
    this.curbCheck=t+.16
    if(!town.roadAt(start.x+dx*(.48+dt),start.z+dz*(.48+dt)))return
-   const near=nearestCrossing(start.x,start.z)
+   const near=nearestCrossing(start.x,start.z,town.crossings)
    if(!near)return
    this.curb=near;this.curbUntil=t+3.6
  }
@@ -480,8 +498,8 @@ export class Game{
   }
   const bus=stops.find(p=>distance(h,p)<=p.radius)
   if(bus)choices.push({text:'셔틀 타기',icon:'bus',place:bus,id:'bus'})
-  const deck=place('water')
-  if(deck&&distance(h,deck)<=deck.radius&&this.s.enabled.fish)choices.push({text:'낚시하기',icon:'fish',place:deck,item:'fish'})
+  const deck=fishingDeck(h,place('water'))
+  if(deck&&distance(h,deck)<=deck.radius&&this.s.enabled.fish)choices.push({text:deck.name==='한빛 실개천'?'실개천 낚시':'낚시하기',icon:'fish',place:deck,item:'fish'})
   if(this.curb&&this.curbUntil>st.time&&!this.crossingPoint){
    const [x,z]=this.curb.from
    choices.push({text:'횡단보도 안내',id:'crosswalk',icon:'walk',point:{x,z}})
@@ -499,7 +517,7 @@ export class Game{
     this.fx.play('tap')
     return
    }
-   const drive=this.controls.read()
+   const drive=this.controls.read(this.stage.viewDirection)
    if(this.field.intent(action,drive))return
    if(this.trial){this.trial.key(this.active==='battle'&&action==='interact'?'attack':action,drive);return}
    const p=this.context()
@@ -542,6 +560,14 @@ export class Game{
   this.trial?.tick(dt,input)
   let moving=input.speed>0,dx=input.x,dz=input.z
   const locked=this.field.lock()||this.trial?.lock||this.finishing||this.lookTimer>0
+  if(!input.follow)this.trafficFollow=false
+  if(input.follow&&!this.trafficFollow&&!moving&&!locked&&this.outdoors&&this.stage.town?.traffic&&!this.active&&!this.nav.path.length){
+   const near=nearestCrossing(h.x,h.z,this.stage.town.crossings)
+   if(near&&near.distance<2&&this.stage.town.traffic.tip(h.x,h.z)){
+    this.trafficFollow=true
+    this.crossingPoint={x:near.to[0],z:near.to[1]};this.nav.reset()
+   }
+  }
   const goal=input.follow&&!moving&&!locked?this.nav.path[0]:undefined
   let speed=input.speed
   if(goal){
@@ -553,7 +579,11 @@ export class Game{
    h.yaw=Math.atan2(dx,dz)
    const max=this.field.speed()??this.trial?.speed??(input.slow?1.38:this.outdoors?5.32:3.15)
    const amount=Math.min(goal?distance(h,goal):Infinity,max*speed*dt)
-   this.stage.move(dx*amount,dz*amount,this.zone==='tag'?this.field.modules.tag.ground:this.trial?.ground)
+   const traffic=this.outdoors&&!this.active?this.stage.town?.traffic:undefined
+   if(goal&&traffic?.wait(h.x,h.z,h.x+dx*amount,h.z+dz*amount)){
+    h.gait(dt,0);return
+   }
+   this.stage.move(dx*amount,dz*amount,this.zone==='tag'?this.field.modules.tag.ground:this.trial?.ground,!!traffic&&!goal)
    if(goal){this.nav.advance(h);this.nav.step(dt,distance(h,start))}
    else if(!this.active&&this.outdoors)this.curbHint(start,dx,dz,dt)
   }
@@ -576,12 +606,15 @@ export class Game{
    this.trial?.after?.(this.stage.avatar)
    if(this.playing)this.field.after(this.stage.avatar)
  }
+ // 전체 지도 검수 중에는 이동·전투 입력을 넘기지 않는다.
+ flightFrame?:(dt:number)=>boolean
  loop=()=>{
    requestAnimationFrame(this.loop)
    const now=performance.now()
    if(document.hidden||this.stage.forceStop){this.lastFrame=0;return}
    const dt=this.lastFrame?Math.min(.071,(now-this.lastFrame)*.001):1/60
    this.lastFrame=now
+   if(import.meta.env.DEV&&this.flightFrame?.(dt))return
    if(this.playing)this.field.frame(dt)
    if(this.editor)return
    // 도감을 보는 동안 배경은 정지한다. 기기 회전으로 캔버스가 비어 버린 경우만 한 번 복원한다.
@@ -612,7 +645,7 @@ export class Game{
      }
      if(this.unlocked&&!this.retry){
       this.target()
-      const drive=this.controls.read();this.drive=drive
+      const drive=this.controls.read(stage.viewDirection);this.drive=drive
       this.walk(dt,drive)
       this.crossingCheck()
       if(this.lookTimer>0&&(this.lookTimer-=dt)<=0){

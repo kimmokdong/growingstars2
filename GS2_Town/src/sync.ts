@@ -4,6 +4,7 @@ export class Link<T extends State>{
  private stream?:EventSource
  private queue=Promise.resolve()
  private drift=0
+ traffic?:import('./field/shared/traffic').Clock
  private query:string
  private dead=false
  state!:T
@@ -61,6 +62,11 @@ export class Link<T extends State>{
     })
     stream.addEventListener('occupied',()=>this.onOccupied?.(false))
     stream.addEventListener('greet',e=>this.onGesture?.(JSON.parse((e as MessageEvent).data)))
+    if(room==='traffic')stream.addEventListener('traffic',e=>{
+      const {now,...clock}=JSON.parse((e as MessageEvent).data)
+      this.drift=now-Date.now()
+      this.traffic=clock
+    })
     stream.addEventListener('move',e=>this.onMove?.(JSON.parse((e as MessageEvent).data)))
     stream.addEventListener('field',e=>sendField(JSON.parse((e as MessageEvent).data)))
     stream.onerror=()=>{if(opened)fail();else fallback()}

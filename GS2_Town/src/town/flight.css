@@ -1,0 +1,19 @@
+.gs-flying #s-hud,.gs-flying [data-pilot-bar],#gs-flight[hidden],#gs-flight canvas[hidden]{display:none!important}
+#gs-flight{position:fixed;inset:0;z-index:60;color:#fff9e9;font:600 clamp(12px,1vw,15px) system-ui;touch-action:none;cursor:grab;user-select:none}
+#gs-flight:active{cursor:grabbing}
+#gs-flight :is(header,aside,footer){position:absolute;display:flex;align-items:center;gap:6px;background:#143b3cf2;padding:7px 10px;border-radius:17px;box-shadow:0 4px 22px #192e342e;cursor:default}
+#gs-flight header{top:14px;left:14px;max-width:calc(100vw - 48px);flex-wrap:wrap}
+#gs-flight b{padding:0 8px;color:#aff6d5}
+#gs-flight :is(button,select){border:none;background:#fff9e9;color:#214e47;font:inherit;border-radius:10px;padding:7px 10px;cursor:pointer}
+#gs-flight button[aria-pressed=true]{background:#ffdf85;box-shadow:inset 0 -3px #e1ad45}
+#gs-flight button:hover{background:#b4f5dd}
+#gs-flight [data-exit]{background:#ffde86}
+#gs-flight aside{right:14px;top:14px;padding:9px;flex-direction:column}
+#gs-flight aside div{display:flex;justify-content:space-between;align-items:center;gap:9px;width:100%}
+#gs-flight canvas{width:clamp(155px,18vw,298px);border-radius:12px;cursor:crosshair;touch-action:none}
+#gs-flight [data-fold]{padding:4px 7px}
+#gs-flight footer{bottom:14px;left:14px;flex-wrap:wrap;max-width:calc(100vw - 48px)}
+#gs-flight footer div{display:flex;gap:4px;margin:0 5px}
+#gs-flight output{font-variant-numeric:tabular-nums;color:#aef1da;padding:4px}
+@media(max-width:1120px){#gs-flight aside{top:92px}#gs-flight footer span{display:none}}
+@media(max-height:420px){#gs-flight aside{top:auto;bottom:12px}#gs-flight footer{max-width:42vw}}

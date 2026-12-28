@@ -1,25 +1,23 @@
-import { cards, colors, labels, defaultLook, presets, swatchNames, type EditorOptions, type Expression,
+import { cards, colors, labels, pigment, rgbBase, swatchNames, type EditorOptions, type Expression,
   type Part, type Swatch } from './options.ts'
 import { icon, type Icon } from './icons.ts'
-import { Draft, sameLook } from './draft.ts'
+import { Draft } from './draft.ts'
 import { cardImage } from './portrait.ts'
 import { openStage, type Motion } from './stage.ts'
 import { css } from './style.ts'
 
 type Step=EditorOptions['step']
 const sections:Record<Step,Part[]>={
-  face:['type','face','eyes','brows','nose','mouth','hair'],
+  face:['type','hair'],
   outfit:['top','bottom','shoes','bag','weapon'],
 }
-const paints:Record<Step,Swatch[]>={
-  face:['hairColor','eyeColor'],outfit:['topColor','bagColor'],
-}
+const paints:Partial<Record<Part,Swatch>>={hair:'hairColor',bottom:'bottomColor',top:'topColor',shoes:'shoesColor',bag:'bagColor'}
 const moods:Record<Expression,string>={neutral:'기본',smile:'미소',focus:'집중',joy:'기쁨'}
 const moves:Record<Motion,string>={idle:'대기',walk:'걷기',run:'달리기',sit:'앉기',attack:'휘두르기'}
 const check='<span class="gsav-check">'+icon('check')+'</span>'
 
 function tabs(step:Step){
-  return sections[step].map(k=>`<button data-tab="${k}" data-act="part">${icon(k)}<span>${k==='type'?'유형':labels[k]}</span></button>`).join('')
+  return sections[step].map(k=>`<button data-tab="${k}" data-act="part">${icon(k)}<span>${labels[k]}</span></button>`).join('')
 }
 
 function trials(step:Step){
@@ -33,7 +31,8 @@ function swatches(k:Swatch){
     `<button data-act="sample" data-paint="${k}" data-id="${i}" aria-label="${labels[k]} ${swatchNames[k][i]}" title="${swatchNames[k][i]}" style="--swatch:${c}">
       <span>${icon('check')}</span></button>`).join('')
   return `<div class="gsav-swatches gsav-${k}" data-row role="group" aria-label="${labels[k]}">
-    <strong>${labels[k]}</strong>${samples}</div>`
+    <strong>${labels[k]}</strong>${samples}</div>
+    <div class="gsav-dye"><label>내 색 만들기 <input type="color" data-dye="${k}" aria-label="${labels[k]} 직접 고르기"></label><output></output></div>`
 }
 
 function options(part:Part){
@@ -42,16 +41,6 @@ function options(part:Part){
       <img alt=""/><span class="gsav-label">${label}</span>${check}
     </button>`).join('')
 }
-function defaults(){
-  return `<div class="gsav-presets">
-    <h3>${icon('star')} 완성 예시 <small>얼굴과 차림을 한 번에 골라요</small></h3>
-    <div class="gsav-suggestions" data-row role="group" aria-label="완성 예시">${presets.map((name,i)=>`
-      <button data-act="preset" data-id="${i}" aria-label="${name} 예시" title="${name} 예시" class="gsav-pick">
-        <img alt=""/>${check}
-      </button>`).join('')}</div>
-  </div>`
-}
-
 const buttonSelector='button:not(:disabled)'
 const rowSelector='[data-row]'
 function select(button:HTMLButtonElement,on:boolean){button.setAttribute('aria-pressed',String(on))}
@@ -65,6 +54,7 @@ export function openEditor(host:HTMLElement,settings:EditorOptions){
   const initialFocus=document.activeElement
   const {first}=settings
   const draft=new Draft(settings.look,first)
+  if(first&&settings.step==='face')draft.shuffle()
   let step=settings.step
   const parts:Record<Step,Part>={face:'type',outfit:'top'}
   let key:Part|Swatch=parts[step]
@@ -148,17 +138,12 @@ export function openEditor(host:HTMLElement,settings:EditorOptions){
     cancelAnimationFrame(jobs)
     const part=parts[step]
     const pending=all<HTMLImageElement>('.gsav-pick img').map(img=>{
-      const {act,id}=img.parentElement!.dataset,i=Number(id)
-      const preset=act==='preset'
-      const candidate=preset?defaultLook(i):{...draft.look,[part]:i}
-      if(!preset&&part==='type'){
-        const demo=defaultLook(i)
-        for(const k of ['face','eyes','brows','nose','mouth','hair'] as const)candidate[k]=demo[k]
-      }
+      const i=Number(img.parentElement!.dataset.id)
+      const candidate=part==='type'?draft.candidate(i):{...draft.look,[part]:i}
       const code=JSON.stringify(candidate)
       return ()=>{
         if(img.dataset.image!==code){
-          img.src=cardImage(candidate,preset?'preset':part)
+          img.src=cardImage(candidate,part)
           img.dataset.image=code
         }
       }
@@ -179,7 +164,12 @@ export function openEditor(host:HTMLElement,settings:EditorOptions){
     for(const b of all<HTMLButtonElement>('[data-act="step"]'))select(b,b.dataset.step===step)
     for(const b of all<HTMLButtonElement>('[data-tab]'))select(b,b.dataset.tab===part)
     for(const b of all<HTMLButtonElement>('[data-act="item"]'))select(b,Number(b.dataset.id)===look[part])
-    for(const b of all<HTMLButtonElement>('[data-act="preset"]'))select(b,sameLook(look,defaultLook(Number(b.dataset.id))))
+    const dye=get<HTMLInputElement>('[data-dye]')
+    if(dye){
+      const k=dye.dataset.dye as Swatch, color=pigment(k,look[k])
+      dye.value=color
+      get<HTMLOutputElement>('.gsav-dye output').value=color.toUpperCase()
+    }
     for(const b of all<HTMLButtonElement>('[data-paint]'))select(b,Number(b.dataset.id)===look[b.dataset.paint as Swatch])
     for(const b of all<HTMLButtonElement>('[data-try]'))select(b,b.dataset.try===chosen)
     for(const row of all(rowSelector))rove(row)
@@ -191,18 +181,21 @@ export function openEditor(host:HTMLElement,settings:EditorOptions){
 
   function renderChoices(){
     const part=parts[step],total=cards[part].length
-    const perRow=total===8?4:Math.min(total,3)
+    const perRow=total>=8||total===4?4:Math.min(total,3)
+    const paint=paints[part]
+    get('.gsav-colors').innerHTML=paint?swatches(paint):''
+    get('.gsav-colors').hidden=!paint
     get('.gsav-options').innerHTML=`
       <div class="gsav-grid" data-row data-columns="${perRow}" role="group" aria-label="${labels[part]}" style="--cols:${perRow}">
         ${options(part)}
-      </div>${part==='type'?defaults():''}`
+      </div>${step==='face'?'<button data-act="shuffle" class="gsav-random">'+icon('star')+' 얼굴 다시 섞기</button>':''}`
     mark()
     scroll.scrollTop=0
     redrawImages()
   }
   function renderStep(){
     get('.gsav-tabs').innerHTML=tabs(step)
-    get('.gsav-colors').innerHTML=paints[step].map(swatches).join('')
+
     get('.gsav-trials').innerHTML=trials(step)
     control('rear').hidden=step==='face'
     control('back').innerHTML=first?icon('back')+'뒤로':icon('close')+'취소'
@@ -244,6 +237,12 @@ export function openEditor(host:HTMLElement,settings:EditorOptions){
     if(initialFocus instanceof HTMLElement&&initialFocus.isConnected)initialFocus.focus({preventScroll:true})
   }
 
+  root.addEventListener('change',e=>{
+    const input=e.target
+    if(!(input instanceof HTMLInputElement)||!input.dataset.dye)return
+    key=input.dataset.dye as Swatch
+    update(draft.change(key,rgbBase+parseInt(input.value.slice(1),16)),labels[key]+' 변경')
+  },{signal})
   root.addEventListener('click',e=>{
     window.clearTimeout(tap)
     if(!(e.target instanceof Element))return
@@ -269,9 +268,9 @@ export function openEditor(host:HTMLElement,settings:EditorOptions){
         key=paint as Swatch
         update(draft.change(key,i),labels[key]+' '+swatchNames[key][i])
         break
-      case 'preset':
+      case 'shuffle':
         key=parts[step]
-        update(draft.preset(i),presets[i]+' 예시 선택')
+        update(draft.shuffle(),'얼굴을 새로 섞었어요')
         break
       case 'undo':
         update(draft.undo(),'한 단계 되돌렸어요')
@@ -305,20 +304,21 @@ export function openEditor(host:HTMLElement,settings:EditorOptions){
   function keydown(e:KeyboardEvent){
     if(e.ctrlKey||e.metaKey||e.altKey||e.isComposing||e.keyCode===229||e.repeat)return
     e.stopPropagation()
-    const active=document.activeElement instanceof HTMLButtonElement&&root.contains(document.activeElement)?document.activeElement:null
+    const active=document.activeElement instanceof HTMLElement&&root.contains(document.activeElement)?document.activeElement:null
     if(e.key==='Tab'){
       e.preventDefault()
-      const list=all<HTMLButtonElement>(buttonSelector).filter(b=>b.tabIndex===0&&b.offsetWidth)
-      const old=active?list.indexOf(active):-1
+      const list=all<HTMLButtonElement>(buttonSelector+',input[type=color]').filter(b=>b.tabIndex===0&&b.offsetWidth)
+      const old=active?list.indexOf(active as HTMLButtonElement):-1
       focus(list[(old+(e.shiftKey?-1:1)+list.length)%list.length])
-    }else if(e.key.startsWith('Arrow')||e.key==='Home'||e.key==='End'){
+    }else if(active instanceof HTMLInputElement)return
+    else if(e.key.startsWith('Arrow')||e.key==='Home'||e.key==='End'){
       e.preventDefault()
       const row=active?.closest<HTMLElement>(rowSelector)
       const group=row||root
       const list=Array.from(group.querySelectorAll<HTMLButtonElement>(buttonSelector)).filter(b=>b.offsetWidth&&(row||b.tabIndex===0))
       const n=row?.dataset.columns?getComputedStyle(row).gridTemplateColumns.split(' ').length:1
       const dir=e.key==='ArrowLeft'?-1:e.key==='ArrowRight'?1:e.key==='ArrowUp'?-n:n
-      const old=active?list.indexOf(active):-1
+      const old=active?list.indexOf(active as HTMLButtonElement):-1
       const dest=e.key==='Home'?0:e.key==='End'?list.length-1:(old+dir+list.length)%list.length
       const b=list[dest]
       if(row)rove(row,b)

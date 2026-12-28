@@ -134,7 +134,7 @@ export function createAvatar(input: Look, {lite=false,studio=false}={}): Avatar 
   const handle=new Vector3(0,0,1),aim=new Vector3()
   const offset = studio?0:(lookData.type+lookData.hair*5+lookData.top*3+lookData.face)*.347
 
-  function pose({action,phase:p,time:t,move,combo,armed,tool,expression,fishing,photo,greeting}: Pose) {
+  function pose({action,phase:p,time:t,move,combo,armed,tool,expression,fishing,photo,greeting,wake=0}: Pose) {
     const picture=action==='idle'&&!armed&&!fishing?photo:undefined
     const gait = action==='walk' || action==='run', run = action==='run'
     const sit=action==='sit', gather=action==='gather'
@@ -424,7 +424,7 @@ export function createAvatar(input: Look, {lite=false,studio=false}={}): Avatar 
     }
     pelvis.rotation.set(0,hipTurn,0)
     solveLegs(r,steps,h,spread)
-    spine.rotation.set(lean,turn,tilt,'YXZ')
+    spine.rotation.set(lean+(sit?.92*wake*wake*(3-2*wake):0),turn,tilt,'YXZ')
     head.rotation.set(nod,look,-tilt*.593,'YXZ')
     tail.rotation.set(.12*Math.sin(t*2.342)-bagBounce*.189+.164*lean,.131*sway,0)
     if(lookData.hair===6&&action==='happy')tail.rotation.x+=.47*smooth(1.17,2.16,offRaise)
@@ -447,7 +447,7 @@ export function createAvatar(input: Look, {lite=false,studio=false}={}): Avatar 
     if(!sit&&(lookData.bag===4||lookData.hair>=6&&lookData.bag<2)){
       // 고개를 과하게 젖히면 목덜미가 가방 손잡이와 닿는다.
       // 손과 도구 궤적은 바꾸지 않고 한계에 가까워질수록 목의 회전만 완화한다.
-      const max=lookData.hair===3||lookData.hair===5?.468:lookData.bag===4?.737:.606
+      const max=lookData.hair===3||lookData.hair===9||lookData.hair===5?.468:lookData.bag===4?.737:.606
       const room=.091
       const excess=-head.rotation.x-max+room
       if(excess>0)head.rotation.x=-max+room*Math.exp(-excess/room)

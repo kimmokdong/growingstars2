@@ -2,7 +2,7 @@ import type { Bone } from 'three'
 import { CLOTH,HARD,METAL,RIB,SKIN,Tailor,mixTone,tone,type XYZ } from './shape.ts'
 import { cut,hill,lerp,piping,sat,stitch,tau } from './fabric.ts'
 import { tripSleeve,tripTorso } from './excursion.ts'
-import { skinTone,topColors,type Look } from './options.ts'
+import { skinTone,pigment,type Look } from './options.ts'
 
 // 첫 GS2 실험의 B안에 맞춘 약 4등신 규격. 단위는 m.
 export const size={
@@ -62,7 +62,7 @@ function neck(t:Tailor,m:number){
 
 export function torso(t:Tailor,look:Look){
   const m=t.low?8:t.studio?32:14
-  const coat=topColors[look.topColor],hem=tone(coat,.734),trim=tone(coat,1.217)
+  const coat=pigment('topColor',look.topColor),hem=tone(coat,.734),trim=tone(coat,1.217)
   if(look.top===4||look.top===5){
     tripTorso(t,coat,look.top===5)
     neck(t,m)
@@ -179,7 +179,7 @@ function glove(t:Tailor,side:number,hand:Bone){
 export function arm(t:Tailor,look:Look,spine:Bone,side:number){
   const length=size.arm,forearm=size.lower
   const m=t.low?6:t.studio?20:10
-  const coat=topColors[look.topColor],varsity=look.top===2,short=look.top===3
+  const coat=pigment('topColor',look.topColor),varsity=look.top===2,short=look.top===3
   const sleeve=varsity?'#fff6e5':coat
   const upper=t.joint('소매',spine,side*(size.torso+.018),H-.022)
   if(look.top===4||look.top===5){

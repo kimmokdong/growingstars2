@@ -10,7 +10,8 @@ const read=name=>JSON.parse(readFileSync(new URL(folder+name+'.json',root),'utf8
 const town=read('town'),outer=read('outer'),links=read('links')
 const data={...town,features:town.features.concat(outer.features),trails:town.trails.concat(links.trails)}
 const terrain=new Walking(data)
-for(const b of read('solids'))terrain.solid.add(b)
+const solids=read('solids')
+for(const b of solids)terrain.solid.add(b)
 
 export const sidewalks=[
  ...data.trails,
@@ -47,18 +48,21 @@ function nearest(p,valid,closed){
 const road=(x,z)=>terrain.solid.road.contains(x,z,.2)&&!terrain.solid.crossing.contains(x,z,-.2)
 const inYard=terrain.inYard
 
-export function createWorld(file){
+export function createWorld(file,pilot=false){
+ let surface=terrain
  const store=loadLayout({walkable:terrain.walkable,nearest},file)
  let ground=makeGround(store.layout),revision=0
- const walkable=(x,z,r=.22)=>terrain.walkable(x,z,r)&&!ground.blocked(x,z,r)
+ const walkable=(x,z,r=.22)=>surface.walkable(x,z,r)&&!ground.blocked(x,z,r)
  // 지형은 한 번만 만들고 편집 시 길찾기 결과와 격자만 새로 계산한다.
  const paths=()=>{
   const walk=new Walking(data,true)
-  Object.assign(walk,{solid:terrain.solid,preferred:terrain.preferred,walkable})
+  Object.assign(walk,{solid:surface.solid,preferred:surface.preferred,walkable})
   return walk
  }
  let walk=paths()
- const grid=new Uint8Array((2*R+1)**2)
+ const span=pilot?2048:R,side=span*2+1
+ const key=(x,z)=>x+span+(z+span)*side
+ const grid=new Uint8Array(side**2)
  const edges=new Uint8Array(grid.length)
  const cell=(x,z)=>grid[key(x,z)]||=walkable(x,z)?1:2
  function canStep(x,z,k){
@@ -124,13 +128,33 @@ export function createWorld(file){
   return value
  }
  const reach=(target,limit)=>distances(target,limit,walkable,clear,canStep)
- return {walkable,clear,near,route:(a,b)=>walk.route(a,b),road,inYard,reach,update,prepare,
+ // 로컬 검수 학급의 메모리에만 적용한다. 차도·기타 시설물·활동 설정은 유지한다.
+ function preview(packet,props,applyPilot){
+  const extended=packet?.full===true
+  const within=b=>extended?Math.abs(b.x)<2500&&Math.abs(b.z)<2500:b.x>=70&&b.x<=195&&b.z>=-150&&b.z<=-44
+  if(!Array.isArray(props)||props.length>(extended?22000:500)||!props.every(b=>within(b)&&
+     [b.x,b.z,b.u,b.v,b.r].every(Number.isFinite)&&Math.hypot(b.x-b.u,b.z-b.v)<(extended?180:30)&&b.r>=0&&b.r<(extended?15:6)))
+    throw Error('시범 구역 조경 자료 오류')
+  const next={...data}
+  applyPilot(next,packet)
+  const fresh=new Walking(next)
+  for(const b of solids)if(!extended&&!within(b))fresh.solid.add(b)
+  for(const {x,z,u,v,r,polygon} of props){
+   if(!polygon)fresh.solid.segment([x,z],[u,v],r)
+   else if(Array.isArray(polygon)&&(extended?polygon.length>=3&&polygon.length<=128:polygon.length===4)&&polygon.every(([a,b])=>a>=x&&a<=u&&b>=z&&b<=v))
+    fresh.solid.polygon(polygon,r)
+   else throw Error('검수용 시설물 윤곽 오류')
+  }
+  surface=fresh
+  walk=paths();grid.fill(0);edges.fill(0)
+ }
+ return {walkable,clear,near,route:(a,b)=>walk.route(a,b),road:pilot?(x,z)=>surface.solid.road.contains(x,z,.2)&&!surface.solid.crossing.contains(x,z,-.2):road,inYard,reach,update,prepare,
+  ...(pilot?{preview,curb:p=>nearest(p,(x,z)=>walkable(x,z,.32)&&!surface.solid.road.contains(x,z,.42)),onRoad:(x,z)=>surface.solid.road.contains(x,z,.2),
+     trafficStep:(x,z)=>surface.walkable(x,z,.18,true)&&!ground.blocked(x,z,.18)}:{}),
   nearest:p=>nearest(p,walkable,ground.closedAt(p.x,p.z)),get ground(){return ground},base:store.base,get layout(){return store.layout},get revision(){return revision}}
 }
 
-const side=2*R+1
 const dx=[1,0,-1,0,1,-1,-1,1],dz=[0,1,0,-1,1,1,-1,-1]
-const key=(x,z)=>x+R+(z+R)*side
 function distances(target,limit,walkable,clear,canStep){
  if(!Number.isFinite(limit)||limit<0||!walkable(target.x,target.z))return {distance:()=>Infinity}
  limit=Math.min(limit,R*2)

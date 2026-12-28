@@ -3,18 +3,18 @@ import { makeFace } from './face.ts'
 import { makeHair } from './hair.ts'
 import { makeTools } from './tools.ts'
 import { bag } from './bag.ts'
-import { skinTone, type Look } from './options.ts'
+import { skinTone, pigment, type Look } from './options.ts'
 import { shoes as makeShoes } from './shoes.ts'
 import { Tailor, CLOTH, RIB, SKIN, tone } from './shape.ts'
 import { lerp,sat,tau } from './fabric.ts'
 import { arm, size, torso } from './shirt.ts'
 
 const sock='#fffcf5'
-const pants=['#21355f','#2c465c','#363159']
+const pants=['#21355f','#2c465c','#363159','#3c6496']
 
 function skirt(t:Tailor,look:Look,pelvis:Bone){
   const waist=t.joint('허리',pelvis)
-  const k=pants[look.bottom]
+  const k=pigment('bottomColor',look.bottomColor,pants[look.bottom])
   t.material=CLOTH
   t.rows(k,[[-.086,.128,.096],[-.054,.154,.117],[.021,.146,.111],[.076,.12,.087]],t.low?8:16,.813)
   if(look.bottom!==2)return ()=>0
@@ -59,8 +59,8 @@ function leg(t:Tailor,look:Look,pelvis:Bone,side:number){
   const m=t.low?6:t.studio?20:10
   const upper=(size.hip-size.ankle)*.51+.006
   const lower=(size.hip-size.ankle)*.49+.006
-  const w=size.torso*.446,k=pants[look.bottom]
-  const long=look.bottom===1
+  const w=size.torso*.446,k=pigment('bottomColor',look.bottomColor,pants[look.bottom])
+  const wide=look.bottom===3,long=look.bottom===1||wide
   const thigh=t.joint('허벅지',pelvis,side*(w+.006))
   t.material=long?CLOTH:SKIN
   if(long) {
@@ -76,8 +76,9 @@ function leg(t:Tailor,look:Look,pelvis:Bone,side:number){
   if(!t.low&&look.bottom!==2)t.link(tone(k,2.26),[side*w*1.129,-.019,.016],[side*w*1.176,-upper*.677,.019],.007,.009,5)
   const shin=t.joint('종아리',thigh,0,-upper)
   if(long) {
-    t.rows(k,[[-lower+.027,w*.69,w*.776],[-lower+.071,w*.918,w*.912],[-lower*.325,w*1.028,w*1.056,-.005],[.008,w*.983,w*.948],[.041,w*.636,w*.588]],m)
-    t.rows(tone(k,.712),[[-lower+.013,.043,.051],[-lower+.068,.055,.059]],m)
+    if(wide)t.rows(k,[[-lower+.002,w*1.21,w*1.29],[-lower+.023,w*1.24,w*1.31],[-lower*.49,w*1.16,w*1.19],[.013,w*1.03,w*1.044],[.043,w*.76,w*.73]],m,.84)
+    else t.rows(k,[[-lower+.027,w*.69,w*.776],[-lower+.071,w*.918,w*.912],[-lower*.325,w*1.028,w*1.056,-.005],[.008,w*.983,w*.948],[.041,w*.636,w*.588]],m)
+    if(!wide)t.rows(tone(k,.712),[[-lower+.013,.043,.051],[-lower+.068,.055,.059]],m)
   } else {
     t.material=SKIN
     t.rows(skinTone,[[-lower*.758,w*.566,w*.563],[-lower*.487,w*.684,w*.677,-.004],
@@ -88,7 +89,7 @@ function leg(t:Tailor,look:Look,pelvis:Bone,side:number){
     if(!t.low)t.rows('#4965a2',[[-lower*.654,w*.694,w*.725],[-lower*.616,w*.696,w*.721]],m)
   }
   const foot=t.joint('운동화',shin,0,-lower)
-  makeShoes(t,look.shoes,side)
+  makeShoes(t,look.shoes,side,look.shoesColor?pigment('shoesColor',look.shoesColor):undefined)
   return {thigh,shin,foot,upper,lower}
 }
 

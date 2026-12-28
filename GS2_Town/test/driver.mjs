@@ -101,8 +101,9 @@ export async function press(p,key,duration=100){
  await p.waitForTimeout(duration)
  await p.keyboard.up(key)
 }
-export function screenDir(dx,dz){
- return [['d'],['d','s'],['s'],['s','a'],['a'],['a','w'],['w'],['w','d']][(Math.round(Math.atan2(dx+dz,dx-dz)*4/Math.PI)+8)%8]
+export function screenDir(dx,dz,northUp=false){
+ const angle=northUp?Math.atan2(dz,dx):Math.atan2(dx+dz,dx-dz)
+ return [['d'],['d','s'],['s'],['s','a'],['a'],['a','w'],['w'],['w','d']][(Math.round(angle*4/Math.PI)+8)%8]
 }
 export async function hold(p,ks){
  for(const k of ks)await p.keyboard.down(k)
@@ -116,7 +117,7 @@ export async function walk(p,point,threshold=.34,timeout=8500,slow=false){
    s=await read(p)
    const h=s.hero,d=Math.hypot(point.x-h.x,point.z-h.z)
    if(d<=threshold)return s
-   const dir=screenDir(point.x-h.x,point.z-h.z)
+   const dir=screenDir(point.x-h.x,point.z-h.z,s.northUp)
    if(slow||d<1)dir.push('Shift')
    if(dir.join()!==keys){await release();keys=dir.join();release=await hold(p,dir)}
    await delay(35)
@@ -160,8 +161,8 @@ export async function captureBug(p,shot,miss=true){
    continue
   }
   // 꽃에서 한 걸음 떨어져 기다리며, 너무 가까우면 먼저 물러난다.
-  const ks=screenDir(b.to.x-h.x,b.to.z-h.z)
-  const step=d<.87?screenDir(h.x-b.to.x,h.z-b.to.z):ks
+  const ks=screenDir(b.to.x-h.x,b.to.z-h.z,s.northUp)
+  const step=d<.87?screenDir(h.x-b.to.x,h.z-b.to.z,s.northUp):ks
   const up=await hold(p,[...step,'Shift'])
   try{await delay(d>1.6?140:65)}finally{await up()}
  }

@@ -1,3 +1,4 @@
+import {riseAt} from '../../town/terrain.ts'
 import * as T from 'three'
 import {Painted,clamp,disposeAll,flat,mesh,ring,tau} from '../../activities/art'
 import {paperTrouble,Ribbon,StarWave,telegraph} from '../../activities/fx'
@@ -62,7 +63,7 @@ function warning(root:T.Group){
    return
   }
   if(last?.at!==p.at){
-   wave.position.set(p.start.x,0,p.start.z)
+   wave.position.set(p.start.x,riseAt(p.start.x,p.start.z),p.start.z)
    const outline=edge.geometry.getAttribute('position')
    p.rim.forEach((q,i)=>{
     const x=q.x-p.start.x,z=q.z-p.start.z
@@ -114,7 +115,7 @@ function actor(root:T.Group,e:Foe){
    const pop=fraction((now-q.spawn)/440)
    const step=phase==='alert'?Math.abs(Math.sin(beat*tau))*.13:0
    const scale=clip?1.35:1
-   model.position.set(pos.x,step+Math.sin(pop*Math.PI)*.45,pos.z)
+   model.position.set(pos.x,riseAt(pos.x,pos.z)+step+Math.sin(pop*Math.PI)*.45,pos.z)
    model.scale.setScalar(scale*(.05+.95*pop))
    model.rotation.y=q.yaw+(phase==='watch'||phase==='puzzle'?Math.sin(t*5)*.27:0)
    model.rotation.z=phase==='puzzle'?.22*Math.sin(beat*Math.PI):0
@@ -196,6 +197,7 @@ export function scene(g:Game){
     const {obj,r}=drops[i],u=fraction((now-r.at)/800)
     const t=fraction((u-.24)/.76)**2
     obj.position.set(r.x+(h.x-r.x)*t,.62+Math.sin(u*Math.PI)*1.24+t*.37,r.z+(h.z-r.z)*t)
+    obj.position.y+=riseAt(obj.position.x,obj.position.z)
     obj.rotation.y=now*.009
     if(u===1){
      disposeAll(obj)

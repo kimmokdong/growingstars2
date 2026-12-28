@@ -1,3 +1,4 @@
+import {riseAt} from '../town/terrain.ts'
 import * as T from 'three'
 import {clamp,disk,disposeAll,ring} from '../activities/art.ts'
 import {distance} from '../activities/life.ts'
@@ -123,7 +124,7 @@ export function create(game:Game,field:FieldPlay):FieldModule{
    for(const p of next.visible){
     if(objects.has(p.id))continue
     const o=new T.Group()
-    o.position.set(p.x,0,p.z)
+    o.position.set(p.x,riseAt(p.x,p.z),p.z)
     o.rotation.y=Number(p.id.split('-').pop())*2.4
     ground.add(o)
     disk(o,.29,'#324a39',0,.012,0,.24).scale.y=.68
@@ -182,6 +183,7 @@ export function create(game:Game,field:FieldPlay):FieldModule{
    T.MathUtils.lerp(piece.x,hero.x-.32*Math.sin(hero.dir),u),
    .2+.78*u+.56*Math.sin(Math.PI*u),
    T.MathUtils.lerp(piece.z,hero.z-.32*Math.cos(hero.dir),u))
+  object.position.y+=riseAt(object.position.x,object.position.z)
   object.rotation.z=(1-u)*1.1
   object.scale.setScalar(1-u*.89)
   if(t<1||!move.count)return
@@ -262,7 +264,7 @@ export function create(game:Game,field:FieldPlay):FieldModule{
   const back=f.bounce!==undefined
   const t=back?clamp(1-(now-f.bounce!)/220):clamp(elapsed/245)
   const end=s.station.mouth(f.index)
-  f.object.position.set(hero.x,1.1,hero.z).lerp(end,t)
+  f.object.position.set(hero.x,1.1+riseAt(hero.x,hero.z),hero.z).lerp(end,t)
   f.object.position.y+=Math.sin(Math.PI*t)*(back?.58:1.05)
   f.object.rotation.z=t*3
   if(elapsed<245||!f.result||back&&t>0)return
@@ -314,7 +316,7 @@ export function create(game:Game,field:FieldPlay):FieldModule{
    for(const [id,o] of objects)o.visible=distance(hero,o.position)<38&&pickup?.piece.id!==id
    const p=game.prompt?.module===module?target:undefined
    focus!.visible=!!p&&'kind' in p
-   if(p&&'kind' in p)focus!.position.set(p.x,.024,p.z)
+   if(p&&'kind' in p)focus!.position.set(p.x,.024+riseAt(p.x,p.z),p.z)
    if(pickup)lift(pickup,now)
    if(knock){
     const phase=clamp((now-knock.at)/220)

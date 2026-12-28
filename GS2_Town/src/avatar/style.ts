@@ -243,4 +243,17 @@ export const css=`
 @media(orientation:portrait) and (max-height:819px) {
  .gsav-view {height:clamp(215px,calc(100% - 473px),42%)}
 }
+
+.gsav .gsav-random{flex:none;min-height:43px;width:100%;border-radius:14px;background:#ffdf86;color:#443821;gap:8px;font:19px var(--title)}
+.gsav-random svg{width:21px}
+.gsav[data-part=hair] .gsav-label{padding:4px 0 6px}
+@media (max-width:580px){.gsav[data-part=hair] .gsav-label{font-size:11px}}
+.gsav .gsav-dye,.gsav .gsav-dye label{display:flex;align-items:center;gap:10px}
+.gsav .gsav-dye{margin-top:5px;padding:5px 10px;border-radius:13px;background:#edf4e9;font-size:14px;font-weight:750;justify-content:space-between}
+.gsav-dye label{flex:1;cursor:pointer}
+.gsav-dye input{padding:0;border:0;cursor:pointer;width:44%;height:28px;background:transparent}
+.gsav-dye output{font-variant-numeric:tabular-nums}
+.gsav[data-part=hair] .gsav-options{min-height:270px}
+.gsav[data-part=hair] .gsav-grid{min-height:210px;gap:6px}
+.gsav:is([data-part=bottom],[data-part=shoes]) .gsav-label{font-size:13px;padding-inline:0}
 `

@@ -1,0 +1,240 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>운정초 사진 지도 · 그로잉스타즈 2</title>
+<style>
+*{box-sizing:border-box}
+:root{--ink:#17364a;--soft:#536978;--green:#076859;--line:#d6e2de;--warm:#99501b}
+body{margin:0;background:#f3f6f3;color:var(--ink);font:15px/1.56 system-ui,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;word-break:keep-all;overflow-wrap:anywhere}
+main{max-width:1520px;margin:auto;padding:26px 3.3vw 36px}
+h1,h2,h3,p{margin:0;letter-spacing:-.035em}
+h1{font-size:clamp(26px,2.5vw,38px);line-height:1.24}h2{font-size:20px}h3{font-size:17px}
+.eyebrow{color:var(--green);font-size:12px;font-weight:800;letter-spacing:.13em;margin-bottom:5px}
+small,.note,footer{font-size:13px;color:var(--soft)}
+a{color:var(--green);text-underline-offset:3px}button,select{font:inherit;color:inherit;cursor:pointer}
+button,a.primary,select{border:1px solid var(--line);border-radius:10px;background:white;padding:8px 12px;font-size:14px;font-weight:650;text-decoration:none}
+button:hover,a.primary:hover{border-color:#45988a;background:#eff8f5}
+button[aria-pressed=true],a.primary{background:var(--green);color:white;border-color:var(--green)}
+a.primary:hover{background:#055247}
+a:focus-visible,button:focus-visible,select:focus-visible{outline:3px solid #dc843a;outline-offset:3px}
+.flex,header{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between}
+.actions{display:flex;gap:7px;flex-wrap:wrap;align-items:center}
+header{margin-bottom:20px}.split{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:16px}
+.pane{background:#fff;border:1px solid var(--line);border-radius:20px;overflow:hidden;box-shadow:0 6px 24px #16394705}
+.plan{padding:17px;display:flex;flex-direction:column}.plan svg{display:block;width:100%;max-height:560px;margin:12px auto;border-radius:12px;background:#e4efe2}
+svg text{font-family:inherit;fill:#203e48;font-size:3.2px;font-weight:750;letter-spacing:-.1px;text-anchor:middle}
+svg .pale{fill:white}svg .tiny{font-size:2.55px}
+svg [role=button]{cursor:pointer}svg .pin rect{fill:#14394c;stroke:#fff;stroke-width:.34}
+svg .pin text{fill:white;font-size:3.06px}
+svg .pin:hover rect,svg .pin:focus rect,svg .pin.active rect{fill:#bc521b;stroke:white;stroke-width:.7}
+#old[hidden],iframe[hidden],.empty[hidden]{display:none}
+.plan .note{margin-top:auto}.photo{display:flex;flex-direction:column;min-width:0;scroll-margin-top:12px}
+.photoHead{padding:17px 18px 14px}.photoHead p{color:var(--soft);margin-top:6px;font-size:14px;min-height:42px}
+.photoHead select{max-width:100%;flex:1;min-width:140px;text-overflow:ellipsis}
+.step{font-size:18px;line-height:1.2;min-width:38px}
+iframe{border:0;border-block:1px solid var(--line);background:#f4f7f6;width:100%;min-height:435px;flex:1}
+@media(min-width:911px){iframe{zoom:.72;min-height:666px}}
+svg .pin:focus:not(:focus-visible){outline:none}
+.empty{display:grid;align-content:center;justify-items:center;text-align:center;gap:15px;flex:1;padding:24px;background:#edf5f0;min-height:250px}
+.caption{padding:12px 18px}.caption small{max-width:68%}.caption a{white-space:nowrap}
+.keypoints{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;margin:24px 0 30px}
+.keypoints div{border-left:3px solid #539885;padding:0 14px}.keypoints div:last-child{border-color:#d89549}
+.keypoints p,.entry p{color:var(--soft);font-size:14px;margin-top:5px}
+.catalog{scroll-margin-top:12px}#filters{margin:13px 0}
+#cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(310px,100%),1fr));gap:12px}
+.entry{display:flex;flex-direction:column;padding:16px;border-radius:14px;background:white;border:1px solid var(--line)}
+.entry.on{border-color:#398976;box-shadow:inset 0 0 0 1px #398976}
+.entry .eyebrow{letter-spacing:.025em}.entry p{margin-bottom:18px}.entry .actions{margin-top:auto;justify-content:space-between}
+.entry a{font-size:14px;font-weight:650}footer{margin-top:24px;border-top:1px solid var(--line);padding-top:16px}footer p+p{margin-top:6px}
+@media(max-width:910px){.split,.keypoints{grid-template-columns:1fr}.keypoints{gap:16px}main{padding:20px 4vw}.plan svg{max-height:500px}iframe{height:60vh;min-height:400px;flex:auto}.photoHead p{min-height:0}.caption small{max-width:60%}.plan{padding:12px}header{gap:14px}.step{padding:8px}}
+@media(max-width:480px){.photoHead,.caption{padding:12px}.caption small{max-width:100%}svg .pin text{font-size:3.4px}.actions{gap:5px}button,a.primary,select{padding:8px 10px}}
+</style>
+</head>
+<body>
+<main>
+<header>
+ <div><p class="eyebrow">그로잉스타즈 2　/　파주 한빛마을</p><h1>운정초 사진 지도</h1></div>
+ <div class="actions"><a href="#catalog">구역별 자료 <span id="total"></span>개</a>　<a href="https://map.kakao.com/?urlLevel=1&amp;urlX=445774&amp;urlY=1169029&amp;map_type=TYPE_SKYVIEW" class="primary" target="_blank" rel="noopener">교정 항공사진 ↗</a></div>
+</header>
+<div class="split">
+ <section class="pane plan">
+  <div class="flex"><h2>교정 배치</h2><button id="toggle" aria-pressed="false">게임 배치 겹쳐 보기</button></div>
+  <svg id="map" viewBox="-64 -59 132 118" aria-label="북쪽 주차장, 서쪽 중정, 남동쪽 운동장과 동쪽 놀이대가 보이는 운정초 개략도">
+   <defs>
+    <pattern id="asphalt" width="2.7" height="5" patternUnits="userSpaceOnUse"><path d="M0 0V5" stroke="#f0f1df" stroke-width=".26"/></pattern>
+    <pattern id="panel" width="3.2" height="2" patternUnits="userSpaceOnUse"><rect width="3.2" height="2" fill="#354e5c" stroke="#89a5a6" stroke-width=".14"/></pattern>
+    <pattern id="awning" width="4" height="2" patternUnits="userSpaceOnUse"><rect width="4" height="2" fill="#fffdf3"/><rect width="2.2" height="2" fill="#7496bb"/></pattern>
+    <pattern id="tiles" width="3" height="3" patternUnits="userSpaceOnUse"><rect width="3" height="3" fill="#e6bda5" stroke="#f6d7bf" stroke-width=".16"/></pattern>
+    <g id="tree"><circle cx=".4" cy=".55" r="2.3" fill="#214c3930"/><circle r="2.2" fill="#65a27b"/><circle r="1.57" cx="-.42" cy="-.4" fill="#84b788"/></g>
+    <g id="car"><rect width="2.06" height="4.2" rx=".6" fill="currentColor"/><rect x=".19" y=".8" width="1.68" height="2.6" rx=".38" fill="#496475"/><rect x=".18" y="1.35" width="1.7" height="1.38" rx=".24" fill="currentColor"/></g>
+   </defs>
+   <path d="M-64 54L68 56M61 -59L60 -4Q71 6 60 10L59 59" fill="none" stroke="#bcc9c3" stroke-width="5"/>
+   <path d="M60 -5Q48 4 60 9Q71 5 60 -5Z" fill="#c6cfca" stroke="#a4b7b1" stroke-width=".5"/>
+   <path d="M-58 50L7 51.4 55 52 56 16 50 4 56 -9 57 -49 -55 -52Z" fill="#bcd6a9" stroke="#729473" stroke-width=".45"/>
+   <path d="M-50 -34L47 -29 53 -25 51 -3 46 1 13 0 9 50 -52 47Z" fill="url(#tiles)"/>
+   <path d="M-53 -48L50 -46 50 -43 58 -43 58 -36 45 -36 45 -28 -50 -31Z" fill="#9aa6aa"/>
+   <g transform="translate(-49 -47) rotate(1.4)"><rect width="96" height="5" fill="url(#asphalt)"/><rect x="47" y="11.5" width="47" height="5" fill="url(#asphalt)"/><g id="cars"></g></g>
+   <path d="M-51 -3H-12V21H-30V17H-51Z" fill="#d2a88d"/><path d="M-48 1h30v14h-30z" fill="none" stroke="#f8e0c9" stroke-width=".6" stroke-dasharray="3 1"/>
+   <path d="M10 2L45 2 49 16 54 18 54 50 10 49Z" fill="#edd2a0" stroke="#d7b474" stroke-width=".45"/>
+   <path d="M13 6L42 6 45 18 45 46 13 45Z" fill="#f2d9aa"/>
+   <g transform="rotate(1.4)"><rect x="10" y="-1" width="34" height="3.6" rx=".75" fill="url(#awning)"/><rect x="3" y="-10" width="19" height="3.65" rx=".65" fill="url(#awning)" transform="rotate(90)"/><rect x="31" y="-10" width="17.5" height="3.65" rx=".65" fill="url(#awning)" transform="rotate(90)"/><rect x="5" y="22" width="5" height="9" fill="#88b1a7"/></g>
+   <g id="trees"></g>
+   <path id="school" d="M34.53 -24.85 34.47 -23.25 48.64 -22.75 48.35 -14.5 45.47 -7.21 40.37 -7.39 40.35 -6.79 35.25 -6.97 35.22 -6.07 7.44 -7.04 7.48 -8.24 4.28 -8.35 4.24 -7.19 -.06 -7.34 -2.36 39.79 -47.98 38.19 -47.24 16.9 -29.95 17.51 -30.09 21.51 -13.95 22.07 -13.06 -3.31 -20 -3.55 -20.05 -2.21 -45.13 -3.09 -44.09 -32.87 -19 -31.99 -19.24 -25.24 3.05 -24.46 3.1 -25.96Z" fill="#64a097" stroke="#326964" stroke-width=".65" stroke-linejoin="round"/>
+   <g transform="rotate(2)">
+    <rect x="-44.9" y="-30.8" width="24.4" height="28" rx=".9" fill="#eef0e8" stroke="#b0c9ba" stroke-width=".6"/>
+    <path d="M-15 -23V-5H-1.4M-46 28H-13V-4M0 -8H38" fill="none" stroke="#a2c3af" stroke-width=".5"/>
+    <rect x="-40" y="30" width="31" height="7" fill="url(#panel)"/><rect x="15" y="-16.8" width="26" height="8.7" fill="url(#panel)"/>
+    <path d="M-7 2V35" stroke="#326478" stroke-width="2.3"/>
+    <path d="M8 -6.7v1.5h4v-1.5h5v1.5h4v-1.5h5v1.5h4v-1.5h5v1.5h4v-1.5" stroke="#c98058" stroke-width=".7" fill="none"/>
+   </g>
+   <path d="M45 24H54V37H45Z" fill="#dfc08f" stroke="#ae8554" stroke-width=".35"/>
+   <g transform="translate(49 30)"><path d="M0 -3V3L-3 1" stroke="#edbc3e" stroke-width="2" fill="none"/><path d="M0 3Q5 4 2 6Q0 7 -1 6" stroke="#ce5944" stroke-width="1.35" fill="none"/><rect x="-2" y="-5" width="4" height="4" rx="1" fill="#14897d"/><rect x="-2" y="1" width="4" height="4" rx="1" fill="#efad2f"/><path d="M-1 -1L-4 -2" stroke="#456399" stroke-width="2.2"/></g>
+   <path d="M44 41l2 -3 2 3M46 38v6" stroke="#85644a" fill="none" stroke-width=".65"/>
+   <text x="-33" y="11" class="tiny">서쪽 중정</text>
+   <text x="25" y="-10.5" class="tiny pale">태양광 패널</text>
+   <text x="-25" y="34.5" class="tiny pale">태양광 패널</text>
+   <text x="27" y="29.8" class="tiny" fill="#714729">밝은 흙바닥</text>
+   <text x="27" y="6.8" class="tiny">청백색 아치 차양</text>
+   <text x="-12" y="46" class="tiny">남쪽 포장길</text>
+   <g transform="translate(61 -49)"><path d="M0 -3L2 3 0 2 -2 3Z" fill="#14394c"/><text y="7" class="tiny">북</text></g>
+   <g id="old" hidden>
+    <path d="M-50.8 17.8 -34.5 18.4 -34.7 22.8 -16 23.4 -15.1 -.5 -48.9 -1.7 -47.8 -31.6 -19.5 -30.6 -19.7 -24.5 45.6 -22.1 45.2 -13.4 41.9 -6.1 38.9 -6.2 38.8 -4.8 -1.8 -6.3 -3.5 41.5 -51.6 39.8Z" fill="none" stroke="#a53854" stroke-width=".65" stroke-dasharray="1.8 1"/>
+    <path d="M15 9Q34 10 46 27" stroke="#ac3553" stroke-width=".65" stroke-dasharray="1 1" fill="none"/>
+    <circle cx="14.8" cy="5.8" r="1.5" fill="#ad3458" stroke="white" stroke-width=".5"/>
+    <rect x="10" y="10" width="19" height="5" rx="1.6" fill="#a53854"/><text x="19.5" y="13.55" class="pale tiny">기존 P0</text>
+   </g>
+   <g id="pins"></g>
+  </svg>
+  <p class="note" id="mapNote">이름표를 누르면 관련 사진이 열립니다. 건물 윤곽은 국토교통부 자료를 따랐습니다. 시설 위치와 수량은 사진을 보고 단순화한 그림입니다.</p>
+ </section>
+ <section class="pane photo" id="viewer">
+  <div class="photoHead">
+   <div class="actions"><button class="step" id="prev" aria-label="이전 자료">‹</button><select id="pick" aria-label="사진 자료 선택"></select><button class="step" id="next" aria-label="다음 자료">›</button></div>
+   <p id="hint" aria-live="polite"></p>
+  </div>
+  <iframe title="사진이 실린 원문" referrerpolicy="no-referrer" sandbox="allow-scripts allow-same-origin" credentialless></iframe>
+  <div class="empty" hidden><h3 id="externalTitle"></h3><a id="go" class="primary" target="_blank" rel="noopener">원문 크게 보기 ↗</a></div>
+  <div class="caption flex"><small id="credit"></small><a id="original" target="_blank" rel="noopener">원문 새 창 ↗</a></div>
+ </section>
+</div>
+<section class="keypoints" aria-label="게임에 반영할 단서">
+ <div><h3>운동장 동쪽이 놀이터</h3><p>체육대회 사진의 뒤쪽 아파트, 옆 학교, 녹색 펜스와 항공사진을 맞춰 보세요. 북서쪽에 둔 기존 모래 놀이터 P0는 동쪽 나무줄 아래로 옮길 근거가 있습니다.</p></div>
+ <div><h3>건물은 높낮이를 나눠서</h3><p>건축물 자료의 지상 5층·22.95m는 건물 전체 기록입니다. 공식 배치도에는 5층이 일부에만 있고, 서쪽 마당과 밝은 체육관 지붕은 따로 보입니다.</p></div>
+ <div><h3>텃밭 위치는 미확인</h3><p>2020년 목제 화분 24개 납품 기록이 있습니다. 마지막 사진은 짐을 내린 모습입니다. 지금 작물을 키우는 위치나 화분 배열은 더 확인해야 합니다.</p></div>
+</section>
+<section class="catalog" id="catalog">
+ <div class="flex"><h2>구역별 사진과 근거</h2><small>자료를 고른 뒤 원문 안에서 아래로 스크롤하세요.</small></div>
+ <div id="filters" class="actions"></div><div id="cards"></div>
+</section>
+<footer>
+ <p>파주시 와석순환로 35-34 · 그로잉스타즈 2 공간 제작 참고용 · 2026년 12월 28일 조사. 그림의 위쪽은 북쪽입니다. 계절과 촬영 연도에 따라 시설이 다를 수 있습니다.</p>
+ <p>건물 외곽은 <a href="https://www.vworld.kr/dtmk/dtmk_ntads_s002.do?svcCde=NA&amp;dsId=18">국토교통부 GIS건물통합정보</a> 2026년 12월 9일 자료를 가공했습니다. CC BY · <a href="../GS2_Town/mapping/buildings-vworld.json">프로젝트 원자료</a> · 부지와 기존 외곽은 <a href="https://www.openstreetmap.org/copyright">© OpenStreetMap 기여자 · ODbL</a> · <a href="https://www.openstreetmap.org/way/642080883">교사동</a> · <a href="../GS2_Town/mapping/README.md">기존 맵 근거</a></p>
+ <p>사진은 게시자 원문에서 불러옵니다. 미리보기에는 인터넷이 필요하며 표시되지 않을 때는 원문 새 창을 이용하세요. 학생 모습, 차량 번호와 행사 장식은 게임 제작 대상에서 제외했습니다.</p>
+</footer>
+</main>
+<script>
+const $=s=>document.querySelector(s)
+const rows=[
+ ['운동장','운동장에서 본 교사동과 놀이대','2025.05.21 체육대회 · 공개 참관기','첫 사진에서 원형 시계와 세로 색띠 다섯 줄을, 뒤쪽 사진에서 울타리 앞 놀이대를 확인하세요. 만국기와 공기 조형물은 행사 장식입니다.','iforyou22/223887350488'],
+ ['운동장','위층에서 내려다본 운동장','경기도교육청 · 2021 학부모회 사례집','PDF 151쪽, 인쇄면 139쪽입니다. 운동장 두 변의 둥근 차양과 그 뒤의 포장길을 보세요. 가운데 천막은 장터용입니다. 154쪽에도 행사 사진이 있습니다.','https://www.goe.go.kr/resource/goe/na/bbs_2638/2025/05/18225dac-5c92-49ee-a92b-08b39d262093.pdf#page=151'],
+ ['놀이대','모래 놀이터의 앞면과 뒷면','2017.03 · 모래 소독 작업 기록','파란 기둥, 노란 다리, 청록 지붕, 암벽판, 굽은 빨간 미끄럼틀과 원통형 미끄럼틀이 보입니다. 2025년 체육대회 사진과 대조했습니다.','playcps/220954008793'],
+ ['주차장','교사동과 소나무 사이 주차열','2025.09 · 바닥 난방 시공 기록','첫 제품 사진 다음에 학교 전경이 나옵니다. 길 양쪽의 흰 주차선, 회색 포장, 건물 옆 붉은 보행면과 수목을 확인하세요.','estar8989/224018442340'],
+ ['텃밭','운정초 목제 화분 24개 납품','2020.10 · 성도레져 납품 기록','제작 규격은 1200 × 600 × 660으로 적혀 있습니다. 도토리색 방부목의 가로 판재와 세로 보강대를 보세요. 맨 아래 하차 사진에 운동장과 미끄럼틀도 보입니다.','obluesy/222106666773'],
+ ['교사동','학교 이름이 있는 벽과 유리 모서리','2021.06 · 경기도학생교육원 진로교육 방문기','글 앞쪽 사진 네 장에 둥근 장식, 푸른꿈 글자, 세로 교명, 긴 유리창과 빨간 파라솔이 보입니다. 중간에는 벽화 계단과 복도가 나옵니다.','rassu/222388267065'],
+ ['배치','교정 전체와 지붕','카카오맵 스카이뷰 · 국토지리정보원','북쪽의 두 줄 주차 구역, 서쪽 중정, 남동쪽 흙 운동장을 함께 보세요. 운동장 동쪽 놀이대와 서북쪽의 밝은 지붕도 구별됩니다.','https://map.kakao.com/?urlLevel=1&urlX=445774&urlY=1169029&map_type=TYPE_SKYVIEW'],
+ ['배치','2026학년도 층별 배치도','운정초등학교 · 학교소개','층별 건물 길이와 연결 관계를 비교하세요. 1층 어울림마당, 2층 배워드림홀, 4층 하늘마당과 일부에만 있는 5층이 보입니다. 그림은 축척 도면이 아닙니다.','https://unjeong-e.goepj.kr/unjeong-e/cm/cntnts/cntntsView.do?cntntsId=2875&mi=7752'],
+ ['배치','위성사진으로 운동장 방향 대조','네이버 지도 · 위성지도','왼쪽 패널을 접으면 학교 전체가 보입니다. 동쪽 도로 건너편의 다른 운동장과 구분하세요.','https://map.naver.com/p?c=14110192.96,4538246.48,18.30,0,0,2,dh'],
+ ['주차장','주차선과 나무가 보이는 거리뷰','네이버 거리뷰 · 2024.11','건물 쪽과 소나무 쪽 두 열의 주차면을 비교하세요. 처음 뜨는 거리뷰 설정 창을 닫으면 사진이 보입니다.','https://map.naver.com/p?c=18.45,0,0,2,adh&p=KFg7z_q6mnatdOpV8-Rleg,-88,10,80,Float'],
+ ['주차장','주차 구역과 맞닿은 측벽','네이버 거리뷰 · 2024.11','밝은 벽돌, 유리창 세로선, 옥상 설비의 경사와 주차장 옆 나무 높이를 확인하세요.','https://map.naver.com/p?c=18.45,0,0,2,adh&p=P-SWOUPHvviuk_TnSecjvA,-88,10,80,Float'],
+ ['교사동','교문을 마주 본 거리뷰','네이버 거리뷰 · 2024.11','회색 기둥과 짙은 가로 보, 녹색 철망, 교사동의 크기와 앞쪽 수목이 함께 보입니다.','https://map.naver.com/p?c=18.45,0,0,2,adh&p=pzWanqNd5V499ByMK32J6w,-87,5,80,Float'],
+ ['교사동','보행 통로와 외벽','파주 운정초 보행통행로 · 성우게이트','게시물의 영상 표지에서 문짝의 검은 프레임과 갈색 면, 건물까지 이어지는 보행 공간을 볼 수 있습니다.','4736000/222250296629'],
+ ['주차장','차량 쪽 포장과 가로수','파주 운정초 슬라이딩게이트 · 성우게이트','영상 표지에서 주차 구역 쪽 포장 색과 나무줄, 건물 측면을 확인하세요.','4736000/222250281187'],
+ ['운동장','눈 쌓인 운동장과 차양','파주 운정초 방문 공연 기록','두 번째 학교 사진에 포장길과 운동장 사이 난간, 차양의 곡률, 나무와 화단의 높이가 보입니다. 뒤에는 공연장 사진이 있습니다.','qqdreampp/223556535997'],
+ ['교사동','현관과 벽돌 마감','현관 매트 설치 사례 · 화인에코매트','초록빛 유리문, 현관 계단, 바닥 타일과 벽돌 줄눈을 가까이서 볼 수 있습니다.','seratoga/221531681163'],
+ ['실내','체육관 무대와 코트','2025 · 병설유치원 가족참여수업','첫 행사 사진에서 무대와 목재 벽, 높은 창, 천장 구조를 보세요. 바닥의 행사 물품은 제외합니다.','ggumtl_kids/224116608392'],
+ ['실내','체육관 농구대와 벽면','2026.06 · 파주교육지원청','체육관의 남색 코트, 농구대 뒤 녹색 띠와 목재 패널을 비교하세요.','goepj203/224327154431'],
+ ['실내','교실과 수납장','2026.07 · 파주교육지원청','교실 뒤편 수납장과 천장 조명, 창가의 색을 볼 수 있습니다.','goepj203/224359213370'],
+ ['실내','복도와 휴게 공간','2023.07 · 위아트 시공 기록','글 중간 이후의 학교 설치 사진을 보세요. 복도 벽의 색 구분과 타일, 로비 벤치가 보입니다.','weandart/223150315221'],
+ ['실내','도서관 낮은 서가','운정초 도서관 가구 설치 기록','낮은 목재 서가와 주변 책장, 창가의 높이를 비교하세요.','boardjjang73/222873734164'],
+ ['실내','병설유치원 실내','2026 · 유치원 환경 구성 사례','창 옆 긴 의자, 낮은 가구와 벽 장식을 확인하세요.','tonyforest/224237193712']
+].map(([zone,title,credit,hint,path],id)=>({zone,title,credit,hint,id,blog:!path.startsWith('https:'),url:path.startsWith('https:')?path:'https://m.blog.naver.com/'+path}))
+const ns='http://www.w3.org/2000/svg'
+function shape(parent,tag,attrs,content){
+ const el=document.createElementNS(ns,tag)
+ for(const [k,v] of Object.entries(attrs))el.setAttribute(k,v)
+ if(content)el.textContent=content
+ parent.append(el)
+ return el
+}
+for(const [i,j] of [[0,1],[0,2],[0,5],[0,6],[0,7],[0,11],[0,12],[0,13],[0,16],[0,19],[0,20],[0,21],[0,25],[0,27],[0,30],[0,31],[0,33],[1,1],[1,3],[1,4],[1,8],[1,9],[1,11],[1,14],[1,15]]){
+ shape($('#cars'),'use',{href:'#car',x:.26+47*i+2.7*j,y:.3+i*11.5,color:['#fbf9ed','#55646b','#dee5e4','#ad6557','#f7f9fa'][j%5]})
+}
+for(const [x,y,n,dx,dy] of [[-55,-53,23,5,.14],[-53,-33,16,-.16,5.1],[-44,43,7,4.3,.15],[12,-3.7,7,4.9,.08],[46,6,5,1.3,3.4],[55,-30,5,-.4,4.5],[12,50.3,7,4.8,.1]]){
+ for(let i=0;i<n;i++)shape($('#trees'),'use',{href:'#tree',transform:'translate('+(x+dx*i+.5*Math.cos(i*2))+' '+(y+dy*i+.41*Math.sin(i))+') scale('+(1+.18*Math.sin(i*1.4))+')'})
+}
+const pins=[[0,27,23,18,'운동장'],[2,47,21,18,'놀이대'],[3,-16,-39,23,'주차장'],[5,19,-21,21,'교사동'],[16,-32,-17,20,'체육관'],[7,-27,26,23,'층별 배치'],[11,53,-3,13,'교문']]
+for(const [i,x,y,w,label] of pins){
+ const g=shape($('#pins'),'g',{'data-id':i,class:'pin',role:'button',tabindex:0,'aria-label':label+' 자료 보기',transform:'translate('+x+' '+y+')'})
+ shape(g,'rect',{x:-w/2,y:-3.5,width:w,height:7,rx:2})
+ shape(g,'text',{y:1.1},label)
+ g.onclick=()=>show(i,true)
+ g.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();show(i,true)}}
+}
+let current=0
+const baseNote=$('#mapNote').textContent
+$('#toggle').onclick=()=>{
+ const on=$('#old').toggleAttribute('hidden')===false
+ $('#toggle').setAttribute('aria-pressed',String(on))
+ $('#mapNote').textContent=on?'자주색 점선은 기존 OSM 건물 외곽과 P0 이동 제안입니다. 운동장 동쪽의 위치는 사진으로 추정했으며 측량값은 아닙니다.':baseNote
+}
+function show(id,scroll=false){
+ current=(id+rows.length)%rows.length
+ const r=rows[current],frame=$('iframe')
+ $('#pick').value=String(current)
+ $('#hint').textContent=r.hint
+ $('#credit').textContent=r.credit
+ $('#original').href=$('#go').href=r.url
+ $('#externalTitle').textContent=r.title
+ frame.hidden=!r.blog
+ $('.empty').hidden=r.blog
+ frame.title=r.title+' 원문'
+ if(r.blog)frame.src=r.url
+ else frame.removeAttribute('src')
+ document.querySelectorAll('.entry').forEach(el=>el.classList.toggle('on',Number(el.dataset.id)===current))
+ document.querySelectorAll('.pin').forEach(el=>el.classList.toggle('active',Number(el.dataset.id)===current))
+ if(scroll)$('#viewer').scrollIntoView({block:'start'})
+}
+$('#total').textContent=rows.length
+for(const r of rows){
+ $('#pick').add(new Option(String(r.id+1).padStart(2,'0')+'　'+r.title,r.id))
+ const el=document.createElement('article')
+ el.className='entry';el.dataset.id=r.id;el.dataset.zone=r.zone
+ el.innerHTML='<div class="eyebrow"></div><h3></h3><p></p><div class="actions"><button>지도와 보기</button><a target="_blank" rel="noopener">원문 열기 ↗</a></div>'
+ el.querySelector('.eyebrow').textContent=String(r.id+1).padStart(2,'0')+' · '+r.credit
+ el.querySelector('h3').textContent=r.title
+ el.querySelector('p').textContent=r.hint
+ el.querySelector('button').onclick=()=>show(r.id,true)
+ el.querySelector('a').href=r.url
+ if(!r.blog)el.querySelector('button').remove()
+ $('#cards').append(el)
+}
+for(const name of ['전체','배치','교사동','운동장','놀이대','주차장','텃밭','실내']){
+ const btn=document.createElement('button')
+ btn.textContent=name
+ btn.setAttribute('aria-pressed',String(name==='전체'))
+ btn.onclick=()=>{
+  for(const other of $('#filters').children)other.setAttribute('aria-pressed',String(btn===other))
+  for(const el of $('#cards').children)el.style.display=name==='전체'||name===el.dataset.zone?'':'none'
+ }
+ $('#filters').append(btn)
+}
+$('#prev').onclick=()=>show(current-1)
+$('#next').onclick=()=>show(current+1)
+$('#pick').onchange=e=>show(Number(e.target.value))
+show(0)
+</script>
+</body>
+</html>

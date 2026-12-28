@@ -1,4 +1,4 @@
-import { defaultLook, fixedLook, type Look } from './options.ts'
+import { cards, defaultLook, fixedLook, type Look } from './options.ts'
 
 type Key=Exclude<keyof Look,'skin'>
 const facial:Key[]=['face','eyes','brows','nose','mouth','hair']
@@ -25,14 +25,26 @@ export class Draft {
     this.selected=selected
     return true
   }
+  candidate(type:number){
+    const next={...this.look,type},suggested=defaultLook(type)
+    for(const field of facial)if(!this.selected.has(field))next[field]=suggested[field]
+    return next
+  }
   change(key:Key,value:number){
     const next={...this.look,[key]:value}
     const chosen=new Set(this.selected)
     if(key==='type'){
-      const suggested=defaultLook(value)
-      for(const field of facial)if(!chosen.has(field))next[field]=suggested[field]
+      return this.replace(this.candidate(value),chosen)
     }else if(facial.includes(key))chosen.add(key)
     return this.replace(next,chosen)
+  }
+  shuffle(random=Math.random){
+    const next={...this.look}
+    const fields=['face','eyes','brows','nose','mouth'] as const
+    for(const k of fields)next[k]=Math.floor(random()*cards[k].length)
+    if(fields.every(k=>next[k]===this.look[k]))next.eyes=(next.eyes+1)%cards.eyes.length
+    next.eyeColor=Math.floor(random()*6)
+    return this.replace(next,new Set([...this.selected,...fields]))
   }
   preset(i:number){return this.replace(defaultLook(i),new Set(facial))}
   reset(key:Key){

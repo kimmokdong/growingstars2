@@ -66,31 +66,24 @@ try{
   await chosen('type',1)
   ok('F01 · 두 유형의 기본 제안과 직접 선택한 헤어·색 유지')
 
-  const face={face:1,eyes:1,brows:1,nose:1,mouth:2,hair:4}
-  for(const [k,v] of Object.entries(face))await chosen(k,v)
-  await chosen('eyes',0)
-  face.eyes=0
-  for(const [k,v] of Object.entries(face)){
-    await tab(k).click()
-    assert.equal(await selected('[data-act=item]'),v)
-  }
-  await tab('eyes').click()
-  await capture('F02-eyes')
-  ok('F02 · 얼굴 여섯 부위와 눈 단독 교체, 카드 단일 선택, 수치 입력 없음')
-
+  assert.deepEqual(await page.locator('[data-tab]').evaluateAll(el=>el.map(b=>b.dataset.tab)),['type','hair'])
+  await chosen('hair',10)
+  await button('shuffle').click()
+  assert.equal(await selected('[data-act=item]'),10)
+  await capture('F02-hair')
+  ok('F02 · 얼굴 섞기와 헤어 보존')
   assert.equal(skinTone,'#ffc79f')
   assert.equal(await page.locator('[data-paint=skin],[data-paint=skinColor],[data-tab=skin]').count(),0)
-  const pigment={hairColor:2,eyeColor:4}
-  for(const [k,v] of Object.entries(pigment))await sample(k,v).click()
+  await sample('hairColor',2).click()
   await button('next').click()
   await button('back').click()
-  for(const [k,v] of Object.entries(pigment))assert.equal(await selected('[data-paint='+k+']'),v)
-  await tab('brows').click()
+  assert.equal(await selected('[data-paint=hairColor]'),2)
+  await item(9).click()
   await button('reset').click()
-  assert.equal(await selected('[data-act=item]'),0)
+  assert.equal(await selected('[data-act=item]'),4)
   await button('undo').click()
-  assert.equal(await selected('[data-act=item]'),1)
-  ok('F03 · 피부 한 색 고정, 머리색과 눈동자색 유지, 부위 기본값과 되돌리기')
+  assert.equal(await selected('[data-act=item]'),9)
+  ok('F03 · 피부 한 색 고정, 머리색 유지, 부위 기본값과 되돌리기')
 
   await page.keyboard.press('q')
   await facing(-45)
@@ -113,7 +106,7 @@ try{
   await button('next').click()
   const gear={top:2,bottom:1,shoes:1,bag:2,weapon:1,topColor:4,bagColor:5}
   for(const [k,v] of Object.entries(gear)){
-    if(k.endsWith('Color'))await sample(k,v).click()
+    if(k.endsWith('Color')){await tab(k.slice(0,-5)).click();await sample(k,v).click()}
     else await chosen(k,v)
   }
   await button('front').click()
@@ -129,9 +122,14 @@ try{
   await capture('F05-gear')
   ok('F05 · 전신 착장, 걸음·달리기·앉기·휘두르기·대기와 후면 확인')
 
-  const first={...defaultLook(),type:1,...face,...pigment,...gear}
+  for(const [part,dye] of Object.entries({top:'#00ff39',bottom:'#000000',shoes:'#ffffff',bag:'#cd9934'})){
+    await tab(part).click()
+    await page.locator('input[type=color]').fill(dye)
+    gear[part+'Color']=256+parseInt(dye.slice(1),16)
+  }
   await button('next').click()
-  assert.deepEqual(await applied(),first)
+  const first=await applied()
+  assert.deepEqual(first,{...first,...gear,type:1,hair:9,hairColor:2,skin:1})
   const png=await page.evaluate(()=>window.check.api.portrait(window.applied))
   assert.ok(png.startsWith('data:image/png;base64,'))
   // 예전 외형의 피부 번호가 남아 있어도 카드와 학생증, 다시 적용한 외형에는 같은 기본색을 쓴다.
@@ -169,18 +167,19 @@ try{
 
   await reopen('face')
   await page.keyboard.press('ArrowRight')
-  assert.equal(await tab('face').getAttribute('aria-pressed'),'true')
+  assert.equal(await tab('hair').getAttribute('aria-pressed'),'true')
   await page.keyboard.press('Tab')
   await page.keyboard.press('ArrowRight')
   await page.keyboard.press('Enter')
-  assert.equal(await selected('[data-act=item]'),2)
+  assert.equal(await selected('[data-act=item]'),10)
   await page.keyboard.press('Escape')
   await reopen('face',true)
-  await button('preset').nth(3).click()
+  await button('shuffle').click()
   await button('next').click()
   await button('next').click()
-  assert.deepEqual(await applied(),defaultLook(3))
-  ok('키보드 탭·방향키·Enter·Esc와 완성 예시 등교')
+  const reroll=await applied()
+  assert.deepEqual(reroll,{...reroll,...gear,shoes:2,hair:9,type:1})
+  ok('키보드 탭·방향키·Enter·Esc와 무작위 얼굴로 등교')
 
   const before=await page.evaluate(()=>[window.cancels,window.applications])
   for(let i=0;i<20;i++){
@@ -256,7 +255,7 @@ try{
   await button('front').tap()
   await facing(0)
   await page.keyboard.press('Escape')
-  ok('태블릿 터치·드래그·정면 복귀와 4개 해상도 × 12개 탭의 영역 검증')
+  ok('태블릿 터치·드래그·정면 복귀와 4개 해상도 × 7개 탭의 영역 검증')
   assert.deepEqual(errors,[])
 } catch(err){
   errors.push(err.stack)

@@ -83,9 +83,9 @@ export function toast(msg:string,duration=2300){
 }
 export function byId<T extends HTMLElement=HTMLElement>(id:string){return document.getElementById(id)! as T}
 export const query=new URLSearchParams(location.search)
-export const room=['demo','studio','neighbor','test','test2','class24'].find(k=>query.get('room')===k)??'demo'
+export const room=['demo','studio','neighbor','test','test2','traffic','class24'].find(k=>query.get('room')===k)??'demo'
 const pupil=query.get('who')??'s01'
-export const who=people.includes(pupil)||room==='class24'&&/^s(?:0[1-9]|1\d|2[0-4])$/.test(pupil)?pupil:'s01'
+export const who=people.includes(pupil)||['class24','traffic'].includes(room)&&/^s(?:0[1-9]|1\d|2[0-4])$/.test(pupil)?pupil:'s01'
 export function nextStudent(s:Student){
  for(const id of people){
   const seat=s.seats.find(p=>p.id===id)

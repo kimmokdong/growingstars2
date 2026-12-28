@@ -89,7 +89,10 @@ const paint=`
     float band=gsGlow(path,.058+.033*gleam);
     float part=gsGlow(path+.019,.017+.018*ridge);
     float sheen=band*(.074+.565*gleam)+.29*gleam+part*(.114+.299*ridge)*facing;
-    float thread=(.413*grain+.271*streak)*(.55+sheen*.91);
+    float thread=(.58*grain+.36*streak)*(.61+sheen*.94);
+    // 길게 이어지는 결 위에 가늘고 끊기는 빛을 더한다.
+    float wisps=sin(uv.x*328.+1.4*sin(uv.y*6.+uv.x*21.));
+    thread+=.058*wisps*(.6+.4*ridge)*facing;
     vec3 colour=baseLight*(1.+thread);
     vec3 glint=mix(vec3(.083,.108,.174),vec3(.231,.165,.132),smoothstep(-.034,.086,base.r-base.b));
     colour+=glint*(sheen*(.776+1.047*streak+.919*grain)+.504*rim);
