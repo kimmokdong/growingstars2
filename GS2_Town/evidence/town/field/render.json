@@ -1,0 +1,1567 @@
+{
+  "browser": "159.0.8154.113",
+  "build": {
+    "map": 24.69999998807907,
+    "ground": 44,
+    "buildings": 199.40000000596046,
+    "street": 98.80000001192093,
+    "nature": 188.59999999403954,
+    "bake": 387.90000000596046,
+    "materials": {
+      "solid": 0.19999998807907104,
+      "grass": 8,
+      "bare": 0,
+      "tile": 1,
+      "road": 7.699999988079071,
+      "concrete": 3.5999999940395355,
+      "brick": 0.7999999821186066,
+      "sand": 4.800000011920929,
+      "rubber": 3.5,
+      "building": 0.09999999403953552,
+      "masonry": 7.199999988079071,
+      "shade": 0.30000001192092896,
+      "stonework": 5.699999988079071,
+      "glass": 22.400000005960464,
+      "fascia": 0.10000002384185791,
+      "roof": 4.0999999940395355,
+      "windows": 24.200000017881393,
+      "ink": 0,
+      "timber": 9.5,
+      "leaves": 0.9000000059604645,
+      "staticShadows": 105.40000015497208
+    }
+  },
+  "views": {
+    "entrance": {
+      "frame": 2,
+      "calls": 46,
+      "triangles": 75811,
+      "points": 0,
+      "lines": 0,
+      "constructionMs": 945,
+      "memory": {
+        "geometries": 46,
+        "textures": 18
+      },
+      "detail": {
+        "loaded": 0,
+        "total": 531
+      },
+      "point": {
+        "id": "entrance",
+        "name": "학교 현관",
+        "x": 29,
+        "z": -3,
+        "radius": 1.6,
+        "face": 0
+      }
+    },
+    "gate": {
+      "frame": 3,
+      "calls": 45,
+      "triangles": 70095,
+      "points": 0,
+      "lines": 0,
+      "constructionMs": 945,
+      "memory": {
+        "geometries": 64,
+        "textures": 21
+      },
+      "detail": {
+        "loaded": 0,
+        "total": 531
+      },
+      "point": {
+        "id": "gate",
+        "name": "운정초 교문",
+        "x": 50,
+        "z": 4,
+        "radius": 2,
+        "face": 1.5707963267948966
+      }
+    },
+    "P0": {
+      "frame": 4,
+      "calls": 45,
+      "triangles": 48760,
+      "points": 0,
+      "lines": 0,
+      "constructionMs": 945,
+      "memory": {
+        "geometries": 72,
+        "textures": 21
+      },
+      "detail": {
+        "loaded": 0,
+        "total": 531
+      },
+      "point": {
+        "id": "P0",
+        "name": "모래 놀이터",
+        "x": 18.1,
+        "z": 7.6,
+        "radius": 2.9,
+        "face": -2.0701430484750265,
+        "photo": {
+          "x": 14.8,
+          "z": 5.8
+        }
+      }
+    },
+    "P1": {
+      "frame": 5,
+      "calls": 49,
+      "triangles": 54968,
+      "points": 0,
+      "lines": 0,
+      "constructionMs": 945,
+      "memory": {
+        "geometries": 102,
+        "textures": 25
+      },
+      "detail": {
+        "loaded": 0,
+        "total": 531
+      },
+      "point": {
+        "id": "P1",
+        "name": "두 친구 놀이터",
+        "x": -104.1,
+        "z": -25.2,
+        "radius": 2.9,
+        "face": -1.9379701606131154,
+        "photo": {
+          "x": -108,
+          "z": -26.7
+        }
+      }
+    },
+    "P2": {
+      "frame": 6,
+      "calls": 48,
+      "triangles": 53148,
+      "points": 0,
+      "lines": 0,
+      "constructionMs": 945,
+      "memory": {
+        "geometries": 131,
+        "textures": 26
+      },
+      "detail": {
+        "loaded": 0,
+        "total": 531
+      },
+      "point": {
+        "id": "P2",
+        "name": "하늘길 놀이터",
+        "x": -75.8,
+        "z": -70.9,
+        "radius": 2.9,
+        "face": -2.1794218951970303,
+        "photo": {
+          "x": -79,
+          "z": -73.13
+        }
+      }
+    },
+    "P3": {
+      "frame": 7,
+      "calls": 39,
+      "triangles": 32005,
+      "points": 0,
+      "lines": 0,
+      "constructionMs": 945,
+      "memory": {
+        "geometries": 161,
+        "textures": 26
+      },
+      "detail": {
+        "loaded": 0,
+        "total": 531
+      },
+      "point": {
+        "id": "P3",
+        "name": "바람 놀이터",
+        "x": -138.2,
+        "z": 15.2,
+        "radius": 2.9,
+        "face": -2.175202594404397,
+        "photo": {
+          "x": -141.4,
+          "z": 12.99
+        }
+      }
+    },
+    "P4": {
+      "frame": 8,
+      "calls": 39,
+      "triangles": 40794,
+      "points": 0,
+      "lines": 0,
+      "constructionMs": 945,
+      "memory": {
+        "geometries": 184,
+        "textures": 26
+      },
+      "detail": {
+        "loaded": 0,
+        "total": 531
+      },
+      "point": {
+        "id": "P4",
+        "name": "오름 놀이터",
+        "x": -132.1,
+        "z": -83.7,
+        "radius": 2.9,
+        "face": -2.241653793395663,
+        "photo": {
+          "x": -135.25,
+          "z": -86.2
+        }
+      }
+    },
+    "life": {
+      "frame": 9,
+      "calls": 47,
+      "triangles": 72411,
+      "points": 0,
+      "lines": 0,
+      "constructionMs": 945,
+      "memory": {
+        "geometries": 202,
+        "textures": 26
+      },
+      "detail": {
+        "loaded": 0,
+        "total": 531
+      },
+      "point": {
+        "id": "life",
+        "name": "산책길 꽃밭",
+        "x": 60.7,
+        "z": 27,
+        "radius": 4
+      }
+    },
+    "battle": {
+      "frame": 10,
+      "calls": 37,
+      "triangles": 66401,
+      "points": 0,
+      "lines": 0,
+      "constructionMs": 945,
+      "memory": {
+        "geometries": 213,
+        "textures": 26
+      },
+      "detail": {
+        "loaded": 0,
+        "total": 531
+      },
+      "point": {
+        "id": "battle",
+        "name": "숲 가장자리",
+        "x": -8,
+        "z": 69.5,
+        "radius": 6
+      }
+    },
+    "quest": {
+      "frame": 11,
+      "calls": 39,
+      "triangles": 57260,
+      "points": 0,
+      "lines": 0,
+      "constructionMs": 945,
+      "memory": {
+        "geometries": 220,
+        "textures": 26
+      },
+      "detail": {
+        "loaded": 0,
+        "total": 531
+      },
+      "point": {
+        "id": "quest",
+        "name": "잔디 마당",
+        "x": 33,
+        "z": 69.5,
+        "radius": 6
+      }
+    },
+    "water": {
+      "frame": 12,
+      "calls": 38,
+      "triangles": 42018,
+      "points": 0,
+      "lines": 0,
+      "constructionMs": 945,
+      "memory": {
+        "geometries": 244,
+        "textures": 27
+      },
+      "detail": {
+        "loaded": 0,
+        "total": 531
+      },
+      "point": {
+        "id": "water",
+        "name": "소리천 체험 데크",
+        "x": 584.6,
+        "z": -133,
+        "radius": 2.35,
+        "face": 1.5707963267948966,
+        "stop": "bus4"
+      }
+    },
+    "bus0": {
+      "frame": 13,
+      "calls": 47,
+      "triangles": 79767,
+      "points": 0,
+      "lines": 0,
+      "constructionMs": 945,
+      "memory": {
+        "geometries": 248,
+        "textures": 27
+      },
+      "detail": {
+        "loaded": 0,
+        "total": 531
+      },
+      "point": {
+        "id": "bus0",
+        "name": "운정초",
+        "x": 62.8,
+        "z": 39,
+        "radius": 2.1,
+        "face": 0.7853981633974483,
+        "stop": "bus0"
+      }
+    },
+    "bus1": {
+      "frame": 14,
+      "calls": 37,
+      "triangles": 44499,
+      "points": 0,
+      "lines": 0,
+      "constructionMs": 945,
+      "memory": {
+        "geometries": 265,
+        "textures": 27
+      },
+      "detail": {
+        "loaded": 0,
+        "total": 531
+      },
+      "point": {
+        "id": "bus1",
+        "name": "새암공원",
+        "x": -559,
+        "z": 31,
+        "radius": 2.1,
+        "face": 0.7853981633974483,
+        "stop": "bus1"
+      }
+    },
+    "bus2": {
+      "frame": 15,
+      "calls": 29,
+      "triangles": 39517,
+      "points": 0,
+      "lines": 0,
+      "constructionMs": 945,
+      "memory": {
+        "geometries": 281,
+        "textures": 27
+      },
+      "detail": {
+        "loaded": 0,
+        "total": 531
+      },
+      "point": {
+        "id": "bus2",
+        "name": "한빛공원",
+        "x": -507,
+        "z": -516,
+        "radius": 2.1,
+        "face": 0.7853981633974483,
+        "stop": "bus2"
+      }
+    },
+    "bus3": {
+      "frame": 16,
+      "calls": 36,
+      "triangles": 47467,
+      "points": 0,
+      "lines": 0,
+      "constructionMs": 945,
+      "memory": {
+        "geometries": 300,
+        "textures": 27
+      },
+      "detail": {
+        "loaded": 2,
+        "total": 531
+      },
+      "point": {
+        "id": "bus3",
+        "name": "오름공원",
+        "x": -110,
+        "z": -665,
+        "radius": 2.1,
+        "face": 0.7853981633974483,
+        "stop": "bus3"
+      }
+    },
+    "bus4": {
+      "frame": 17,
+      "calls": 43,
+      "triangles": 47890,
+      "points": 0,
+      "lines": 0,
+      "constructionMs": 945,
+      "memory": {
+        "geometries": 310,
+        "textures": 27
+      },
+      "detail": {
+        "loaded": 0,
+        "total": 531
+      },
+      "point": {
+        "id": "bus4",
+        "name": "소리천",
+        "x": 578,
+        "z": -101,
+        "radius": 2.1,
+        "face": 0.7853981633974483,
+        "stop": "bus4"
+      }
+    },
+    "bus5": {
+      "frame": 18,
+      "calls": 36,
+      "triangles": 36347,
+      "points": 0,
+      "lines": 0,
+      "constructionMs": 945,
+      "memory": {
+        "geometries": 323,
+        "textures": 27
+      },
+      "detail": {
+        "loaded": 0,
+        "total": 531
+      },
+      "point": {
+        "id": "bus5",
+        "name": "야당역",
+        "x": 579,
+        "z": -523,
+        "radius": 2.1,
+        "face": 0.7853981633974483,
+        "stop": "bus5"
+      }
+    },
+    "bus6": {
+      "frame": 19,
+      "calls": 37,
+      "triangles": 47171,
+      "points": 0,
+      "lines": 0,
+      "constructionMs": 945,
+      "memory": {
+        "geometries": 345,
+        "textures": 28
+      },
+      "detail": {
+        "loaded": 0,
+        "total": 531
+      },
+      "point": {
+        "id": "bus6",
+        "name": "덕이근린공원",
+        "x": 71,
+        "z": 565,
+        "radius": 2.1,
+        "face": 0.7853981633974483,
+        "stop": "bus6"
+      }
+    },
+    "arena1": {
+      "frame": 20,
+      "calls": 42,
+      "triangles": 85364,
+      "points": 0,
+      "lines": 0,
+      "constructionMs": 945,
+      "memory": {
+        "geometries": 358,
+        "textures": 28
+      },
+      "detail": {
+        "loaded": 0,
+        "total": 531
+      },
+      "point": {
+        "id": "arena1",
+        "name": "한빛 숲길",
+        "x": 137,
+        "z": 69.5,
+        "radius": 6,
+        "stop": "bus0"
+      }
+    },
+    "arena2": {
+      "frame": 21,
+      "calls": 37,
+      "triangles": 81045,
+      "points": 0,
+      "lines": 0,
+      "constructionMs": 945,
+      "memory": {
+        "geometries": 369,
+        "textures": 28
+      },
+      "detail": {
+        "loaded": 0,
+        "total": 531
+      },
+      "point": {
+        "id": "arena2",
+        "name": "새암 숲터",
+        "x": -553,
+        "z": -151,
+        "radius": 6,
+        "stop": "bus1"
+      }
+    },
+    "arena3": {
+      "frame": 22,
+      "calls": 36,
+      "triangles": 80486,
+      "points": 0,
+      "lines": 0,
+      "constructionMs": 945,
+      "memory": {
+        "geometries": 377,
+        "textures": 28
+      },
+      "detail": {
+        "loaded": 0,
+        "total": 531
+      },
+      "point": {
+        "id": "arena3",
+        "name": "오름 마당",
+        "x": -129,
+        "z": -639,
+        "radius": 6,
+        "stop": "bus3"
+      }
+    },
+    "arena4": {
+      "frame": 23,
+      "calls": 38,
+      "triangles": 86109,
+      "points": 0,
+      "lines": 0,
+      "constructionMs": 945,
+      "memory": {
+        "geometries": 392,
+        "textures": 28
+      },
+      "detail": {
+        "loaded": 0,
+        "total": 531
+      },
+      "point": {
+        "id": "arena4",
+        "name": "덕이 풀밭",
+        "x": 101,
+        "z": 698,
+        "radius": 6,
+        "stop": "bus6"
+      }
+    },
+    "arena5": {
+      "frame": 24,
+      "calls": 41,
+      "triangles": 69432,
+      "points": 0,
+      "lines": 0,
+      "constructionMs": 945,
+      "memory": {
+        "geometries": 402,
+        "textures": 28
+      },
+      "detail": {
+        "loaded": 0,
+        "total": 531
+      },
+      "point": {
+        "id": "arena5",
+        "name": "소리천 둔치",
+        "x": 561,
+        "z": -187,
+        "radius": 6,
+        "stop": "bus4"
+      }
+    },
+    "P5": {
+      "frame": 25,
+      "calls": 40,
+      "triangles": 59977,
+      "points": 0,
+      "lines": 0,
+      "constructionMs": 945,
+      "memory": {
+        "geometries": 413,
+        "textures": 28
+      },
+      "detail": {
+        "loaded": 0,
+        "total": 531
+      },
+      "point": {
+        "id": "P5",
+        "name": "새암공원 시비길",
+        "x": -583,
+        "z": -55,
+        "radius": 2.9,
+        "face": -2.356194490192345,
+        "photo": {
+          "x": -586,
+          "z": -58
+        },
+        "trail": {
+          "x": -567,
+          "z": -55
+        },
+        "hint": "꽃밭 사이에 시가 새겨진 곳",
+        "stop": "bus1",
+        "span": 10.8,
+        "azimuth": 36,
+        "elevation": 34
+      }
+    },
+    "card-P5": {
+      "frame": 26,
+      "calls": 47,
+      "triangles": 127553,
+      "points": 0,
+      "lines": 0,
+      "constructionMs": 945,
+      "memory": {
+        "geometries": 418,
+        "textures": 28
+      },
+      "detail": {
+        "loaded": 0,
+        "total": 531
+      },
+      "point": {
+        "id": "P5",
+        "name": "새암공원 시비길",
+        "x": -583,
+        "z": -55,
+        "radius": 2.9,
+        "face": -2.356194490192345,
+        "photo": {
+          "x": -586,
+          "z": -58
+        },
+        "trail": {
+          "x": -567,
+          "z": -55
+        },
+        "hint": "꽃밭 사이에 시가 새겨진 곳",
+        "stop": "bus1",
+        "span": 10.8,
+        "azimuth": 36,
+        "elevation": 34
+      }
+    },
+    "P6": {
+      "frame": 27,
+      "calls": 35,
+      "triangles": 84316,
+      "points": 0,
+      "lines": 0,
+      "constructionMs": 945,
+      "memory": {
+        "geometries": 422,
+        "textures": 28
+      },
+      "detail": {
+        "loaded": 0,
+        "total": 531
+      },
+      "point": {
+        "id": "P6",
+        "name": "한빛공원 쉼터",
+        "x": -517,
+        "z": -537,
+        "radius": 2.9,
+        "face": -2.356194490192345,
+        "photo": {
+          "x": -520,
+          "z": -540
+        },
+        "trail": {
+          "x": -517,
+          "z": -521
+        },
+        "hint": "기와지붕 아래 그늘이 진 곳",
+        "stop": "bus2",
+        "span": 12,
+        "azimuth": 37,
+        "elevation": 34
+      }
+    },
+    "card-P6": {
+      "frame": 28,
+      "calls": 36,
+      "triangles": 138583,
+      "points": 0,
+      "lines": 0,
+      "constructionMs": 945,
+      "memory": {
+        "geometries": 423,
+        "textures": 28
+      },
+      "detail": {
+        "loaded": 0,
+        "total": 531
+      },
+      "point": {
+        "id": "P6",
+        "name": "한빛공원 쉼터",
+        "x": -517,
+        "z": -537,
+        "radius": 2.9,
+        "face": -2.356194490192345,
+        "photo": {
+          "x": -520,
+          "z": -540
+        },
+        "trail": {
+          "x": -517,
+          "z": -521
+        },
+        "hint": "기와지붕 아래 그늘이 진 곳",
+        "stop": "bus2",
+        "span": 12,
+        "azimuth": 37,
+        "elevation": 34
+      }
+    },
+    "P7": {
+      "frame": 29,
+      "calls": 40,
+      "triangles": 63437,
+      "points": 0,
+      "lines": 0,
+      "constructionMs": 945,
+      "memory": {
+        "geometries": 434,
+        "textures": 28
+      },
+      "detail": {
+        "loaded": 0,
+        "total": 531
+      },
+      "point": {
+        "id": "P7",
+        "name": "오름공원 바람길",
+        "x": -61,
+        "z": -660,
+        "radius": 2.9,
+        "face": 3.141592653589793,
+        "photo": {
+          "x": -61,
+          "z": -664
+        },
+        "trail": {
+          "x": -77,
+          "z": -660
+        },
+        "hint": "커다란 바람개비가 도는 곳",
+        "stop": "bus3",
+        "span": 11.4,
+        "azimuth": 18,
+        "elevation": 32
+      }
+    },
+    "card-P7": {
+      "frame": 30,
+      "calls": 48,
+      "triangles": 122044,
+      "points": 0,
+      "lines": 0,
+      "constructionMs": 945,
+      "memory": {
+        "geometries": 438,
+        "textures": 28
+      },
+      "detail": {
+        "loaded": 0,
+        "total": 531
+      },
+      "point": {
+        "id": "P7",
+        "name": "오름공원 바람길",
+        "x": -61,
+        "z": -660,
+        "radius": 2.9,
+        "face": 3.141592653589793,
+        "photo": {
+          "x": -61,
+          "z": -664
+        },
+        "trail": {
+          "x": -77,
+          "z": -660
+        },
+        "hint": "커다란 바람개비가 도는 곳",
+        "stop": "bus3",
+        "span": 11.4,
+        "azimuth": 18,
+        "elevation": 32
+      }
+    },
+    "P8": {
+      "frame": 31,
+      "calls": 38,
+      "triangles": 48845,
+      "points": 0,
+      "lines": 0,
+      "constructionMs": 945,
+      "memory": {
+        "geometries": 450,
+        "textures": 28
+      },
+      "detail": {
+        "loaded": 0,
+        "total": 531
+      },
+      "point": {
+        "id": "P8",
+        "name": "소리천 보행교",
+        "x": 579,
+        "z": -567.5,
+        "radius": 2.9,
+        "face": 1.884416979011595,
+        "photo": {
+          "x": 597.5,
+          "z": -573.5
+        },
+        "trail": {
+          "x": 579,
+          "z": -551.5
+        },
+        "hint": "물 위를 건너는 다리가 있는 곳",
+        "stop": "bus5",
+        "span": 23,
+        "azimuth": -28,
+        "elevation": 31
+      }
+    },
+    "card-P8": {
+      "frame": 32,
+      "calls": 65,
+      "triangles": 90625,
+      "points": 0,
+      "lines": 0,
+      "constructionMs": 945,
+      "memory": {
+        "geometries": 468,
+        "textures": 28
+      },
+      "detail": {
+        "loaded": 0,
+        "total": 531
+      },
+      "point": {
+        "id": "P8",
+        "name": "소리천 보행교",
+        "x": 579,
+        "z": -567.5,
+        "radius": 2.9,
+        "face": 1.884416979011595,
+        "photo": {
+          "x": 597.5,
+          "z": -573.5
+        },
+        "trail": {
+          "x": 579,
+          "z": -551.5
+        },
+        "hint": "물 위를 건너는 다리가 있는 곳",
+        "stop": "bus5",
+        "span": 23,
+        "azimuth": -28,
+        "elevation": 31
+      }
+    },
+    "P9": {
+      "frame": 33,
+      "calls": 51,
+      "triangles": 51111,
+      "points": 0,
+      "lines": 0,
+      "constructionMs": 945,
+      "memory": {
+        "geometries": 491,
+        "textures": 28
+      },
+      "detail": {
+        "loaded": 2,
+        "total": 531
+      },
+      "point": {
+        "id": "P9",
+        "name": "덕이도서관",
+        "x": 37,
+        "z": 583,
+        "radius": 2.9,
+        "face": -2.4149503129080676,
+        "photo": {
+          "x": 29,
+          "z": 574
+        },
+        "trail": {
+          "x": 53,
+          "z": 583
+        },
+        "hint": "책을 펼친 모습의 조형물이 있는 곳",
+        "stop": "bus6",
+        "span": 18,
+        "azimuth": 21,
+        "elevation": 34
+      }
+    },
+    "card-P9": {
+      "frame": 34,
+      "calls": 88,
+      "triangles": 73804,
+      "points": 0,
+      "lines": 0,
+      "constructionMs": 945,
+      "memory": {
+        "geometries": 521,
+        "textures": 28
+      },
+      "detail": {
+        "loaded": 2,
+        "total": 531
+      },
+      "point": {
+        "id": "P9",
+        "name": "덕이도서관",
+        "x": 37,
+        "z": 583,
+        "radius": 2.9,
+        "face": -2.4149503129080676,
+        "photo": {
+          "x": 29,
+          "z": 574
+        },
+        "trail": {
+          "x": 53,
+          "z": 583
+        },
+        "hint": "책을 펼친 모습의 조형물이 있는 곳",
+        "stop": "bus6",
+        "span": 18,
+        "azimuth": 21,
+        "elevation": 34
+      }
+    },
+    "P10": {
+      "frame": 35,
+      "calls": 34,
+      "triangles": 49319,
+      "points": 0,
+      "lines": 0,
+      "constructionMs": 945,
+      "memory": {
+        "geometries": 524,
+        "textures": 28
+      },
+      "detail": {
+        "loaded": 0,
+        "total": 531
+      },
+      "point": {
+        "id": "P10",
+        "name": "덕이근린공원 축구장",
+        "x": 103,
+        "z": 743,
+        "radius": 2.9,
+        "face": 1.618836259642659,
+        "photo": {
+          "x": 123.8,
+          "z": 742
+        },
+        "trail": {
+          "x": 103,
+          "z": 727
+        },
+        "hint": "초록 잔디에 골대가 서 있는 곳",
+        "stop": "bus6",
+        "span": 34,
+        "azimuth": -59,
+        "elevation": 49
+      }
+    },
+    "card-P10": {
+      "frame": 36,
+      "calls": 58,
+      "triangles": 158869,
+      "points": 0,
+      "lines": 0,
+      "constructionMs": 945,
+      "memory": {
+        "geometries": 545,
+        "textures": 28
+      },
+      "detail": {
+        "loaded": 0,
+        "total": 531
+      },
+      "point": {
+        "id": "P10",
+        "name": "덕이근린공원 축구장",
+        "x": 103,
+        "z": 743,
+        "radius": 2.9,
+        "face": 1.618836259642659,
+        "photo": {
+          "x": 123.8,
+          "z": 742
+        },
+        "trail": {
+          "x": 103,
+          "z": 727
+        },
+        "hint": "초록 잔디에 골대가 서 있는 곳",
+        "stop": "bus6",
+        "span": 34,
+        "azimuth": -59,
+        "elevation": 49
+      }
+    },
+    "P11": {
+      "frame": 37,
+      "calls": 54,
+      "triangles": 41262,
+      "points": 0,
+      "lines": 0,
+      "constructionMs": 945,
+      "memory": {
+        "geometries": 564,
+        "textures": 28
+      },
+      "detail": {
+        "loaded": 2,
+        "total": 531
+      },
+      "point": {
+        "id": "P11",
+        "name": "야당역 앞",
+        "x": 629,
+        "z": -567.6,
+        "radius": 2.9,
+        "face": 1.4263547484202506,
+        "photo": {
+          "x": 640,
+          "z": -566
+        },
+        "trail": {
+          "x": 629,
+          "z": -551.6
+        },
+        "hint": "파란 지붕 아래 역 이름이 보이는 곳",
+        "stop": "bus5",
+        "span": 19,
+        "azimuth": -72,
+        "elevation": 28
+      }
+    },
+    "card-P11": {
+      "frame": 38,
+      "calls": 80,
+      "triangles": 58993,
+      "points": 0,
+      "lines": 0,
+      "constructionMs": 945,
+      "memory": {
+        "geometries": 586,
+        "textures": 28
+      },
+      "detail": {
+        "loaded": 2,
+        "total": 531
+      },
+      "point": {
+        "id": "P11",
+        "name": "야당역 앞",
+        "x": 629,
+        "z": -567.6,
+        "radius": 2.9,
+        "face": 1.4263547484202506,
+        "photo": {
+          "x": 640,
+          "z": -566
+        },
+        "trail": {
+          "x": 629,
+          "z": -551.6
+        },
+        "hint": "파란 지붕 아래 역 이름이 보이는 곳",
+        "stop": "bus5",
+        "span": 19,
+        "azimuth": -72,
+        "elevation": 28
+      }
+    },
+    "whole": {
+      "frame": 39,
+      "calls": 8306,
+      "triangles": 1113480,
+      "points": 0,
+      "lines": 0,
+      "constructionMs": 945,
+      "memory": {
+        "geometries": 8325,
+        "textures": 28
+      },
+      "detail": {
+        "loaded": 0,
+        "total": 531
+      },
+      "point": {
+        "x": 0,
+        "z": 0
+      }
+    },
+    "banks": {
+      "frame": 40,
+      "calls": 58,
+      "triangles": 62029,
+      "points": 0,
+      "lines": 0,
+      "constructionMs": 945,
+      "memory": {
+        "geometries": 8325,
+        "textures": 28
+      },
+      "detail": {
+        "loaded": 0,
+        "total": 531
+      },
+      "point": {
+        "id": "water",
+        "name": "소리천 체험 데크",
+        "x": 584.6,
+        "z": -133,
+        "radius": 2.35,
+        "face": 1.5707963267948966,
+        "stop": "bus4"
+      }
+    },
+    "bridge": {
+      "frame": 41,
+      "calls": 129,
+      "triangles": 103511,
+      "points": 0,
+      "lines": 0,
+      "constructionMs": 945,
+      "memory": {
+        "geometries": 8325,
+        "textures": 28
+      },
+      "detail": {
+        "loaded": 0,
+        "total": 531
+      },
+      "point": {
+        "id": "P8",
+        "name": "소리천 보행교",
+        "x": 579,
+        "z": -567.5,
+        "radius": 2.9,
+        "face": 1.884416979011595,
+        "photo": {
+          "x": 597.5,
+          "z": -573.5
+        },
+        "trail": {
+          "x": 579,
+          "z": -551.5
+        },
+        "hint": "물 위를 건너는 다리가 있는 곳",
+        "stop": "bus5",
+        "span": 23,
+        "azimuth": -28,
+        "elevation": 31
+      }
+    },
+    "west": {
+      "frame": 42,
+      "calls": 113,
+      "triangles": 240540,
+      "points": 0,
+      "lines": 0,
+      "constructionMs": 945,
+      "memory": {
+        "geometries": 8325,
+        "textures": 28
+      },
+      "detail": {
+        "loaded": 0,
+        "total": 531
+      },
+      "point": {
+        "id": "P5",
+        "name": "새암공원 시비길",
+        "x": -583,
+        "z": -55,
+        "radius": 2.9,
+        "face": -2.356194490192345,
+        "photo": {
+          "x": -586,
+          "z": -58
+        },
+        "trail": {
+          "x": -567,
+          "z": -55
+        },
+        "hint": "꽃밭 사이에 시가 새겨진 곳",
+        "stop": "bus1",
+        "span": 10.8,
+        "azimuth": 36,
+        "elevation": 34
+      }
+    },
+    "north": {
+      "frame": 43,
+      "calls": 149,
+      "triangles": 144357,
+      "points": 0,
+      "lines": 0,
+      "constructionMs": 945,
+      "memory": {
+        "geometries": 8325,
+        "textures": 28
+      },
+      "detail": {
+        "loaded": 0,
+        "total": 531
+      },
+      "point": {
+        "id": "P7",
+        "name": "오름공원 바람길",
+        "x": -61,
+        "z": -660,
+        "radius": 2.9,
+        "face": 3.141592653589793,
+        "photo": {
+          "x": -61,
+          "z": -664
+        },
+        "trail": {
+          "x": -77,
+          "z": -660
+        },
+        "hint": "커다란 바람개비가 도는 곳",
+        "stop": "bus3",
+        "span": 11.4,
+        "azimuth": 18,
+        "elevation": 32
+      }
+    },
+    "south": {
+      "frame": 44,
+      "calls": 191,
+      "triangles": 148369,
+      "points": 0,
+      "lines": 0,
+      "constructionMs": 945,
+      "memory": {
+        "geometries": 8325,
+        "textures": 28
+      },
+      "detail": {
+        "loaded": 0,
+        "total": 531
+      },
+      "point": {
+        "id": "P9",
+        "name": "덕이도서관",
+        "x": 37,
+        "z": 583,
+        "radius": 2.9,
+        "face": -2.4149503129080676,
+        "photo": {
+          "x": 29,
+          "z": 574
+        },
+        "trail": {
+          "x": 53,
+          "z": 583
+        },
+        "hint": "책을 펼친 모습의 조형물이 있는 곳",
+        "stop": "bus6",
+        "span": 18,
+        "azimuth": 21,
+        "elevation": 34
+      }
+    },
+    "rail": {
+      "frame": 45,
+      "calls": 137,
+      "triangles": 57660,
+      "points": 0,
+      "lines": 0,
+      "constructionMs": 945,
+      "memory": {
+        "geometries": 8325,
+        "textures": 28
+      },
+      "detail": {
+        "loaded": 0,
+        "total": 531
+      },
+      "point": {
+        "id": "P11",
+        "name": "야당역 앞",
+        "x": 629,
+        "z": -567.6,
+        "radius": 2.9,
+        "face": 1.4263547484202506,
+        "photo": {
+          "x": 640,
+          "z": -566
+        },
+        "trail": {
+          "x": 629,
+          "z": -551.6
+        },
+        "hint": "파란 지붕 아래 역 이름이 보이는 곳",
+        "stop": "bus5",
+        "span": 19,
+        "azimuth": -72,
+        "elevation": 28
+      }
+    },
+    "sori": {
+      "frame": 46,
+      "calls": 425,
+      "triangles": 163355,
+      "points": 0,
+      "lines": 0,
+      "constructionMs": 945,
+      "memory": {
+        "geometries": 8325,
+        "textures": 28
+      },
+      "detail": {
+        "loaded": 0,
+        "total": 531
+      },
+      "point": {
+        "id": "P8",
+        "name": "소리천 보행교",
+        "x": 579,
+        "z": -567.5,
+        "radius": 2.9,
+        "face": 1.884416979011595,
+        "photo": {
+          "x": 597.5,
+          "z": -573.5
+        },
+        "trail": {
+          "x": 579,
+          "z": -551.5
+        },
+        "hint": "물 위를 건너는 다리가 있는 곳",
+        "stop": "bus5",
+        "span": 23,
+        "azimuth": -28,
+        "elevation": 31
+      }
+    },
+    "meadow": {
+      "frame": 47,
+      "calls": 40,
+      "triangles": 66994,
+      "points": 0,
+      "lines": 0,
+      "constructionMs": 945,
+      "memory": {
+        "geometries": 8325,
+        "textures": 28
+      },
+      "detail": {
+        "loaded": 0,
+        "total": 531
+      },
+      "point": {
+        "id": "arena1",
+        "name": "한빛 숲길",
+        "x": 137,
+        "z": 69.5,
+        "radius": 6,
+        "stop": "bus0"
+      }
+    },
+    "under": {
+      "frame": 48,
+      "calls": 43,
+      "triangles": 33314,
+      "points": 0,
+      "lines": 0,
+      "constructionMs": 945,
+      "memory": {
+        "geometries": 8325,
+        "textures": 28
+      },
+      "detail": {
+        "loaded": 0,
+        "total": 531
+      },
+      "point": {
+        "x": 573.68,
+        "z": -236,
+        "face": 3.141592653589793
+      }
+    },
+    "tunnel": {
+      "frame": 49,
+      "calls": 41,
+      "triangles": 33991,
+      "points": 0,
+      "lines": 0,
+      "constructionMs": 945,
+      "memory": {
+        "geometries": 8325,
+        "textures": 28
+      },
+      "detail": {
+        "loaded": 0,
+        "total": 531
+      },
+      "point": {
+        "x": 573.68,
+        "z": -243.21,
+        "face": 3.141592653589793
+      }
+    },
+    "crossing": {
+      "frame": 50,
+      "calls": 25,
+      "triangles": 28826,
+      "points": 0,
+      "lines": 0,
+      "constructionMs": 945,
+      "memory": {
+        "geometries": 8325,
+        "textures": 28
+      },
+      "detail": {
+        "loaded": 0,
+        "total": 531
+      },
+      "point": {
+        "x": -550,
+        "z": -449,
+        "face": 3.141592653589793
+      }
+    },
+    "deck": {
+      "frame": 51,
+      "calls": 36,
+      "triangles": 26091,
+      "points": 0,
+      "lines": 0,
+      "constructionMs": 945,
+      "memory": {
+        "geometries": 8325,
+        "textures": 28
+      },
+      "detail": {
+        "loaded": 0,
+        "total": 531
+      },
+      "point": {
+        "x": 583.05,
+        "z": -133.48
+      }
+    },
+    "path": {
+      "frame": 52,
+      "calls": 41,
+      "triangles": 38183,
+      "points": 0,
+      "lines": 0,
+      "constructionMs": 945,
+      "memory": {
+        "geometries": 8325,
+        "textures": 28
+      },
+      "detail": {
+        "loaded": 0,
+        "total": 531
+      },
+      "point": {
+        "x": 430,
+        "z": 75
+      }
+    },
+    "westway": {
+      "frame": 53,
+      "calls": 36,
+      "triangles": 48363,
+      "points": 0,
+      "lines": 0,
+      "constructionMs": 945,
+      "memory": {
+        "geometries": 8325,
+        "textures": 28
+      },
+      "detail": {
+        "loaded": 0,
+        "total": 531
+      },
+      "point": {
+        "x": -592.7,
+        "z": -58
+      }
+    },
+    "eastway": {
+      "frame": 54,
+      "calls": 30,
+      "triangles": 26702,
+      "points": 0,
+      "lines": 0,
+      "constructionMs": 945,
+      "memory": {
+        "geometries": 8325,
+        "textures": 28
+      },
+      "detail": {
+        "loaded": 0,
+        "total": 531
+      },
+      "point": {
+        "x": 577,
+        "z": -431
+      }
+    }
+  },
+  "errors": [],
+  "issues": []
+}

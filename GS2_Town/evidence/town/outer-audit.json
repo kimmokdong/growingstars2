@@ -1,0 +1,383 @@
+{
+  "sources": {
+    "attribution": "© OpenStreetMap contributors · ODbL",
+    "copyright": "https://www.openstreetmap.org/copyright",
+    "license": "https://opendatacommons.org/licenses/odbl/1-0/",
+    "timestamp": "2026-12-27T17:32:36Z",
+    "data": "https://overpass-api.de/api/interpreter",
+    "sha256": "f5a3ab4d800a1c6a574a750e8d203764e0a2d9c2e7ffa757a3dd1ac8bab455e3",
+    "center": [
+      126.75402,
+      37.70792
+    ],
+    "factors": [
+      88179.68,
+      -110990.96
+    ],
+    "radius": 900,
+    "units": "m"
+  },
+  "query": "mapping/Unjeong_900m.overpassql",
+  "retained": 144,
+  "verifiedOld": 268,
+  "input": 2119,
+  "inputTypes": {
+    "node": 318,
+    "way": 1786,
+    "relation": 15
+  },
+  "sourceBuildings": 608,
+  "maxRounding": 0.0007016277607122986,
+  "duplicates": [
+    [
+      1156194759,
+      469324159,
+      "stream"
+    ],
+    [
+      1156194821,
+      469324159,
+      "stream"
+    ]
+  ],
+  "corrected": [
+    {
+      "id": 1204323836,
+      "index": 1,
+      "source": [
+        602.047,
+        -227.465
+      ],
+      "game": [
+        604.787,
+        -227.465
+      ],
+      "east": 2.74
+    },
+    {
+      "id": 1204323836,
+      "index": 2,
+      "source": [
+        599.181,
+        -262.449
+      ],
+      "game": [
+        605.155,
+        -262.449
+      ],
+      "east": 5.974
+    },
+    {
+      "id": 1204323836,
+      "index": 3,
+      "source": [
+        600.618,
+        -302.073
+      ],
+      "game": [
+        606.286,
+        -302.073
+      ],
+      "east": 5.668
+    },
+    {
+      "id": 1204323836,
+      "index": 4,
+      "source": [
+        601.359,
+        -368.079
+      ],
+      "game": [
+        608.931,
+        -368.079
+      ],
+      "east": 7.572
+    },
+    {
+      "id": 1204323836,
+      "index": 5,
+      "source": [
+        602.179,
+        -419.945
+      ],
+      "game": [
+        609.29,
+        -419.945
+      ],
+      "east": 7.111
+    },
+    {
+      "id": 1204323836,
+      "index": 6,
+      "source": [
+        600.327,
+        -460.957
+      ],
+      "game": [
+        608.735,
+        -460.957
+      ],
+      "east": 8.408
+    },
+    {
+      "id": 1204323836,
+      "index": 7,
+      "source": [
+        600.327,
+        -497.65
+      ],
+      "game": [
+        606.072,
+        -497.65
+      ],
+      "east": 5.745
+    },
+    {
+      "id": 1204323836,
+      "index": 8,
+      "source": [
+        602.593,
+        -521.635
+      ],
+      "game": [
+        607.945,
+        -521.635
+      ],
+      "east": 5.352
+    },
+    {
+      "id": 1204323836,
+      "index": 9,
+      "source": [
+        606.614,
+        -541.902
+      ],
+      "game": [
+        610.179,
+        -541.902
+      ],
+      "east": 3.565
+    },
+    {
+      "id": 1204323836,
+      "index": 10,
+      "source": [
+        604.11,
+        -565.632
+      ],
+      "game": [
+        607.408,
+        -565.632
+      ],
+      "east": 3.298
+    },
+    {
+      "id": 1204323836,
+      "index": 11,
+      "source": [
+        604.287,
+        -590.272
+      ],
+      "game": [
+        610.178,
+        -590.272
+      ],
+      "east": 5.891
+    },
+    {
+      "id": 1204323836,
+      "index": 12,
+      "source": [
+        606.614,
+        -614.002
+      ],
+      "game": [
+        613.811,
+        -614.002
+      ],
+      "east": 7.197
+    },
+    {
+      "id": 1204323836,
+      "index": 13,
+      "source": [
+        601.421,
+        -656.301
+      ],
+      "game": [
+        607.029,
+        -656.301
+      ],
+      "east": 5.608
+    },
+    {
+      "id": 1204323836,
+      "index": 14,
+      "source": [
+        602.858,
+        -688.255
+      ],
+      "game": [
+        608.531,
+        -688.255
+      ],
+      "east": 5.673
+    }
+  ],
+  "radius300": {
+    "count": 122,
+    "types": {
+      "node": 3,
+      "road": 53,
+      "parcel": 4,
+      "path": 8,
+      "campus": 3,
+      "building": 42,
+      "green": 2,
+      "pitch": 4,
+      "playground": 3
+    },
+    "buildingHeights": {
+      "estimate": 11,
+      "height": 28,
+      "levels": 3
+    },
+    "apartments": 28,
+    "pathTypes": {
+      "footway": 7,
+      "cycleway": 1
+    },
+    "crossingWalks": 0,
+    "overpasses": 0,
+    "parks": []
+  },
+  "radius900": {
+    "count": 1135,
+    "types": {
+      "node": 113,
+      "road": 348,
+      "parcel": 23,
+      "path": 211,
+      "campus": 11,
+      "building": 353,
+      "green": 6,
+      "pitch": 19,
+      "playground": 13,
+      "park": 5,
+      "rail": 2,
+      "wall": 1,
+      "water": 2,
+      "parking": 28
+    },
+    "buildingHeights": {
+      "estimate": 155,
+      "height": 170,
+      "levels": 27,
+      "part": 1
+    },
+    "apartments": 174,
+    "pathTypes": {
+      "footway": 203,
+      "cycleway": 2,
+      "steps": 2,
+      "path": 4
+    },
+    "crossingWalks": 62,
+    "overpasses": 14,
+    "parks": [
+      "새암공원",
+      "한빛공원",
+      "오름공원",
+      "덕이근린공원",
+      "오름공원"
+    ]
+  },
+  "loaded": {
+    "count": 1268,
+    "types": {
+      "node": 124,
+      "road": 383,
+      "parcel": 25,
+      "path": 234,
+      "campus": 11,
+      "building": 406,
+      "green": 7,
+      "pitch": 19,
+      "playground": 13,
+      "park": 7,
+      "rail": 2,
+      "wall": 1,
+      "water": 2,
+      "parking": 34
+    },
+    "buildingHeights": {
+      "estimate": 182,
+      "height": 193,
+      "levels": 29,
+      "part": 2
+    },
+    "apartments": 194,
+    "pathTypes": {
+      "footway": 225,
+      "cycleway": 2,
+      "pedestrian": 1,
+      "steps": 2,
+      "path": 4
+    },
+    "crossingWalks": 69,
+    "overpasses": 15,
+    "parks": [
+      "운정건강공원",
+      "새암공원",
+      "한빛공원",
+      "아지랑이 어린이공원",
+      "오름공원",
+      "덕이근린공원",
+      "오름공원"
+    ]
+  },
+  "new": {
+    "count": 1124,
+    "types": {
+      "node": 120,
+      "road": 317,
+      "park": 7,
+      "parcel": 19,
+      "rail": 2,
+      "wall": 1,
+      "path": 226,
+      "building": 358,
+      "water": 2,
+      "pitch": 15,
+      "campus": 8,
+      "green": 5,
+      "playground": 10,
+      "parking": 34
+    },
+    "buildingHeights": {
+      "height": 160,
+      "levels": 26,
+      "estimate": 170,
+      "part": 2
+    },
+    "apartments": 161,
+    "pathTypes": {
+      "footway": 218,
+      "cycleway": 1,
+      "pedestrian": 1,
+      "steps": 2,
+      "path": 4
+    },
+    "crossingWalks": 69,
+    "overpasses": 15,
+    "parks": [
+      "운정건강공원",
+      "새암공원",
+      "한빛공원",
+      "아지랑이 어린이공원",
+      "오름공원",
+      "덕이근린공원",
+      "오름공원"
+    ]
+  }
+}

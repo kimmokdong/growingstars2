@@ -1,0 +1,227 @@
+{
+  "browser": "159.0.8154.113",
+  "errors": [],
+  "shots": {
+    "oak": {
+      "frame": 3,
+      "calls": 3,
+      "triangles": 5052,
+      "points": 0,
+      "lines": 0
+    },
+    "cherry": {
+      "frame": 5,
+      "calls": 3,
+      "triangles": 3996,
+      "points": 0,
+      "lines": 0
+    },
+    "stone": {
+      "frame": 7,
+      "calls": 4,
+      "triangles": 1543,
+      "points": 0,
+      "lines": 0
+    },
+    "library": {
+      "frame": 8,
+      "calls": 48,
+      "triangles": 21459,
+      "points": 0,
+      "lines": 0,
+      "constructionMs": 1078,
+      "memory": {
+        "geometries": 88,
+        "textures": 22
+      },
+      "detail": {
+        "loaded": 3,
+        "total": 531
+      },
+      "point": {
+        "x": 26.86,
+        "z": 579.67
+      }
+    },
+    "book": {
+      "frame": 9,
+      "calls": 51,
+      "triangles": 32523,
+      "points": 0,
+      "lines": 0,
+      "constructionMs": 1078,
+      "memory": {
+        "geometries": 93,
+        "textures": 24
+      },
+      "detail": {
+        "loaded": 3,
+        "total": 531
+      },
+      "point": {
+        "x": 32.4,
+        "z": 580.89
+      }
+    },
+    "station": {
+      "frame": 10,
+      "calls": 54,
+      "triangles": 20258,
+      "points": 0,
+      "lines": 0,
+      "constructionMs": 1078,
+      "memory": {
+        "geometries": 131,
+        "textures": 25
+      },
+      "detail": {
+        "loaded": 2,
+        "total": 531
+      },
+      "point": {
+        "x": 635.03,
+        "z": -566.4
+      }
+    },
+    "apartment": {
+      "frame": 11,
+      "calls": 47,
+      "triangles": 33034,
+      "points": 0,
+      "lines": 0,
+      "constructionMs": 1078,
+      "memory": {
+        "geometries": 153,
+        "textures": 26
+      },
+      "detail": {
+        "loaded": 0,
+        "total": 531
+      },
+      "point": {
+        "x": -66,
+        "z": -7
+      }
+    },
+    "street": {
+      "frame": 12,
+      "calls": 28,
+      "triangles": 19512,
+      "points": 0,
+      "lines": 0,
+      "constructionMs": 1078,
+      "memory": {
+        "geometries": 178,
+        "textures": 26
+      },
+      "detail": {
+        "loaded": 0,
+        "total": 531
+      },
+      "point": {
+        "x": 29,
+        "z": 192
+      }
+    },
+    "school": {
+      "frame": 13,
+      "calls": 46,
+      "triangles": 57282,
+      "points": 0,
+      "lines": 0,
+      "constructionMs": 1078,
+      "memory": {
+        "geometries": 182,
+        "textures": 26
+      },
+      "detail": {
+        "loaded": 0,
+        "total": 531
+      },
+      "point": {
+        "x": 28,
+        "z": -0.6
+      }
+    },
+    "avenue": {
+      "frame": 14,
+      "calls": 34,
+      "triangles": 65791,
+      "points": 0,
+      "lines": 0,
+      "constructionMs": 1078,
+      "memory": {
+        "geometries": 197,
+        "textures": 26
+      },
+      "detail": {
+        "loaded": 0,
+        "total": 531
+      },
+      "point": {
+        "x": -518,
+        "z": -539
+      }
+    },
+    "garden": {
+      "frame": 15,
+      "calls": 45,
+      "triangles": 43198,
+      "points": 0,
+      "lines": 0,
+      "constructionMs": 1078,
+      "memory": {
+        "geometries": 210,
+        "textures": 26
+      },
+      "detail": {
+        "loaded": 0,
+        "total": 531
+      },
+      "point": {
+        "x": 54.15,
+        "z": -2.64
+      }
+    },
+    "deck": {
+      "frame": 16,
+      "calls": 36,
+      "triangles": 23648,
+      "points": 0,
+      "lines": 0,
+      "constructionMs": 1078,
+      "memory": {
+        "geometries": 230,
+        "textures": 27
+      },
+      "detail": {
+        "loaded": 0,
+        "total": 531
+      },
+      "point": {
+        "x": 584.61,
+        "z": -132.97
+      }
+    },
+    "park": {
+      "frame": 17,
+      "calls": 34,
+      "triangles": 66118,
+      "points": 0,
+      "lines": 0,
+      "constructionMs": 1078,
+      "memory": {
+        "geometries": 230,
+        "textures": 27
+      },
+      "detail": {
+        "loaded": 0,
+        "total": 531
+      },
+      "point": {
+        "x": -517,
+        "z": -537
+      }
+    }
+  }
+}

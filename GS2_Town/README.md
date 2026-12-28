@@ -1,15 +1,15 @@
 # 그로잉스타즈 2 · 운정초 900m 확장판
 
-**[그로잉스타즈2_실행.cmd](../그로잉스타즈2_실행.cmd)를 더블클릭하고 시연 중에는 실행 창을 열어 두세요.** 실행할 때 필요한 것은 Windows, Node.js 22.12 이상과 WebGL 2가 되는 브라우저입니다. 배포나 로그인 없이 이 PC 안에서만 작동합니다.
+GitHub에서 처음 받았다면 [다른 PC 개발 준비](../README.md#다른-pc에서-이어서-개발하기)를 먼저 진행하세요. **[그로잉스타즈2_실행.cmd](../그로잉스타즈2_실행.cmd)를 더블클릭하고 시연 중에는 실행 창을 열어 두세요.** 실행할 때 필요한 것은 Windows, Node.js 22.12 이상과 WebGL 2가 되는 브라우저입니다. 배포나 로그인 없이 이 PC 안에서만 작동합니다.
 
-[아침에 먼저 보기](../아침에_먼저_보기.md) · [한빛마을 검수](evidence/renewal/index.html) · [이전 판 검수](evidence/index.html) · [첫 등교 인쇄물](output/pdf/등교와_반_전시.pdf) · [동네 답사](evidence/town/index.html) · [제작·검사 기록](../PROGRESS.md)
+[아침에 먼저 보기](../아침에_먼저_보기.md) · [한빛마을 검수](evidence/renewal/index.html) · [첫 등교 인쇄물](output/pdf/등교와_반_전시.pdf) · [동네 답사](evidence/town/index.html) · [제작·검사 기록](../PROGRESS.md)
 
 ## 이 PC에서 열기
 
 - Node.js 24.18.0과 Windows의 Chrome 159를 사용했습니다. 빌드가 든 실행판은 Node.js 22.12 이상만 있으면 동작합니다. `npm start`는 `dist`와 `server`만 사용합니다.
 - 기본 주소는 [실행 도구](http://127.0.0.1:5302/), [학생](http://127.0.0.1:5302/student), [교사](http://127.0.0.1:5302/teacher), [TV](http://127.0.0.1:5302/tv), [3D 도감](http://127.0.0.1:5302/assets-lab)입니다.
 - `node server/main.mjs --all`은 Windows 기본 브라우저에 시연 탭을 엽니다. `--check`로 브라우저를 열지 않고 포트와 페이지 경로를 확인할 수 있습니다. 첫 포트의 같은 서버는 재사용하며 다른 프로그램이 먼저 쓰는 경우 다음 포트를 검사합니다.
-- 디렉터리를 옮기더라도 `server`와 `dist`가 나란히 있어야 합니다. `file://`로 게임 HTML을 열지 마세요. 정리해 둔 `evidence/index.html`은 파일에서 바로 열립니다.
+- 디렉터리를 옮기더라도 `server`와 `dist`가 나란히 있어야 합니다. `file://`로 게임 HTML을 열지 마세요. 검수 화면 `evidence/renewal/index.html`은 파일에서 바로 열립니다.
 
 ## 12월 28일 한빛마을
 

@@ -1,0 +1,262 @@
+{
+  "browser": "159.0.8154.113",
+  "resources": {
+    "/map/links.json": "ff2a075043dc23f1677cd75d8b761174f8cfeafa4d56d631d8292e8684cb84b4",
+    "/map/outer.json": "f7e313d72f66b78643817f40e783ebaf69539cd35c8c6ae4287719e4ab5e3d04",
+    "/map/town.json": "1b644ff7fcb80d7823c5d335506fd4dc8384bdddc77c948d7d9546097d439eb2",
+    "/nature/gs2-apple.glb": "3c8a3f2814c5fcdc11ec6e451f2869d0c822d0dc9ed6e5ab68641ac11c9f19c8",
+    "/nature/gs2-birch.glb": "cc179b5cce1683c32217cc1f32509b7fdbb588ab486b1d020e382a1021c41919",
+    "/nature/gs2-granite.glb": "1052ce68e12655ae906cc18d2302b51fc5469fcdb959e1c6d83122d4544d06db",
+    "/nature/gs2-oak.glb": "31788542a565a86aac3770522428d3c8416af5c7d34c986f3c5f755339d09b60",
+    "/nature/gs2-river.glb": "0f806341385a94c185a03c5f81c43b428485a71c531dfb8f9510f3096abf8ebb",
+    "/nature/gs2-sapling.glb": "e5d3c3b433bf7210b0cf6c9f5c219a8057d7ae170bc45820d91ad502468c8168",
+    "/nature/gs2-slate.glb": "8fb63e93e1bd5ba17d4d534e3972a2f0921393d6f5bbdf2961e80407c72191d2",
+    "/nature/gs2-split.glb": "be85441dd28eafa726b5a185c3ebcfcd375fc495eb3a5b97efbb0ab114f78e60"
+  },
+  "scenes": {
+    "top": [
+      0,
+      0,
+      1860,
+      89.99,
+      0
+    ],
+    "sky": [
+      0,
+      0,
+      470,
+      45,
+      29
+    ],
+    "campus": [
+      28,
+      29,
+      120,
+      53,
+      24
+    ],
+    "school": [
+      28,
+      -0.6,
+      10,
+      35,
+      26
+    ],
+    "garden": [
+      54.15,
+      -2.64,
+      7.9,
+      33,
+      33
+    ],
+    "park": [
+      -517,
+      -537,
+      13,
+      35,
+      34
+    ],
+    "apartment": [
+      -66,
+      -7,
+      9,
+      34,
+      70
+    ],
+    "street": [
+      29,
+      192,
+      9.5,
+      45,
+      34
+    ],
+    "tower": [
+      -112,
+      -36,
+      13,
+      43,
+      45
+    ],
+    "library": [
+      26.86,
+      579.67,
+      9.24,
+      21,
+      13
+    ],
+    "station": [
+      635.03,
+      -566.4,
+      9.8,
+      22,
+      -99
+    ],
+    "deck": [
+      584.61,
+      -132.97,
+      8.5,
+      48,
+      45
+    ],
+    "playground": [
+      -138.2,
+      15.2,
+      25,
+      53,
+      24
+    ]
+  },
+  "first": {
+    "id": "7dfc876692250cea",
+    "student": "/assets/student-Cis0zRVK.js",
+    "three": "/assets/three-DKUJ5VcP.js",
+    "entrance": null,
+    "images": {
+      "top": {
+        "calls": 8305,
+        "triangles": 1112968,
+        "sha256": "5fee0ff0ec7ef20d189a7033206142ee1cafd69dac423784662237ca8f037add"
+      },
+      "sky": {
+        "calls": 2446,
+        "triangles": 869298,
+        "sha256": "b5c012ffabb399ffa268aec523982740e06fd95cf8bd5ebc78fc0b0ebb4075f5"
+      },
+      "campus": {
+        "calls": 327,
+        "triangles": 377415,
+        "sha256": "a59d61a7d06d33b2380bbf6ccab6359a8310b1170ffcd183bf283b491fa6ddcf"
+      },
+      "school": {
+        "calls": 46,
+        "triangles": 57282,
+        "sha256": "f0e69df7cbb4b5d9b84cba5fc58efb41d0e6c6b390aaf194c7b1c7e4908e41cb"
+      },
+      "garden": {
+        "calls": 45,
+        "triangles": 43198,
+        "sha256": "bf72e9ed2275ff9b8057a7e445e00cb4e15467e910d0d5f17b3e511a83703f93"
+      },
+      "park": {
+        "calls": 34,
+        "triangles": 66118,
+        "sha256": "9c70eda754742171f3898cb9b612c7ed851330b1084e1510797a8defc2595164"
+      },
+      "apartment": {
+        "calls": 47,
+        "triangles": 33034,
+        "sha256": "cc958e12c029382588548a6a319733eaed90d15c3cee7b424761ebb02ce9e1fe"
+      },
+      "street": {
+        "calls": 28,
+        "triangles": 19512,
+        "sha256": "ded8f5584b8382ee287344d5d4f4539c10069a3fe470e955305fd41f6b85a1bb"
+      },
+      "tower": {
+        "calls": 46,
+        "triangles": 40442,
+        "sha256": "7d047651c3a989d2c4ea526fa47e88df5d8c5e2e9d561b7ffd894c013b30acb6"
+      },
+      "library": {
+        "calls": 48,
+        "triangles": 21459,
+        "sha256": "50257f67ccbeb1b09185b65f4b801eb3e7fb0f07e06c2eb6e85bfbf3004cab59"
+      },
+      "station": {
+        "calls": 54,
+        "triangles": 20258,
+        "sha256": "52d26952c21bb32da85a48f91b9cc952169b0acd01582e50c91dea830e0d2ae4"
+      },
+      "deck": {
+        "calls": 36,
+        "triangles": 23648,
+        "sha256": "143f7d3c567841a9c4a3d01a8bd48e2cb50753800cf81cd934b860847f35af77"
+      },
+      "playground": {
+        "calls": 91,
+        "triangles": 85216,
+        "sha256": "eaae955991485264d845e889807eeba02d371ca0ebb6555e1a78d4694fc1da3a"
+      }
+    },
+    "errors": []
+  },
+  "last": {
+    "id": "1e660a2971e4b6d4",
+    "student": "/assets/student-Bte7MZ88.js",
+    "three": "/assets/three-BaU776Ux.js",
+    "entrance": {
+      "maps": 15,
+      "materials": 20,
+      "failed": false
+    },
+    "images": {
+      "top": {
+        "calls": 8305,
+        "triangles": 1112968,
+        "sha256": "5fee0ff0ec7ef20d189a7033206142ee1cafd69dac423784662237ca8f037add"
+      },
+      "sky": {
+        "calls": 2446,
+        "triangles": 869298,
+        "sha256": "b5c012ffabb399ffa268aec523982740e06fd95cf8bd5ebc78fc0b0ebb4075f5"
+      },
+      "campus": {
+        "calls": 327,
+        "triangles": 377415,
+        "sha256": "a59d61a7d06d33b2380bbf6ccab6359a8310b1170ffcd183bf283b491fa6ddcf"
+      },
+      "school": {
+        "calls": 46,
+        "triangles": 57282,
+        "sha256": "f0e69df7cbb4b5d9b84cba5fc58efb41d0e6c6b390aaf194c7b1c7e4908e41cb"
+      },
+      "garden": {
+        "calls": 45,
+        "triangles": 43198,
+        "sha256": "bf72e9ed2275ff9b8057a7e445e00cb4e15467e910d0d5f17b3e511a83703f93"
+      },
+      "park": {
+        "calls": 34,
+        "triangles": 66118,
+        "sha256": "9c70eda754742171f3898cb9b612c7ed851330b1084e1510797a8defc2595164"
+      },
+      "apartment": {
+        "calls": 47,
+        "triangles": 33034,
+        "sha256": "cc958e12c029382588548a6a319733eaed90d15c3cee7b424761ebb02ce9e1fe"
+      },
+      "street": {
+        "calls": 28,
+        "triangles": 19512,
+        "sha256": "ded8f5584b8382ee287344d5d4f4539c10069a3fe470e955305fd41f6b85a1bb"
+      },
+      "tower": {
+        "calls": 46,
+        "triangles": 40442,
+        "sha256": "7d047651c3a989d2c4ea526fa47e88df5d8c5e2e9d561b7ffd894c013b30acb6"
+      },
+      "library": {
+        "calls": 48,
+        "triangles": 21459,
+        "sha256": "50257f67ccbeb1b09185b65f4b801eb3e7fb0f07e06c2eb6e85bfbf3004cab59"
+      },
+      "station": {
+        "calls": 54,
+        "triangles": 20258,
+        "sha256": "52d26952c21bb32da85a48f91b9cc952169b0acd01582e50c91dea830e0d2ae4"
+      },
+      "deck": {
+        "calls": 36,
+        "triangles": 23648,
+        "sha256": "143f7d3c567841a9c4a3d01a8bd48e2cb50753800cf81cd934b860847f35af77"
+      },
+      "playground": {
+        "calls": 91,
+        "triangles": 85216,
+        "sha256": "eaae955991485264d845e889807eeba02d371ca0ebb6555e1a78d4694fc1da3a"
+      }
+    },
+    "errors": []
+  },
+  "diff": []
+}

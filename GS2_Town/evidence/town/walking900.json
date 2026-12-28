@@ -1,0 +1,6194 @@
+{
+  "summary": {
+    "points": 30,
+    "connected": 662,
+    "blockedPairs": 208,
+    "probes": 8651120,
+    "exits": 472,
+    "segments": 13,
+    "ms": {
+      "median": 1.8,
+      "p95": 14.2,
+      "max": 39.9,
+      "elapsed": 4549.3
+    },
+    "distinctSegments": 684
+  },
+  "errors": [],
+  "spaces": {
+    "life": {
+      "tested": 1257,
+      "blocked": 0
+    },
+    "quest": {
+      "tested": 3721,
+      "blocked": 0
+    },
+    "battle": {
+      "tested": 2821,
+      "blocked": 0
+    },
+    "water": {
+      "radius": 0.75,
+      "tested": 709,
+      "blocked": 0
+    },
+    "arena1": {
+      "radius": 6,
+      "tested": 45225,
+      "blocked": 0
+    },
+    "arena2": {
+      "radius": 6,
+      "tested": 45225,
+      "blocked": 0
+    },
+    "arena3": {
+      "radius": 6,
+      "tested": 45225,
+      "blocked": 0
+    },
+    "arena4": {
+      "radius": 6,
+      "tested": 45225,
+      "blocked": 0
+    },
+    "arena5": {
+      "radius": 6,
+      "tested": 45225,
+      "blocked": 0
+    },
+    "bus0": {
+      "radius": 1.25,
+      "tested": 1961,
+      "blocked": 0
+    },
+    "bus1": {
+      "radius": 1.25,
+      "tested": 1961,
+      "blocked": 0
+    },
+    "bus2": {
+      "radius": 1.25,
+      "tested": 1961,
+      "blocked": 0
+    },
+    "bus3": {
+      "radius": 1.25,
+      "tested": 1961,
+      "blocked": 0
+    },
+    "bus4": {
+      "radius": 1.25,
+      "tested": 1961,
+      "blocked": 0
+    },
+    "bus5": {
+      "radius": 1.25,
+      "tested": 1961,
+      "blocked": 0
+    },
+    "bus6": {
+      "radius": 1.25,
+      "tested": 1961,
+      "blocked": 0
+    }
+  },
+  "trails": [
+    {
+      "id": "P1",
+      "x": -118.24213562373095,
+      "z": -39.342135623730954,
+      "radius": 0.22,
+      "distance": 20,
+      "samples": 572
+    },
+    {
+      "id": "P1",
+      "x": -84.1,
+      "z": -25.2,
+      "radius": 0.22,
+      "distance": 20,
+      "samples": 572
+    },
+    {
+      "id": "P2",
+      "x": -63.8,
+      "z": -82.9,
+      "radius": 0.22,
+      "distance": 16.97,
+      "samples": 485
+    },
+    {
+      "id": "P2",
+      "x": -61.657864376269046,
+      "z": -56.757864376269055,
+      "radius": 0.22,
+      "distance": 20,
+      "samples": 572
+    },
+    {
+      "id": "P3",
+      "x": -118.19999999999999,
+      "z": 15.2,
+      "radius": 0.22,
+      "distance": 20,
+      "samples": 572
+    },
+    {
+      "id": "P4",
+      "x": -117.95786437626904,
+      "z": -69.55786437626905,
+      "radius": 0.22,
+      "distance": 20,
+      "samples": 572
+    },
+    {
+      "id": "P5",
+      "x": -567,
+      "z": -55,
+      "radius": 0.54,
+      "distance": 16,
+      "samples": 458
+    },
+    {
+      "id": "P6",
+      "x": -517,
+      "z": -521,
+      "radius": 0.54,
+      "distance": 16,
+      "samples": 458
+    },
+    {
+      "id": "P7",
+      "x": -77,
+      "z": -660,
+      "radius": 0.54,
+      "distance": 16,
+      "samples": 458
+    },
+    {
+      "id": "P8",
+      "x": 579,
+      "z": -551.5,
+      "radius": 0.54,
+      "distance": 16,
+      "samples": 458
+    },
+    {
+      "id": "P9",
+      "x": 53,
+      "z": 583,
+      "radius": 0.54,
+      "distance": 16,
+      "samples": 458
+    },
+    {
+      "id": "P10",
+      "x": 103,
+      "z": 727,
+      "radius": 0.54,
+      "distance": 16,
+      "samples": 458
+    },
+    {
+      "id": "P11",
+      "x": 629,
+      "z": -551.6,
+      "radius": 0.54,
+      "distance": 16,
+      "samples": 458
+    }
+  ],
+  "recommended": [
+    {
+      "from": "bus1",
+      "to": "P5",
+      "distance": 91.64,
+      "samples": 1021,
+      "trailLength": 16,
+      "points": [
+        [
+          -559,
+          31
+        ],
+        [
+          -559,
+          27
+        ],
+        [
+          -573,
+          10
+        ],
+        [
+          -573,
+          -12
+        ],
+        [
+          -567,
+          -41
+        ],
+        [
+          -567,
+          -55
+        ]
+      ]
+    },
+    {
+      "from": "bus2",
+      "to": "P6",
+      "distance": 11.81,
+      "samples": 132,
+      "trailLength": 16,
+      "points": [
+        [
+          -507,
+          -516
+        ],
+        [
+          -511,
+          -516
+        ],
+        [
+          -517,
+          -521
+        ]
+      ]
+    },
+    {
+      "from": "bus3",
+      "to": "P7",
+      "distance": 33.38,
+      "samples": 371,
+      "trailLength": 16,
+      "points": [
+        [
+          -110,
+          -665
+        ],
+        [
+          -77,
+          -660
+        ]
+      ]
+    },
+    {
+      "from": "bus5",
+      "to": "P8",
+      "distance": 28.5,
+      "samples": 317,
+      "trailLength": 16,
+      "points": [
+        [
+          579,
+          -523
+        ],
+        [
+          579,
+          -551.5
+        ]
+      ]
+    },
+    {
+      "from": "bus6",
+      "to": "P9",
+      "distance": 28.69,
+      "samples": 321,
+      "trailLength": 16,
+      "points": [
+        [
+          71,
+          565
+        ],
+        [
+          68,
+          577
+        ],
+        [
+          55,
+          583
+        ],
+        [
+          53,
+          583
+        ]
+      ]
+    },
+    {
+      "from": "bus6",
+      "to": "P10",
+      "distance": 198.08,
+      "samples": 2204,
+      "trailLength": 16,
+      "points": [
+        [
+          71,
+          565
+        ],
+        [
+          100,
+          566
+        ],
+        [
+          103,
+          572
+        ],
+        [
+          108,
+          591
+        ],
+        [
+          108,
+          626
+        ],
+        [
+          115,
+          658
+        ],
+        [
+          121,
+          694
+        ],
+        [
+          103,
+          721
+        ],
+        [
+          103,
+          727
+        ]
+      ]
+    },
+    {
+      "from": "bus5",
+      "to": "P11",
+      "distance": 116.22,
+      "samples": 1292,
+      "trailLength": 16,
+      "points": [
+        [
+          579,
+          -523
+        ],
+        [
+          579,
+          -559
+        ],
+        [
+          580,
+          -573
+        ],
+        [
+          616,
+          -573
+        ],
+        [
+          621,
+          -570
+        ],
+        [
+          621,
+          -554
+        ],
+        [
+          629,
+          -551.6
+        ]
+      ]
+    },
+    {
+      "from": "bus4",
+      "to": "water",
+      "distance": 46.01,
+      "samples": 514,
+      "trailLength": 0,
+      "points": [
+        [
+          578,
+          -101
+        ],
+        [
+          574,
+          -101
+        ],
+        [
+          573,
+          -107
+        ],
+        [
+          573,
+          -131
+        ],
+        [
+          579,
+          -133
+        ],
+        [
+          584.6,
+          -133
+        ]
+      ]
+    },
+    {
+      "from": "bus0",
+      "to": "arena1",
+      "distance": 95.27,
+      "samples": 1060,
+      "trailLength": 0,
+      "points": [
+        [
+          62.8,
+          39
+        ],
+        [
+          74,
+          61
+        ],
+        [
+          110,
+          61
+        ],
+        [
+          136,
+          61
+        ],
+        [
+          137,
+          67
+        ],
+        [
+          137,
+          69.5
+        ]
+      ]
+    },
+    {
+      "from": "bus1",
+      "to": "arena2",
+      "distance": 189.96,
+      "samples": 2114,
+      "trailLength": 0,
+      "points": [
+        [
+          -559,
+          31
+        ],
+        [
+          -559,
+          27
+        ],
+        [
+          -573,
+          10
+        ],
+        [
+          -573,
+          -12
+        ],
+        [
+          -566,
+          -46
+        ],
+        [
+          -566,
+          -68
+        ],
+        [
+          -557,
+          -104
+        ],
+        [
+          -550,
+          -131
+        ],
+        [
+          -553,
+          -151
+        ]
+      ]
+    },
+    {
+      "from": "bus3",
+      "to": "arena3",
+      "distance": 34.68,
+      "samples": 387,
+      "trailLength": 0,
+      "points": [
+        [
+          -110,
+          -665
+        ],
+        [
+          -125,
+          -655
+        ],
+        [
+          -129,
+          -643
+        ],
+        [
+          -129,
+          -639
+        ]
+      ]
+    },
+    {
+      "from": "bus6",
+      "to": "arena4",
+      "distance": 167.82,
+      "samples": 1868,
+      "trailLength": 0,
+      "points": [
+        [
+          71,
+          565
+        ],
+        [
+          100,
+          566
+        ],
+        [
+          103,
+          572
+        ],
+        [
+          108,
+          591
+        ],
+        [
+          108,
+          626
+        ],
+        [
+          115,
+          658
+        ],
+        [
+          116,
+          675
+        ],
+        [
+          106,
+          693
+        ],
+        [
+          101,
+          698
+        ]
+      ]
+    },
+    {
+      "from": "bus4",
+      "to": "arena5",
+      "distance": 99.68,
+      "samples": 1111,
+      "trailLength": 0,
+      "points": [
+        [
+          578,
+          -101
+        ],
+        [
+          574,
+          -101
+        ],
+        [
+          571,
+          -114
+        ],
+        [
+          572,
+          -150
+        ],
+        [
+          572,
+          -185
+        ],
+        [
+          566,
+          -187
+        ],
+        [
+          561,
+          -187
+        ]
+      ]
+    }
+  ],
+  "blocked": [
+    {
+      "x": 591,
+      "z": -133,
+      "closed": true
+    },
+    {
+      "x": 0,
+      "z": 96,
+      "closed": true
+    },
+    {
+      "x": -880,
+      "z": 210,
+      "closed": true
+    },
+    {
+      "x": 901,
+      "z": 0,
+      "closed": true
+    },
+    {
+      "x": -901,
+      "z": 0,
+      "closed": true
+    },
+    {
+      "x": 0,
+      "z": 901,
+      "closed": true
+    },
+    {
+      "x": 0,
+      "z": -901,
+      "closed": true
+    },
+    {
+      "x": 640,
+      "z": -566,
+      "closed": true
+    },
+    {
+      "x": 27,
+      "z": 574,
+      "closed": true
+    },
+    {
+      "x": 126,
+      "z": -912,
+      "closed": true
+    },
+    {
+      "x": 0,
+      "z": -13,
+      "closed": true
+    }
+  ],
+  "exits": [
+    {
+      "from": "entrance",
+      "to": "entrance",
+      "checked": 16
+    },
+    {
+      "from": "gate",
+      "to": "entrance",
+      "checked": 16
+    },
+    {
+      "from": "P0",
+      "to": "entrance",
+      "checked": 16
+    },
+    {
+      "from": "P1",
+      "to": "entrance",
+      "checked": 16
+    },
+    {
+      "from": "P2",
+      "to": "entrance",
+      "checked": 15
+    },
+    {
+      "from": "P3",
+      "to": "entrance",
+      "checked": 14
+    },
+    {
+      "from": "P4",
+      "to": "entrance",
+      "checked": 16
+    },
+    {
+      "from": "life",
+      "to": "entrance",
+      "checked": 16
+    },
+    {
+      "from": "quest",
+      "to": "entrance",
+      "checked": 16
+    },
+    {
+      "from": "battle",
+      "to": "entrance",
+      "checked": 16
+    },
+    {
+      "from": "P5",
+      "to": "bus1",
+      "checked": 16
+    },
+    {
+      "from": "P6",
+      "to": "bus2",
+      "checked": 15
+    },
+    {
+      "from": "P7",
+      "to": "bus3",
+      "checked": 16
+    },
+    {
+      "from": "P8",
+      "to": "bus5",
+      "checked": 16
+    },
+    {
+      "from": "P9",
+      "to": "bus6",
+      "checked": 16
+    },
+    {
+      "from": "P10",
+      "to": "bus6",
+      "checked": 16
+    },
+    {
+      "from": "P11",
+      "to": "bus5",
+      "checked": 16
+    },
+    {
+      "from": "water",
+      "to": "bus4",
+      "checked": 13
+    },
+    {
+      "from": "arena1",
+      "to": "bus0",
+      "checked": 16
+    },
+    {
+      "from": "arena2",
+      "to": "bus1",
+      "checked": 16
+    },
+    {
+      "from": "arena3",
+      "to": "bus3",
+      "checked": 16
+    },
+    {
+      "from": "arena4",
+      "to": "bus6",
+      "checked": 16
+    },
+    {
+      "from": "arena5",
+      "to": "bus4",
+      "checked": 16
+    },
+    {
+      "from": "bus0",
+      "to": "entrance",
+      "checked": 16
+    },
+    {
+      "from": "bus1",
+      "to": "entrance",
+      "checked": 16
+    },
+    {
+      "from": "bus2",
+      "to": "entrance",
+      "checked": 16
+    },
+    {
+      "from": "bus3",
+      "to": "entrance",
+      "checked": 16
+    },
+    {
+      "from": "bus4",
+      "to": "entrance",
+      "checked": 16
+    },
+    {
+      "from": "bus5",
+      "to": "entrance",
+      "checked": 15
+    },
+    {
+      "from": "bus6",
+      "to": "P9",
+      "checked": 16
+    }
+  ],
+  "routes": [
+    {
+      "from": "entrance",
+      "to": "gate",
+      "distance": 24.24,
+      "samples": 271,
+      "corners": 2,
+      "ms": 0
+    },
+    {
+      "from": "entrance",
+      "to": "P0",
+      "distance": 16.67,
+      "samples": 187,
+      "corners": 3,
+      "ms": 0
+    },
+    {
+      "from": "entrance",
+      "to": "P1",
+      "distance": 297.95,
+      "samples": 3319,
+      "corners": 16,
+      "ms": 0
+    },
+    {
+      "from": "entrance",
+      "to": "P2",
+      "distance": 233.18,
+      "samples": 2599,
+      "corners": 14,
+      "ms": 0
+    },
+    {
+      "from": "entrance",
+      "to": "P3",
+      "distance": 312.04,
+      "samples": 3474,
+      "corners": 14,
+      "ms": 0
+    },
+    {
+      "from": "entrance",
+      "to": "P4",
+      "distance": 288.66,
+      "samples": 3216,
+      "corners": 16,
+      "ms": 0
+    },
+    {
+      "from": "entrance",
+      "to": "life",
+      "distance": 55.86,
+      "samples": 623,
+      "corners": 5,
+      "ms": 0
+    },
+    {
+      "from": "entrance",
+      "to": "quest",
+      "distance": 117.42,
+      "samples": 1308,
+      "corners": 8,
+      "ms": 0
+    },
+    {
+      "from": "entrance",
+      "to": "battle",
+      "distance": 159.43,
+      "samples": 1776,
+      "corners": 9,
+      "ms": 0
+    },
+    {
+      "from": "entrance",
+      "to": "P5",
+      "distance": 876.61,
+      "samples": 9760,
+      "corners": 40,
+      "ms": 9.5
+    },
+    {
+      "from": "entrance",
+      "to": "P6",
+      "distance": 1403.31,
+      "samples": 15623,
+      "corners": 62,
+      "ms": 15.3
+    },
+    {
+      "from": "entrance",
+      "to": "P7",
+      "distance": 1964.31,
+      "samples": 21869,
+      "corners": 84,
+      "ms": 4.9
+    },
+    {
+      "from": "entrance",
+      "to": "P8",
+      "distance": 1248.53,
+      "samples": 13891,
+      "corners": 50,
+      "ms": 6
+    },
+    {
+      "from": "entrance",
+      "to": "P11",
+      "distance": 1294.19,
+      "samples": 14399,
+      "corners": 52,
+      "ms": 2.2
+    },
+    {
+      "from": "entrance",
+      "to": "water",
+      "distance": 811.87,
+      "samples": 9034,
+      "corners": 36,
+      "ms": 2.9
+    },
+    {
+      "from": "entrance",
+      "to": "arena1",
+      "distance": 159.33,
+      "samples": 1775,
+      "corners": 9,
+      "ms": 6.4
+    },
+    {
+      "from": "entrance",
+      "to": "arena2",
+      "distance": 1066.7,
+      "samples": 11875,
+      "corners": 47,
+      "ms": 6.2
+    },
+    {
+      "from": "entrance",
+      "to": "arena3",
+      "distance": 1948.16,
+      "samples": 21689,
+      "corners": 84,
+      "ms": 2.7
+    },
+    {
+      "from": "entrance",
+      "to": "arena5",
+      "distance": 945.43,
+      "samples": 10520,
+      "corners": 41,
+      "ms": 3.7
+    },
+    {
+      "from": "entrance",
+      "to": "bus0",
+      "distance": 67.87,
+      "samples": 757,
+      "corners": 5,
+      "ms": 2.2
+    },
+    {
+      "from": "entrance",
+      "to": "bus1",
+      "distance": 748.11,
+      "samples": 8325,
+      "corners": 27,
+      "ms": 2.2
+    },
+    {
+      "from": "entrance",
+      "to": "bus2",
+      "distance": 1426.02,
+      "samples": 15876,
+      "corners": 63,
+      "ms": 3.4
+    },
+    {
+      "from": "entrance",
+      "to": "bus3",
+      "distance": 1913.76,
+      "samples": 21306,
+      "corners": 82,
+      "ms": 2.3
+    },
+    {
+      "from": "entrance",
+      "to": "bus4",
+      "distance": 790.17,
+      "samples": 8792,
+      "corners": 35,
+      "ms": 2.1
+    },
+    {
+      "from": "entrance",
+      "to": "bus5",
+      "distance": 1194.43,
+      "samples": 13289,
+      "corners": 48,
+      "ms": 2
+    },
+    {
+      "from": "gate",
+      "to": "entrance",
+      "distance": 23.94,
+      "samples": 267,
+      "corners": 2,
+      "ms": 0.2
+    },
+    {
+      "from": "gate",
+      "to": "P0",
+      "distance": 36.56,
+      "samples": 408,
+      "corners": 3,
+      "ms": 1
+    },
+    {
+      "from": "gate",
+      "to": "P1",
+      "distance": 273.87,
+      "samples": 3049,
+      "corners": 14,
+      "ms": 28.3
+    },
+    {
+      "from": "gate",
+      "to": "P2",
+      "distance": 209.1,
+      "samples": 2329,
+      "corners": 12,
+      "ms": 11.8
+    },
+    {
+      "from": "gate",
+      "to": "P3",
+      "distance": 288.01,
+      "samples": 3206,
+      "corners": 13,
+      "ms": 21.9
+    },
+    {
+      "from": "gate",
+      "to": "P4",
+      "distance": 264.58,
+      "samples": 2946,
+      "corners": 14,
+      "ms": 12.8
+    },
+    {
+      "from": "gate",
+      "to": "life",
+      "distance": 31.76,
+      "samples": 355,
+      "corners": 4,
+      "ms": 0.4
+    },
+    {
+      "from": "gate",
+      "to": "quest",
+      "distance": 93.39,
+      "samples": 1040,
+      "corners": 7,
+      "ms": 4.2
+    },
+    {
+      "from": "gate",
+      "to": "battle",
+      "distance": 135.4,
+      "samples": 1508,
+      "corners": 8,
+      "ms": 9.2
+    },
+    {
+      "from": "gate",
+      "to": "P5",
+      "distance": 852.5,
+      "samples": 9492,
+      "corners": 39,
+      "ms": 1
+    },
+    {
+      "from": "gate",
+      "to": "P6",
+      "distance": 1379.2,
+      "samples": 15355,
+      "corners": 61,
+      "ms": 1.5
+    },
+    {
+      "from": "gate",
+      "to": "P7",
+      "distance": 1940.21,
+      "samples": 21601,
+      "corners": 83,
+      "ms": 1
+    },
+    {
+      "from": "gate",
+      "to": "P8",
+      "distance": 1224.42,
+      "samples": 13623,
+      "corners": 49,
+      "ms": 0.9
+    },
+    {
+      "from": "gate",
+      "to": "P11",
+      "distance": 1270.08,
+      "samples": 14131,
+      "corners": 51,
+      "ms": 0.9
+    },
+    {
+      "from": "gate",
+      "to": "water",
+      "distance": 787.77,
+      "samples": 8766,
+      "corners": 35,
+      "ms": 1.7
+    },
+    {
+      "from": "gate",
+      "to": "arena1",
+      "distance": 135.23,
+      "samples": 1506,
+      "corners": 8,
+      "ms": 4.4
+    },
+    {
+      "from": "gate",
+      "to": "arena2",
+      "distance": 1042.6,
+      "samples": 11607,
+      "corners": 46,
+      "ms": 5.3
+    },
+    {
+      "from": "gate",
+      "to": "arena3",
+      "distance": 1924.06,
+      "samples": 21421,
+      "corners": 83,
+      "ms": 1.6
+    },
+    {
+      "from": "gate",
+      "to": "arena5",
+      "distance": 921.32,
+      "samples": 10252,
+      "corners": 40,
+      "ms": 1.9
+    },
+    {
+      "from": "gate",
+      "to": "bus0",
+      "distance": 43.76,
+      "samples": 489,
+      "corners": 4,
+      "ms": 1.1
+    },
+    {
+      "from": "gate",
+      "to": "bus1",
+      "distance": 724.01,
+      "samples": 8057,
+      "corners": 26,
+      "ms": 0.9
+    },
+    {
+      "from": "gate",
+      "to": "bus2",
+      "distance": 1401.91,
+      "samples": 15608,
+      "corners": 62,
+      "ms": 1.8
+    },
+    {
+      "from": "gate",
+      "to": "bus3",
+      "distance": 1889.66,
+      "samples": 21038,
+      "corners": 81,
+      "ms": 0.9
+    },
+    {
+      "from": "gate",
+      "to": "bus4",
+      "distance": 766.07,
+      "samples": 8524,
+      "corners": 34,
+      "ms": 1
+    },
+    {
+      "from": "gate",
+      "to": "bus5",
+      "distance": 1170.32,
+      "samples": 13021,
+      "corners": 47,
+      "ms": 0.8
+    },
+    {
+      "from": "P0",
+      "to": "entrance",
+      "distance": 15.2,
+      "samples": 169,
+      "corners": 1,
+      "ms": 0.2
+    },
+    {
+      "from": "P0",
+      "to": "gate",
+      "distance": 32.11,
+      "samples": 358,
+      "corners": 2,
+      "ms": 0.4
+    },
+    {
+      "from": "P0",
+      "to": "P1",
+      "distance": 305.7,
+      "samples": 3404,
+      "corners": 15,
+      "ms": 30.5
+    },
+    {
+      "from": "P0",
+      "to": "P2",
+      "distance": 240.93,
+      "samples": 2684,
+      "corners": 13,
+      "ms": 13
+    },
+    {
+      "from": "P0",
+      "to": "P3",
+      "distance": 319.71,
+      "samples": 3559,
+      "corners": 14,
+      "ms": 22
+    },
+    {
+      "from": "P0",
+      "to": "P4",
+      "distance": 296.41,
+      "samples": 3301,
+      "corners": 15,
+      "ms": 17.3
+    },
+    {
+      "from": "P0",
+      "to": "life",
+      "distance": 63.54,
+      "samples": 708,
+      "corners": 5,
+      "ms": 3.8
+    },
+    {
+      "from": "P0",
+      "to": "quest",
+      "distance": 125.09,
+      "samples": 1393,
+      "corners": 8,
+      "ms": 8.7
+    },
+    {
+      "from": "P0",
+      "to": "battle",
+      "distance": 167.11,
+      "samples": 1861,
+      "corners": 9,
+      "ms": 7.7
+    },
+    {
+      "from": "P0",
+      "to": "P5",
+      "distance": 884.29,
+      "samples": 9845,
+      "corners": 40,
+      "ms": 5.6
+    },
+    {
+      "from": "P0",
+      "to": "P6",
+      "distance": 1410.99,
+      "samples": 15708,
+      "corners": 62,
+      "ms": 4.7
+    },
+    {
+      "from": "P0",
+      "to": "P7",
+      "distance": 1971.99,
+      "samples": 21954,
+      "corners": 84,
+      "ms": 4.5
+    },
+    {
+      "from": "P0",
+      "to": "P8",
+      "distance": 1256.21,
+      "samples": 13976,
+      "corners": 50,
+      "ms": 4.2
+    },
+    {
+      "from": "P0",
+      "to": "P11",
+      "distance": 1301.87,
+      "samples": 14484,
+      "corners": 52,
+      "ms": 4
+    },
+    {
+      "from": "P0",
+      "to": "water",
+      "distance": 819.55,
+      "samples": 9119,
+      "corners": 36,
+      "ms": 5.4
+    },
+    {
+      "from": "P0",
+      "to": "arena1",
+      "distance": 167.01,
+      "samples": 1860,
+      "corners": 9,
+      "ms": 7.5
+    },
+    {
+      "from": "P0",
+      "to": "arena2",
+      "distance": 1074.38,
+      "samples": 11960,
+      "corners": 47,
+      "ms": 8.5
+    },
+    {
+      "from": "P0",
+      "to": "arena3",
+      "distance": 1955.84,
+      "samples": 21774,
+      "corners": 84,
+      "ms": 5.8
+    },
+    {
+      "from": "P0",
+      "to": "arena5",
+      "distance": 953.1,
+      "samples": 10605,
+      "corners": 41,
+      "ms": 5.2
+    },
+    {
+      "from": "P0",
+      "to": "bus0",
+      "distance": 75.54,
+      "samples": 842,
+      "corners": 5,
+      "ms": 3.6
+    },
+    {
+      "from": "P0",
+      "to": "bus1",
+      "distance": 755.79,
+      "samples": 8410,
+      "corners": 27,
+      "ms": 4.3
+    },
+    {
+      "from": "P0",
+      "to": "bus2",
+      "distance": 1433.69,
+      "samples": 15961,
+      "corners": 63,
+      "ms": 5.2
+    },
+    {
+      "from": "P0",
+      "to": "bus3",
+      "distance": 1921.44,
+      "samples": 21391,
+      "corners": 82,
+      "ms": 4.6
+    },
+    {
+      "from": "P0",
+      "to": "bus4",
+      "distance": 797.85,
+      "samples": 8877,
+      "corners": 35,
+      "ms": 4.2
+    },
+    {
+      "from": "P0",
+      "to": "bus5",
+      "distance": 1202.11,
+      "samples": 13374,
+      "corners": 48,
+      "ms": 5.3
+    },
+    {
+      "from": "P1",
+      "to": "entrance",
+      "distance": 297.74,
+      "samples": 3317,
+      "corners": 15,
+      "ms": 35.1
+    },
+    {
+      "from": "P1",
+      "to": "gate",
+      "distance": 270.98,
+      "samples": 3017,
+      "corners": 12,
+      "ms": 23.2
+    },
+    {
+      "from": "P1",
+      "to": "P0",
+      "distance": 310.25,
+      "samples": 3457,
+      "corners": 16,
+      "ms": 36.1
+    },
+    {
+      "from": "P1",
+      "to": "P2",
+      "distance": 88.7,
+      "samples": 989,
+      "corners": 5,
+      "ms": 3.3
+    },
+    {
+      "from": "P1",
+      "to": "P3",
+      "distance": 65.94,
+      "samples": 736,
+      "corners": 8,
+      "ms": 4.4
+    },
+    {
+      "from": "P1",
+      "to": "P4",
+      "distance": 65.93,
+      "samples": 734,
+      "corners": 4,
+      "ms": 2.3
+    },
+    {
+      "from": "P1",
+      "to": "life",
+      "distance": 278.7,
+      "samples": 3102,
+      "corners": 11,
+      "ms": 19.6
+    },
+    {
+      "from": "P1",
+      "to": "quest",
+      "distance": 222.79,
+      "samples": 2480,
+      "corners": 10,
+      "ms": 5.4
+    },
+    {
+      "from": "P1",
+      "to": "battle",
+      "distance": 182.79,
+      "samples": 2035,
+      "corners": 9,
+      "ms": 6.9
+    },
+    {
+      "from": "P1",
+      "to": "P5",
+      "distance": 782.2,
+      "samples": 8708,
+      "corners": 38,
+      "ms": 5
+    },
+    {
+      "from": "P1",
+      "to": "P6",
+      "distance": 1308.9,
+      "samples": 14571,
+      "corners": 60,
+      "ms": 4.9
+    },
+    {
+      "from": "P1",
+      "to": "P7",
+      "distance": 1869.9,
+      "samples": 20817,
+      "corners": 82,
+      "ms": 4.7
+    },
+    {
+      "from": "P1",
+      "to": "P8",
+      "distance": 1437.02,
+      "samples": 15989,
+      "corners": 56,
+      "ms": 4.8
+    },
+    {
+      "from": "P1",
+      "to": "P11",
+      "distance": 1482.68,
+      "samples": 16497,
+      "corners": 58,
+      "ms": 5.3
+    },
+    {
+      "from": "P1",
+      "to": "water",
+      "distance": 1000.36,
+      "samples": 11132,
+      "corners": 42,
+      "ms": 5.9
+    },
+    {
+      "from": "P1",
+      "to": "arena1",
+      "distance": 326.55,
+      "samples": 3634,
+      "corners": 13,
+      "ms": 12.4
+    },
+    {
+      "from": "P1",
+      "to": "arena2",
+      "distance": 972.29,
+      "samples": 10823,
+      "corners": 45,
+      "ms": 12.5
+    },
+    {
+      "from": "P1",
+      "to": "arena3",
+      "distance": 1853.75,
+      "samples": 20637,
+      "corners": 82,
+      "ms": 6.1
+    },
+    {
+      "from": "P1",
+      "to": "arena5",
+      "distance": 1133.92,
+      "samples": 12618,
+      "corners": 47,
+      "ms": 4.6
+    },
+    {
+      "from": "P1",
+      "to": "bus0",
+      "distance": 265.5,
+      "samples": 2956,
+      "corners": 11,
+      "ms": 12.2
+    },
+    {
+      "from": "P1",
+      "to": "bus1",
+      "distance": 653.7,
+      "samples": 7273,
+      "corners": 25,
+      "ms": 4.3
+    },
+    {
+      "from": "P1",
+      "to": "bus2",
+      "distance": 1331.6,
+      "samples": 14824,
+      "corners": 61,
+      "ms": 5
+    },
+    {
+      "from": "P1",
+      "to": "bus3",
+      "distance": 1819.35,
+      "samples": 20254,
+      "corners": 80,
+      "ms": 3.9
+    },
+    {
+      "from": "P1",
+      "to": "bus4",
+      "distance": 978.66,
+      "samples": 10890,
+      "corners": 41,
+      "ms": 5.3
+    },
+    {
+      "from": "P1",
+      "to": "bus5",
+      "distance": 1382.92,
+      "samples": 15387,
+      "corners": 54,
+      "ms": 5.2
+    },
+    {
+      "from": "P2",
+      "to": "entrance",
+      "distance": 231.27,
+      "samples": 2574,
+      "corners": 11,
+      "ms": 13.8
+    },
+    {
+      "from": "P2",
+      "to": "gate",
+      "distance": 207.38,
+      "samples": 2307,
+      "corners": 9,
+      "ms": 9.3
+    },
+    {
+      "from": "P2",
+      "to": "P0",
+      "distance": 243.78,
+      "samples": 2714,
+      "corners": 12,
+      "ms": 18
+    },
+    {
+      "from": "P2",
+      "to": "P1",
+      "distance": 89.13,
+      "samples": 992,
+      "corners": 5,
+      "ms": 3
+    },
+    {
+      "from": "P2",
+      "to": "P3",
+      "distance": 148.13,
+      "samples": 1649,
+      "corners": 11,
+      "ms": 11.6
+    },
+    {
+      "from": "P2",
+      "to": "P4",
+      "distance": 61.34,
+      "samples": 684,
+      "corners": 4,
+      "ms": 2.4
+    },
+    {
+      "from": "P2",
+      "to": "life",
+      "distance": 231.45,
+      "samples": 2575,
+      "corners": 11,
+      "ms": 9
+    },
+    {
+      "from": "P2",
+      "to": "quest",
+      "distance": 235.19,
+      "samples": 2617,
+      "corners": 10,
+      "ms": 7.1
+    },
+    {
+      "from": "P2",
+      "to": "battle",
+      "distance": 195.19,
+      "samples": 2171,
+      "corners": 9,
+      "ms": 4.3
+    },
+    {
+      "from": "P2",
+      "to": "P5",
+      "distance": 794.06,
+      "samples": 8838,
+      "corners": 37,
+      "ms": 2.1
+    },
+    {
+      "from": "P2",
+      "to": "P6",
+      "distance": 1320.76,
+      "samples": 14701,
+      "corners": 59,
+      "ms": 2.5
+    },
+    {
+      "from": "P2",
+      "to": "P7",
+      "distance": 1881.76,
+      "samples": 20947,
+      "corners": 81,
+      "ms": 2.4
+    },
+    {
+      "from": "P2",
+      "to": "P8",
+      "distance": 1448.88,
+      "samples": 16119,
+      "corners": 55,
+      "ms": 2.1
+    },
+    {
+      "from": "P2",
+      "to": "P11",
+      "distance": 1494.54,
+      "samples": 16627,
+      "corners": 57,
+      "ms": 2
+    },
+    {
+      "from": "P2",
+      "to": "water",
+      "distance": 1012.23,
+      "samples": 11262,
+      "corners": 41,
+      "ms": 2.9
+    },
+    {
+      "from": "P2",
+      "to": "arena1",
+      "distance": 338.95,
+      "samples": 3771,
+      "corners": 13,
+      "ms": 15.9
+    },
+    {
+      "from": "P2",
+      "to": "arena2",
+      "distance": 984.15,
+      "samples": 10953,
+      "corners": 44,
+      "ms": 7.3
+    },
+    {
+      "from": "P2",
+      "to": "arena3",
+      "distance": 1865.61,
+      "samples": 20767,
+      "corners": 81,
+      "ms": 3.8
+    },
+    {
+      "from": "P2",
+      "to": "arena5",
+      "distance": 1145.78,
+      "samples": 12748,
+      "corners": 46,
+      "ms": 3.1
+    },
+    {
+      "from": "P2",
+      "to": "bus0",
+      "distance": 243.46,
+      "samples": 2709,
+      "corners": 11,
+      "ms": 14
+    },
+    {
+      "from": "P2",
+      "to": "bus1",
+      "distance": 665.56,
+      "samples": 7403,
+      "corners": 24,
+      "ms": 3
+    },
+    {
+      "from": "P2",
+      "to": "bus2",
+      "distance": 1343.47,
+      "samples": 14954,
+      "corners": 60,
+      "ms": 3.6
+    },
+    {
+      "from": "P2",
+      "to": "bus3",
+      "distance": 1831.21,
+      "samples": 20384,
+      "corners": 79,
+      "ms": 2.3
+    },
+    {
+      "from": "P2",
+      "to": "bus4",
+      "distance": 990.53,
+      "samples": 11020,
+      "corners": 40,
+      "ms": 4
+    },
+    {
+      "from": "P2",
+      "to": "bus5",
+      "distance": 1394.78,
+      "samples": 15517,
+      "corners": 53,
+      "ms": 2.4
+    },
+    {
+      "from": "P3",
+      "to": "entrance",
+      "distance": 316.55,
+      "samples": 3523,
+      "corners": 13,
+      "ms": 39.9
+    },
+    {
+      "from": "P3",
+      "to": "gate",
+      "distance": 292.62,
+      "samples": 3257,
+      "corners": 12,
+      "ms": 25.6
+    },
+    {
+      "from": "P3",
+      "to": "P0",
+      "distance": 328.96,
+      "samples": 3663,
+      "corners": 14,
+      "ms": 38.9
+    },
+    {
+      "from": "P3",
+      "to": "P1",
+      "distance": 62.47,
+      "samples": 697,
+      "corners": 6,
+      "ms": 4.1
+    },
+    {
+      "from": "P3",
+      "to": "P2",
+      "distance": 146.85,
+      "samples": 1636,
+      "corners": 9,
+      "ms": 11.9
+    },
+    {
+      "from": "P3",
+      "to": "P4",
+      "distance": 104.83,
+      "samples": 1168,
+      "corners": 7,
+      "ms": 2.8
+    },
+    {
+      "from": "P3",
+      "to": "life",
+      "distance": 265.76,
+      "samples": 2958,
+      "corners": 11,
+      "ms": 12.5
+    },
+    {
+      "from": "P3",
+      "to": "quest",
+      "distance": 209.86,
+      "samples": 2336,
+      "corners": 10,
+      "ms": 4
+    },
+    {
+      "from": "P3",
+      "to": "battle",
+      "distance": 169.85,
+      "samples": 1891,
+      "corners": 9,
+      "ms": 4
+    },
+    {
+      "from": "P3",
+      "to": "P5",
+      "distance": 620.24,
+      "samples": 6908,
+      "corners": 32,
+      "ms": 4.3
+    },
+    {
+      "from": "P3",
+      "to": "P6",
+      "distance": 1146.94,
+      "samples": 12771,
+      "corners": 54,
+      "ms": 3.6
+    },
+    {
+      "from": "P3",
+      "to": "P7",
+      "distance": 1707.94,
+      "samples": 19017,
+      "corners": 76,
+      "ms": 5.4
+    },
+    {
+      "from": "P3",
+      "to": "P8",
+      "distance": 1493.15,
+      "samples": 16613,
+      "corners": 58,
+      "ms": 4.5
+    },
+    {
+      "from": "P3",
+      "to": "P11",
+      "distance": 1538.81,
+      "samples": 17121,
+      "corners": 60,
+      "ms": 3.4
+    },
+    {
+      "from": "P3",
+      "to": "water",
+      "distance": 1056.5,
+      "samples": 11756,
+      "corners": 44,
+      "ms": 4.4
+    },
+    {
+      "from": "P3",
+      "to": "arena1",
+      "distance": 313.62,
+      "samples": 3490,
+      "corners": 13,
+      "ms": 6.5
+    },
+    {
+      "from": "P3",
+      "to": "arena2",
+      "distance": 810.33,
+      "samples": 9023,
+      "corners": 39,
+      "ms": 9.9
+    },
+    {
+      "from": "P3",
+      "to": "arena3",
+      "distance": 1691.79,
+      "samples": 18837,
+      "corners": 76,
+      "ms": 5.8
+    },
+    {
+      "from": "P3",
+      "to": "arena5",
+      "distance": 1190.05,
+      "samples": 13242,
+      "corners": 49,
+      "ms": 4.3
+    },
+    {
+      "from": "P3",
+      "to": "bus0",
+      "distance": 252.57,
+      "samples": 2812,
+      "corners": 11,
+      "ms": 9.8
+    },
+    {
+      "from": "P3",
+      "to": "bus1",
+      "distance": 491.75,
+      "samples": 5473,
+      "corners": 19,
+      "ms": 3.5
+    },
+    {
+      "from": "P3",
+      "to": "bus2",
+      "distance": 1169.65,
+      "samples": 13024,
+      "corners": 55,
+      "ms": 5
+    },
+    {
+      "from": "P3",
+      "to": "bus3",
+      "distance": 1657.39,
+      "samples": 18454,
+      "corners": 74,
+      "ms": 3.4
+    },
+    {
+      "from": "P3",
+      "to": "bus4",
+      "distance": 1034.8,
+      "samples": 11514,
+      "corners": 43,
+      "ms": 3.4
+    },
+    {
+      "from": "P3",
+      "to": "bus5",
+      "distance": 1439.05,
+      "samples": 16011,
+      "corners": 56,
+      "ms": 3.8
+    },
+    {
+      "from": "P4",
+      "to": "entrance",
+      "distance": 285.7,
+      "samples": 3181,
+      "corners": 14,
+      "ms": 24.4
+    },
+    {
+      "from": "P4",
+      "to": "gate",
+      "distance": 261.82,
+      "samples": 2914,
+      "corners": 12,
+      "ms": 16.5
+    },
+    {
+      "from": "P4",
+      "to": "P0",
+      "distance": 298.21,
+      "samples": 3321,
+      "corners": 15,
+      "ms": 31.3
+    },
+    {
+      "from": "P4",
+      "to": "P1",
+      "distance": 73.69,
+      "samples": 822,
+      "corners": 5,
+      "ms": 2.4
+    },
+    {
+      "from": "P4",
+      "to": "P2",
+      "distance": 60.35,
+      "samples": 673,
+      "corners": 5,
+      "ms": 2.3
+    },
+    {
+      "from": "P4",
+      "to": "P3",
+      "distance": 107.94,
+      "samples": 1202,
+      "corners": 9,
+      "ms": 5.3
+    },
+    {
+      "from": "P4",
+      "to": "life",
+      "distance": 285.88,
+      "samples": 3182,
+      "corners": 14,
+      "ms": 16.8
+    },
+    {
+      "from": "P4",
+      "to": "quest",
+      "distance": 295.97,
+      "samples": 3295,
+      "corners": 14,
+      "ms": 17.4
+    },
+    {
+      "from": "P4",
+      "to": "battle",
+      "distance": 255.97,
+      "samples": 2850,
+      "corners": 13,
+      "ms": 13.4
+    },
+    {
+      "from": "P4",
+      "to": "P5",
+      "distance": 739.93,
+      "samples": 8240,
+      "corners": 37,
+      "ms": 10.5
+    },
+    {
+      "from": "P4",
+      "to": "P6",
+      "distance": 1266.64,
+      "samples": 14103,
+      "corners": 59,
+      "ms": 11.4
+    },
+    {
+      "from": "P4",
+      "to": "P7",
+      "distance": 1827.64,
+      "samples": 20349,
+      "corners": 81,
+      "ms": 10.2
+    },
+    {
+      "from": "P4",
+      "to": "P8",
+      "distance": 1612.85,
+      "samples": 17945,
+      "corners": 63,
+      "ms": 10.6
+    },
+    {
+      "from": "P4",
+      "to": "P11",
+      "distance": 1658.51,
+      "samples": 18453,
+      "corners": 65,
+      "ms": 11
+    },
+    {
+      "from": "P4",
+      "to": "water",
+      "distance": 1176.19,
+      "samples": 13088,
+      "corners": 49,
+      "ms": 11.1
+    },
+    {
+      "from": "P4",
+      "to": "arena1",
+      "distance": 389.97,
+      "samples": 4341,
+      "corners": 18,
+      "ms": 27.5
+    },
+    {
+      "from": "P4",
+      "to": "arena2",
+      "distance": 930.03,
+      "samples": 10355,
+      "corners": 44,
+      "ms": 18.4
+    },
+    {
+      "from": "P4",
+      "to": "arena3",
+      "distance": 1811.49,
+      "samples": 20169,
+      "corners": 81,
+      "ms": 11.5
+    },
+    {
+      "from": "P4",
+      "to": "arena5",
+      "distance": 1309.74,
+      "samples": 14574,
+      "corners": 54,
+      "ms": 12
+    },
+    {
+      "from": "P4",
+      "to": "bus0",
+      "distance": 297.89,
+      "samples": 3316,
+      "corners": 14,
+      "ms": 22.1
+    },
+    {
+      "from": "P4",
+      "to": "bus1",
+      "distance": 611.44,
+      "samples": 6805,
+      "corners": 24,
+      "ms": 10.4
+    },
+    {
+      "from": "P4",
+      "to": "bus2",
+      "distance": 1289.34,
+      "samples": 14356,
+      "corners": 60,
+      "ms": 11.1
+    },
+    {
+      "from": "P4",
+      "to": "bus3",
+      "distance": 1777.09,
+      "samples": 19786,
+      "corners": 79,
+      "ms": 9.9
+    },
+    {
+      "from": "P4",
+      "to": "bus4",
+      "distance": 1154.49,
+      "samples": 12846,
+      "corners": 48,
+      "ms": 10.2
+    },
+    {
+      "from": "P4",
+      "to": "bus5",
+      "distance": 1558.75,
+      "samples": 17343,
+      "corners": 61,
+      "ms": 10.2
+    },
+    {
+      "from": "life",
+      "to": "entrance",
+      "distance": 55.78,
+      "samples": 622,
+      "corners": 5,
+      "ms": 0.6
+    },
+    {
+      "from": "life",
+      "to": "gate",
+      "distance": 31.15,
+      "samples": 348,
+      "corners": 4,
+      "ms": 0.2
+    },
+    {
+      "from": "life",
+      "to": "P0",
+      "distance": 67.39,
+      "samples": 752,
+      "corners": 6,
+      "ms": 2
+    },
+    {
+      "from": "life",
+      "to": "P1",
+      "distance": 272.33,
+      "samples": 3032,
+      "corners": 13,
+      "ms": 20.6
+    },
+    {
+      "from": "life",
+      "to": "P2",
+      "distance": 231.52,
+      "samples": 2579,
+      "corners": 13,
+      "ms": 12.2
+    },
+    {
+      "from": "life",
+      "to": "P3",
+      "distance": 260.23,
+      "samples": 2897,
+      "corners": 12,
+      "ms": 14.4
+    },
+    {
+      "from": "life",
+      "to": "P4",
+      "distance": 286.99,
+      "samples": 3196,
+      "corners": 15,
+      "ms": 15.2
+    },
+    {
+      "from": "life",
+      "to": "quest",
+      "distance": 65.61,
+      "samples": 731,
+      "corners": 6,
+      "ms": 1.2
+    },
+    {
+      "from": "life",
+      "to": "battle",
+      "distance": 107.62,
+      "samples": 1199,
+      "corners": 7,
+      "ms": 2.1
+    },
+    {
+      "from": "life",
+      "to": "P5",
+      "distance": 824.8,
+      "samples": 9183,
+      "corners": 38,
+      "ms": 0.5
+    },
+    {
+      "from": "life",
+      "to": "P6",
+      "distance": 1351.5,
+      "samples": 15046,
+      "corners": 60,
+      "ms": 0.7
+    },
+    {
+      "from": "life",
+      "to": "P7",
+      "distance": 1912.5,
+      "samples": 21292,
+      "corners": 82,
+      "ms": 0.4
+    },
+    {
+      "from": "life",
+      "to": "P8",
+      "distance": 1196.72,
+      "samples": 13314,
+      "corners": 48,
+      "ms": 0.4
+    },
+    {
+      "from": "life",
+      "to": "P11",
+      "distance": 1242.38,
+      "samples": 13822,
+      "corners": 50,
+      "ms": 0.4
+    },
+    {
+      "from": "life",
+      "to": "water",
+      "distance": 760.06,
+      "samples": 8457,
+      "corners": 34,
+      "ms": 1.2
+    },
+    {
+      "from": "life",
+      "to": "arena1",
+      "distance": 107.99,
+      "samples": 1203,
+      "corners": 7,
+      "ms": 4
+    },
+    {
+      "from": "life",
+      "to": "arena2",
+      "distance": 1014.89,
+      "samples": 11298,
+      "corners": 45,
+      "ms": 4.1
+    },
+    {
+      "from": "life",
+      "to": "arena3",
+      "distance": 1896.35,
+      "samples": 21112,
+      "corners": 82,
+      "ms": 0.8
+    },
+    {
+      "from": "life",
+      "to": "arena5",
+      "distance": 893.62,
+      "samples": 9943,
+      "corners": 39,
+      "ms": 1.2
+    },
+    {
+      "from": "life",
+      "to": "bus0",
+      "distance": 16.06,
+      "samples": 180,
+      "corners": 3,
+      "ms": 0.6
+    },
+    {
+      "from": "life",
+      "to": "bus1",
+      "distance": 696.31,
+      "samples": 7748,
+      "corners": 25,
+      "ms": 0.4
+    },
+    {
+      "from": "life",
+      "to": "bus2",
+      "distance": 1374.21,
+      "samples": 15299,
+      "corners": 61,
+      "ms": 1.2
+    },
+    {
+      "from": "life",
+      "to": "bus3",
+      "distance": 1861.95,
+      "samples": 20729,
+      "corners": 80,
+      "ms": 0.4
+    },
+    {
+      "from": "life",
+      "to": "bus4",
+      "distance": 738.36,
+      "samples": 8215,
+      "corners": 33,
+      "ms": 0.5
+    },
+    {
+      "from": "life",
+      "to": "bus5",
+      "distance": 1142.62,
+      "samples": 12712,
+      "corners": 46,
+      "ms": 0.3
+    },
+    {
+      "from": "quest",
+      "to": "entrance",
+      "distance": 122.61,
+      "samples": 1366,
+      "corners": 7,
+      "ms": 3.4
+    },
+    {
+      "from": "quest",
+      "to": "gate",
+      "distance": 98.69,
+      "samples": 1100,
+      "corners": 6,
+      "ms": 2.3
+    },
+    {
+      "from": "quest",
+      "to": "P0",
+      "distance": 135.03,
+      "samples": 1506,
+      "corners": 8,
+      "ms": 6
+    },
+    {
+      "from": "quest",
+      "to": "P1",
+      "distance": 223.04,
+      "samples": 2483,
+      "corners": 11,
+      "ms": 6.8
+    },
+    {
+      "from": "quest",
+      "to": "P2",
+      "distance": 234.51,
+      "samples": 2610,
+      "corners": 11,
+      "ms": 6.3
+    },
+    {
+      "from": "quest",
+      "to": "P3",
+      "distance": 210.94,
+      "samples": 2348,
+      "corners": 10,
+      "ms": 7.6
+    },
+    {
+      "from": "quest",
+      "to": "P4",
+      "distance": 287.59,
+      "samples": 3201,
+      "corners": 14,
+      "ms": 13.6
+    },
+    {
+      "from": "quest",
+      "to": "life",
+      "distance": 71.67,
+      "samples": 799,
+      "corners": 5,
+      "ms": 1.7
+    },
+    {
+      "from": "quest",
+      "to": "battle",
+      "distance": 57.71,
+      "samples": 644,
+      "corners": 5,
+      "ms": 1.1
+    },
+    {
+      "from": "quest",
+      "to": "P5",
+      "distance": 829.28,
+      "samples": 9234,
+      "corners": 38,
+      "ms": 0.4
+    },
+    {
+      "from": "quest",
+      "to": "P6",
+      "distance": 1355.98,
+      "samples": 15097,
+      "corners": 60,
+      "ms": 0.7
+    },
+    {
+      "from": "quest",
+      "to": "P7",
+      "distance": 1916.98,
+      "samples": 21343,
+      "corners": 82,
+      "ms": 0.2
+    },
+    {
+      "from": "quest",
+      "to": "P8",
+      "distance": 1201.2,
+      "samples": 13365,
+      "corners": 48,
+      "ms": 0.2
+    },
+    {
+      "from": "quest",
+      "to": "P11",
+      "distance": 1246.86,
+      "samples": 13873,
+      "corners": 50,
+      "ms": 0.3
+    },
+    {
+      "from": "quest",
+      "to": "water",
+      "distance": 764.54,
+      "samples": 8508,
+      "corners": 34,
+      "ms": 1
+    },
+    {
+      "from": "quest",
+      "to": "arena1",
+      "distance": 119.24,
+      "samples": 1328,
+      "corners": 7,
+      "ms": 2.4
+    },
+    {
+      "from": "quest",
+      "to": "arena2",
+      "distance": 1019.37,
+      "samples": 11349,
+      "corners": 45,
+      "ms": 4.3
+    },
+    {
+      "from": "quest",
+      "to": "arena3",
+      "distance": 1900.83,
+      "samples": 21163,
+      "corners": 82,
+      "ms": 0.6
+    },
+    {
+      "from": "quest",
+      "to": "arena5",
+      "distance": 898.09,
+      "samples": 9994,
+      "corners": 39,
+      "ms": 1.1
+    },
+    {
+      "from": "quest",
+      "to": "bus0",
+      "distance": 58.47,
+      "samples": 653,
+      "corners": 5,
+      "ms": 1
+    },
+    {
+      "from": "quest",
+      "to": "bus1",
+      "distance": 700.78,
+      "samples": 7799,
+      "corners": 25,
+      "ms": 0.3
+    },
+    {
+      "from": "quest",
+      "to": "bus2",
+      "distance": 1378.69,
+      "samples": 15350,
+      "corners": 61,
+      "ms": 1.1
+    },
+    {
+      "from": "quest",
+      "to": "bus3",
+      "distance": 1866.43,
+      "samples": 20780,
+      "corners": 80,
+      "ms": 0.3
+    },
+    {
+      "from": "quest",
+      "to": "bus4",
+      "distance": 742.84,
+      "samples": 8266,
+      "corners": 33,
+      "ms": 0.4
+    },
+    {
+      "from": "quest",
+      "to": "bus5",
+      "distance": 1147.1,
+      "samples": 12763,
+      "corners": 46,
+      "ms": 0.2
+    },
+    {
+      "from": "battle",
+      "to": "entrance",
+      "distance": 164.36,
+      "samples": 1830,
+      "corners": 8,
+      "ms": 5.2
+    },
+    {
+      "from": "battle",
+      "to": "gate",
+      "distance": 140.44,
+      "samples": 1564,
+      "corners": 7,
+      "ms": 3.5
+    },
+    {
+      "from": "battle",
+      "to": "P0",
+      "distance": 176.78,
+      "samples": 1970,
+      "corners": 9,
+      "ms": 7.5
+    },
+    {
+      "from": "battle",
+      "to": "P1",
+      "distance": 182.98,
+      "samples": 2037,
+      "corners": 10,
+      "ms": 5.3
+    },
+    {
+      "from": "battle",
+      "to": "P2",
+      "distance": 194.44,
+      "samples": 2164,
+      "corners": 10,
+      "ms": 5.6
+    },
+    {
+      "from": "battle",
+      "to": "P3",
+      "distance": 170.87,
+      "samples": 1902,
+      "corners": 9,
+      "ms": 6.4
+    },
+    {
+      "from": "battle",
+      "to": "P4",
+      "distance": 247.53,
+      "samples": 2755,
+      "corners": 13,
+      "ms": 12.4
+    },
+    {
+      "from": "battle",
+      "to": "life",
+      "distance": 113.67,
+      "samples": 1267,
+      "corners": 6,
+      "ms": 3
+    },
+    {
+      "from": "battle",
+      "to": "quest",
+      "distance": 57.48,
+      "samples": 641,
+      "corners": 5,
+      "ms": 0.9
+    },
+    {
+      "from": "battle",
+      "to": "P5",
+      "distance": 726.88,
+      "samples": 8092,
+      "corners": 35,
+      "ms": 0.4
+    },
+    {
+      "from": "battle",
+      "to": "P6",
+      "distance": 1253.58,
+      "samples": 13955,
+      "corners": 57,
+      "ms": 0.8
+    },
+    {
+      "from": "battle",
+      "to": "P7",
+      "distance": 1814.58,
+      "samples": 20201,
+      "corners": 79,
+      "ms": 0.3
+    },
+    {
+      "from": "battle",
+      "to": "P8",
+      "distance": 1381.71,
+      "samples": 15373,
+      "corners": 53,
+      "ms": 0.3
+    },
+    {
+      "from": "battle",
+      "to": "P11",
+      "distance": 1427.37,
+      "samples": 15881,
+      "corners": 55,
+      "ms": 0.4
+    },
+    {
+      "from": "battle",
+      "to": "water",
+      "distance": 945.05,
+      "samples": 10516,
+      "corners": 39,
+      "ms": 1.6
+    },
+    {
+      "from": "battle",
+      "to": "arena1",
+      "distance": 161.25,
+      "samples": 1796,
+      "corners": 8,
+      "ms": 3.8
+    },
+    {
+      "from": "battle",
+      "to": "arena2",
+      "distance": 916.98,
+      "samples": 10207,
+      "corners": 42,
+      "ms": 4.3
+    },
+    {
+      "from": "battle",
+      "to": "arena3",
+      "distance": 1798.43,
+      "samples": 20021,
+      "corners": 79,
+      "ms": 1.1
+    },
+    {
+      "from": "battle",
+      "to": "arena5",
+      "distance": 1078.6,
+      "samples": 12002,
+      "corners": 44,
+      "ms": 1.3
+    },
+    {
+      "from": "battle",
+      "to": "bus0",
+      "distance": 100.48,
+      "samples": 1121,
+      "corners": 6,
+      "ms": 2.9
+    },
+    {
+      "from": "battle",
+      "to": "bus1",
+      "distance": 598.39,
+      "samples": 6657,
+      "corners": 22,
+      "ms": 0.3
+    },
+    {
+      "from": "battle",
+      "to": "bus2",
+      "distance": 1276.29,
+      "samples": 14208,
+      "corners": 58,
+      "ms": 1.3
+    },
+    {
+      "from": "battle",
+      "to": "bus3",
+      "distance": 1764.03,
+      "samples": 19638,
+      "corners": 77,
+      "ms": 0.4
+    },
+    {
+      "from": "battle",
+      "to": "bus4",
+      "distance": 923.35,
+      "samples": 10274,
+      "corners": 38,
+      "ms": 0.4
+    },
+    {
+      "from": "battle",
+      "to": "bus5",
+      "distance": 1327.61,
+      "samples": 14771,
+      "corners": 51,
+      "ms": 0.6
+    },
+    {
+      "from": "P5",
+      "to": "entrance",
+      "distance": 874.82,
+      "samples": 9739,
+      "corners": 39,
+      "ms": 2.7
+    },
+    {
+      "from": "P5",
+      "to": "gate",
+      "distance": 850.9,
+      "samples": 9473,
+      "corners": 38,
+      "ms": 0.9
+    },
+    {
+      "from": "P5",
+      "to": "P0",
+      "distance": 887.24,
+      "samples": 9879,
+      "corners": 40,
+      "ms": 3.8
+    },
+    {
+      "from": "P5",
+      "to": "P1",
+      "distance": 781.84,
+      "samples": 8703,
+      "corners": 38,
+      "ms": 4.1
+    },
+    {
+      "from": "P5",
+      "to": "P2",
+      "distance": 793.31,
+      "samples": 8830,
+      "corners": 38,
+      "ms": 3.9
+    },
+    {
+      "from": "P5",
+      "to": "P3",
+      "distance": 621.45,
+      "samples": 6921,
+      "corners": 33,
+      "ms": 6
+    },
+    {
+      "from": "P5",
+      "to": "P4",
+      "distance": 738.94,
+      "samples": 8227,
+      "corners": 39,
+      "ms": 11.8
+    },
+    {
+      "from": "P5",
+      "to": "life",
+      "distance": 823.88,
+      "samples": 9172,
+      "corners": 37,
+      "ms": 0.8
+    },
+    {
+      "from": "P5",
+      "to": "quest",
+      "distance": 828.66,
+      "samples": 9225,
+      "corners": 38,
+      "ms": 0.6
+    },
+    {
+      "from": "P5",
+      "to": "battle",
+      "distance": 725.84,
+      "samples": 8080,
+      "corners": 35,
+      "ms": 1
+    },
+    {
+      "from": "P5",
+      "to": "P6",
+      "distance": 549.11,
+      "samples": 6115,
+      "corners": 28,
+      "ms": 0.5
+    },
+    {
+      "from": "P5",
+      "to": "P7",
+      "distance": 1110.11,
+      "samples": 12361,
+      "corners": 50,
+      "ms": 0.1
+    },
+    {
+      "from": "P5",
+      "to": "P8",
+      "distance": 1951.59,
+      "samples": 21717,
+      "corners": 80,
+      "ms": 0.2
+    },
+    {
+      "from": "P5",
+      "to": "P11",
+      "distance": 1997.25,
+      "samples": 22225,
+      "corners": 82,
+      "ms": 0.1
+    },
+    {
+      "from": "P5",
+      "to": "water",
+      "distance": 1514.93,
+      "samples": 16860,
+      "corners": 66,
+      "ms": 1
+    },
+    {
+      "from": "P5",
+      "to": "arena1",
+      "distance": 989.63,
+      "samples": 11014,
+      "corners": 43,
+      "ms": 1.6
+    },
+    {
+      "from": "P5",
+      "to": "arena2",
+      "distance": 111.71,
+      "samples": 1243,
+      "corners": 6,
+      "ms": 1.9
+    },
+    {
+      "from": "P5",
+      "to": "arena3",
+      "distance": 1093.96,
+      "samples": 12181,
+      "corners": 50,
+      "ms": 0.5
+    },
+    {
+      "from": "P5",
+      "to": "arena5",
+      "distance": 1648.48,
+      "samples": 18346,
+      "corners": 71,
+      "ms": 1
+    },
+    {
+      "from": "P5",
+      "to": "bus0",
+      "distance": 810.8,
+      "samples": 9027,
+      "corners": 37,
+      "ms": 0.2
+    },
+    {
+      "from": "P5",
+      "to": "bus1",
+      "distance": 105.29,
+      "samples": 1173,
+      "corners": 8,
+      "ms": 1.8
+    },
+    {
+      "from": "P5",
+      "to": "bus2",
+      "distance": 571.81,
+      "samples": 6368,
+      "corners": 29,
+      "ms": 1.1
+    },
+    {
+      "from": "P5",
+      "to": "bus3",
+      "distance": 1059.56,
+      "samples": 11798,
+      "corners": 48,
+      "ms": 0.1
+    },
+    {
+      "from": "P5",
+      "to": "bus4",
+      "distance": 1493.23,
+      "samples": 16618,
+      "corners": 65,
+      "ms": 0.1
+    },
+    {
+      "from": "P5",
+      "to": "bus5",
+      "distance": 1897.49,
+      "samples": 21115,
+      "corners": 78,
+      "ms": 0.1
+    },
+    {
+      "from": "P6",
+      "to": "entrance",
+      "distance": 1402.33,
+      "samples": 15612,
+      "corners": 61,
+      "ms": 2.1
+    },
+    {
+      "from": "P6",
+      "to": "gate",
+      "distance": 1378.4,
+      "samples": 15346,
+      "corners": 60,
+      "ms": 1.1
+    },
+    {
+      "from": "P6",
+      "to": "P0",
+      "distance": 1414.75,
+      "samples": 15752,
+      "corners": 62,
+      "ms": 3.8
+    },
+    {
+      "from": "P6",
+      "to": "P1",
+      "distance": 1309.35,
+      "samples": 14576,
+      "corners": 60,
+      "ms": 4.5
+    },
+    {
+      "from": "P6",
+      "to": "P2",
+      "distance": 1320.81,
+      "samples": 14703,
+      "corners": 60,
+      "ms": 3.9
+    },
+    {
+      "from": "P6",
+      "to": "P3",
+      "distance": 1148.96,
+      "samples": 12794,
+      "corners": 55,
+      "ms": 5.1
+    },
+    {
+      "from": "P6",
+      "to": "P4",
+      "distance": 1266.45,
+      "samples": 14100,
+      "corners": 61,
+      "ms": 10.5
+    },
+    {
+      "from": "P6",
+      "to": "life",
+      "distance": 1351.38,
+      "samples": 15045,
+      "corners": 59,
+      "ms": 1.3
+    },
+    {
+      "from": "P6",
+      "to": "quest",
+      "distance": 1356.16,
+      "samples": 15098,
+      "corners": 60,
+      "ms": 1.1
+    },
+    {
+      "from": "P6",
+      "to": "battle",
+      "distance": 1253.35,
+      "samples": 13953,
+      "corners": 57,
+      "ms": 1.1
+    },
+    {
+      "from": "P6",
+      "to": "P5",
+      "distance": 549.91,
+      "samples": 6125,
+      "corners": 28,
+      "ms": 0.3
+    },
+    {
+      "from": "P6",
+      "to": "P7",
+      "distance": 596.5,
+      "samples": 6642,
+      "corners": 26,
+      "ms": 0.4
+    },
+    {
+      "from": "P6",
+      "to": "P8",
+      "distance": 2479.09,
+      "samples": 27590,
+      "corners": 102,
+      "ms": 0.4
+    },
+    {
+      "from": "P6",
+      "to": "P11",
+      "distance": 2524.75,
+      "samples": 28098,
+      "corners": 104,
+      "ms": 0.2
+    },
+    {
+      "from": "P6",
+      "to": "water",
+      "distance": 2042.44,
+      "samples": 22733,
+      "corners": 88,
+      "ms": 1.8
+    },
+    {
+      "from": "P6",
+      "to": "arena1",
+      "distance": 1517.14,
+      "samples": 16887,
+      "corners": 65,
+      "ms": 2.8
+    },
+    {
+      "from": "P6",
+      "to": "arena2",
+      "distance": 449.04,
+      "samples": 5000,
+      "corners": 21,
+      "ms": 4.9
+    },
+    {
+      "from": "P6",
+      "to": "arena3",
+      "distance": 580.35,
+      "samples": 6462,
+      "corners": 26,
+      "ms": 0.8
+    },
+    {
+      "from": "P6",
+      "to": "arena5",
+      "distance": 2175.99,
+      "samples": 24219,
+      "corners": 93,
+      "ms": 1.2
+    },
+    {
+      "from": "P6",
+      "to": "bus0",
+      "distance": 1338.3,
+      "samples": 14900,
+      "corners": 59,
+      "ms": 0.5
+    },
+    {
+      "from": "P6",
+      "to": "bus1",
+      "distance": 655.19,
+      "samples": 7298,
+      "corners": 35,
+      "ms": 0.3
+    },
+    {
+      "from": "P6",
+      "to": "bus2",
+      "distance": 26.52,
+      "samples": 297,
+      "corners": 3,
+      "ms": 0.3
+    },
+    {
+      "from": "P6",
+      "to": "bus3",
+      "distance": 545.95,
+      "samples": 6079,
+      "corners": 24,
+      "ms": 0.3
+    },
+    {
+      "from": "P6",
+      "to": "bus4",
+      "distance": 2020.74,
+      "samples": 22491,
+      "corners": 87,
+      "ms": 0.4
+    },
+    {
+      "from": "P6",
+      "to": "bus5",
+      "distance": 2424.99,
+      "samples": 26988,
+      "corners": 100,
+      "ms": 0.3
+    },
+    {
+      "from": "P7",
+      "to": "entrance",
+      "distance": 1963.33,
+      "samples": 21858,
+      "corners": 83,
+      "ms": 1.5
+    },
+    {
+      "from": "P7",
+      "to": "gate",
+      "distance": 1939.41,
+      "samples": 21592,
+      "corners": 82,
+      "ms": 0.7
+    },
+    {
+      "from": "P7",
+      "to": "P0",
+      "distance": 1975.75,
+      "samples": 21998,
+      "corners": 84,
+      "ms": 3.6
+    },
+    {
+      "from": "P7",
+      "to": "P1",
+      "distance": 1870.35,
+      "samples": 20822,
+      "corners": 82,
+      "ms": 4
+    },
+    {
+      "from": "P7",
+      "to": "P2",
+      "distance": 1881.82,
+      "samples": 20949,
+      "corners": 82,
+      "ms": 3.4
+    },
+    {
+      "from": "P7",
+      "to": "P3",
+      "distance": 1709.96,
+      "samples": 19040,
+      "corners": 77,
+      "ms": 5.5
+    },
+    {
+      "from": "P7",
+      "to": "P4",
+      "distance": 1827.45,
+      "samples": 20346,
+      "corners": 83,
+      "ms": 9.9
+    },
+    {
+      "from": "P7",
+      "to": "life",
+      "distance": 1912.39,
+      "samples": 21291,
+      "corners": 81,
+      "ms": 0.6
+    },
+    {
+      "from": "P7",
+      "to": "quest",
+      "distance": 1917.16,
+      "samples": 21344,
+      "corners": 82,
+      "ms": 0.4
+    },
+    {
+      "from": "P7",
+      "to": "battle",
+      "distance": 1814.35,
+      "samples": 20199,
+      "corners": 79,
+      "ms": 0.8
+    },
+    {
+      "from": "P7",
+      "to": "P5",
+      "distance": 1110.91,
+      "samples": 12371,
+      "corners": 50,
+      "ms": 0.3
+    },
+    {
+      "from": "P7",
+      "to": "P6",
+      "distance": 596.5,
+      "samples": 6642,
+      "corners": 26,
+      "ms": 0.4
+    },
+    {
+      "from": "P7",
+      "to": "P8",
+      "distance": 3040.09,
+      "samples": 33836,
+      "corners": 124,
+      "ms": 0.1
+    },
+    {
+      "from": "P7",
+      "to": "P11",
+      "distance": 3085.75,
+      "samples": 34344,
+      "corners": 126,
+      "ms": 0.1
+    },
+    {
+      "from": "P7",
+      "to": "water",
+      "distance": 2603.44,
+      "samples": 28979,
+      "corners": 110,
+      "ms": 0.8
+    },
+    {
+      "from": "P7",
+      "to": "arena1",
+      "distance": 2078.14,
+      "samples": 23133,
+      "corners": 87,
+      "ms": 1.4
+    },
+    {
+      "from": "P7",
+      "to": "arena2",
+      "distance": 1010.05,
+      "samples": 11246,
+      "corners": 43,
+      "ms": 3.7
+    },
+    {
+      "from": "P7",
+      "to": "arena3",
+      "distance": 83.49,
+      "samples": 930,
+      "corners": 5,
+      "ms": 1.9
+    },
+    {
+      "from": "P7",
+      "to": "arena5",
+      "distance": 2736.99,
+      "samples": 30465,
+      "corners": 115,
+      "ms": 0.9
+    },
+    {
+      "from": "P7",
+      "to": "bus0",
+      "distance": 1899.3,
+      "samples": 21146,
+      "corners": 81,
+      "ms": 0.1
+    },
+    {
+      "from": "P7",
+      "to": "bus1",
+      "distance": 1216.2,
+      "samples": 13544,
+      "corners": 57,
+      "ms": 0
+    },
+    {
+      "from": "P7",
+      "to": "bus2",
+      "distance": 619.2,
+      "samples": 6895,
+      "corners": 27,
+      "ms": 0.8
+    },
+    {
+      "from": "P7",
+      "to": "bus3",
+      "distance": 49.34,
+      "samples": 549,
+      "corners": 2,
+      "ms": 0.2
+    },
+    {
+      "from": "P7",
+      "to": "bus4",
+      "distance": 2581.74,
+      "samples": 28737,
+      "corners": 109,
+      "ms": 0.1
+    },
+    {
+      "from": "P7",
+      "to": "bus5",
+      "distance": 2985.99,
+      "samples": 33234,
+      "corners": 122,
+      "ms": 0
+    },
+    {
+      "from": "P8",
+      "to": "entrance",
+      "distance": 1247.55,
+      "samples": 13880,
+      "corners": 49,
+      "ms": 1.7
+    },
+    {
+      "from": "P8",
+      "to": "gate",
+      "distance": 1223.62,
+      "samples": 13614,
+      "corners": 48,
+      "ms": 0.7
+    },
+    {
+      "from": "P8",
+      "to": "P0",
+      "distance": 1259.97,
+      "samples": 14020,
+      "corners": 50,
+      "ms": 3.4
+    },
+    {
+      "from": "P8",
+      "to": "P1",
+      "distance": 1437.47,
+      "samples": 15994,
+      "corners": 56,
+      "ms": 4.1
+    },
+    {
+      "from": "P8",
+      "to": "P2",
+      "distance": 1448.94,
+      "samples": 16121,
+      "corners": 56,
+      "ms": 3.4
+    },
+    {
+      "from": "P8",
+      "to": "P3",
+      "distance": 1495.17,
+      "samples": 16636,
+      "corners": 59,
+      "ms": 4.7
+    },
+    {
+      "from": "P8",
+      "to": "P4",
+      "distance": 1612.66,
+      "samples": 17942,
+      "corners": 65,
+      "ms": 9.5
+    },
+    {
+      "from": "P8",
+      "to": "life",
+      "distance": 1196.6,
+      "samples": 13313,
+      "corners": 47,
+      "ms": 0.6
+    },
+    {
+      "from": "P8",
+      "to": "quest",
+      "distance": 1201.38,
+      "samples": 13366,
+      "corners": 48,
+      "ms": 0.5
+    },
+    {
+      "from": "P8",
+      "to": "battle",
+      "distance": 1381.47,
+      "samples": 15371,
+      "corners": 53,
+      "ms": 0.9
+    },
+    {
+      "from": "P8",
+      "to": "P5",
+      "distance": 1952.39,
+      "samples": 21727,
+      "corners": 80,
+      "ms": 0.1
+    },
+    {
+      "from": "P8",
+      "to": "P6",
+      "distance": 2479.09,
+      "samples": 27590,
+      "corners": 102,
+      "ms": 0.4
+    },
+    {
+      "from": "P8",
+      "to": "P7",
+      "distance": 3040.09,
+      "samples": 33836,
+      "corners": 124,
+      "ms": 0
+    },
+    {
+      "from": "P8",
+      "to": "P11",
+      "distance": 56.59,
+      "samples": 631,
+      "corners": 4,
+      "ms": 0.3
+    },
+    {
+      "from": "P8",
+      "to": "water",
+      "distance": 504.55,
+      "samples": 5615,
+      "corners": 20,
+      "ms": 0.9
+    },
+    {
+      "from": "P8",
+      "to": "arena1",
+      "distance": 1097.12,
+      "samples": 12207,
+      "corners": 45,
+      "ms": 1.4
+    },
+    {
+      "from": "P8",
+      "to": "arena2",
+      "distance": 2142.48,
+      "samples": 23842,
+      "corners": 87,
+      "ms": 3.8
+    },
+    {
+      "from": "P8",
+      "to": "arena3",
+      "distance": 3023.94,
+      "samples": 33656,
+      "corners": 124,
+      "ms": 0.6
+    },
+    {
+      "from": "P8",
+      "to": "arena5",
+      "distance": 402.08,
+      "samples": 4475,
+      "corners": 17,
+      "ms": 1
+    },
+    {
+      "from": "P8",
+      "to": "bus0",
+      "distance": 1183.52,
+      "samples": 13168,
+      "corners": 47,
+      "ms": 0.1
+    },
+    {
+      "from": "P8",
+      "to": "bus1",
+      "distance": 1823.9,
+      "samples": 20292,
+      "corners": 67,
+      "ms": 0
+    },
+    {
+      "from": "P8",
+      "to": "bus2",
+      "distance": 2501.8,
+      "samples": 27843,
+      "corners": 103,
+      "ms": 0.9
+    },
+    {
+      "from": "P8",
+      "to": "bus3",
+      "distance": 2989.54,
+      "samples": 33273,
+      "corners": 122,
+      "ms": 0
+    },
+    {
+      "from": "P8",
+      "to": "bus4",
+      "distance": 482.85,
+      "samples": 5373,
+      "corners": 19,
+      "ms": 0
+    },
+    {
+      "from": "P8",
+      "to": "bus5",
+      "distance": 44.5,
+      "samples": 495,
+      "corners": 2,
+      "ms": 0.1
+    },
+    {
+      "from": "P9",
+      "to": "P10",
+      "distance": 181.58,
+      "samples": 2022,
+      "corners": 8,
+      "ms": 21.5
+    },
+    {
+      "from": "P9",
+      "to": "arena4",
+      "distance": 132.7,
+      "samples": 1478,
+      "corners": 6,
+      "ms": 11.9
+    },
+    {
+      "from": "P9",
+      "to": "bus6",
+      "distance": 44.56,
+      "samples": 497,
+      "corners": 3,
+      "ms": 0.6
+    },
+    {
+      "from": "P10",
+      "to": "P9",
+      "distance": 185.73,
+      "samples": 2069,
+      "corners": 8,
+      "ms": 16.6
+    },
+    {
+      "from": "P10",
+      "to": "arena4",
+      "distance": 45.27,
+      "samples": 505,
+      "corners": 3,
+      "ms": 1.3
+    },
+    {
+      "from": "P10",
+      "to": "bus6",
+      "distance": 214.67,
+      "samples": 2389,
+      "corners": 8,
+      "ms": 7.5
+    },
+    {
+      "from": "P11",
+      "to": "entrance",
+      "distance": 1293.21,
+      "samples": 14389,
+      "corners": 52,
+      "ms": 1.8
+    },
+    {
+      "from": "P11",
+      "to": "gate",
+      "distance": 1269.28,
+      "samples": 14123,
+      "corners": 51,
+      "ms": 1.2
+    },
+    {
+      "from": "P11",
+      "to": "P0",
+      "distance": 1305.63,
+      "samples": 14529,
+      "corners": 53,
+      "ms": 6.1
+    },
+    {
+      "from": "P11",
+      "to": "P1",
+      "distance": 1483.13,
+      "samples": 16503,
+      "corners": 59,
+      "ms": 5.1
+    },
+    {
+      "from": "P11",
+      "to": "P2",
+      "distance": 1494.6,
+      "samples": 16630,
+      "corners": 59,
+      "ms": 3.5
+    },
+    {
+      "from": "P11",
+      "to": "P3",
+      "distance": 1540.83,
+      "samples": 17145,
+      "corners": 62,
+      "ms": 5.2
+    },
+    {
+      "from": "P11",
+      "to": "P4",
+      "distance": 1658.32,
+      "samples": 18451,
+      "corners": 68,
+      "ms": 10.7
+    },
+    {
+      "from": "P11",
+      "to": "life",
+      "distance": 1242.26,
+      "samples": 13822,
+      "corners": 50,
+      "ms": 0.6
+    },
+    {
+      "from": "P11",
+      "to": "quest",
+      "distance": 1247.04,
+      "samples": 13875,
+      "corners": 51,
+      "ms": 0.4
+    },
+    {
+      "from": "P11",
+      "to": "battle",
+      "distance": 1427.13,
+      "samples": 15880,
+      "corners": 56,
+      "ms": 0.7
+    },
+    {
+      "from": "P11",
+      "to": "P5",
+      "distance": 1998.05,
+      "samples": 22236,
+      "corners": 83,
+      "ms": 0.2
+    },
+    {
+      "from": "P11",
+      "to": "P6",
+      "distance": 2524.75,
+      "samples": 28099,
+      "corners": 105,
+      "ms": 0.4
+    },
+    {
+      "from": "P11",
+      "to": "P7",
+      "distance": 3085.75,
+      "samples": 34345,
+      "corners": 127,
+      "ms": 0.1
+    },
+    {
+      "from": "P11",
+      "to": "P8",
+      "distance": 56.01,
+      "samples": 625,
+      "corners": 4,
+      "ms": 0.4
+    },
+    {
+      "from": "P11",
+      "to": "water",
+      "distance": 550.21,
+      "samples": 6124,
+      "corners": 23,
+      "ms": 0.8
+    },
+    {
+      "from": "P11",
+      "to": "arena1",
+      "distance": 1142.78,
+      "samples": 12716,
+      "corners": 48,
+      "ms": 1.4
+    },
+    {
+      "from": "P11",
+      "to": "arena2",
+      "distance": 2188.15,
+      "samples": 24351,
+      "corners": 90,
+      "ms": 4
+    },
+    {
+      "from": "P11",
+      "to": "arena3",
+      "distance": 3069.61,
+      "samples": 34165,
+      "corners": 127,
+      "ms": 0.6
+    },
+    {
+      "from": "P11",
+      "to": "arena5",
+      "distance": 447.74,
+      "samples": 4984,
+      "corners": 20,
+      "ms": 1
+    },
+    {
+      "from": "P11",
+      "to": "bus0",
+      "distance": 1229.18,
+      "samples": 13677,
+      "corners": 50,
+      "ms": 0.1
+    },
+    {
+      "from": "P11",
+      "to": "bus1",
+      "distance": 1869.56,
+      "samples": 20801,
+      "corners": 70,
+      "ms": 0.1
+    },
+    {
+      "from": "P11",
+      "to": "bus2",
+      "distance": 2547.46,
+      "samples": 28352,
+      "corners": 106,
+      "ms": 1.2
+    },
+    {
+      "from": "P11",
+      "to": "bus3",
+      "distance": 3035.2,
+      "samples": 33782,
+      "corners": 125,
+      "ms": 0
+    },
+    {
+      "from": "P11",
+      "to": "bus4",
+      "distance": 528.51,
+      "samples": 5882,
+      "corners": 22,
+      "ms": 0.1
+    },
+    {
+      "from": "P11",
+      "to": "bus5",
+      "distance": 100.45,
+      "samples": 1119,
+      "corners": 5,
+      "ms": 2.6
+    },
+    {
+      "from": "water",
+      "to": "entrance",
+      "distance": 810.16,
+      "samples": 9014,
+      "corners": 34,
+      "ms": 1.8
+    },
+    {
+      "from": "water",
+      "to": "gate",
+      "distance": 786.24,
+      "samples": 8748,
+      "corners": 33,
+      "ms": 0.8
+    },
+    {
+      "from": "water",
+      "to": "P0",
+      "distance": 822.58,
+      "samples": 9154,
+      "corners": 35,
+      "ms": 4.1
+    },
+    {
+      "from": "water",
+      "to": "P1",
+      "distance": 1000.09,
+      "samples": 11128,
+      "corners": 41,
+      "ms": 4.1
+    },
+    {
+      "from": "water",
+      "to": "P2",
+      "distance": 1011.55,
+      "samples": 11255,
+      "corners": 41,
+      "ms": 3.6
+    },
+    {
+      "from": "water",
+      "to": "P3",
+      "distance": 1057.79,
+      "samples": 11770,
+      "corners": 44,
+      "ms": 5.2
+    },
+    {
+      "from": "water",
+      "to": "P4",
+      "distance": 1175.28,
+      "samples": 13076,
+      "corners": 50,
+      "ms": 10.2
+    },
+    {
+      "from": "water",
+      "to": "life",
+      "distance": 759.22,
+      "samples": 8447,
+      "corners": 32,
+      "ms": 0.8
+    },
+    {
+      "from": "water",
+      "to": "quest",
+      "distance": 764,
+      "samples": 8500,
+      "corners": 33,
+      "ms": 0.5
+    },
+    {
+      "from": "water",
+      "to": "battle",
+      "distance": 944.09,
+      "samples": 10505,
+      "corners": 38,
+      "ms": 0.9
+    },
+    {
+      "from": "water",
+      "to": "P5",
+      "distance": 1515.01,
+      "samples": 16861,
+      "corners": 65,
+      "ms": 0.3
+    },
+    {
+      "from": "water",
+      "to": "P6",
+      "distance": 2041.71,
+      "samples": 22724,
+      "corners": 87,
+      "ms": 0.5
+    },
+    {
+      "from": "water",
+      "to": "P7",
+      "distance": 2602.71,
+      "samples": 28970,
+      "corners": 109,
+      "ms": 0.3
+    },
+    {
+      "from": "water",
+      "to": "P8",
+      "distance": 503.82,
+      "samples": 5606,
+      "corners": 19,
+      "ms": 0.2
+    },
+    {
+      "from": "water",
+      "to": "P11",
+      "distance": 549.48,
+      "samples": 6114,
+      "corners": 21,
+      "ms": 0.2
+    },
+    {
+      "from": "water",
+      "to": "arena1",
+      "distance": 659.73,
+      "samples": 7341,
+      "corners": 30,
+      "ms": 1.4
+    },
+    {
+      "from": "water",
+      "to": "arena2",
+      "distance": 1705.1,
+      "samples": 18976,
+      "corners": 72,
+      "ms": 4.3
+    },
+    {
+      "from": "water",
+      "to": "arena3",
+      "distance": 2586.56,
+      "samples": 28790,
+      "corners": 109,
+      "ms": 0.7
+    },
+    {
+      "from": "water",
+      "to": "arena5",
+      "distance": 72.54,
+      "samples": 808,
+      "corners": 5,
+      "ms": 1.5
+    },
+    {
+      "from": "water",
+      "to": "bus0",
+      "distance": 746.14,
+      "samples": 8302,
+      "corners": 32,
+      "ms": 0.2
+    },
+    {
+      "from": "water",
+      "to": "bus1",
+      "distance": 1386.51,
+      "samples": 15426,
+      "corners": 52,
+      "ms": 0.1
+    },
+    {
+      "from": "water",
+      "to": "bus2",
+      "distance": 2064.42,
+      "samples": 22977,
+      "corners": 88,
+      "ms": 1.1
+    },
+    {
+      "from": "water",
+      "to": "bus3",
+      "distance": 2552.16,
+      "samples": 28407,
+      "corners": 107,
+      "ms": 0.2
+    },
+    {
+      "from": "water",
+      "to": "bus4",
+      "distance": 44.81,
+      "samples": 500,
+      "corners": 4,
+      "ms": 0.3
+    },
+    {
+      "from": "water",
+      "to": "bus5",
+      "distance": 449.72,
+      "samples": 5004,
+      "corners": 17,
+      "ms": 0.1
+    },
+    {
+      "from": "arena1",
+      "to": "entrance",
+      "distance": 157.68,
+      "samples": 1755,
+      "corners": 8,
+      "ms": 3.9
+    },
+    {
+      "from": "arena1",
+      "to": "gate",
+      "distance": 133.75,
+      "samples": 1489,
+      "corners": 7,
+      "ms": 2.5
+    },
+    {
+      "from": "arena1",
+      "to": "P0",
+      "distance": 169.79,
+      "samples": 1892,
+      "corners": 9,
+      "ms": 6.8
+    },
+    {
+      "from": "arena1",
+      "to": "P1",
+      "distance": 320.56,
+      "samples": 3568,
+      "corners": 12,
+      "ms": 14.2
+    },
+    {
+      "from": "arena1",
+      "to": "P2",
+      "distance": 332.03,
+      "samples": 3695,
+      "corners": 12,
+      "ms": 16.6
+    },
+    {
+      "from": "arena1",
+      "to": "P3",
+      "distance": 308.45,
+      "samples": 3433,
+      "corners": 11,
+      "ms": 15.2
+    },
+    {
+      "from": "arena1",
+      "to": "P4",
+      "distance": 390.02,
+      "samples": 4343,
+      "corners": 19,
+      "ms": 31.4
+    },
+    {
+      "from": "arena1",
+      "to": "life",
+      "distance": 106.73,
+      "samples": 1188,
+      "corners": 6,
+      "ms": 2.6
+    },
+    {
+      "from": "arena1",
+      "to": "quest",
+      "distance": 113.36,
+      "samples": 1262,
+      "corners": 6,
+      "ms": 1.3
+    },
+    {
+      "from": "arena1",
+      "to": "battle",
+      "distance": 155.37,
+      "samples": 1730,
+      "corners": 7,
+      "ms": 1.8
+    },
+    {
+      "from": "arena1",
+      "to": "P5",
+      "distance": 984.42,
+      "samples": 10957,
+      "corners": 42,
+      "ms": 0.4
+    },
+    {
+      "from": "arena1",
+      "to": "P6",
+      "distance": 1511.12,
+      "samples": 16820,
+      "corners": 64,
+      "ms": 0.7
+    },
+    {
+      "from": "arena1",
+      "to": "P7",
+      "distance": 2072.12,
+      "samples": 23066,
+      "corners": 86,
+      "ms": 0.3
+    },
+    {
+      "from": "arena1",
+      "to": "P8",
+      "distance": 1091.09,
+      "samples": 12140,
+      "corners": 44,
+      "ms": 0.4
+    },
+    {
+      "from": "arena1",
+      "to": "P11",
+      "distance": 1136.76,
+      "samples": 12648,
+      "corners": 46,
+      "ms": 0.2
+    },
+    {
+      "from": "arena1",
+      "to": "water",
+      "distance": 654.44,
+      "samples": 7283,
+      "corners": 30,
+      "ms": 1.1
+    },
+    {
+      "from": "arena1",
+      "to": "arena2",
+      "distance": 1174.51,
+      "samples": 13072,
+      "corners": 49,
+      "ms": 4.6
+    },
+    {
+      "from": "arena1",
+      "to": "arena3",
+      "distance": 2055.97,
+      "samples": 22886,
+      "corners": 86,
+      "ms": 0.9
+    },
+    {
+      "from": "arena1",
+      "to": "arena5",
+      "distance": 787.99,
+      "samples": 8769,
+      "corners": 35,
+      "ms": 1.3
+    },
+    {
+      "from": "arena1",
+      "to": "bus0",
+      "distance": 93.08,
+      "samples": 1036,
+      "corners": 5,
+      "ms": 1.8
+    },
+    {
+      "from": "arena1",
+      "to": "bus1",
+      "distance": 855.92,
+      "samples": 9522,
+      "corners": 29,
+      "ms": 0.5
+    },
+    {
+      "from": "arena1",
+      "to": "bus2",
+      "distance": 1533.83,
+      "samples": 17073,
+      "corners": 65,
+      "ms": 1.2
+    },
+    {
+      "from": "arena1",
+      "to": "bus3",
+      "distance": 2021.57,
+      "samples": 22503,
+      "corners": 84,
+      "ms": 0.4
+    },
+    {
+      "from": "arena1",
+      "to": "bus4",
+      "distance": 632.74,
+      "samples": 7041,
+      "corners": 29,
+      "ms": 0.4
+    },
+    {
+      "from": "arena1",
+      "to": "bus5",
+      "distance": 1037,
+      "samples": 11538,
+      "corners": 42,
+      "ms": 0.3
+    },
+    {
+      "from": "arena2",
+      "to": "entrance",
+      "distance": 1065.7,
+      "samples": 11863,
+      "corners": 45,
+      "ms": 6.6
+    },
+    {
+      "from": "arena2",
+      "to": "gate",
+      "distance": 1041.78,
+      "samples": 11597,
+      "corners": 44,
+      "ms": 4.3
+    },
+    {
+      "from": "arena2",
+      "to": "P0",
+      "distance": 1078.12,
+      "samples": 12003,
+      "corners": 46,
+      "ms": 7.4
+    },
+    {
+      "from": "arena2",
+      "to": "P1",
+      "distance": 972.72,
+      "samples": 10827,
+      "corners": 44,
+      "ms": 8
+    },
+    {
+      "from": "arena2",
+      "to": "P2",
+      "distance": 984.19,
+      "samples": 10954,
+      "corners": 44,
+      "ms": 7.8
+    },
+    {
+      "from": "arena2",
+      "to": "P3",
+      "distance": 812.33,
+      "samples": 9045,
+      "corners": 39,
+      "ms": 8.9
+    },
+    {
+      "from": "arena2",
+      "to": "P4",
+      "distance": 929.82,
+      "samples": 10351,
+      "corners": 45,
+      "ms": 14.7
+    },
+    {
+      "from": "arena2",
+      "to": "life",
+      "distance": 1014.76,
+      "samples": 11296,
+      "corners": 43,
+      "ms": 5.9
+    },
+    {
+      "from": "arena2",
+      "to": "quest",
+      "distance": 1019.53,
+      "samples": 11349,
+      "corners": 44,
+      "ms": 6
+    },
+    {
+      "from": "arena2",
+      "to": "battle",
+      "distance": 916.72,
+      "samples": 10204,
+      "corners": 41,
+      "ms": 6
+    },
+    {
+      "from": "arena2",
+      "to": "P5",
+      "distance": 110.82,
+      "samples": 1234,
+      "corners": 5,
+      "ms": 1.9
+    },
+    {
+      "from": "arena2",
+      "to": "P6",
+      "distance": 449.03,
+      "samples": 4999,
+      "corners": 20,
+      "ms": 7.1
+    },
+    {
+      "from": "arena2",
+      "to": "P7",
+      "distance": 1010.03,
+      "samples": 11245,
+      "corners": 42,
+      "ms": 4.8
+    },
+    {
+      "from": "arena2",
+      "to": "P8",
+      "distance": 2142.46,
+      "samples": 23841,
+      "corners": 86,
+      "ms": 4.2
+    },
+    {
+      "from": "arena2",
+      "to": "P11",
+      "distance": 2188.13,
+      "samples": 24349,
+      "corners": 88,
+      "ms": 4.9
+    },
+    {
+      "from": "arena2",
+      "to": "water",
+      "distance": 1705.81,
+      "samples": 18984,
+      "corners": 72,
+      "ms": 5
+    },
+    {
+      "from": "arena2",
+      "to": "arena1",
+      "distance": 1180.51,
+      "samples": 13138,
+      "corners": 49,
+      "ms": 5.2
+    },
+    {
+      "from": "arena2",
+      "to": "arena3",
+      "distance": 993.88,
+      "samples": 11065,
+      "corners": 42,
+      "ms": 4.6
+    },
+    {
+      "from": "arena2",
+      "to": "arena5",
+      "distance": 1839.36,
+      "samples": 20470,
+      "corners": 77,
+      "ms": 4.9
+    },
+    {
+      "from": "arena2",
+      "to": "bus0",
+      "distance": 1001.68,
+      "samples": 11151,
+      "corners": 43,
+      "ms": 3.8
+    },
+    {
+      "from": "arena2",
+      "to": "bus1",
+      "distance": 189.91,
+      "samples": 2114,
+      "corners": 9,
+      "ms": 3.6
+    },
+    {
+      "from": "arena2",
+      "to": "bus2",
+      "distance": 471.73,
+      "samples": 5252,
+      "corners": 21,
+      "ms": 4.7
+    },
+    {
+      "from": "arena2",
+      "to": "bus3",
+      "distance": 959.48,
+      "samples": 10682,
+      "corners": 40,
+      "ms": 3.7
+    },
+    {
+      "from": "arena2",
+      "to": "bus4",
+      "distance": 1684.11,
+      "samples": 18742,
+      "corners": 71,
+      "ms": 3.9
+    },
+    {
+      "from": "arena2",
+      "to": "bus5",
+      "distance": 2088.37,
+      "samples": 23239,
+      "corners": 84,
+      "ms": 3.7
+    },
+    {
+      "from": "arena3",
+      "to": "entrance",
+      "distance": 1945.41,
+      "samples": 21657,
+      "corners": 82,
+      "ms": 2.9
+    },
+    {
+      "from": "arena3",
+      "to": "gate",
+      "distance": 1921.48,
+      "samples": 21391,
+      "corners": 81,
+      "ms": 1.2
+    },
+    {
+      "from": "arena3",
+      "to": "P0",
+      "distance": 1957.82,
+      "samples": 21797,
+      "corners": 83,
+      "ms": 4.7
+    },
+    {
+      "from": "arena3",
+      "to": "P1",
+      "distance": 1852.43,
+      "samples": 20621,
+      "corners": 81,
+      "ms": 6.5
+    },
+    {
+      "from": "arena3",
+      "to": "P2",
+      "distance": 1863.89,
+      "samples": 20748,
+      "corners": 81,
+      "ms": 5
+    },
+    {
+      "from": "arena3",
+      "to": "P3",
+      "distance": 1692.04,
+      "samples": 18839,
+      "corners": 76,
+      "ms": 5.9
+    },
+    {
+      "from": "arena3",
+      "to": "P4",
+      "distance": 1809.53,
+      "samples": 20145,
+      "corners": 82,
+      "ms": 9.5
+    },
+    {
+      "from": "arena3",
+      "to": "life",
+      "distance": 1894.46,
+      "samples": 21090,
+      "corners": 80,
+      "ms": 0.8
+    },
+    {
+      "from": "arena3",
+      "to": "quest",
+      "distance": 1899.24,
+      "samples": 21143,
+      "corners": 81,
+      "ms": 0.6
+    },
+    {
+      "from": "arena3",
+      "to": "battle",
+      "distance": 1796.43,
+      "samples": 19998,
+      "corners": 78,
+      "ms": 1
+    },
+    {
+      "from": "arena3",
+      "to": "P5",
+      "distance": 1092.99,
+      "samples": 12170,
+      "corners": 49,
+      "ms": 0.3
+    },
+    {
+      "from": "arena3",
+      "to": "P6",
+      "distance": 578.57,
+      "samples": 6441,
+      "corners": 25,
+      "ms": 0.6
+    },
+    {
+      "from": "arena3",
+      "to": "P7",
+      "distance": 79.54,
+      "samples": 886,
+      "corners": 3,
+      "ms": 0.9
+    },
+    {
+      "from": "arena3",
+      "to": "P8",
+      "distance": 3022.17,
+      "samples": 33635,
+      "corners": 123,
+      "ms": 0.3
+    },
+    {
+      "from": "arena3",
+      "to": "P11",
+      "distance": 3067.83,
+      "samples": 34143,
+      "corners": 125,
+      "ms": 0.2
+    },
+    {
+      "from": "arena3",
+      "to": "water",
+      "distance": 2585.51,
+      "samples": 28778,
+      "corners": 109,
+      "ms": 0.9
+    },
+    {
+      "from": "arena3",
+      "to": "arena1",
+      "distance": 2060.22,
+      "samples": 22932,
+      "corners": 86,
+      "ms": 1.9
+    },
+    {
+      "from": "arena3",
+      "to": "arena2",
+      "distance": 992.12,
+      "samples": 11045,
+      "corners": 42,
+      "ms": 4.4
+    },
+    {
+      "from": "arena3",
+      "to": "arena5",
+      "distance": 2719.07,
+      "samples": 30264,
+      "corners": 114,
+      "ms": 1.1
+    },
+    {
+      "from": "arena3",
+      "to": "bus0",
+      "distance": 1881.38,
+      "samples": 20945,
+      "corners": 80,
+      "ms": 0.3
+    },
+    {
+      "from": "arena3",
+      "to": "bus1",
+      "distance": 1198.27,
+      "samples": 13343,
+      "corners": 56,
+      "ms": 0.3
+    },
+    {
+      "from": "arena3",
+      "to": "bus2",
+      "distance": 601.28,
+      "samples": 6694,
+      "corners": 26,
+      "ms": 1
+    },
+    {
+      "from": "arena3",
+      "to": "bus3",
+      "distance": 33.28,
+      "samples": 370,
+      "corners": 2,
+      "ms": 0.2
+    },
+    {
+      "from": "arena3",
+      "to": "bus4",
+      "distance": 2563.81,
+      "samples": 28536,
+      "corners": 108,
+      "ms": 0.3
+    },
+    {
+      "from": "arena3",
+      "to": "bus5",
+      "distance": 2968.07,
+      "samples": 33033,
+      "corners": 121,
+      "ms": 0.2
+    },
+    {
+      "from": "arena4",
+      "to": "P9",
+      "distance": 136.05,
+      "samples": 1515,
+      "corners": 6,
+      "ms": 6.9
+    },
+    {
+      "from": "arena4",
+      "to": "P10",
+      "distance": 45.06,
+      "samples": 501,
+      "corners": 2,
+      "ms": 0.4
+    },
+    {
+      "from": "arena4",
+      "to": "bus6",
+      "distance": 165.78,
+      "samples": 1844,
+      "corners": 7,
+      "ms": 5.2
+    },
+    {
+      "from": "arena5",
+      "to": "entrance",
+      "distance": 938.15,
+      "samples": 10438,
+      "corners": 38,
+      "ms": 2
+    },
+    {
+      "from": "arena5",
+      "to": "gate",
+      "distance": 914.22,
+      "samples": 10172,
+      "corners": 37,
+      "ms": 1
+    },
+    {
+      "from": "arena5",
+      "to": "P0",
+      "distance": 950.56,
+      "samples": 10578,
+      "corners": 39,
+      "ms": 3.6
+    },
+    {
+      "from": "arena5",
+      "to": "P1",
+      "distance": 1128.07,
+      "samples": 12552,
+      "corners": 45,
+      "ms": 4.2
+    },
+    {
+      "from": "arena5",
+      "to": "P2",
+      "distance": 1139.54,
+      "samples": 12679,
+      "corners": 45,
+      "ms": 4.1
+    },
+    {
+      "from": "arena5",
+      "to": "P3",
+      "distance": 1185.77,
+      "samples": 13194,
+      "corners": 48,
+      "ms": 4.9
+    },
+    {
+      "from": "arena5",
+      "to": "P4",
+      "distance": 1303.26,
+      "samples": 14500,
+      "corners": 54,
+      "ms": 9.8
+    },
+    {
+      "from": "arena5",
+      "to": "life",
+      "distance": 887.2,
+      "samples": 9871,
+      "corners": 36,
+      "ms": 0.8
+    },
+    {
+      "from": "arena5",
+      "to": "quest",
+      "distance": 891.98,
+      "samples": 9924,
+      "corners": 37,
+      "ms": 0.6
+    },
+    {
+      "from": "arena5",
+      "to": "battle",
+      "distance": 1072.07,
+      "samples": 11929,
+      "corners": 42,
+      "ms": 1
+    },
+    {
+      "from": "arena5",
+      "to": "P5",
+      "distance": 1642.99,
+      "samples": 18285,
+      "corners": 69,
+      "ms": 0.3
+    },
+    {
+      "from": "arena5",
+      "to": "P6",
+      "distance": 2169.69,
+      "samples": 24148,
+      "corners": 91,
+      "ms": 0.5
+    },
+    {
+      "from": "arena5",
+      "to": "P7",
+      "distance": 2730.69,
+      "samples": 30394,
+      "corners": 113,
+      "ms": 0.4
+    },
+    {
+      "from": "arena5",
+      "to": "P8",
+      "distance": 395.78,
+      "samples": 4404,
+      "corners": 15,
+      "ms": 0.3
+    },
+    {
+      "from": "arena5",
+      "to": "P11",
+      "distance": 441.44,
+      "samples": 4912,
+      "corners": 17,
+      "ms": 0.2
+    },
+    {
+      "from": "arena5",
+      "to": "water",
+      "distance": 67.56,
+      "samples": 753,
+      "corners": 4,
+      "ms": 2.2
+    },
+    {
+      "from": "arena5",
+      "to": "arena1",
+      "distance": 787.71,
+      "samples": 8765,
+      "corners": 34,
+      "ms": 1.7
+    },
+    {
+      "from": "arena5",
+      "to": "arena2",
+      "distance": 1833.08,
+      "samples": 20400,
+      "corners": 76,
+      "ms": 4
+    },
+    {
+      "from": "arena5",
+      "to": "arena3",
+      "distance": 2714.54,
+      "samples": 30214,
+      "corners": 113,
+      "ms": 0.8
+    },
+    {
+      "from": "arena5",
+      "to": "bus0",
+      "distance": 874.12,
+      "samples": 9726,
+      "corners": 36,
+      "ms": 0.3
+    },
+    {
+      "from": "arena5",
+      "to": "bus1",
+      "distance": 1514.49,
+      "samples": 16850,
+      "corners": 56,
+      "ms": 0.3
+    },
+    {
+      "from": "arena5",
+      "to": "bus2",
+      "distance": 2192.4,
+      "samples": 24401,
+      "corners": 92,
+      "ms": 2
+    },
+    {
+      "from": "arena5",
+      "to": "bus3",
+      "distance": 2680.14,
+      "samples": 29831,
+      "corners": 111,
+      "ms": 0.4
+    },
+    {
+      "from": "arena5",
+      "to": "bus4",
+      "distance": 93.46,
+      "samples": 1041,
+      "corners": 5,
+      "ms": 0.5
+    },
+    {
+      "from": "arena5",
+      "to": "bus5",
+      "distance": 341.68,
+      "samples": 3802,
+      "corners": 13,
+      "ms": 0.3
+    },
+    {
+      "from": "bus0",
+      "to": "entrance",
+      "distance": 65.98,
+      "samples": 734,
+      "corners": 4,
+      "ms": 0.9
+    },
+    {
+      "from": "bus0",
+      "to": "gate",
+      "distance": 42.07,
+      "samples": 468,
+      "corners": 3,
+      "ms": 0.4
+    },
+    {
+      "from": "bus0",
+      "to": "P0",
+      "distance": 78.6,
+      "samples": 876,
+      "corners": 5,
+      "ms": 2.2
+    },
+    {
+      "from": "bus0",
+      "to": "P1",
+      "distance": 265.01,
+      "samples": 2950,
+      "corners": 12,
+      "ms": 14.2
+    },
+    {
+      "from": "bus0",
+      "to": "P2",
+      "distance": 243.25,
+      "samples": 2709,
+      "corners": 12,
+      "ms": 13.3
+    },
+    {
+      "from": "bus0",
+      "to": "P3",
+      "distance": 252.91,
+      "samples": 2815,
+      "corners": 11,
+      "ms": 11.5
+    },
+    {
+      "from": "bus0",
+      "to": "P4",
+      "distance": 298.72,
+      "samples": 3326,
+      "corners": 14,
+      "ms": 17.4
+    },
+    {
+      "from": "bus0",
+      "to": "life",
+      "distance": 15.09,
+      "samples": 168,
+      "corners": 2,
+      "ms": 0.1
+    },
+    {
+      "from": "bus0",
+      "to": "quest",
+      "distance": 58.08,
+      "samples": 648,
+      "corners": 5,
+      "ms": 0.8
+    },
+    {
+      "from": "bus0",
+      "to": "battle",
+      "distance": 100.1,
+      "samples": 1115,
+      "corners": 6,
+      "ms": 1.4
+    },
+    {
+      "from": "bus0",
+      "to": "P5",
+      "distance": 811.1,
+      "samples": 9030,
+      "corners": 36,
+      "ms": 0.3
+    },
+    {
+      "from": "bus0",
+      "to": "P6",
+      "distance": 1337.8,
+      "samples": 14893,
+      "corners": 58,
+      "ms": 0.5
+    },
+    {
+      "from": "bus0",
+      "to": "P7",
+      "distance": 1898.8,
+      "samples": 21139,
+      "corners": 80,
+      "ms": 0.1
+    },
+    {
+      "from": "bus0",
+      "to": "P8",
+      "distance": 1183.02,
+      "samples": 13161,
+      "corners": 46,
+      "ms": 0.1
+    },
+    {
+      "from": "bus0",
+      "to": "P11",
+      "distance": 1228.68,
+      "samples": 13669,
+      "corners": 48,
+      "ms": 0.1
+    },
+    {
+      "from": "bus0",
+      "to": "water",
+      "distance": 746.36,
+      "samples": 8304,
+      "corners": 32,
+      "ms": 0.8
+    },
+    {
+      "from": "bus0",
+      "to": "arena1",
+      "distance": 95.27,
+      "samples": 1060,
+      "corners": 5,
+      "ms": 2
+    },
+    {
+      "from": "bus0",
+      "to": "arena2",
+      "distance": 1001.19,
+      "samples": 11145,
+      "corners": 43,
+      "ms": 3.9
+    },
+    {
+      "from": "bus0",
+      "to": "arena3",
+      "distance": 1882.65,
+      "samples": 20959,
+      "corners": 80,
+      "ms": 0.5
+    },
+    {
+      "from": "bus0",
+      "to": "arena5",
+      "distance": 879.91,
+      "samples": 9790,
+      "corners": 37,
+      "ms": 1.2
+    },
+    {
+      "from": "bus0",
+      "to": "bus1",
+      "distance": 682.6,
+      "samples": 7595,
+      "corners": 23,
+      "ms": 0
+    },
+    {
+      "from": "bus0",
+      "to": "bus2",
+      "distance": 1360.5,
+      "samples": 15146,
+      "corners": 59,
+      "ms": 0.9
+    },
+    {
+      "from": "bus0",
+      "to": "bus3",
+      "distance": 1848.25,
+      "samples": 20576,
+      "corners": 78,
+      "ms": 0
+    },
+    {
+      "from": "bus0",
+      "to": "bus4",
+      "distance": 724.66,
+      "samples": 8062,
+      "corners": 31,
+      "ms": 0.2
+    },
+    {
+      "from": "bus0",
+      "to": "bus5",
+      "distance": 1128.92,
+      "samples": 12559,
+      "corners": 44,
+      "ms": 0.1
+    },
+    {
+      "from": "bus1",
+      "to": "entrance",
+      "distance": 747.13,
+      "samples": 8315,
+      "corners": 27,
+      "ms": 1.8
+    },
+    {
+      "from": "bus1",
+      "to": "gate",
+      "distance": 723.21,
+      "samples": 8049,
+      "corners": 26,
+      "ms": 0.8
+    },
+    {
+      "from": "bus1",
+      "to": "P0",
+      "distance": 759.55,
+      "samples": 8455,
+      "corners": 28,
+      "ms": 3.3
+    },
+    {
+      "from": "bus1",
+      "to": "P1",
+      "distance": 654.15,
+      "samples": 7279,
+      "corners": 26,
+      "ms": 3.9
+    },
+    {
+      "from": "bus1",
+      "to": "P2",
+      "distance": 665.62,
+      "samples": 7406,
+      "corners": 26,
+      "ms": 3.7
+    },
+    {
+      "from": "bus1",
+      "to": "P3",
+      "distance": 493.76,
+      "samples": 5497,
+      "corners": 21,
+      "ms": 5.4
+    },
+    {
+      "from": "bus1",
+      "to": "P4",
+      "distance": 611.25,
+      "samples": 6803,
+      "corners": 27,
+      "ms": 10.8
+    },
+    {
+      "from": "bus1",
+      "to": "life",
+      "distance": 696.19,
+      "samples": 7748,
+      "corners": 25,
+      "ms": 1
+    },
+    {
+      "from": "bus1",
+      "to": "quest",
+      "distance": 700.97,
+      "samples": 7801,
+      "corners": 26,
+      "ms": 0.7
+    },
+    {
+      "from": "bus1",
+      "to": "battle",
+      "distance": 598.15,
+      "samples": 6656,
+      "corners": 23,
+      "ms": 0.9
+    },
+    {
+      "from": "bus1",
+      "to": "P5",
+      "distance": 105.35,
+      "samples": 1174,
+      "corners": 7,
+      "ms": 2.5
+    },
+    {
+      "from": "bus1",
+      "to": "P6",
+      "distance": 655.19,
+      "samples": 7299,
+      "corners": 36,
+      "ms": 0.4
+    },
+    {
+      "from": "bus1",
+      "to": "P7",
+      "distance": 1216.2,
+      "samples": 13545,
+      "corners": 58,
+      "ms": 0
+    },
+    {
+      "from": "bus1",
+      "to": "P8",
+      "distance": 1823.9,
+      "samples": 20293,
+      "corners": 68,
+      "ms": 0.1
+    },
+    {
+      "from": "bus1",
+      "to": "P11",
+      "distance": 1869.56,
+      "samples": 20801,
+      "corners": 70,
+      "ms": 0
+    },
+    {
+      "from": "bus1",
+      "to": "water",
+      "distance": 1387.24,
+      "samples": 15436,
+      "corners": 54,
+      "ms": 0.8
+    },
+    {
+      "from": "bus1",
+      "to": "arena1",
+      "distance": 861.95,
+      "samples": 9590,
+      "corners": 31,
+      "ms": 1.3
+    },
+    {
+      "from": "bus1",
+      "to": "arena2",
+      "distance": 189.96,
+      "samples": 2114,
+      "corners": 8,
+      "ms": 2.6
+    },
+    {
+      "from": "bus1",
+      "to": "arena3",
+      "distance": 1200.05,
+      "samples": 13365,
+      "corners": 58,
+      "ms": 0.4
+    },
+    {
+      "from": "bus1",
+      "to": "arena5",
+      "distance": 1520.79,
+      "samples": 16922,
+      "corners": 59,
+      "ms": 1
+    },
+    {
+      "from": "bus1",
+      "to": "bus0",
+      "distance": 683.11,
+      "samples": 7603,
+      "corners": 25,
+      "ms": 0.1
+    },
+    {
+      "from": "bus1",
+      "to": "bus2",
+      "distance": 677.9,
+      "samples": 7552,
+      "corners": 37,
+      "ms": 0.9
+    },
+    {
+      "from": "bus1",
+      "to": "bus3",
+      "distance": 1165.65,
+      "samples": 12982,
+      "corners": 56,
+      "ms": 0.1
+    },
+    {
+      "from": "bus1",
+      "to": "bus4",
+      "distance": 1365.54,
+      "samples": 15194,
+      "corners": 53,
+      "ms": 0
+    },
+    {
+      "from": "bus1",
+      "to": "bus5",
+      "distance": 1769.8,
+      "samples": 19691,
+      "corners": 66,
+      "ms": 0
+    },
+    {
+      "from": "bus2",
+      "to": "entrance",
+      "distance": 1424.35,
+      "samples": 15857,
+      "corners": 62,
+      "ms": 3.1
+    },
+    {
+      "from": "bus2",
+      "to": "gate",
+      "distance": 1400.42,
+      "samples": 15591,
+      "corners": 61,
+      "ms": 1.9
+    },
+    {
+      "from": "bus2",
+      "to": "P0",
+      "distance": 1436.76,
+      "samples": 15997,
+      "corners": 63,
+      "ms": 4.4
+    },
+    {
+      "from": "bus2",
+      "to": "P1",
+      "distance": 1331.37,
+      "samples": 14821,
+      "corners": 61,
+      "ms": 5.7
+    },
+    {
+      "from": "bus2",
+      "to": "P2",
+      "distance": 1342.83,
+      "samples": 14948,
+      "corners": 61,
+      "ms": 4.7
+    },
+    {
+      "from": "bus2",
+      "to": "P3",
+      "distance": 1170.98,
+      "samples": 13039,
+      "corners": 56,
+      "ms": 6.3
+    },
+    {
+      "from": "bus2",
+      "to": "P4",
+      "distance": 1288.47,
+      "samples": 14345,
+      "corners": 62,
+      "ms": 10.7
+    },
+    {
+      "from": "bus2",
+      "to": "life",
+      "distance": 1373.4,
+      "samples": 15290,
+      "corners": 60,
+      "ms": 1.9
+    },
+    {
+      "from": "bus2",
+      "to": "quest",
+      "distance": 1378.18,
+      "samples": 15343,
+      "corners": 61,
+      "ms": 1.5
+    },
+    {
+      "from": "bus2",
+      "to": "battle",
+      "distance": 1275.37,
+      "samples": 14198,
+      "corners": 58,
+      "ms": 1.9
+    },
+    {
+      "from": "bus2",
+      "to": "P5",
+      "distance": 571.93,
+      "samples": 6370,
+      "corners": 29,
+      "ms": 1.4
+    },
+    {
+      "from": "bus2",
+      "to": "P6",
+      "distance": 25.84,
+      "samples": 288,
+      "corners": 2,
+      "ms": 0.1
+    },
+    {
+      "from": "bus2",
+      "to": "P7",
+      "distance": 618.51,
+      "samples": 6887,
+      "corners": 27,
+      "ms": 1.2
+    },
+    {
+      "from": "bus2",
+      "to": "P8",
+      "distance": 2501.11,
+      "samples": 27835,
+      "corners": 103,
+      "ms": 1.3
+    },
+    {
+      "from": "bus2",
+      "to": "P11",
+      "distance": 2546.77,
+      "samples": 28343,
+      "corners": 105,
+      "ms": 1.2
+    },
+    {
+      "from": "bus2",
+      "to": "water",
+      "distance": 2064.45,
+      "samples": 22978,
+      "corners": 89,
+      "ms": 2.2
+    },
+    {
+      "from": "bus2",
+      "to": "arena1",
+      "distance": 1539.16,
+      "samples": 17132,
+      "corners": 66,
+      "ms": 2.6
+    },
+    {
+      "from": "bus2",
+      "to": "arena2",
+      "distance": 471.06,
+      "samples": 5245,
+      "corners": 22,
+      "ms": 4.9
+    },
+    {
+      "from": "bus2",
+      "to": "arena3",
+      "distance": 602.36,
+      "samples": 6707,
+      "corners": 27,
+      "ms": 1.8
+    },
+    {
+      "from": "bus2",
+      "to": "arena5",
+      "distance": 2198.01,
+      "samples": 24464,
+      "corners": 94,
+      "ms": 2.1
+    },
+    {
+      "from": "bus2",
+      "to": "bus0",
+      "distance": 1360.32,
+      "samples": 15145,
+      "corners": 60,
+      "ms": 1.3
+    },
+    {
+      "from": "bus2",
+      "to": "bus1",
+      "distance": 677.21,
+      "samples": 7543,
+      "corners": 36,
+      "ms": 1.3
+    },
+    {
+      "from": "bus2",
+      "to": "bus3",
+      "distance": 567.96,
+      "samples": 6324,
+      "corners": 25,
+      "ms": 1.1
+    },
+    {
+      "from": "bus2",
+      "to": "bus4",
+      "distance": 2042.75,
+      "samples": 22736,
+      "corners": 88,
+      "ms": 1.2
+    },
+    {
+      "from": "bus2",
+      "to": "bus5",
+      "distance": 2447.01,
+      "samples": 27233,
+      "corners": 101,
+      "ms": 1.2
+    },
+    {
+      "from": "bus3",
+      "to": "entrance",
+      "distance": 1912.78,
+      "samples": 21295,
+      "corners": 81,
+      "ms": 2
+    },
+    {
+      "from": "bus3",
+      "to": "gate",
+      "distance": 1888.85,
+      "samples": 21029,
+      "corners": 80,
+      "ms": 0.8
+    },
+    {
+      "from": "bus3",
+      "to": "P0",
+      "distance": 1925.2,
+      "samples": 21435,
+      "corners": 82,
+      "ms": 3.3
+    },
+    {
+      "from": "bus3",
+      "to": "P1",
+      "distance": 1819.8,
+      "samples": 20259,
+      "corners": 80,
+      "ms": 4
+    },
+    {
+      "from": "bus3",
+      "to": "P2",
+      "distance": 1831.27,
+      "samples": 20386,
+      "corners": 80,
+      "ms": 3.5
+    },
+    {
+      "from": "bus3",
+      "to": "P3",
+      "distance": 1659.41,
+      "samples": 18477,
+      "corners": 75,
+      "ms": 4.6
+    },
+    {
+      "from": "bus3",
+      "to": "P4",
+      "distance": 1776.9,
+      "samples": 19783,
+      "corners": 81,
+      "ms": 9.4
+    },
+    {
+      "from": "bus3",
+      "to": "life",
+      "distance": 1861.84,
+      "samples": 20728,
+      "corners": 79,
+      "ms": 0.5
+    },
+    {
+      "from": "bus3",
+      "to": "quest",
+      "distance": 1866.61,
+      "samples": 20781,
+      "corners": 80,
+      "ms": 0.3
+    },
+    {
+      "from": "bus3",
+      "to": "battle",
+      "distance": 1763.8,
+      "samples": 19636,
+      "corners": 77,
+      "ms": 0.8
+    },
+    {
+      "from": "bus3",
+      "to": "P5",
+      "distance": 1060.36,
+      "samples": 11808,
+      "corners": 48,
+      "ms": 0.1
+    },
+    {
+      "from": "bus3",
+      "to": "P6",
+      "distance": 545.95,
+      "samples": 6079,
+      "corners": 24,
+      "ms": 0.4
+    },
+    {
+      "from": "bus3",
+      "to": "P7",
+      "distance": 49.38,
+      "samples": 549,
+      "corners": 2,
+      "ms": 0.2
+    },
+    {
+      "from": "bus3",
+      "to": "P8",
+      "distance": 2989.54,
+      "samples": 33273,
+      "corners": 122,
+      "ms": 0.1
+    },
+    {
+      "from": "bus3",
+      "to": "P11",
+      "distance": 3035.2,
+      "samples": 33781,
+      "corners": 124,
+      "ms": 0
+    },
+    {
+      "from": "bus3",
+      "to": "water",
+      "distance": 2552.89,
+      "samples": 28416,
+      "corners": 108,
+      "ms": 0.8
+    },
+    {
+      "from": "bus3",
+      "to": "arena1",
+      "distance": 2027.59,
+      "samples": 22570,
+      "corners": 85,
+      "ms": 1.4
+    },
+    {
+      "from": "bus3",
+      "to": "arena2",
+      "distance": 959.5,
+      "samples": 10683,
+      "corners": 41,
+      "ms": 3.9
+    },
+    {
+      "from": "bus3",
+      "to": "arena3",
+      "distance": 34.68,
+      "samples": 387,
+      "corners": 3,
+      "ms": 0.6
+    },
+    {
+      "from": "bus3",
+      "to": "arena5",
+      "distance": 2686.44,
+      "samples": 29902,
+      "corners": 113,
+      "ms": 1.1
+    },
+    {
+      "from": "bus3",
+      "to": "bus0",
+      "distance": 1848.75,
+      "samples": 20583,
+      "corners": 79,
+      "ms": 0.1
+    },
+    {
+      "from": "bus3",
+      "to": "bus1",
+      "distance": 1165.65,
+      "samples": 12981,
+      "corners": 55,
+      "ms": 0
+    },
+    {
+      "from": "bus3",
+      "to": "bus2",
+      "distance": 568.65,
+      "samples": 6332,
+      "corners": 25,
+      "ms": 0.9
+    },
+    {
+      "from": "bus3",
+      "to": "bus4",
+      "distance": 2531.19,
+      "samples": 28174,
+      "corners": 107,
+      "ms": 0.1
+    },
+    {
+      "from": "bus3",
+      "to": "bus5",
+      "distance": 2935.44,
+      "samples": 32671,
+      "corners": 120,
+      "ms": 0.1
+    },
+    {
+      "from": "bus4",
+      "to": "entrance",
+      "distance": 789.19,
+      "samples": 8781,
+      "corners": 34,
+      "ms": 1.6
+    },
+    {
+      "from": "bus4",
+      "to": "gate",
+      "distance": 765.27,
+      "samples": 8515,
+      "corners": 33,
+      "ms": 0.8
+    },
+    {
+      "from": "bus4",
+      "to": "P0",
+      "distance": 801.61,
+      "samples": 8921,
+      "corners": 35,
+      "ms": 3.4
+    },
+    {
+      "from": "bus4",
+      "to": "P1",
+      "distance": 979.12,
+      "samples": 10895,
+      "corners": 41,
+      "ms": 6.8
+    },
+    {
+      "from": "bus4",
+      "to": "P2",
+      "distance": 990.58,
+      "samples": 11022,
+      "corners": 41,
+      "ms": 4
+    },
+    {
+      "from": "bus4",
+      "to": "P3",
+      "distance": 1036.81,
+      "samples": 11537,
+      "corners": 44,
+      "ms": 4.9
+    },
+    {
+      "from": "bus4",
+      "to": "P4",
+      "distance": 1154.3,
+      "samples": 12843,
+      "corners": 50,
+      "ms": 9.5
+    },
+    {
+      "from": "bus4",
+      "to": "life",
+      "distance": 738.25,
+      "samples": 8214,
+      "corners": 32,
+      "ms": 0.7
+    },
+    {
+      "from": "bus4",
+      "to": "quest",
+      "distance": 743.02,
+      "samples": 8267,
+      "corners": 33,
+      "ms": 0.5
+    },
+    {
+      "from": "bus4",
+      "to": "battle",
+      "distance": 923.12,
+      "samples": 10272,
+      "corners": 38,
+      "ms": 0.9
+    },
+    {
+      "from": "bus4",
+      "to": "P5",
+      "distance": 1494.04,
+      "samples": 16628,
+      "corners": 65,
+      "ms": 0.2
+    },
+    {
+      "from": "bus4",
+      "to": "P6",
+      "distance": 2020.74,
+      "samples": 22491,
+      "corners": 87,
+      "ms": 0.4
+    },
+    {
+      "from": "bus4",
+      "to": "P7",
+      "distance": 2581.74,
+      "samples": 28737,
+      "corners": 109,
+      "ms": 0.2
+    },
+    {
+      "from": "bus4",
+      "to": "P8",
+      "distance": 482.85,
+      "samples": 5373,
+      "corners": 19,
+      "ms": 0.1
+    },
+    {
+      "from": "bus4",
+      "to": "P11",
+      "distance": 528.51,
+      "samples": 5881,
+      "corners": 21,
+      "ms": 0.1
+    },
+    {
+      "from": "bus4",
+      "to": "water",
+      "distance": 46.01,
+      "samples": 514,
+      "corners": 5,
+      "ms": 1.2
+    },
+    {
+      "from": "bus4",
+      "to": "arena1",
+      "distance": 638.76,
+      "samples": 7108,
+      "corners": 30,
+      "ms": 1.4
+    },
+    {
+      "from": "bus4",
+      "to": "arena2",
+      "distance": 1684.13,
+      "samples": 18743,
+      "corners": 72,
+      "ms": 4.7
+    },
+    {
+      "from": "bus4",
+      "to": "arena3",
+      "distance": 2565.59,
+      "samples": 28557,
+      "corners": 109,
+      "ms": 0.5
+    },
+    {
+      "from": "bus4",
+      "to": "arena5",
+      "distance": 99.68,
+      "samples": 1111,
+      "corners": 6,
+      "ms": 2.6
+    },
+    {
+      "from": "bus4",
+      "to": "bus0",
+      "distance": 725.16,
+      "samples": 8069,
+      "corners": 32,
+      "ms": 0.1
+    },
+    {
+      "from": "bus4",
+      "to": "bus1",
+      "distance": 1365.54,
+      "samples": 15193,
+      "corners": 52,
+      "ms": 0
+    },
+    {
+      "from": "bus4",
+      "to": "bus2",
+      "distance": 2043.44,
+      "samples": 22744,
+      "corners": 88,
+      "ms": 0.9
+    },
+    {
+      "from": "bus4",
+      "to": "bus3",
+      "distance": 2531.19,
+      "samples": 28174,
+      "corners": 107,
+      "ms": 0.1
+    },
+    {
+      "from": "bus4",
+      "to": "bus5",
+      "distance": 428.75,
+      "samples": 4771,
+      "corners": 17,
+      "ms": 0.2
+    },
+    {
+      "from": "bus5",
+      "to": "entrance",
+      "distance": 1193.45,
+      "samples": 13278,
+      "corners": 47,
+      "ms": 1.8
+    },
+    {
+      "from": "bus5",
+      "to": "gate",
+      "distance": 1169.52,
+      "samples": 13012,
+      "corners": 46,
+      "ms": 0.7
+    },
+    {
+      "from": "bus5",
+      "to": "P0",
+      "distance": 1205.87,
+      "samples": 13418,
+      "corners": 48,
+      "ms": 3.3
+    },
+    {
+      "from": "bus5",
+      "to": "P1",
+      "distance": 1383.37,
+      "samples": 15392,
+      "corners": 54,
+      "ms": 4
+    },
+    {
+      "from": "bus5",
+      "to": "P2",
+      "distance": 1394.84,
+      "samples": 15519,
+      "corners": 54,
+      "ms": 3.5
+    },
+    {
+      "from": "bus5",
+      "to": "P3",
+      "distance": 1441.07,
+      "samples": 16034,
+      "corners": 57,
+      "ms": 4.8
+    },
+    {
+      "from": "bus5",
+      "to": "P4",
+      "distance": 1558.56,
+      "samples": 17340,
+      "corners": 63,
+      "ms": 11.4
+    },
+    {
+      "from": "bus5",
+      "to": "life",
+      "distance": 1142.5,
+      "samples": 12711,
+      "corners": 45,
+      "ms": 0.8
+    },
+    {
+      "from": "bus5",
+      "to": "quest",
+      "distance": 1147.28,
+      "samples": 12764,
+      "corners": 46,
+      "ms": 0.5
+    },
+    {
+      "from": "bus5",
+      "to": "battle",
+      "distance": 1327.37,
+      "samples": 14769,
+      "corners": 51,
+      "ms": 0.7
+    },
+    {
+      "from": "bus5",
+      "to": "P5",
+      "distance": 1898.29,
+      "samples": 21125,
+      "corners": 78,
+      "ms": 0.2
+    },
+    {
+      "from": "bus5",
+      "to": "P6",
+      "distance": 2424.99,
+      "samples": 26988,
+      "corners": 100,
+      "ms": 0.3
+    },
+    {
+      "from": "bus5",
+      "to": "P7",
+      "distance": 2985.99,
+      "samples": 33234,
+      "corners": 122,
+      "ms": 0
+    },
+    {
+      "from": "bus5",
+      "to": "P8",
+      "distance": 44.5,
+      "samples": 495,
+      "corners": 2,
+      "ms": 0
+    },
+    {
+      "from": "bus5",
+      "to": "P11",
+      "distance": 101.04,
+      "samples": 1124,
+      "corners": 5,
+      "ms": 1.2
+    },
+    {
+      "from": "bus5",
+      "to": "water",
+      "distance": 450.45,
+      "samples": 5013,
+      "corners": 18,
+      "ms": 0.8
+    },
+    {
+      "from": "bus5",
+      "to": "arena1",
+      "distance": 1043.02,
+      "samples": 11605,
+      "corners": 43,
+      "ms": 1.3
+    },
+    {
+      "from": "bus5",
+      "to": "arena2",
+      "distance": 2088.38,
+      "samples": 23240,
+      "corners": 85,
+      "ms": 3.8
+    },
+    {
+      "from": "bus5",
+      "to": "arena3",
+      "distance": 2969.84,
+      "samples": 33054,
+      "corners": 122,
+      "ms": 0.8
+    },
+    {
+      "from": "bus5",
+      "to": "arena5",
+      "distance": 347.98,
+      "samples": 3873,
+      "corners": 15,
+      "ms": 1
+    },
+    {
+      "from": "bus5",
+      "to": "bus0",
+      "distance": 1129.42,
+      "samples": 12566,
+      "corners": 45,
+      "ms": 0.1
+    },
+    {
+      "from": "bus5",
+      "to": "bus1",
+      "distance": 1769.8,
+      "samples": 19690,
+      "corners": 65,
+      "ms": 0
+    },
+    {
+      "from": "bus5",
+      "to": "bus2",
+      "distance": 2447.7,
+      "samples": 27241,
+      "corners": 101,
+      "ms": 0.9
+    },
+    {
+      "from": "bus5",
+      "to": "bus3",
+      "distance": 2935.44,
+      "samples": 32671,
+      "corners": 120,
+      "ms": 0
+    },
+    {
+      "from": "bus5",
+      "to": "bus4",
+      "distance": 428.75,
+      "samples": 4771,
+      "corners": 17,
+      "ms": 0.1
+    },
+    {
+      "from": "bus6",
+      "to": "P9",
+      "distance": 44.45,
+      "samples": 496,
+      "corners": 4,
+      "ms": 0.6
+    },
+    {
+      "from": "bus6",
+      "to": "P10",
+      "distance": 214.08,
+      "samples": 2382,
+      "corners": 8,
+      "ms": 4.9
+    },
+    {
+      "from": "bus6",
+      "to": "arena4",
+      "distance": 167.82,
+      "samples": 1868,
+      "corners": 8,
+      "ms": 6.3
+    }
+  ],
+  "original": {
+    "paths": 90,
+    "follow": [
+      {
+        "to": "gate",
+        "samples": 39,
+        "back": 0,
+        "miss": 0,
+        "blocked": 0
+      },
+      {
+        "to": "P0",
+        "samples": 27,
+        "back": 0,
+        "miss": 0,
+        "blocked": 0
+      },
+      {
+        "to": "P1",
+        "samples": 474,
+        "back": 0,
+        "miss": 0,
+        "blocked": 0
+      },
+      {
+        "to": "P2",
+        "samples": 372,
+        "back": 0,
+        "miss": 0,
+        "blocked": 0
+      },
+      {
+        "to": "P3",
+        "samples": 495,
+        "back": 0,
+        "miss": 0,
+        "blocked": 0
+      },
+      {
+        "to": "P4",
+        "samples": 460,
+        "back": 0,
+        "miss": 0,
+        "blocked": 0
+      },
+      {
+        "to": "life",
+        "samples": 90,
+        "back": 0,
+        "miss": 0,
+        "blocked": 0
+      },
+      {
+        "to": "quest",
+        "samples": 187,
+        "back": 0,
+        "miss": 0,
+        "blocked": 0
+      },
+      {
+        "to": "battle",
+        "samples": 254,
+        "back": 0,
+        "miss": 0,
+        "blocked": 0
+      }
+    ],
+    "errors": []
+  }
+}

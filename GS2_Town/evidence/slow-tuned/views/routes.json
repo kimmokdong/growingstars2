@@ -1,0 +1,148 @@
+{
+  "first": {
+    "id": "7dfc876692250cea",
+    "stats": {
+      "nodes": 30,
+      "open": 662,
+      "closed": 208,
+      "segments": 684,
+      "steps": 175748,
+      "ambits": 240561,
+      "recoveries": 472,
+      "blocked": [
+        {
+          "x": 591,
+          "z": -133,
+          "closed": true
+        },
+        {
+          "x": 0,
+          "z": 96,
+          "closed": true
+        },
+        {
+          "x": -880,
+          "z": 210,
+          "closed": true
+        },
+        {
+          "x": 901,
+          "z": 0,
+          "closed": true
+        },
+        {
+          "x": -901,
+          "z": 0,
+          "closed": true
+        },
+        {
+          "x": 0,
+          "z": 901,
+          "closed": true
+        },
+        {
+          "x": 0,
+          "z": -901,
+          "closed": true
+        },
+        {
+          "x": 640,
+          "z": -566,
+          "closed": true
+        },
+        {
+          "x": 27,
+          "z": 574,
+          "closed": true
+        },
+        {
+          "x": 126,
+          "z": -912,
+          "closed": true
+        },
+        {
+          "x": 0,
+          "z": -13,
+          "closed": true
+        }
+      ],
+      "issues": [],
+      "edgesChanged": 0
+    },
+    "digest": "08ed087fc5c58e435c059e386f5f8c0d629060052f0e424d1916767054c47d43",
+    "errors": []
+  },
+  "last": {
+    "id": "1e660a2971e4b6d4",
+    "stats": {
+      "nodes": 30,
+      "open": 662,
+      "closed": 208,
+      "segments": 684,
+      "steps": 175748,
+      "ambits": 240561,
+      "recoveries": 472,
+      "blocked": [
+        {
+          "x": 591,
+          "z": -133,
+          "closed": true
+        },
+        {
+          "x": 0,
+          "z": 96,
+          "closed": true
+        },
+        {
+          "x": -880,
+          "z": 210,
+          "closed": true
+        },
+        {
+          "x": 901,
+          "z": 0,
+          "closed": true
+        },
+        {
+          "x": -901,
+          "z": 0,
+          "closed": true
+        },
+        {
+          "x": 0,
+          "z": 901,
+          "closed": true
+        },
+        {
+          "x": 0,
+          "z": -901,
+          "closed": true
+        },
+        {
+          "x": 640,
+          "z": -566,
+          "closed": true
+        },
+        {
+          "x": 27,
+          "z": 574,
+          "closed": true
+        },
+        {
+          "x": 126,
+          "z": -912,
+          "closed": true
+        },
+        {
+          "x": 0,
+          "z": -13,
+          "closed": true
+        }
+      ],
+      "issues": [],
+      "edgesChanged": 0
+    },
+    "digest": "08ed087fc5c58e435c059e386f5f8c0d629060052f0e424d1916767054c47d43",
+    "errors": []
+  }
+}

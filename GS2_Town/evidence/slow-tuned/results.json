@@ -1,0 +1,1495 @@
+{
+  "version": "890987cf82e166cf",
+  "browser": "159.0.8154.113",
+  "profiles": [
+    {
+      "id": "full",
+      "version": "890987cf82e166cf",
+      "scenario": {
+        "id": "full",
+        "users": 24,
+        "rate": 4,
+        "dpr": 1,
+        "name": "24명 CPU 4배 감속"
+      },
+      "viewport": {
+        "width": 1366,
+        "height": 768
+      },
+      "metrics": [
+        {
+          "id": "class",
+          "frames": 379,
+          "ms": 5441.8,
+          "averageFPS": 69.65,
+          "medianFrameMs": 13.3,
+          "medianFPS": 75.19,
+          "low1FPS": 17.61,
+          "lowFrameCount": 4,
+          "p95Ms": 26.4,
+          "p99Ms": 40,
+          "maxMs": 106.8,
+          "slowFrames": 5,
+          "over50": 1,
+          "over100": 1,
+          "over250": 0,
+          "longTasks": 0,
+          "maxTask": 0,
+          "sizes": [
+            {
+              "ms": 13.1,
+              "px": "1366×768",
+              "ratio": 1
+            }
+          ],
+          "actors": [
+            24,
+            24
+          ],
+          "near": [
+            7,
+            7
+          ],
+          "calls": [
+            65,
+            65
+          ],
+          "triangles": [
+            173616,
+            173616
+          ],
+          "medianCalls": 65,
+          "medianTriangles": 173616,
+          "inputs": []
+        },
+        {
+          "id": "school",
+          "frames": 321,
+          "ms": 4855,
+          "averageFPS": 66.12,
+          "medianFrameMs": 13.3,
+          "medianFPS": 75.19,
+          "low1FPS": 6.52,
+          "lowFrameCount": 4,
+          "p95Ms": 13.7,
+          "p99Ms": 26.6,
+          "maxMs": 520.1,
+          "slowFrames": 2,
+          "over50": 1,
+          "over100": 1,
+          "over250": 1,
+          "longTasks": 2,
+          "maxTask": 287,
+          "sizes": [
+            {
+              "ms": 9.3,
+              "px": "1366×768",
+              "ratio": 1
+            }
+          ],
+          "actors": [
+            1,
+            24
+          ],
+          "near": [
+            0,
+            9
+          ],
+          "calls": [
+            27,
+            67
+          ],
+          "triangles": [
+            46508,
+            181736
+          ],
+          "medianCalls": 61,
+          "medianTriangles": 173616,
+          "inputs": [
+            {
+              "key": "Space",
+              "intent": "move",
+              "ms": 41.2,
+              "queueMs": 6.2,
+              "firstStateMs": 18.7,
+              "townProgress": 90,
+              "distance": 0.03
+            },
+            {
+              "key": "KeyE",
+              "intent": "enter",
+              "ms": 3323.1,
+              "queueMs": 0.2,
+              "firstStateMs": 571.3,
+              "townProgress": 100,
+              "distance": 5.94
+            },
+            {
+              "key": "Space",
+              "intent": "move",
+              "ms": 3976.6,
+              "queueMs": 2.6,
+              "firstStateMs": 22.2,
+              "townProgress": 100,
+              "distance": 0.06
+            }
+          ]
+        },
+        {
+          "id": "firstOutdoor",
+          "frames": 117,
+          "ms": 2414.2,
+          "averageFPS": 48.46,
+          "medianFrameMs": 13.3,
+          "medianFPS": 75.19,
+          "low1FPS": 2.31,
+          "lowFrameCount": 2,
+          "p95Ms": 13.5,
+          "p99Ms": 53.2,
+          "maxMs": 813.7,
+          "slowFrames": 2,
+          "over50": 2,
+          "over100": 1,
+          "over250": 1,
+          "longTasks": 2,
+          "maxTask": 542,
+          "sizes": [
+            {
+              "ms": 11.8,
+              "px": "1366×768",
+              "ratio": 1
+            }
+          ],
+          "actors": [
+            1,
+            24
+          ],
+          "near": [
+            0,
+            23
+          ],
+          "calls": [
+            27,
+            96
+          ],
+          "triangles": [
+            46798,
+            170467
+          ],
+          "medianCalls": 81,
+          "medianTriangles": 158423,
+          "inputs": [
+            {
+              "key": "KeyE",
+              "intent": "enter",
+              "ms": 26.6,
+              "queueMs": 0.4,
+              "firstStateMs": 897.7,
+              "townProgress": 100,
+              "distance": 29.03
+            }
+          ]
+        },
+        {
+          "id": "walk",
+          "frames": 950,
+          "ms": 12684.5,
+          "averageFPS": 74.89,
+          "medianFrameMs": 13.3,
+          "medianFPS": 75.19,
+          "low1FPS": 66.23,
+          "lowFrameCount": 10,
+          "p95Ms": 13.6,
+          "p99Ms": 13.7,
+          "maxMs": 26.7,
+          "slowFrames": 0,
+          "over50": 0,
+          "over100": 0,
+          "over250": 0,
+          "longTasks": 0,
+          "maxTask": 0,
+          "sizes": [
+            {
+              "ms": 8.1,
+              "px": "1366×768",
+              "ratio": 1
+            }
+          ],
+          "actors": [
+            24,
+            24
+          ],
+          "near": [
+            0,
+            20
+          ],
+          "calls": [
+            49,
+            100
+          ],
+          "triangles": [
+            53841,
+            173723
+          ],
+          "medianCalls": 55,
+          "medianTriangles": 79759,
+          "inputs": [
+            {
+              "key": "Space",
+              "intent": "move",
+              "ms": 41.5,
+              "queueMs": 13.1,
+              "firstStateMs": 24.4,
+              "townProgress": 100,
+              "distance": 0.08
+            }
+          ]
+        },
+        {
+          "id": "shuttle",
+          "frames": 76,
+          "ms": 1093.8,
+          "averageFPS": 69.48,
+          "medianFrameMs": 13.3,
+          "medianFPS": 75.19,
+          "low1FPS": 18.76,
+          "lowFrameCount": 1,
+          "p95Ms": 13.7,
+          "p99Ms": 53.3,
+          "maxMs": 53.3,
+          "slowFrames": 2,
+          "over50": 1,
+          "over100": 0,
+          "over250": 0,
+          "longTasks": 1,
+          "maxTask": 52,
+          "sizes": [
+            {
+              "ms": 8.5,
+              "px": "1366×768",
+              "ratio": 1
+            }
+          ],
+          "actors": [
+            24,
+            24
+          ],
+          "near": [
+            0,
+            0
+          ],
+          "calls": [
+            35,
+            51
+          ],
+          "triangles": [
+            40371,
+            79759
+          ],
+          "medianCalls": 35,
+          "medianTriangles": 40371,
+          "inputs": [
+            {
+              "key": "KeyE",
+              "intent": "menu",
+              "ms": 25.4,
+              "queueMs": 2.1,
+              "firstStateMs": 66.6,
+              "townProgress": 100,
+              "distance": 0
+            },
+            {
+              "key": "Enter",
+              "intent": "ride",
+              "ms": 117.9,
+              "queueMs": 6.8,
+              "firstStateMs": 38.4,
+              "townProgress": 100,
+              "distance": 795.94
+            }
+          ]
+        },
+        {
+          "id": "parkArrival",
+          "frames": 433,
+          "ms": 5775.2,
+          "averageFPS": 74.98,
+          "medianFrameMs": 13.3,
+          "medianFPS": 75.19,
+          "low1FPS": 72.99,
+          "lowFrameCount": 5,
+          "p95Ms": 13.5,
+          "p99Ms": 13.7,
+          "maxMs": 13.7,
+          "slowFrames": 0,
+          "over50": 0,
+          "over100": 0,
+          "over250": 0,
+          "longTasks": 0,
+          "maxTask": 0,
+          "sizes": [
+            {
+              "ms": 7.9,
+              "px": "1366×768",
+              "ratio": 1
+            }
+          ],
+          "actors": [
+            24,
+            24
+          ],
+          "near": [
+            0,
+            23
+          ],
+          "calls": [
+            35,
+            83
+          ],
+          "triangles": [
+            38110,
+            175859
+          ],
+          "medianCalls": 45,
+          "medianTriangles": 90415,
+          "inputs": [
+            {
+              "key": "Space",
+              "intent": "move",
+              "ms": 27,
+              "queueMs": 0.4,
+              "firstStateMs": 11.5,
+              "townProgress": 100,
+              "distance": 0.07
+            }
+          ]
+        },
+        {
+          "id": "crowd",
+          "frames": 723,
+          "ms": 9976.7,
+          "averageFPS": 72.47,
+          "medianFrameMs": 13.3,
+          "medianFPS": 75.19,
+          "low1FPS": 35.12,
+          "lowFrameCount": 8,
+          "p95Ms": 13.5,
+          "p99Ms": 26.7,
+          "maxMs": 40.2,
+          "slowFrames": 1,
+          "over50": 0,
+          "over100": 0,
+          "over250": 0,
+          "longTasks": 0,
+          "maxTask": 0,
+          "sizes": [
+            {
+              "ms": 9.5,
+              "px": "1366×768",
+              "ratio": 1
+            }
+          ],
+          "actors": [
+            24,
+            24
+          ],
+          "near": [
+            23,
+            23
+          ],
+          "calls": [
+            83,
+            83
+          ],
+          "triangles": [
+            173983,
+            173983
+          ],
+          "medianCalls": 83,
+          "medianTriangles": 173983,
+          "inputs": [
+            {
+              "key": "ArrowLeft",
+              "intent": "move",
+              "ms": 226.9,
+              "queueMs": 0.3,
+              "firstStateMs": 14.1,
+              "townProgress": 100,
+              "distance": 0.07
+            },
+            {
+              "key": "ArrowRight",
+              "intent": "move",
+              "ms": 815.2,
+              "queueMs": 0.4,
+              "firstStateMs": 11.3,
+              "townProgress": 100,
+              "distance": 0.07
+            },
+            {
+              "key": "ArrowLeft",
+              "intent": "move",
+              "ms": 1399.3,
+              "queueMs": 4.6,
+              "firstStateMs": 17.8,
+              "townProgress": 100,
+              "distance": 0.07
+            },
+            {
+              "key": "ArrowRight",
+              "intent": "move",
+              "ms": 1974.3,
+              "queueMs": 2.6,
+              "firstStateMs": 14,
+              "townProgress": 100,
+              "distance": 0.07
+            },
+            {
+              "key": "ArrowLeft",
+              "intent": "move",
+              "ms": 2563.7,
+              "queueMs": 8.4,
+              "firstStateMs": 18.7,
+              "townProgress": 100,
+              "distance": 0.07
+            },
+            {
+              "key": "ArrowRight",
+              "intent": "move",
+              "ms": 3134.3,
+              "queueMs": 3.8,
+              "firstStateMs": 19.1,
+              "townProgress": 100,
+              "distance": 0.07
+            },
+            {
+              "key": "ArrowLeft",
+              "intent": "move",
+              "ms": 3714.5,
+              "queueMs": 8.8,
+              "firstStateMs": 21.4,
+              "townProgress": 100,
+              "distance": 0.09
+            },
+            {
+              "key": "ArrowRight",
+              "intent": "move",
+              "ms": 4302.9,
+              "queueMs": 5.7,
+              "firstStateMs": 18.7,
+              "townProgress": 100,
+              "distance": 0.08
+            },
+            {
+              "key": "ArrowLeft",
+              "intent": "move",
+              "ms": 4874.9,
+              "queueMs": 12.8,
+              "firstStateMs": 23.2,
+              "townProgress": 100,
+              "distance": 0.07
+            },
+            {
+              "key": "ArrowRight",
+              "intent": "move",
+              "ms": 5444.4,
+              "queueMs": 0.6,
+              "firstStateMs": 11.2,
+              "townProgress": 100,
+              "distance": 0.07
+            },
+            {
+              "key": "ArrowLeft",
+              "intent": "move",
+              "ms": 6043.6,
+              "queueMs": 8.7,
+              "firstStateMs": 20.8,
+              "townProgress": 100,
+              "distance": 0.07
+            },
+            {
+              "key": "ArrowRight",
+              "intent": "move",
+              "ms": 6615.6,
+              "queueMs": 9.1,
+              "firstStateMs": 23.5,
+              "townProgress": 100,
+              "distance": 0.07
+            },
+            {
+              "key": "ArrowLeft",
+              "intent": "move",
+              "ms": 7192.1,
+              "queueMs": 8.2,
+              "firstStateMs": 17.5,
+              "townProgress": 100,
+              "distance": 0.06
+            },
+            {
+              "key": "ArrowRight",
+              "intent": "move",
+              "ms": 7765.5,
+              "queueMs": 2.4,
+              "firstStateMs": 11.7,
+              "townProgress": 100,
+              "distance": 0.07
+            },
+            {
+              "key": "ArrowLeft",
+              "intent": "move",
+              "ms": 8366.9,
+              "queueMs": 20.6,
+              "firstStateMs": 37.1,
+              "townProgress": 100,
+              "distance": 0.14
+            },
+            {
+              "key": "ArrowRight",
+              "intent": "move",
+              "ms": 8939.3,
+              "queueMs": 4,
+              "firstStateMs": 15.8,
+              "townProgress": 100,
+              "distance": 0.07
+            }
+          ]
+        }
+      ],
+      "errors": [],
+      "joinMs": 3790.17,
+      "observed": {
+        "gpu": "ANGLE (AMD, AMD Radeon RX 6750 XT (0x000073DF) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+        "dpr": 1,
+        "width": 1366,
+        "height": 768
+      },
+      "preparation": {
+        "changes": [
+          {
+            "ms": 40.9,
+            "progress": 0,
+            "zone": "class"
+          },
+          {
+            "ms": 240.3,
+            "progress": 2,
+            "zone": "class"
+          },
+          {
+            "ms": 438.9,
+            "progress": 4,
+            "zone": "class"
+          },
+          {
+            "ms": 634.2,
+            "progress": 5,
+            "zone": "class"
+          },
+          {
+            "ms": 826.6,
+            "progress": 8,
+            "zone": "class"
+          },
+          {
+            "ms": 1030.2,
+            "progress": 12,
+            "zone": "class"
+          },
+          {
+            "ms": 1428.4,
+            "progress": 13,
+            "zone": "class"
+          },
+          {
+            "ms": 1631.3,
+            "progress": 14,
+            "zone": "class"
+          },
+          {
+            "ms": 1824.7,
+            "progress": 15,
+            "zone": "class"
+          },
+          {
+            "ms": 2014.8,
+            "progress": 16,
+            "zone": "class"
+          },
+          {
+            "ms": 2413.5,
+            "progress": 18,
+            "zone": "class"
+          },
+          {
+            "ms": 2616,
+            "progress": 19,
+            "zone": "class"
+          },
+          {
+            "ms": 2811.1,
+            "progress": 26,
+            "zone": "class"
+          },
+          {
+            "ms": 3011.2,
+            "progress": 30,
+            "zone": "class"
+          },
+          {
+            "ms": 3203.7,
+            "progress": 31,
+            "zone": "class"
+          },
+          {
+            "ms": 3409,
+            "progress": 32,
+            "zone": "class"
+          },
+          {
+            "ms": 3605.4,
+            "progress": 37,
+            "zone": "class"
+          },
+          {
+            "ms": 3825.4,
+            "progress": 41,
+            "zone": "class"
+          },
+          {
+            "ms": 4016.5,
+            "progress": 44,
+            "zone": "class"
+          },
+          {
+            "ms": 4288.1,
+            "progress": 45,
+            "zone": "class"
+          },
+          {
+            "ms": 4493.1,
+            "progress": 46,
+            "zone": "class"
+          },
+          {
+            "ms": 4691.8,
+            "progress": 48,
+            "zone": "class"
+          },
+          {
+            "ms": 4895.9,
+            "progress": 52,
+            "zone": "class"
+          },
+          {
+            "ms": 5091.5,
+            "progress": 56,
+            "zone": "class"
+          },
+          {
+            "ms": 5293.7,
+            "progress": 59,
+            "zone": "class"
+          },
+          {
+            "ms": 5535.7,
+            "progress": 63,
+            "zone": "class"
+          },
+          {
+            "ms": 5933,
+            "progress": 67,
+            "zone": "class"
+          },
+          {
+            "ms": 6718.8,
+            "progress": 68,
+            "zone": "class"
+          },
+          {
+            "ms": 6909.3,
+            "progress": 69,
+            "zone": "class"
+          },
+          {
+            "ms": 7105.9,
+            "progress": 70,
+            "zone": "class"
+          },
+          {
+            "ms": 7404.1,
+            "progress": 76,
+            "zone": "class"
+          },
+          {
+            "ms": 7594.1,
+            "progress": 78,
+            "zone": "class"
+          },
+          {
+            "ms": 7933.1,
+            "progress": 85,
+            "zone": "class"
+          },
+          {
+            "ms": 8125.1,
+            "progress": 90,
+            "zone": "class"
+          },
+          {
+            "ms": 8725.2,
+            "progress": 91,
+            "zone": "class"
+          },
+          {
+            "ms": 9119.6,
+            "progress": 98,
+            "zone": "class"
+          },
+          {
+            "ms": 9319.3,
+            "progress": 100,
+            "zone": "class"
+          }
+        ],
+        "readyMs": 9319.3,
+        "zone": "class",
+        "maxTask": 79,
+        "tasks": [
+          {
+            "t": 7296.2,
+            "ms": 79
+          },
+          {
+            "t": 7672.7,
+            "ms": 60
+          }
+        ]
+      },
+      "pressure": {
+        "actors": 24,
+        "updatesPerSecond": 10.07,
+        "posts": 2300,
+        "batchP95": 33.97,
+        "keys": 16,
+        "responses": 16,
+        "keyToPositionMedianMs": 17.8,
+        "keyToPositionP95Ms": 37.1,
+        "keyQueueP95Ms": 20.6
+      },
+      "ok": true
+    },
+    {
+      "id": "control",
+      "version": "890987cf82e166cf",
+      "scenario": {
+        "id": "control",
+        "users": 1,
+        "rate": 4,
+        "dpr": 1,
+        "name": "1명 CPU 4배 감속 · 추가 대조"
+      },
+      "viewport": {
+        "width": 1366,
+        "height": 768
+      },
+      "metrics": [
+        {
+          "id": "class",
+          "frames": 386,
+          "ms": 5441.8,
+          "averageFPS": 70.93,
+          "medianFrameMs": 13.3,
+          "medianFPS": 75.19,
+          "low1FPS": 18.62,
+          "lowFrameCount": 4,
+          "p95Ms": 13.7,
+          "p99Ms": 40.1,
+          "maxMs": 93.8,
+          "slowFrames": 6,
+          "over50": 1,
+          "over100": 0,
+          "over250": 0,
+          "longTasks": 0,
+          "maxTask": 0,
+          "sizes": [
+            {
+              "ms": 4.9,
+              "px": "1366×768",
+              "ratio": 1
+            }
+          ],
+          "actors": [
+            1,
+            1
+          ],
+          "near": [
+            0,
+            0
+          ],
+          "calls": [
+            44,
+            44
+          ],
+          "triangles": [
+            86256,
+            86256
+          ],
+          "medianCalls": 44,
+          "medianTriangles": 86256,
+          "inputs": []
+        },
+        {
+          "id": "school",
+          "frames": 320,
+          "ms": 4842.1,
+          "averageFPS": 66.09,
+          "medianFrameMs": 13.3,
+          "medianFPS": 75.19,
+          "low1FPS": 6.38,
+          "lowFrameCount": 4,
+          "p95Ms": 13.7,
+          "p99Ms": 13.8,
+          "maxMs": 560.1,
+          "slowFrames": 1,
+          "over50": 1,
+          "over100": 1,
+          "over250": 1,
+          "longTasks": 2,
+          "maxTask": 303,
+          "sizes": [
+            {
+              "ms": 6.3,
+              "px": "1366×768",
+              "ratio": 1
+            }
+          ],
+          "actors": [
+            1,
+            1
+          ],
+          "near": [
+            0,
+            0
+          ],
+          "calls": [
+            27,
+            44
+          ],
+          "triangles": [
+            46508,
+            86256
+          ],
+          "medianCalls": 38,
+          "medianTriangles": 85880,
+          "inputs": [
+            {
+              "key": "Space",
+              "intent": "move",
+              "ms": 23.4,
+              "queueMs": 0.4,
+              "firstStateMs": 13.9,
+              "townProgress": 100,
+              "distance": 0.04
+            },
+            {
+              "key": "KeyE",
+              "intent": "enter",
+              "ms": 3281.9,
+              "queueMs": 0.3,
+              "firstStateMs": 636.9,
+              "townProgress": 100,
+              "distance": 5.95
+            },
+            {
+              "key": "Space",
+              "intent": "move",
+              "ms": 3957.7,
+              "queueMs": 2.8,
+              "firstStateMs": 14.6,
+              "townProgress": 100,
+              "distance": 0.03
+            }
+          ]
+        },
+        {
+          "id": "firstOutdoor",
+          "frames": 115,
+          "ms": 2067.4,
+          "averageFPS": 55.63,
+          "medianFrameMs": 13.3,
+          "medianFPS": 75.19,
+          "low1FPS": 3.57,
+          "lowFrameCount": 2,
+          "p95Ms": 13.7,
+          "p99Ms": 40,
+          "maxMs": 520.1,
+          "slowFrames": 2,
+          "over50": 1,
+          "over100": 1,
+          "over250": 1,
+          "longTasks": 1,
+          "maxTask": 521,
+          "sizes": [
+            {
+              "ms": 7,
+              "px": "1366×768",
+              "ratio": 1
+            }
+          ],
+          "actors": [
+            1,
+            1
+          ],
+          "near": [
+            0,
+            0
+          ],
+          "calls": [
+            27,
+            52
+          ],
+          "triangles": [
+            46798,
+            76665
+          ],
+          "medianCalls": 52,
+          "medianTriangles": 76665,
+          "inputs": [
+            {
+              "key": "KeyE",
+              "intent": "enter",
+              "ms": 21.7,
+              "queueMs": 0.5,
+              "firstStateMs": 595.2,
+              "townProgress": 100,
+              "distance": 29.03
+            }
+          ]
+        },
+        {
+          "id": "walk",
+          "frames": 946,
+          "ms": 12630.9,
+          "averageFPS": 74.9,
+          "medianFrameMs": 13.3,
+          "medianFPS": 75.19,
+          "low1FPS": 66.05,
+          "lowFrameCount": 10,
+          "p95Ms": 13.7,
+          "p99Ms": 13.7,
+          "maxMs": 26.2,
+          "slowFrames": 0,
+          "over50": 0,
+          "over100": 0,
+          "over250": 0,
+          "longTasks": 0,
+          "maxTask": 0,
+          "sizes": [
+            {
+              "ms": 5.2,
+              "px": "1366×768",
+              "ratio": 1
+            }
+          ],
+          "actors": [
+            1,
+            1
+          ],
+          "near": [
+            0,
+            0
+          ],
+          "calls": [
+            49,
+            68
+          ],
+          "triangles": [
+            54625,
+            88091
+          ],
+          "medianCalls": 53,
+          "medianTriangles": 70535,
+          "inputs": [
+            {
+              "key": "Space",
+              "intent": "move",
+              "ms": 23.3,
+              "queueMs": 0.5,
+              "firstStateMs": 11.8,
+              "townProgress": 100,
+              "distance": 0.07
+            }
+          ]
+        },
+        {
+          "id": "shuttle",
+          "frames": 77,
+          "ms": 1080.3,
+          "averageFPS": 71.28,
+          "medianFrameMs": 13.3,
+          "medianFPS": 75.19,
+          "low1FPS": 18.87,
+          "lowFrameCount": 1,
+          "p95Ms": 13.8,
+          "p99Ms": 53,
+          "maxMs": 53,
+          "slowFrames": 1,
+          "over50": 1,
+          "over100": 0,
+          "over250": 0,
+          "longTasks": 1,
+          "maxTask": 50,
+          "sizes": [
+            {
+              "ms": 9.5,
+              "px": "1366×768",
+              "ratio": 1
+            }
+          ],
+          "actors": [
+            1,
+            1
+          ],
+          "near": [
+            0,
+            0
+          ],
+          "calls": [
+            35,
+            51
+          ],
+          "triangles": [
+            40371,
+            79759
+          ],
+          "medianCalls": 35,
+          "medianTriangles": 40371,
+          "inputs": [
+            {
+              "key": "KeyE",
+              "intent": "menu",
+              "ms": 25.7,
+              "queueMs": 2.1,
+              "firstStateMs": 61.6,
+              "townProgress": 100,
+              "distance": 0
+            },
+            {
+              "key": "Enter",
+              "intent": "ride",
+              "ms": 106,
+              "queueMs": 3.1,
+              "firstStateMs": 32.1,
+              "townProgress": 100,
+              "distance": 795.93
+            }
+          ]
+        },
+        {
+          "id": "parkArrival",
+          "frames": 416,
+          "ms": 5588.5,
+          "averageFPS": 74.44,
+          "medianFrameMs": 13.3,
+          "medianFPS": 75.19,
+          "low1FPS": 46,
+          "lowFrameCount": 5,
+          "p95Ms": 13.7,
+          "p99Ms": 13.8,
+          "maxMs": 53.5,
+          "slowFrames": 1,
+          "over50": 1,
+          "over100": 0,
+          "over250": 0,
+          "longTasks": 0,
+          "maxTask": 0,
+          "sizes": [
+            {
+              "ms": 7.1,
+              "px": "1366×768",
+              "ratio": 1
+            }
+          ],
+          "actors": [
+            1,
+            1
+          ],
+          "near": [
+            0,
+            0
+          ],
+          "calls": [
+            31,
+            41
+          ],
+          "triangles": [
+            38110,
+            81625
+          ],
+          "medianCalls": 37,
+          "medianTriangles": 52579,
+          "inputs": [
+            {
+              "key": "Space",
+              "intent": "move",
+              "ms": 24.5,
+              "queueMs": 0.5,
+              "firstStateMs": 13.3,
+              "townProgress": 100,
+              "distance": 0.07
+            }
+          ]
+        },
+        {
+          "id": "crowd",
+          "frames": 746,
+          "ms": 9949.9,
+          "averageFPS": 74.98,
+          "medianFrameMs": 13.3,
+          "medianFPS": 75.19,
+          "low1FPS": 72.46,
+          "lowFrameCount": 8,
+          "p95Ms": 13.7,
+          "p99Ms": 13.8,
+          "maxMs": 13.8,
+          "slowFrames": 0,
+          "over50": 0,
+          "over100": 0,
+          "over250": 0,
+          "longTasks": 0,
+          "maxTask": 0,
+          "sizes": [
+            {
+              "ms": 7.8,
+              "px": "1366×768",
+              "ratio": 1
+            }
+          ],
+          "actors": [
+            1,
+            1
+          ],
+          "near": [
+            0,
+            0
+          ],
+          "calls": [
+            37,
+            37
+          ],
+          "triangles": [
+            79749,
+            79749
+          ],
+          "medianCalls": 37,
+          "medianTriangles": 79749,
+          "inputs": [
+            {
+              "key": "ArrowLeft",
+              "intent": "move",
+              "ms": 237.1,
+              "queueMs": 4.2,
+              "firstStateMs": 17,
+              "townProgress": 100,
+              "distance": 0.07
+            },
+            {
+              "key": "ArrowRight",
+              "intent": "move",
+              "ms": 810.7,
+              "queueMs": 0.3,
+              "firstStateMs": 12,
+              "townProgress": 100,
+              "distance": 0.07
+            },
+            {
+              "key": "ArrowLeft",
+              "intent": "move",
+              "ms": 1386.3,
+              "queueMs": 0.4,
+              "firstStateMs": 10.1,
+              "townProgress": 100,
+              "distance": 0.07
+            },
+            {
+              "key": "ArrowRight",
+              "intent": "move",
+              "ms": 1962.3,
+              "queueMs": 0.4,
+              "firstStateMs": 7.5,
+              "townProgress": 100,
+              "distance": 0.07
+            },
+            {
+              "key": "ArrowLeft",
+              "intent": "move",
+              "ms": 2557.6,
+              "queueMs": 3.8,
+              "firstStateMs": 16.3,
+              "townProgress": 100,
+              "distance": 0.07
+            },
+            {
+              "key": "ArrowRight",
+              "intent": "move",
+              "ms": 3130.9,
+              "queueMs": 0.5,
+              "firstStateMs": 14,
+              "townProgress": 100,
+              "distance": 0.07
+            },
+            {
+              "key": "ArrowLeft",
+              "intent": "move",
+              "ms": 3707.6,
+              "queueMs": 0.4,
+              "firstStateMs": 9.9,
+              "townProgress": 100,
+              "distance": 0.07
+            },
+            {
+              "key": "ArrowRight",
+              "intent": "move",
+              "ms": 4284.3,
+              "queueMs": 0.4,
+              "firstStateMs": 6.8,
+              "townProgress": 100,
+              "distance": 0.07
+            },
+            {
+              "key": "ArrowLeft",
+              "intent": "move",
+              "ms": 4877.9,
+              "queueMs": 3.8,
+              "firstStateMs": 16.6,
+              "townProgress": 100,
+              "distance": 0.07
+            },
+            {
+              "key": "ArrowRight",
+              "intent": "move",
+              "ms": 5452.2,
+              "queueMs": 0.4,
+              "firstStateMs": 12.4,
+              "townProgress": 100,
+              "distance": 0.07
+            },
+            {
+              "key": "ArrowLeft",
+              "intent": "move",
+              "ms": 6029.5,
+              "queueMs": 0.4,
+              "firstStateMs": 8.3,
+              "townProgress": 100,
+              "distance": 0.07
+            },
+            {
+              "key": "ArrowRight",
+              "intent": "move",
+              "ms": 6605.4,
+              "queueMs": 0.5,
+              "firstStateMs": 7.1,
+              "townProgress": 100,
+              "distance": 0.07
+            },
+            {
+              "key": "ArrowLeft",
+              "intent": "move",
+              "ms": 7185.2,
+              "queueMs": 0.7,
+              "firstStateMs": 14,
+              "townProgress": 100,
+              "distance": 0.07
+            },
+            {
+              "key": "ArrowRight",
+              "intent": "move",
+              "ms": 7764.5,
+              "queueMs": 0.3,
+              "firstStateMs": 7.4,
+              "townProgress": 100,
+              "distance": 0.07
+            },
+            {
+              "key": "ArrowLeft",
+              "intent": "move",
+              "ms": 8348.2,
+              "queueMs": 2,
+              "firstStateMs": 13.1,
+              "townProgress": 100,
+              "distance": 0.07
+            },
+            {
+              "key": "ArrowRight",
+              "intent": "move",
+              "ms": 8921.5,
+              "queueMs": 0.5,
+              "firstStateMs": 11.4,
+              "townProgress": 100,
+              "distance": 0.07
+            }
+          ]
+        }
+      ],
+      "errors": [],
+      "joinMs": 3766.86,
+      "observed": {
+        "gpu": "ANGLE (AMD, AMD Radeon RX 6750 XT (0x000073DF) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+        "dpr": 1,
+        "width": 1366,
+        "height": 768
+      },
+      "preparation": {
+        "changes": [
+          {
+            "ms": 59.2,
+            "progress": 0,
+            "zone": "class"
+          },
+          {
+            "ms": 260.4,
+            "progress": 4,
+            "zone": "class"
+          },
+          {
+            "ms": 451.8,
+            "progress": 8,
+            "zone": "class"
+          },
+          {
+            "ms": 643.3,
+            "progress": 12,
+            "zone": "class"
+          },
+          {
+            "ms": 838.3,
+            "progress": 13,
+            "zone": "class"
+          },
+          {
+            "ms": 1038.2,
+            "progress": 15,
+            "zone": "class"
+          },
+          {
+            "ms": 1241.5,
+            "progress": 16,
+            "zone": "class"
+          },
+          {
+            "ms": 1443,
+            "progress": 17,
+            "zone": "class"
+          },
+          {
+            "ms": 1641,
+            "progress": 23,
+            "zone": "class"
+          },
+          {
+            "ms": 1839.1,
+            "progress": 30,
+            "zone": "class"
+          },
+          {
+            "ms": 2040.8,
+            "progress": 32,
+            "zone": "class"
+          },
+          {
+            "ms": 2230.8,
+            "progress": 35,
+            "zone": "class"
+          },
+          {
+            "ms": 2431.9,
+            "progress": 41,
+            "zone": "class"
+          },
+          {
+            "ms": 2639.7,
+            "progress": 44,
+            "zone": "class"
+          },
+          {
+            "ms": 2866.7,
+            "progress": 45,
+            "zone": "class"
+          },
+          {
+            "ms": 3060.2,
+            "progress": 46,
+            "zone": "class"
+          },
+          {
+            "ms": 3252.3,
+            "progress": 50,
+            "zone": "class"
+          },
+          {
+            "ms": 3452.1,
+            "progress": 53,
+            "zone": "class"
+          },
+          {
+            "ms": 3653.3,
+            "progress": 59,
+            "zone": "class"
+          },
+          {
+            "ms": 3893.9,
+            "progress": 63,
+            "zone": "class"
+          },
+          {
+            "ms": 4290.9,
+            "progress": 67,
+            "zone": "class"
+          },
+          {
+            "ms": 4881.9,
+            "progress": 69,
+            "zone": "class"
+          },
+          {
+            "ms": 5078.9,
+            "progress": 71,
+            "zone": "class"
+          },
+          {
+            "ms": 5278.7,
+            "progress": 90,
+            "zone": "class"
+          },
+          {
+            "ms": 5669.8,
+            "progress": 91,
+            "zone": "class"
+          },
+          {
+            "ms": 5867.1,
+            "progress": 100,
+            "zone": "class"
+          }
+        ],
+        "readyMs": 5867.1,
+        "zone": "class",
+        "maxTask": 0,
+        "tasks": []
+      },
+      "pressure": {
+        "actors": 1,
+        "updatesPerSecond": 0,
+        "posts": 0,
+        "batchP95": 0,
+        "keys": 16,
+        "responses": 16,
+        "keyToPositionMedianMs": 11.4,
+        "keyToPositionP95Ms": 17,
+        "keyQueueP95Ms": 4.2
+      },
+      "ok": true
+    }
+  ],
+  "ok": true
+}

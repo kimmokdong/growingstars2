@@ -1,0 +1,1742 @@
+{
+  "source": {
+    "attribution": "© OpenStreetMap contributors · ODbL",
+    "copyright": "https://www.openstreetmap.org/copyright",
+    "timestamp": "2026-12-27T15:19:26Z",
+    "data": "https://overpass-api.de/api/interpreter",
+    "sha256": "fd4f0b5d739cf1710d6e572b8b4d01b6701e8a6b03dc0fb7005b3c73849b19f7",
+    "center": [
+      126.75402,
+      37.70792
+    ],
+    "factors": [
+      88179.68,
+      -110990.96
+    ],
+    "units": "m",
+    "radius": 300
+  },
+  "coordinatePairs": 1188,
+  "pairedRoutes": 90,
+  "distinctSegments": 257,
+  "gatePasses": 32,
+  "minimumGap": {
+    "road": 1.228,
+    "building": 0.3303,
+    "fence": 0.6281
+  },
+  "bodyRadius": 0.22,
+  "note": "게임 캐릭터 외곽에서 추정 차도 폭·원본 건물선·게임 울타리까지의 최소값. 실제 여유 폭 아님.",
+  "reports": [
+    {
+      "start": "entrance",
+      "target": "gate",
+      "gate": 1,
+      "clearance": {
+        "road": {
+          "metres": 8.5085,
+          "id": 3070181236
+        },
+        "building": {
+          "metres": 1.9221,
+          "id": 642080883
+        },
+        "fence": {
+          "metres": 2.3187,
+          "id": 3
+        }
+      }
+    },
+    {
+      "start": "entrance",
+      "target": "P0",
+      "gate": 0,
+      "clearance": {
+        "road": {
+          "metres": 30.0933,
+          "id": 3070181236
+        },
+        "building": {
+          "metres": 1.9221,
+          "id": 642080883
+        },
+        "fence": {
+          "metres": 22.1424,
+          "id": 4
+        }
+      }
+    },
+    {
+      "start": "entrance",
+      "target": "P1",
+      "gate": 1,
+      "clearance": {
+        "road": {
+          "metres": 3.4684,
+          "id": 3070181236
+        },
+        "building": {
+          "metres": 1.9221,
+          "id": 642080883
+        },
+        "fence": {
+          "metres": 1.2,
+          "id": 4
+        }
+      }
+    },
+    {
+      "start": "entrance",
+      "target": "P2",
+      "gate": 1,
+      "clearance": {
+        "road": {
+          "metres": 3.4684,
+          "id": 3070181236
+        },
+        "building": {
+          "metres": 1.2459,
+          "id": 642080913
+        },
+        "fence": {
+          "metres": 1.2,
+          "id": 4
+        }
+      }
+    },
+    {
+      "start": "entrance",
+      "target": "P3",
+      "gate": 1,
+      "clearance": {
+        "road": {
+          "metres": 2.5495,
+          "id": 3070181236
+        },
+        "building": {
+          "metres": 1.9221,
+          "id": 642080883
+        },
+        "fence": {
+          "metres": 0.6281,
+          "id": 3
+        }
+      }
+    },
+    {
+      "start": "entrance",
+      "target": "P4",
+      "gate": 1,
+      "clearance": {
+        "road": {
+          "metres": 3.4684,
+          "id": 3070181236
+        },
+        "building": {
+          "metres": 1.5975,
+          "id": 642080913
+        },
+        "fence": {
+          "metres": 1.2,
+          "id": 4
+        }
+      }
+    },
+    {
+      "start": "entrance",
+      "target": "life",
+      "gate": 1,
+      "clearance": {
+        "road": {
+          "metres": 2.5495,
+          "id": 3070181236
+        },
+        "building": {
+          "metres": 1.9221,
+          "id": 642080883
+        },
+        "fence": {
+          "metres": 0.6281,
+          "id": 3
+        }
+      }
+    },
+    {
+      "start": "entrance",
+      "target": "quest",
+      "gate": 1,
+      "clearance": {
+        "road": {
+          "metres": 2.5495,
+          "id": 3070181236
+        },
+        "building": {
+          "metres": 1.9221,
+          "id": 642080883
+        },
+        "fence": {
+          "metres": 0.6281,
+          "id": 3
+        }
+      }
+    },
+    {
+      "start": "entrance",
+      "target": "battle",
+      "gate": 1,
+      "clearance": {
+        "road": {
+          "metres": 2.5495,
+          "id": 3070181236
+        },
+        "building": {
+          "metres": 1.9221,
+          "id": 642080883
+        },
+        "fence": {
+          "metres": 0.6281,
+          "id": 3
+        }
+      }
+    },
+    {
+      "start": "gate",
+      "target": "entrance",
+      "gate": 1,
+      "clearance": {
+        "road": {
+          "metres": 8.5085,
+          "id": 3070181236
+        },
+        "building": {
+          "metres": 1.9221,
+          "id": 642080883
+        },
+        "fence": {
+          "metres": 2.3187,
+          "id": 3
+        }
+      }
+    },
+    {
+      "start": "gate",
+      "target": "P0",
+      "gate": 1,
+      "clearance": {
+        "road": {
+          "metres": 8.5085,
+          "id": 3070181236
+        },
+        "building": {
+          "metres": 6.2123,
+          "id": 642080883
+        },
+        "fence": {
+          "metres": 2.3187,
+          "id": 3
+        }
+      }
+    },
+    {
+      "start": "gate",
+      "target": "P1",
+      "gate": 0,
+      "clearance": {
+        "road": {
+          "metres": 3.4684,
+          "id": 3070181236
+        },
+        "building": {
+          "metres": 2.2901,
+          "id": 642080913
+        },
+        "fence": {
+          "metres": 1.4745,
+          "id": 4
+        }
+      }
+    },
+    {
+      "start": "gate",
+      "target": "P2",
+      "gate": 0,
+      "clearance": {
+        "road": {
+          "metres": 3.4684,
+          "id": 3070181236
+        },
+        "building": {
+          "metres": 1.2459,
+          "id": 642080913
+        },
+        "fence": {
+          "metres": 1.4745,
+          "id": 4
+        }
+      }
+    },
+    {
+      "start": "gate",
+      "target": "P3",
+      "gate": 0,
+      "clearance": {
+        "road": {
+          "metres": 2.5495,
+          "id": 3070181236
+        },
+        "building": {
+          "metres": 8.3019,
+          "id": 642080930
+        },
+        "fence": {
+          "metres": 1.429,
+          "id": 1
+        }
+      }
+    },
+    {
+      "start": "gate",
+      "target": "P4",
+      "gate": 0,
+      "clearance": {
+        "road": {
+          "metres": 3.4684,
+          "id": 3070181236
+        },
+        "building": {
+          "metres": 1.5975,
+          "id": 642080913
+        },
+        "fence": {
+          "metres": 1.4745,
+          "id": 4
+        }
+      }
+    },
+    {
+      "start": "gate",
+      "target": "life",
+      "gate": 0,
+      "clearance": {
+        "road": {
+          "metres": 2.5495,
+          "id": 3070181236
+        },
+        "building": {
+          "metres": 12.7734,
+          "id": 642080883
+        },
+        "fence": {
+          "metres": 1.5304,
+          "id": 3
+        }
+      }
+    },
+    {
+      "start": "gate",
+      "target": "quest",
+      "gate": 0,
+      "clearance": {
+        "road": {
+          "metres": 2.5495,
+          "id": 3070181236
+        },
+        "building": {
+          "metres": 12.7734,
+          "id": 642080883
+        },
+        "fence": {
+          "metres": 1.2131,
+          "id": 1
+        }
+      }
+    },
+    {
+      "start": "gate",
+      "target": "battle",
+      "gate": 0,
+      "clearance": {
+        "road": {
+          "metres": 2.5495,
+          "id": 3070181236
+        },
+        "building": {
+          "metres": 12.7734,
+          "id": 642080883
+        },
+        "fence": {
+          "metres": 1.2131,
+          "id": 1
+        }
+      }
+    },
+    {
+      "start": "P0",
+      "target": "entrance",
+      "gate": 0,
+      "clearance": {
+        "road": {
+          "metres": 30.0933,
+          "id": 3070181236
+        },
+        "building": {
+          "metres": 1.9221,
+          "id": 642080883
+        },
+        "fence": {
+          "metres": 22.1424,
+          "id": 4
+        }
+      }
+    },
+    {
+      "start": "P0",
+      "target": "gate",
+      "gate": 1,
+      "clearance": {
+        "road": {
+          "metres": 8.5085,
+          "id": 3070181236
+        },
+        "building": {
+          "metres": 9.6821,
+          "id": 642080883
+        },
+        "fence": {
+          "metres": 2.3187,
+          "id": 3
+        }
+      }
+    },
+    {
+      "start": "P0",
+      "target": "P1",
+      "gate": 1,
+      "clearance": {
+        "road": {
+          "metres": 3.5798,
+          "id": 3070181236
+        },
+        "building": {
+          "metres": 2.2901,
+          "id": 642080913
+        },
+        "fence": {
+          "metres": 0.8401,
+          "id": 4
+        }
+      }
+    },
+    {
+      "start": "P0",
+      "target": "P2",
+      "gate": 1,
+      "clearance": {
+        "road": {
+          "metres": 3.5798,
+          "id": 3070181236
+        },
+        "building": {
+          "metres": 1.2459,
+          "id": 642080913
+        },
+        "fence": {
+          "metres": 0.8401,
+          "id": 4
+        }
+      }
+    },
+    {
+      "start": "P0",
+      "target": "P3",
+      "gate": 1,
+      "clearance": {
+        "road": {
+          "metres": 2.5495,
+          "id": 3070181236
+        },
+        "building": {
+          "metres": 8.3019,
+          "id": 642080930
+        },
+        "fence": {
+          "metres": 0.7415,
+          "id": 3
+        }
+      }
+    },
+    {
+      "start": "P0",
+      "target": "P4",
+      "gate": 1,
+      "clearance": {
+        "road": {
+          "metres": 3.5798,
+          "id": 3070181236
+        },
+        "building": {
+          "metres": 1.5975,
+          "id": 642080913
+        },
+        "fence": {
+          "metres": 0.8401,
+          "id": 4
+        }
+      }
+    },
+    {
+      "start": "P0",
+      "target": "life",
+      "gate": 1,
+      "clearance": {
+        "road": {
+          "metres": 2.5495,
+          "id": 3070181236
+        },
+        "building": {
+          "metres": 10.3824,
+          "id": 642080883
+        },
+        "fence": {
+          "metres": 0.7415,
+          "id": 3
+        }
+      }
+    },
+    {
+      "start": "P0",
+      "target": "quest",
+      "gate": 1,
+      "clearance": {
+        "road": {
+          "metres": 2.5495,
+          "id": 3070181236
+        },
+        "building": {
+          "metres": 10.3824,
+          "id": 642080883
+        },
+        "fence": {
+          "metres": 0.7415,
+          "id": 3
+        }
+      }
+    },
+    {
+      "start": "P0",
+      "target": "battle",
+      "gate": 1,
+      "clearance": {
+        "road": {
+          "metres": 2.5495,
+          "id": 3070181236
+        },
+        "building": {
+          "metres": 10.3824,
+          "id": 642080883
+        },
+        "fence": {
+          "metres": 0.7415,
+          "id": 3
+        }
+      }
+    },
+    {
+      "start": "P1",
+      "target": "entrance",
+      "gate": 1,
+      "clearance": {
+        "road": {
+          "metres": 3.4826,
+          "id": 3070181236
+        },
+        "building": {
+          "metres": 1.9221,
+          "id": 642080883
+        },
+        "fence": {
+          "metres": 0.6844,
+          "id": 4
+        }
+      }
+    },
+    {
+      "start": "P1",
+      "target": "gate",
+      "gate": 0,
+      "clearance": {
+        "road": {
+          "metres": 3.4826,
+          "id": 3070181236
+        },
+        "building": {
+          "metres": 3.8614,
+          "id": 642080923
+        },
+        "fence": {
+          "metres": 1.019,
+          "id": 5
+        }
+      }
+    },
+    {
+      "start": "P1",
+      "target": "P0",
+      "gate": 1,
+      "clearance": {
+        "road": {
+          "metres": 3.4826,
+          "id": 3070181236
+        },
+        "building": {
+          "metres": 3.7701,
+          "id": 642080915
+        },
+        "fence": {
+          "metres": 0.6844,
+          "id": 4
+        }
+      }
+    },
+    {
+      "start": "P1",
+      "target": "P2",
+      "gate": 0,
+      "clearance": {
+        "road": {
+          "metres": 58.0401,
+          "id": 642080933
+        },
+        "building": {
+          "metres": 0.9425,
+          "id": 642080915
+        },
+        "fence": {
+          "metres": 7.0682,
+          "id": 7
+        }
+      }
+    },
+    {
+      "start": "P1",
+      "target": "P3",
+      "gate": 0,
+      "clearance": {
+        "road": {
+          "metres": 71.1599,
+          "id": 302747532
+        },
+        "building": {
+          "metres": 10.2551,
+          "id": 642080915
+        },
+        "fence": {
+          "metres": 48.039,
+          "id": 7
+        }
+      }
+    },
+    {
+      "start": "P1",
+      "target": "P4",
+      "gate": 0,
+      "clearance": {
+        "road": {
+          "metres": 13.627,
+          "id": 642080934
+        },
+        "building": {
+          "metres": 2.1962,
+          "id": 642080915
+        },
+        "fence": {
+          "metres": 48.039,
+          "id": 7
+        }
+      }
+    },
+    {
+      "start": "P1",
+      "target": "life",
+      "gate": 0,
+      "clearance": {
+        "road": {
+          "metres": 15.8611,
+          "id": 3070181236
+        },
+        "building": {
+          "metres": 4.6619,
+          "id": 642080916
+        },
+        "fence": {
+          "metres": 2.75,
+          "id": 0
+        }
+      }
+    },
+    {
+      "start": "P1",
+      "target": "quest",
+      "gate": 0,
+      "clearance": {
+        "road": {
+          "metres": 18.1208,
+          "id": 392318173
+        },
+        "building": {
+          "metres": 4.6619,
+          "id": 642080916
+        },
+        "fence": {
+          "metres": 2.75,
+          "id": 0
+        }
+      }
+    },
+    {
+      "start": "P1",
+      "target": "battle",
+      "gate": 0,
+      "clearance": {
+        "road": {
+          "metres": 18.0823,
+          "id": 392318173
+        },
+        "building": {
+          "metres": 4.6619,
+          "id": 642080916
+        },
+        "fence": {
+          "metres": 2.75,
+          "id": 0
+        }
+      }
+    },
+    {
+      "start": "P2",
+      "target": "entrance",
+      "gate": 1,
+      "clearance": {
+        "road": {
+          "metres": 3.4826,
+          "id": 3070181236
+        },
+        "building": {
+          "metres": 1.6237,
+          "id": 642080913
+        },
+        "fence": {
+          "metres": 0.6844,
+          "id": 4
+        }
+      }
+    },
+    {
+      "start": "P2",
+      "target": "gate",
+      "gate": 0,
+      "clearance": {
+        "road": {
+          "metres": 3.4826,
+          "id": 3070181236
+        },
+        "building": {
+          "metres": 1.6237,
+          "id": 642080913
+        },
+        "fence": {
+          "metres": 1.019,
+          "id": 5
+        }
+      }
+    },
+    {
+      "start": "P2",
+      "target": "P0",
+      "gate": 1,
+      "clearance": {
+        "road": {
+          "metres": 3.4826,
+          "id": 3070181236
+        },
+        "building": {
+          "metres": 1.6237,
+          "id": 642080913
+        },
+        "fence": {
+          "metres": 0.6844,
+          "id": 4
+        }
+      }
+    },
+    {
+      "start": "P2",
+      "target": "P1",
+      "gate": 0,
+      "clearance": {
+        "road": {
+          "metres": 58.0401,
+          "id": 642080933
+        },
+        "building": {
+          "metres": 0.3303,
+          "id": 642080915
+        },
+        "fence": {
+          "metres": 7.0682,
+          "id": 7
+        }
+      }
+    },
+    {
+      "start": "P2",
+      "target": "P3",
+      "gate": 0,
+      "clearance": {
+        "road": {
+          "metres": 24.6028,
+          "id": 642080934
+        },
+        "building": {
+          "metres": 2.0647,
+          "id": 642080915
+        },
+        "fence": {
+          "metres": 27.5946,
+          "id": 6
+        }
+      }
+    },
+    {
+      "start": "P2",
+      "target": "P4",
+      "gate": 0,
+      "clearance": {
+        "road": {
+          "metres": 13.627,
+          "id": 642080934
+        },
+        "building": {
+          "metres": 3.4543,
+          "id": 642080914
+        },
+        "fence": {
+          "metres": 27.5946,
+          "id": 6
+        }
+      }
+    },
+    {
+      "start": "P2",
+      "target": "life",
+      "gate": 0,
+      "clearance": {
+        "road": {
+          "metres": 1.5056,
+          "id": 3070181236
+        },
+        "building": {
+          "metres": 1.6237,
+          "id": 642080913
+        },
+        "fence": {
+          "metres": 0.959,
+          "id": 5
+        }
+      }
+    },
+    {
+      "start": "P2",
+      "target": "quest",
+      "gate": 0,
+      "clearance": {
+        "road": {
+          "metres": 18.1208,
+          "id": 392318173
+        },
+        "building": {
+          "metres": 0.3368,
+          "id": 642080915
+        },
+        "fence": {
+          "metres": 2.75,
+          "id": 0
+        }
+      }
+    },
+    {
+      "start": "P2",
+      "target": "battle",
+      "gate": 0,
+      "clearance": {
+        "road": {
+          "metres": 18.0823,
+          "id": 392318173
+        },
+        "building": {
+          "metres": 0.3368,
+          "id": 642080915
+        },
+        "fence": {
+          "metres": 2.75,
+          "id": 0
+        }
+      }
+    },
+    {
+      "start": "P3",
+      "target": "entrance",
+      "gate": 1,
+      "clearance": {
+        "road": {
+          "metres": 4.5595,
+          "id": 3070181236
+        },
+        "building": {
+          "metres": 1.9221,
+          "id": 642080883
+        },
+        "fence": {
+          "metres": 1.9717,
+          "id": 2
+        }
+      }
+    },
+    {
+      "start": "P3",
+      "target": "gate",
+      "gate": 0,
+      "clearance": {
+        "road": {
+          "metres": 4.5595,
+          "id": 3070181236
+        },
+        "building": {
+          "metres": 8.6487,
+          "id": 642080916
+        },
+        "fence": {
+          "metres": 1.9717,
+          "id": 2
+        }
+      }
+    },
+    {
+      "start": "P3",
+      "target": "P0",
+      "gate": 1,
+      "clearance": {
+        "road": {
+          "metres": 4.0838,
+          "id": 3070181236
+        },
+        "building": {
+          "metres": 6.2123,
+          "id": 642080883
+        },
+        "fence": {
+          "metres": 1.4432,
+          "id": 3
+        }
+      }
+    },
+    {
+      "start": "P3",
+      "target": "P1",
+      "gate": 0,
+      "clearance": {
+        "road": {
+          "metres": 71.1599,
+          "id": 302747532
+        },
+        "building": {
+          "metres": 9.6813,
+          "id": 642080916
+        },
+        "fence": {
+          "metres": 48.039,
+          "id": 7
+        }
+      }
+    },
+    {
+      "start": "P3",
+      "target": "P2",
+      "gate": 0,
+      "clearance": {
+        "road": {
+          "metres": 24.8728,
+          "id": 642080934
+        },
+        "building": {
+          "metres": 1.8777,
+          "id": 642080915
+        },
+        "fence": {
+          "metres": 27.5946,
+          "id": 6
+        }
+      }
+    },
+    {
+      "start": "P3",
+      "target": "P4",
+      "gate": 0,
+      "clearance": {
+        "road": {
+          "metres": 13.627,
+          "id": 642080934
+        },
+        "building": {
+          "metres": 1.5692,
+          "id": 642080915
+        },
+        "fence": {
+          "metres": 64.161,
+          "id": 7
+        }
+      }
+    },
+    {
+      "start": "P3",
+      "target": "life",
+      "gate": 0,
+      "clearance": {
+        "road": {
+          "metres": 15.8611,
+          "id": 3070181236
+        },
+        "building": {
+          "metres": 9.1684,
+          "id": 642080883
+        },
+        "fence": {
+          "metres": 2.75,
+          "id": 0
+        }
+      }
+    },
+    {
+      "start": "P3",
+      "target": "quest",
+      "gate": 0,
+      "clearance": {
+        "road": {
+          "metres": 18.1208,
+          "id": 392318173
+        },
+        "building": {
+          "metres": 9.1684,
+          "id": 642080883
+        },
+        "fence": {
+          "metres": 2.75,
+          "id": 0
+        }
+      }
+    },
+    {
+      "start": "P3",
+      "target": "battle",
+      "gate": 0,
+      "clearance": {
+        "road": {
+          "metres": 18.0823,
+          "id": 392318173
+        },
+        "building": {
+          "metres": 9.1684,
+          "id": 642080883
+        },
+        "fence": {
+          "metres": 2.75,
+          "id": 0
+        }
+      }
+    },
+    {
+      "start": "P4",
+      "target": "entrance",
+      "gate": 1,
+      "clearance": {
+        "road": {
+          "metres": 3.4826,
+          "id": 3070181236
+        },
+        "building": {
+          "metres": 1.3336,
+          "id": 642080913
+        },
+        "fence": {
+          "metres": 0.6844,
+          "id": 4
+        }
+      }
+    },
+    {
+      "start": "P4",
+      "target": "gate",
+      "gate": 0,
+      "clearance": {
+        "road": {
+          "metres": 3.4826,
+          "id": 3070181236
+        },
+        "building": {
+          "metres": 1.5047,
+          "id": 642080913
+        },
+        "fence": {
+          "metres": 1.019,
+          "id": 5
+        }
+      }
+    },
+    {
+      "start": "P4",
+      "target": "P0",
+      "gate": 1,
+      "clearance": {
+        "road": {
+          "metres": 3.4826,
+          "id": 3070181236
+        },
+        "building": {
+          "metres": 1.3336,
+          "id": 642080913
+        },
+        "fence": {
+          "metres": 0.6844,
+          "id": 4
+        }
+      }
+    },
+    {
+      "start": "P4",
+      "target": "P1",
+      "gate": 0,
+      "clearance": {
+        "road": {
+          "metres": 13.627,
+          "id": 642080934
+        },
+        "building": {
+          "metres": 0.3898,
+          "id": 642080915
+        },
+        "fence": {
+          "metres": 48.039,
+          "id": 7
+        }
+      }
+    },
+    {
+      "start": "P4",
+      "target": "P2",
+      "gate": 0,
+      "clearance": {
+        "road": {
+          "metres": 13.627,
+          "id": 642080934
+        },
+        "building": {
+          "metres": 3.7316,
+          "id": 642080914
+        },
+        "fence": {
+          "metres": 27.5946,
+          "id": 6
+        }
+      }
+    },
+    {
+      "start": "P4",
+      "target": "P3",
+      "gate": 0,
+      "clearance": {
+        "road": {
+          "metres": 13.627,
+          "id": 642080934
+        },
+        "building": {
+          "metres": 2.2103,
+          "id": 642080915
+        },
+        "fence": {
+          "metres": 64.3664,
+          "id": 7
+        }
+      }
+    },
+    {
+      "start": "P4",
+      "target": "life",
+      "gate": 0,
+      "clearance": {
+        "road": {
+          "metres": 1.5056,
+          "id": 3070181236
+        },
+        "building": {
+          "metres": 1.3336,
+          "id": 642080913
+        },
+        "fence": {
+          "metres": 0.959,
+          "id": 5
+        }
+      }
+    },
+    {
+      "start": "P4",
+      "target": "quest",
+      "gate": 0,
+      "clearance": {
+        "road": {
+          "metres": 13.627,
+          "id": 642080934
+        },
+        "building": {
+          "metres": 0.3898,
+          "id": 642080915
+        },
+        "fence": {
+          "metres": 2.75,
+          "id": 0
+        }
+      }
+    },
+    {
+      "start": "P4",
+      "target": "battle",
+      "gate": 0,
+      "clearance": {
+        "road": {
+          "metres": 13.627,
+          "id": 642080934
+        },
+        "building": {
+          "metres": 0.3898,
+          "id": 642080915
+        },
+        "fence": {
+          "metres": 2.75,
+          "id": 0
+        }
+      }
+    },
+    {
+      "start": "life",
+      "target": "entrance",
+      "gate": 1,
+      "clearance": {
+        "road": {
+          "metres": 2.8375,
+          "id": 3070181236
+        },
+        "building": {
+          "metres": 1.9221,
+          "id": 642080883
+        },
+        "fence": {
+          "metres": 1.2012,
+          "id": 4
+        }
+      }
+    },
+    {
+      "start": "life",
+      "target": "gate",
+      "gate": 0,
+      "clearance": {
+        "road": {
+          "metres": 2.8141,
+          "id": 3070181236
+        },
+        "building": {
+          "metres": 12.7734,
+          "id": 642080883
+        },
+        "fence": {
+          "metres": 1.9993,
+          "id": 3
+        }
+      }
+    },
+    {
+      "start": "life",
+      "target": "P0",
+      "gate": 1,
+      "clearance": {
+        "road": {
+          "metres": 2.7865,
+          "id": 3070181236
+        },
+        "building": {
+          "metres": 6.2123,
+          "id": 642080883
+        },
+        "fence": {
+          "metres": 1.3294,
+          "id": 3
+        }
+      }
+    },
+    {
+      "start": "life",
+      "target": "P1",
+      "gate": 0,
+      "clearance": {
+        "road": {
+          "metres": 15.8611,
+          "id": 3070181236
+        },
+        "building": {
+          "metres": 3.6026,
+          "id": 642080916
+        },
+        "fence": {
+          "metres": 1.429,
+          "id": 1
+        }
+      }
+    },
+    {
+      "start": "life",
+      "target": "P2",
+      "gate": 0,
+      "clearance": {
+        "road": {
+          "metres": 1.228,
+          "id": 3070181236
+        },
+        "building": {
+          "metres": 1.2459,
+          "id": 642080913
+        },
+        "fence": {
+          "metres": 0.9205,
+          "id": 5
+        }
+      }
+    },
+    {
+      "start": "life",
+      "target": "P3",
+      "gate": 0,
+      "clearance": {
+        "road": {
+          "metres": 15.8611,
+          "id": 3070181236
+        },
+        "building": {
+          "metres": 8.3019,
+          "id": 642080930
+        },
+        "fence": {
+          "metres": 1.429,
+          "id": 1
+        }
+      }
+    },
+    {
+      "start": "life",
+      "target": "P4",
+      "gate": 0,
+      "clearance": {
+        "road": {
+          "metres": 1.228,
+          "id": 3070181236
+        },
+        "building": {
+          "metres": 1.5975,
+          "id": 642080913
+        },
+        "fence": {
+          "metres": 0.9205,
+          "id": 5
+        }
+      }
+    },
+    {
+      "start": "life",
+      "target": "quest",
+      "gate": 0,
+      "clearance": {
+        "road": {
+          "metres": 15.8611,
+          "id": 3070181236
+        },
+        "building": {
+          "metres": 37.8899,
+          "id": 642080883
+        },
+        "fence": {
+          "metres": 1.2131,
+          "id": 1
+        }
+      }
+    },
+    {
+      "start": "life",
+      "target": "battle",
+      "gate": 0,
+      "clearance": {
+        "road": {
+          "metres": 15.8611,
+          "id": 3070181236
+        },
+        "building": {
+          "metres": 17.2694,
+          "id": 642080883
+        },
+        "fence": {
+          "metres": 1.2131,
+          "id": 1
+        }
+      }
+    },
+    {
+      "start": "quest",
+      "target": "entrance",
+      "gate": 1,
+      "clearance": {
+        "road": {
+          "metres": 4.5595,
+          "id": 3070181236
+        },
+        "building": {
+          "metres": 1.9221,
+          "id": 642080883
+        },
+        "fence": {
+          "metres": 1.9717,
+          "id": 2
+        }
+      }
+    },
+    {
+      "start": "quest",
+      "target": "gate",
+      "gate": 0,
+      "clearance": {
+        "road": {
+          "metres": 4.5595,
+          "id": 3070181236
+        },
+        "building": {
+          "metres": 12.7734,
+          "id": 642080883
+        },
+        "fence": {
+          "metres": 1.9717,
+          "id": 2
+        }
+      }
+    },
+    {
+      "start": "quest",
+      "target": "P0",
+      "gate": 1,
+      "clearance": {
+        "road": {
+          "metres": 4.0838,
+          "id": 3070181236
+        },
+        "building": {
+          "metres": 6.2123,
+          "id": 642080883
+        },
+        "fence": {
+          "metres": 1.4432,
+          "id": 3
+        }
+      }
+    },
+    {
+      "start": "quest",
+      "target": "P1",
+      "gate": 0,
+      "clearance": {
+        "road": {
+          "metres": 18.1208,
+          "id": 392318173
+        },
+        "building": {
+          "metres": 3.6026,
+          "id": 642080916
+        },
+        "fence": {
+          "metres": 3.0737,
+          "id": 0
+        }
+      }
+    },
+    {
+      "start": "quest",
+      "target": "P2",
+      "gate": 0,
+      "clearance": {
+        "road": {
+          "metres": 18.1208,
+          "id": 392318173
+        },
+        "building": {
+          "metres": 0.9425,
+          "id": 642080915
+        },
+        "fence": {
+          "metres": 3.0737,
+          "id": 0
+        }
+      }
+    },
+    {
+      "start": "quest",
+      "target": "P3",
+      "gate": 0,
+      "clearance": {
+        "road": {
+          "metres": 18.1208,
+          "id": 392318173
+        },
+        "building": {
+          "metres": 8.3019,
+          "id": 642080930
+        },
+        "fence": {
+          "metres": 3.137,
+          "id": 0
+        }
+      }
+    },
+    {
+      "start": "quest",
+      "target": "P4",
+      "gate": 0,
+      "clearance": {
+        "road": {
+          "metres": 13.627,
+          "id": 642080934
+        },
+        "building": {
+          "metres": 2.1678,
+          "id": 642080915
+        },
+        "fence": {
+          "metres": 3.0737,
+          "id": 0
+        }
+      }
+    },
+    {
+      "start": "quest",
+      "target": "life",
+      "gate": 0,
+      "clearance": {
+        "road": {
+          "metres": 15.8611,
+          "id": 3070181236
+        },
+        "building": {
+          "metres": 37.8899,
+          "id": 642080883
+        },
+        "fence": {
+          "metres": 4.7849,
+          "id": 2
+        }
+      }
+    },
+    {
+      "start": "quest",
+      "target": "battle",
+      "gate": 0,
+      "clearance": {
+        "road": {
+          "metres": 18.0823,
+          "id": 392318173
+        },
+        "building": {
+          "metres": 17.2694,
+          "id": 642080883
+        },
+        "fence": {
+          "metres": 7.0679,
+          "id": 1
+        }
+      }
+    },
+    {
+      "start": "battle",
+      "target": "entrance",
+      "gate": 1,
+      "clearance": {
+        "road": {
+          "metres": 4.5595,
+          "id": 3070181236
+        },
+        "building": {
+          "metres": 1.9221,
+          "id": 642080883
+        },
+        "fence": {
+          "metres": 1.9717,
+          "id": 2
+        }
+      }
+    },
+    {
+      "start": "battle",
+      "target": "gate",
+      "gate": 0,
+      "clearance": {
+        "road": {
+          "metres": 4.5595,
+          "id": 3070181236
+        },
+        "building": {
+          "metres": 12.7734,
+          "id": 642080883
+        },
+        "fence": {
+          "metres": 1.9717,
+          "id": 2
+        }
+      }
+    },
+    {
+      "start": "battle",
+      "target": "P0",
+      "gate": 1,
+      "clearance": {
+        "road": {
+          "metres": 4.0838,
+          "id": 3070181236
+        },
+        "building": {
+          "metres": 6.2123,
+          "id": 642080883
+        },
+        "fence": {
+          "metres": 1.4432,
+          "id": 3
+        }
+      }
+    },
+    {
+      "start": "battle",
+      "target": "P1",
+      "gate": 0,
+      "clearance": {
+        "road": {
+          "metres": 18.0823,
+          "id": 392318173
+        },
+        "building": {
+          "metres": 3.6026,
+          "id": 642080916
+        },
+        "fence": {
+          "metres": 3.0737,
+          "id": 0
+        }
+      }
+    },
+    {
+      "start": "battle",
+      "target": "P2",
+      "gate": 0,
+      "clearance": {
+        "road": {
+          "metres": 18.0823,
+          "id": 392318173
+        },
+        "building": {
+          "metres": 0.9425,
+          "id": 642080915
+        },
+        "fence": {
+          "metres": 3.0737,
+          "id": 0
+        }
+      }
+    },
+    {
+      "start": "battle",
+      "target": "P3",
+      "gate": 0,
+      "clearance": {
+        "road": {
+          "metres": 18.0823,
+          "id": 392318173
+        },
+        "building": {
+          "metres": 8.3019,
+          "id": 642080930
+        },
+        "fence": {
+          "metres": 3.137,
+          "id": 0
+        }
+      }
+    },
+    {
+      "start": "battle",
+      "target": "P4",
+      "gate": 0,
+      "clearance": {
+        "road": {
+          "metres": 13.627,
+          "id": 642080934
+        },
+        "building": {
+          "metres": 2.1678,
+          "id": 642080915
+        },
+        "fence": {
+          "metres": 3.0737,
+          "id": 0
+        }
+      }
+    },
+    {
+      "start": "battle",
+      "target": "life",
+      "gate": 0,
+      "clearance": {
+        "road": {
+          "metres": 15.8611,
+          "id": 3070181236
+        },
+        "building": {
+          "metres": 16.4646,
+          "id": 642080883
+        },
+        "fence": {
+          "metres": 4.7849,
+          "id": 2
+        }
+      }
+    },
+    {
+      "start": "battle",
+      "target": "quest",
+      "gate": 0,
+      "clearance": {
+        "road": {
+          "metres": 18.0823,
+          "id": 392318173
+        },
+        "building": {
+          "metres": 17.4536,
+          "id": 642080883
+        },
+        "fence": {
+          "metres": 7.3955,
+          "id": 0
+        }
+      }
+    }
+  ]
+}

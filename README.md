@@ -40,10 +40,28 @@ npm run dev
 - [게임 설계](GS2_01_GamePlan.md) · [검수 기준](GS2_03_Acceptance.md) · [후속 설계안](05_Final_Plan.md)
 - [한빛마을 검수 화면](GS2_Town/evidence/renewal/index.html) · [플레이 영상](GS2_Town/evidence/renewal/final/street-tour.mp4) · [얼굴 비교](GS2_Town/evidence/face-refine/compare.html)
 - [지도 재생성 방법](GS2_Town/mapping/README.md) · [자연물 입력 모델](GS2_Asset_Review/models/) · [학교 기기 오프라인 측정 도구](GS2_Town/evidence/renewal/devices/)
+- [900m 동네 답사](GS2_Town/evidence/town/index.html) · [성능 개선 전후 비교](GS2_Town/evidence/slow-tuned/COMPARISON.md) · [24명 접속·재접속 검사](GS2_Town/evidence/cohorts/README.md)
 
 검수 HTML은 복제한 폴더에서 Chrome으로 직접 열어 사용합니다. 실제 조작을 검사할 때는 Chrome 설치 후 `GS2_Town`에서 `npm run verify -- --smoke`를 실행합니다. 전체 검사는 `npm run verify:full -- --parallel --neighborhood`입니다. 지도 재생성에는 Python 3, 검수 영상과 미리보기 재생성에는 FFmpeg가 필요합니다.
 
 본게임의 지도 입력 자료와 조경 모델, 현재 검수 화면이 읽는 파일을 함께 관리합니다. 이전 버전 소스는 [300m 시연판](GS2_Demo01/)과 [쿼터뷰 실험판](GS2_QuarterView_Lab/)에 있습니다. 이전 시연 기록에 등장하는 중간 캡처, 백업 ZIP과 외부 에셋 카탈로그는 개발 PC의 별도 자료입니다. 과거 작업 지시서와 일정은 당시의 설계 기록입니다.
+
+### 지도와 그래픽을 다시 검증할 때
+
+게임 개발은 위의 Node.js 준비만으로 시작할 수 있습니다. 지도·성능 자료까지 대조하려면 **`GS2_Town` 폴더**에서 아래 명령을 실행합니다. Python 3.14와 Windows용 Chrome에서 확인했습니다. Python 패키지는 이 프로젝트의 가상 환경에 설치합니다.
+
+```powershell
+python -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
+.\.venv\Scripts\python.exe -X utf8 mapping/check_blocks.py
+.\.venv\Scripts\python.exe -X utf8 mapping/audit.py
+.\.venv\Scripts\python.exe -X utf8 mapping/check_900.py
+.\.venv\Scripts\python.exe -X utf8 test/slow-device-images.py
+node test/town-report.mjs
+node test/compare-devices.mjs --neighborhood --sample-only
+```
+
+지도 대조는 저장소에 보관한 경로를 사용합니다. 지형이나 충돌 범위를 바꾼 뒤에는 [지도 재현 절차](GS2_Town/mapping/README.md#재현)에 따라 새 경로를 기록하세요. [공개 자료 목록](GS2_Town/mapping/public-inputs.json)에 있는 전국·지역 단위 원자료는 상가·단지 정보를 새로 수집할 때 씁니다. 현재 마을을 편집할 때는 저장소의 추출본을 사용합니다.
 
 ## 다른 PC로 옮길 때
 

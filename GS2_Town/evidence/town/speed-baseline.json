@@ -1,0 +1,450 @@
+{
+  "gpu": "ANGLE (AMD, AMD Radeon RX 6750 XT (0x000073DF) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+  "resolution": [
+    1366,
+    768
+  ],
+  "constructionMs": 892,
+  "active": [
+    {
+      "from": "entrance",
+      "to": "gate",
+      "fps": 75,
+      "intervalMs": {
+        "samples": 47,
+        "mean": 13.33,
+        "median": 13.3,
+        "p95": 13.7,
+        "max": 21.1
+      },
+      "submitMs": {
+        "samples": 48,
+        "mean": 2.25,
+        "median": 2.2,
+        "p95": 2.7,
+        "max": 3.9
+      },
+      "calls": {
+        "samples": 48,
+        "mean": 46.83,
+        "median": 47,
+        "p95": 48,
+        "max": 48
+      },
+      "triangles": {
+        "samples": 48,
+        "mean": 74865.73,
+        "median": 75462,
+        "p95": 78302,
+        "max": 78302
+      },
+      "detail": {
+        "loaded": 0,
+        "total": 531
+      }
+    },
+    {
+      "from": "P1",
+      "to": "P2",
+      "fps": 74.96,
+      "intervalMs": {
+        "samples": 47,
+        "mean": 13.34,
+        "median": 13.4,
+        "p95": 13.6,
+        "max": 13.8
+      },
+      "submitMs": {
+        "samples": 48,
+        "mean": 2.08,
+        "median": 2,
+        "p95": 2.4,
+        "max": 2.5
+      },
+      "calls": {
+        "samples": 48,
+        "mean": 48.54,
+        "median": 49,
+        "p95": 50,
+        "max": 50
+      },
+      "triangles": {
+        "samples": 48,
+        "mean": 56606.42,
+        "median": 56756,
+        "p95": 59095,
+        "max": 59095
+      },
+      "detail": {
+        "loaded": 0,
+        "total": 531
+      }
+    },
+    {
+      "from": "arena1",
+      "to": "bus0",
+      "fps": 74.98,
+      "intervalMs": {
+        "samples": 47,
+        "mean": 13.34,
+        "median": 13.3,
+        "p95": 13.6,
+        "max": 13.7
+      },
+      "submitMs": {
+        "samples": 48,
+        "mean": 2.09,
+        "median": 2,
+        "p95": 2.6,
+        "max": 2.9
+      },
+      "calls": {
+        "samples": 48,
+        "mean": 43.77,
+        "median": 44,
+        "p95": 44,
+        "max": 44
+      },
+      "triangles": {
+        "samples": 48,
+        "mean": 84363.38,
+        "median": 84857,
+        "p95": 87566,
+        "max": 87566
+      },
+      "detail": {
+        "loaded": 0,
+        "total": 531
+      }
+    },
+    {
+      "from": "bus4",
+      "to": "water",
+      "fps": 74.96,
+      "intervalMs": {
+        "samples": 47,
+        "mean": 13.34,
+        "median": 13.3,
+        "p95": 13.6,
+        "max": 13.7
+      },
+      "submitMs": {
+        "samples": 48,
+        "mean": 2.06,
+        "median": 1.9,
+        "p95": 2.6,
+        "max": 3.1
+      },
+      "calls": {
+        "samples": 48,
+        "mean": 44.56,
+        "median": 44,
+        "p95": 46,
+        "max": 46
+      },
+      "triangles": {
+        "samples": 48,
+        "mean": 48583.33,
+        "median": 48232,
+        "p95": 49827,
+        "max": 49827
+      },
+      "detail": {
+        "loaded": 0,
+        "total": 531
+      }
+    },
+    {
+      "from": "water",
+      "to": "bus4",
+      "fps": 74.97,
+      "intervalMs": {
+        "samples": 47,
+        "mean": 13.34,
+        "median": 13.3,
+        "p95": 13.7,
+        "max": 13.7
+      },
+      "submitMs": {
+        "samples": 48,
+        "mean": 2.22,
+        "median": 2.2,
+        "p95": 2.6,
+        "max": 2.7
+      },
+      "calls": {
+        "samples": 48,
+        "mean": 38.54,
+        "median": 39,
+        "p95": 39,
+        "max": 39
+      },
+      "triangles": {
+        "samples": 48,
+        "mean": 44370.75,
+        "median": 43183,
+        "p95": 46499,
+        "max": 46499
+      },
+      "detail": {
+        "loaded": 0,
+        "total": 531
+      }
+    },
+    {
+      "from": "P6",
+      "to": "bus2",
+      "fps": 75.01,
+      "intervalMs": {
+        "samples": 47,
+        "mean": 13.33,
+        "median": 13.3,
+        "p95": 13.7,
+        "max": 13.7
+      },
+      "submitMs": {
+        "samples": 48,
+        "mean": 1.91,
+        "median": 1.9,
+        "p95": 2.1,
+        "max": 2.4
+      },
+      "calls": {
+        "samples": 48,
+        "mean": 33.77,
+        "median": 34,
+        "p95": 35,
+        "max": 35
+      },
+      "triangles": {
+        "samples": 48,
+        "mean": 80794.67,
+        "median": 80590,
+        "p95": 83078,
+        "max": 83078
+      },
+      "detail": {
+        "loaded": 0,
+        "total": 531
+      }
+    },
+    {
+      "from": "P8",
+      "to": "P11",
+      "fps": 74.97,
+      "intervalMs": {
+        "samples": 47,
+        "mean": 13.34,
+        "median": 13.3,
+        "p95": 13.6,
+        "max": 13.8
+      },
+      "submitMs": {
+        "samples": 48,
+        "mean": 1.97,
+        "median": 1.9,
+        "p95": 2.2,
+        "max": 3.8
+      },
+      "calls": {
+        "samples": 48,
+        "mean": 39.81,
+        "median": 40,
+        "p95": 41,
+        "max": 41
+      },
+      "triangles": {
+        "samples": 48,
+        "mean": 49615.5,
+        "median": 49302,
+        "p95": 51144,
+        "max": 51144
+      },
+      "detail": {
+        "loaded": 5,
+        "total": 531
+      }
+    },
+    {
+      "from": "P11",
+      "to": "P8",
+      "fps": 74.98,
+      "intervalMs": {
+        "samples": 47,
+        "mean": 13.34,
+        "median": 13.3,
+        "p95": 13.6,
+        "max": 13.7
+      },
+      "submitMs": {
+        "samples": 48,
+        "mean": 2.03,
+        "median": 2,
+        "p95": 2.3,
+        "max": 2.7
+      },
+      "calls": {
+        "samples": 48,
+        "mean": 51.77,
+        "median": 51,
+        "p95": 54,
+        "max": 54
+      },
+      "triangles": {
+        "samples": 48,
+        "mean": 41481.31,
+        "median": 39596,
+        "p95": 47646,
+        "max": 47646
+      },
+      "detail": {
+        "loaded": 9,
+        "total": 531
+      }
+    },
+    {
+      "from": "P9",
+      "to": "P10",
+      "fps": 74.96,
+      "intervalMs": {
+        "samples": 47,
+        "mean": 13.34,
+        "median": 13.3,
+        "p95": 13.6,
+        "max": 13.8
+      },
+      "submitMs": {
+        "samples": 48,
+        "mean": 1.96,
+        "median": 1.9,
+        "p95": 2.2,
+        "max": 2.9
+      },
+      "calls": {
+        "samples": 48,
+        "mean": 51.56,
+        "median": 52,
+        "p95": 52,
+        "max": 52
+      },
+      "triangles": {
+        "samples": 48,
+        "mean": 50926.31,
+        "median": 51087,
+        "p95": 51560,
+        "max": 51560
+      },
+      "detail": {
+        "loaded": 7,
+        "total": 531
+      }
+    },
+    {
+      "from": "arena4",
+      "to": "bus6",
+      "fps": 74.98,
+      "intervalMs": {
+        "samples": 47,
+        "mean": 13.34,
+        "median": 13.3,
+        "p95": 13.7,
+        "max": 13.8
+      },
+      "submitMs": {
+        "samples": 48,
+        "mean": 1.91,
+        "median": 1.8,
+        "p95": 2.3,
+        "max": 2.5
+      },
+      "calls": {
+        "samples": 48,
+        "mean": 37.06,
+        "median": 37,
+        "p95": 37,
+        "max": 38
+      },
+      "triangles": {
+        "samples": 48,
+        "mean": 78605.33,
+        "median": 79469,
+        "p95": 84534,
+        "max": 84534
+      },
+      "detail": {
+        "loaded": 2,
+        "total": 531
+      }
+    }
+  ],
+  "traversal": {
+    "updateMs": {
+      "samples": 961,
+      "mean": 0.12,
+      "median": 0.1,
+      "p95": 0.4,
+      "max": 2.5
+    },
+    "maxLoaded": 9,
+    "history": [
+      {
+        "from": "P7",
+        "to": "P11",
+        "detail": {
+          "loaded": 8,
+          "total": 531
+        }
+      },
+      {
+        "from": "P11",
+        "to": "P7",
+        "detail": {
+          "loaded": 6,
+          "total": 531
+        }
+      },
+      {
+        "from": "P9",
+        "to": "P10",
+        "detail": {
+          "loaded": 1,
+          "total": 531
+        }
+      },
+      {
+        "from": "P10",
+        "to": "bus6",
+        "detail": {
+          "loaded": 4,
+          "total": 531
+        }
+      }
+    ]
+  },
+  "plants": {
+    "low": 6295,
+    "white": 2058,
+    "pink": 1472,
+    "lemon": 1446,
+    "cherry": 729,
+    "ferns": 4370,
+    "birch": 1832,
+    "oak": 1907,
+    "bush": 3253,
+    "lilac": 2070,
+    "split": 832,
+    "slate": 825,
+    "sapling": 739,
+    "granite": 885,
+    "apple": 677,
+    "river": 1398,
+    "grass": 6497
+  },
+  "shadowTiles": 279,
+  "footprints": {
+    "geometries": 251,
+    "textures": 27
+  },
+  "errors": [],
+  "browser": "159.0.8154.113"
+}

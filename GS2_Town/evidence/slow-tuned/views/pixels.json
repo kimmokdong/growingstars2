@@ -1,0 +1,93 @@
+{
+  "top": {
+    "total": 1049088,
+    "changed": 0,
+    "over8": 0,
+    "max": 0,
+    "mean": 0.0
+  },
+  "sky": {
+    "total": 1049088,
+    "changed": 0,
+    "over8": 0,
+    "max": 0,
+    "mean": 0.0
+  },
+  "campus": {
+    "total": 1049088,
+    "changed": 0,
+    "over8": 0,
+    "max": 0,
+    "mean": 0.0
+  },
+  "school": {
+    "total": 1049088,
+    "changed": 0,
+    "over8": 0,
+    "max": 0,
+    "mean": 0.0
+  },
+  "garden": {
+    "total": 1049088,
+    "changed": 0,
+    "over8": 0,
+    "max": 0,
+    "mean": 0.0
+  },
+  "park": {
+    "total": 1049088,
+    "changed": 0,
+    "over8": 0,
+    "max": 0,
+    "mean": 0.0
+  },
+  "apartment": {
+    "total": 1049088,
+    "changed": 0,
+    "over8": 0,
+    "max": 0,
+    "mean": 0.0
+  },
+  "street": {
+    "total": 1049088,
+    "changed": 0,
+    "over8": 0,
+    "max": 0,
+    "mean": 0.0
+  },
+  "tower": {
+    "total": 1049088,
+    "changed": 0,
+    "over8": 0,
+    "max": 0,
+    "mean": 0.0
+  },
+  "library": {
+    "total": 1049088,
+    "changed": 0,
+    "over8": 0,
+    "max": 0,
+    "mean": 0.0
+  },
+  "station": {
+    "total": 1049088,
+    "changed": 0,
+    "over8": 0,
+    "max": 0,
+    "mean": 0.0
+  },
+  "deck": {
+    "total": 1049088,
+    "changed": 0,
+    "over8": 0,
+    "max": 0,
+    "mean": 0.0
+  },
+  "playground": {
+    "total": 1049088,
+    "changed": 0,
+    "over8": 0,
+    "max": 0,
+    "mean": 0.0
+  }
+}

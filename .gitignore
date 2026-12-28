@@ -7,6 +7,7 @@ dist/
 test-results/
 playwright-report/
 __pycache__/
+.venv/
 *.py[cod]
 *.log
 *.tmp
@@ -28,6 +29,9 @@ Thumbs.db
 **/*firebase-adminsdk*.json
 **/*-edits.json
 **/edits.json
+# 건물 편집기가 내려받는 개인 메모와 수정 지도를 공개 저장소에 추가하지 않는다.
+한빛마을_건물수정본_*.json
+한빛마을_건물전체_*.json
 **/storage-state.json
 **/cookies.json
 *.zip

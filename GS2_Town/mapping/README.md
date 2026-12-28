@@ -160,7 +160,7 @@ OSM 폭이 있으면 우선하고, 없는 구간은 보도 2.6m, 자전거길 2.
 
 ## 재현
 
-프로젝트 루트에서 실행한다. Python 3과 Pillow, 맑은 고딕 또는 Noto Sans CJK, 프로젝트 Playwright와 설치된 Chrome을 사용한다. 원문을 재요청하지 않고 저장해 둔 수집 시점의 파일을 읽는다. 브라우저 검사는 별도 창에서 진행하며 먼저 이 프로젝트의 개발 서버가 실행 중이어야 한다. 포트는 현재 서버 주소에 맞춘다. 갤러리의 초기 비교 이미지는 수정 전 기록으로 유지한다.
+`GS2_Town`에서 실행한다. Python 3과 Pillow, 맑은 고딕 또는 Noto Sans CJK, 프로젝트 Playwright와 설치된 Chrome을 사용한다. [새 PC의 설치와 대조 방법](../../README.md#지도와-그래픽을-다시-검증할-때)대로 준비했다면 PowerShell에서 `.\.venv\Scripts\Activate.ps1`로 가상 환경을 활성화하거나 아래 명령의 `python`을 `.\.venv\Scripts\python.exe`로 바꾼다. 원문을 재요청하지 않고 저장해 둔 수집 시점의 파일을 읽는다. 브라우저 검사는 별도 창에서 진행하며 먼저 이 프로젝트의 개발 서버가 실행 중이어야 한다. 포트는 현재 서버 주소에 맞춘다. 갤러리의 초기 비교 이미지는 수정 전 기록으로 유지한다.
 
 ```powershell
 python -B -X utf8 mapping/make_map.py

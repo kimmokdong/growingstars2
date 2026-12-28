@@ -1,0 +1,1387 @@
+{
+  "result": [
+    {
+      "id": "town-oak",
+      "name": "활엽 큰나무",
+      "group": "조경",
+      "source": "dogfooter · kArchive 3D Models · gs2-oak.glb",
+      "notes": "수관별 원래 크기를 살려 뾰족한 잎 끝을 다듬음 · 줄기 원형",
+      "pivot": "지면 중앙 / Y 위 / +Z 앞 / m",
+      "attachment": "지면",
+      "collision": "줄기 원형",
+      "lod": "경량 GLB와 근거리 인스턴싱",
+      "module": "src/town/catalog.ts",
+      "meshes": 1,
+      "triangles": 1452,
+      "size": [
+        3.8079,
+        4.0365,
+        2.2573
+      ],
+      "materials": 1,
+      "textures": 1,
+      "pixels": [
+        8926,
+        7563,
+        9027,
+        7550
+      ]
+    },
+    {
+      "id": "town-birch",
+      "name": "자작나무",
+      "group": "조경",
+      "source": "dogfooter · kArchive 3D Models · gs2-birch.glb",
+      "notes": "밝은 줄기와 잎 사이에 가벼운 속수관을 추가 · 줄기 원형",
+      "pivot": "지면 중앙 / Y 위 / +Z 앞 / m",
+      "attachment": "지면",
+      "collision": "줄기 원형",
+      "lod": "경량 GLB와 근거리 인스턴싱",
+      "module": "src/town/catalog.ts",
+      "meshes": 1,
+      "triangles": 1704,
+      "size": [
+        2.7562,
+        4.1914,
+        1.7526
+      ],
+      "materials": 1,
+      "textures": 1,
+      "pixels": [
+        7496,
+        5839,
+        7399,
+        6023
+      ]
+    },
+    {
+      "id": "town-apple",
+      "name": "사과나무",
+      "group": "조경",
+      "source": "dogfooter · kArchive 3D Models · gs2-apple.glb",
+      "notes": "원본 열매와 가지를 유지하고 잎 끝을 완화 · 줄기 원형",
+      "pivot": "지면 중앙 / Y 위 / +Z 앞 / m",
+      "attachment": "지면",
+      "collision": "줄기 원형",
+      "lod": "경량 GLB와 근거리 인스턴싱",
+      "module": "src/town/catalog.ts",
+      "meshes": 1,
+      "triangles": 1896,
+      "size": [
+        3.4544,
+        3.9075,
+        1.7644
+      ],
+      "materials": 1,
+      "textures": 1,
+      "pixels": [
+        7156,
+        5925,
+        7113,
+        6600
+      ]
+    },
+    {
+      "id": "town-sapling",
+      "name": "어린 활엽수",
+      "group": "조경",
+      "source": "dogfooter · kArchive 3D Models · gs2-sapling.glb",
+      "notes": "가늘고 가벼운 수형을 산책로 사이에 배치 · 줄기 원형",
+      "pivot": "지면 중앙 / Y 위 / +Z 앞 / m",
+      "attachment": "지면",
+      "collision": "줄기 원형",
+      "lod": "경량 GLB와 근거리 인스턴싱",
+      "module": "src/town/catalog.ts",
+      "meshes": 1,
+      "triangles": 1092,
+      "size": [
+        2.2703,
+        3.377,
+        0.9686
+      ],
+      "materials": 1,
+      "textures": 1,
+      "pixels": [
+        7118,
+        5502,
+        7157,
+        5330
+      ]
+    },
+    {
+      "id": "town-slate",
+      "name": "납작한 판석",
+      "group": "조경",
+      "source": "dogfooter · kArchive 3D Models · gs2-slate.glb",
+      "notes": "화단과 풀밭 경계의 평평한 돌 · 큰 돌만 원형",
+      "pivot": "지면 중앙 / Y 위 / +Z 앞 / m",
+      "attachment": "지면",
+      "collision": "큰 돌만 원형",
+      "lod": "경량 GLB와 근거리 인스턴싱",
+      "module": "src/town/catalog.ts",
+      "meshes": 1,
+      "triangles": 561,
+      "size": [
+        1.1581,
+        0.1959,
+        1.1193
+      ],
+      "materials": 1,
+      "textures": 1,
+      "pixels": [
+        17787,
+        17298,
+        17871,
+        18697
+      ]
+    },
+    {
+      "id": "town-granite",
+      "name": "둥근 화강암",
+      "group": "조경",
+      "source": "dogfooter · kArchive 3D Models · gs2-granite.glb",
+      "notes": "산책로 옆 둥근 바윗돌 · 큰 돌만 원형",
+      "pivot": "지면 중앙 / Y 위 / +Z 앞 / m",
+      "attachment": "지면",
+      "collision": "큰 돌만 원형",
+      "lod": "경량 GLB와 근거리 인스턴싱",
+      "module": "src/town/catalog.ts",
+      "meshes": 1,
+      "triangles": 352,
+      "size": [
+        1.1804,
+        0.5338,
+        1.1051
+      ],
+      "materials": 1,
+      "textures": 1,
+      "pixels": [
+        16935,
+        15173,
+        14492,
+        15908
+      ]
+    },
+    {
+      "id": "town-river",
+      "name": "매끈한 조약돌",
+      "group": "조경",
+      "source": "dogfooter · kArchive 3D Models · gs2-river.glb",
+      "notes": "돌 모양의 이름이며 현재 동네에 물길을 만들지 않음 · 큰 돌만 원형",
+      "pivot": "지면 중앙 / Y 위 / +Z 앞 / m",
+      "attachment": "지면",
+      "collision": "큰 돌만 원형",
+      "lod": "경량 GLB와 근거리 인스턴싱",
+      "module": "src/town/catalog.ts",
+      "meshes": 1,
+      "triangles": 310,
+      "size": [
+        1.1885,
+        0.5789,
+        1.1942
+      ],
+      "materials": 1,
+      "textures": 1,
+      "pixels": [
+        14093,
+        13282,
+        13193,
+        15853
+      ]
+    },
+    {
+      "id": "town-split",
+      "name": "갈라진 바위",
+      "group": "조경",
+      "source": "dogfooter · kArchive 3D Models · gs2-split.glb",
+      "notes": "낮은 바위 무리 · 큰 돌만 원형",
+      "pivot": "지면 중앙 / Y 위 / +Z 앞 / m",
+      "attachment": "지면",
+      "collision": "큰 돌만 원형",
+      "lod": "경량 GLB와 근거리 인스턴싱",
+      "module": "src/town/catalog.ts",
+      "meshes": 1,
+      "triangles": 320,
+      "size": [
+        1.1931,
+        0.5694,
+        0.986
+      ],
+      "materials": 1,
+      "textures": 1,
+      "pixels": [
+        16576,
+        15809,
+        17388,
+        15359
+      ]
+    },
+    {
+      "id": "town-cherry",
+      "name": "봄꽃나무",
+      "group": "조경",
+      "source": "dogfooter · kArchive 3D Models · gs2-oak.glb",
+      "notes": "활엽 큰나무를 꽃빛으로 변형한 계절형 · 줄기 원형",
+      "pivot": "지면 중앙 / Y 위 / +Z 앞 / m",
+      "attachment": "지면",
+      "collision": "줄기 원형",
+      "lod": "경량 GLB와 근거리 인스턴싱",
+      "module": "src/town/catalog.ts",
+      "meshes": 1,
+      "triangles": 1452,
+      "size": [
+        3.8079,
+        4.0365,
+        2.2573
+      ],
+      "materials": 1,
+      "textures": 1,
+      "pixels": [
+        8926,
+        7563,
+        9027,
+        7550
+      ]
+    },
+    {
+      "id": "town-bush",
+      "name": "정원 관목",
+      "group": "조경",
+      "source": "그로잉스타즈 2 · 자체 제작",
+      "notes": "둥근 잎 뭉치와 햇빛을 받는 윗잎 · 큰 관목만 원형",
+      "pivot": "지면 중앙 / Y 위 / +Z 앞 / m",
+      "attachment": "지면",
+      "collision": "큰 관목만 원형",
+      "lod": "구역별 표면 병합, 시야 밖 생략",
+      "module": "src/town/catalog.ts",
+      "meshes": 1,
+      "triangles": 497,
+      "size": [
+        1.0489,
+        0.848,
+        1.0719
+      ],
+      "materials": 1,
+      "textures": 0,
+      "pixels": [
+        12040,
+        12268,
+        11943,
+        11335
+      ]
+    },
+    {
+      "id": "town-low",
+      "name": "낮은 관목",
+      "group": "조경",
+      "source": "그로잉스타즈 2 · 자체 제작",
+      "notes": "화단과 창가의 낮은 관목 · 통과",
+      "pivot": "지면 중앙 / Y 위 / +Z 앞 / m",
+      "attachment": "지면",
+      "collision": "통과",
+      "lod": "구역별 표면 병합, 시야 밖 생략",
+      "module": "src/town/catalog.ts",
+      "meshes": 1,
+      "triangles": 497,
+      "size": [
+        1.2012,
+        0.6372,
+        1.0451
+      ],
+      "materials": 1,
+      "textures": 0,
+      "pixels": [
+        12723,
+        12552,
+        12824,
+        12146
+      ]
+    },
+    {
+      "id": "town-grass",
+      "name": "짧은 잔디",
+      "group": "조경",
+      "source": "그로잉스타즈 2 · 자체 제작",
+      "notes": "넓은 끝이 둥글게 이어지는 낮은 잔디 · 통과",
+      "pivot": "지면 중앙 / Y 위 / +Z 앞 / m",
+      "attachment": "지면",
+      "collision": "통과",
+      "lod": "구역별 표면 병합, 시야 밖 생략",
+      "module": "src/town/catalog.ts",
+      "meshes": 1,
+      "triangles": 42,
+      "size": [
+        0.3303,
+        0.1864,
+        0.3029
+      ],
+      "materials": 1,
+      "textures": 0,
+      "pixels": [
+        3123,
+        3939,
+        3502,
+        4557
+      ]
+    },
+    {
+      "id": "town-ferns",
+      "name": "풀 무더기",
+      "group": "조경",
+      "source": "그로잉스타즈 2 · 자체 제작",
+      "notes": "보행로 어귀에 쓰는 키가 큰 풀 · 통과",
+      "pivot": "지면 중앙 / Y 위 / +Z 앞 / m",
+      "attachment": "지면",
+      "collision": "통과",
+      "lod": "구역별 표면 병합, 시야 밖 생략",
+      "module": "src/town/catalog.ts",
+      "meshes": 1,
+      "triangles": 126,
+      "size": [
+        0.6658,
+        0.3674,
+        0.5498
+      ],
+      "materials": 1,
+      "textures": 0,
+      "pixels": [
+        7095,
+        6465,
+        8133,
+        6348
+      ]
+    },
+    {
+      "id": "town-white",
+      "name": "하얀 들꽃",
+      "group": "조경",
+      "source": "그로잉스타즈 2 · 자체 제작",
+      "notes": "작은 꽃 여섯 송이와 줄기 · 통과",
+      "pivot": "지면 중앙 / Y 위 / +Z 앞 / m",
+      "attachment": "지면",
+      "collision": "통과",
+      "lod": "구역별 표면 병합, 시야 밖 생략",
+      "module": "src/town/catalog.ts",
+      "meshes": 1,
+      "triangles": 441,
+      "size": [
+        0.5108,
+        0.4642,
+        0.4852
+      ],
+      "materials": 1,
+      "textures": 0,
+      "pixels": [
+        6773,
+        6985,
+        6622,
+        7310
+      ]
+    },
+    {
+      "id": "town-pink",
+      "name": "살구빛 들꽃",
+      "group": "조경",
+      "source": "그로잉스타즈 2 · 자체 제작",
+      "notes": "현관 앞 화단의 포인트 색 · 통과",
+      "pivot": "지면 중앙 / Y 위 / +Z 앞 / m",
+      "attachment": "지면",
+      "collision": "통과",
+      "lod": "구역별 표면 병합, 시야 밖 생략",
+      "module": "src/town/catalog.ts",
+      "meshes": 1,
+      "triangles": 441,
+      "size": [
+        0.5144,
+        0.4462,
+        0.5535
+      ],
+      "materials": 1,
+      "textures": 0,
+      "pixels": [
+        6181,
+        6417,
+        5910,
+        6701
+      ]
+    },
+    {
+      "id": "town-lemon",
+      "name": "노란 들꽃",
+      "group": "조경",
+      "source": "그로잉스타즈 2 · 자체 제작",
+      "notes": "산책길 풀밭의 밝은 색 · 통과",
+      "pivot": "지면 중앙 / Y 위 / +Z 앞 / m",
+      "attachment": "지면",
+      "collision": "통과",
+      "lod": "구역별 표면 병합, 시야 밖 생략",
+      "module": "src/town/catalog.ts",
+      "meshes": 1,
+      "triangles": 441,
+      "size": [
+        0.526,
+        0.4595,
+        0.5023
+      ],
+      "materials": 1,
+      "textures": 0,
+      "pixels": [
+        6208,
+        6162,
+        6009,
+        6604
+      ]
+    },
+    {
+      "id": "town-lilac",
+      "name": "보라 들꽃",
+      "group": "조경",
+      "source": "그로잉스타즈 2 · 자체 제작",
+      "notes": "수목 아래 그늘의 보라색 꽃 · 통과",
+      "pivot": "지면 중앙 / Y 위 / +Z 앞 / m",
+      "attachment": "지면",
+      "collision": "통과",
+      "lod": "구역별 표면 병합, 시야 밖 생략",
+      "module": "src/town/catalog.ts",
+      "meshes": 1,
+      "triangles": 441,
+      "size": [
+        0.5747,
+        0.4787,
+        0.5338
+      ],
+      "materials": 1,
+      "textures": 0,
+      "pixels": [
+        5744,
+        5704,
+        5642,
+        5784
+      ]
+    },
+    {
+      "id": "town-school-entry",
+      "name": "학교 현관",
+      "group": "건축",
+      "source": "그로잉스타즈 2 · 자체 제작",
+      "notes": "교명판·캐노피·유리문과 낮은 단 · 기둥과 화분",
+      "pivot": "지면 중앙 / Y 위 / +Z 앞 / m",
+      "attachment": "지면",
+      "collision": "기둥과 화분",
+      "lod": "구역별 표면 병합, 시야 밖 생략",
+      "module": "src/town/catalog.ts",
+      "meshes": 5,
+      "triangles": 1544,
+      "size": [
+        10.224,
+        3.8535,
+        1.9455
+      ],
+      "materials": 5,
+      "textures": 3,
+      "pixels": [
+        29278,
+        12008,
+        26926,
+        13410
+      ]
+    },
+    {
+      "id": "town-school-gate",
+      "name": "운정초 교문",
+      "group": "거리 시설",
+      "source": "그로잉스타즈 2 · 자체 제작",
+      "notes": "회차부에 맞춘 가상 정문 · 기둥·문짝·교명석",
+      "pivot": "지면 중앙 / Y 위 / +Z 앞 / m",
+      "attachment": "지면",
+      "collision": "기둥·문짝·교명석",
+      "lod": "구역별 표면 병합, 시야 밖 생략",
+      "module": "src/town/catalog.ts",
+      "meshes": 3,
+      "triangles": 1058,
+      "size": [
+        2.9975,
+        2.7055,
+        9.5419
+      ],
+      "materials": 2,
+      "textures": 1,
+      "pixels": [
+        7961,
+        8544,
+        8033,
+        8370
+      ]
+    },
+    {
+      "id": "town-fence",
+      "name": "교정 담장",
+      "group": "거리 시설",
+      "source": "그로잉스타즈 2 · 자체 제작",
+      "notes": "벽돌 받침과 철제 난간 · 폭 28cm 선분",
+      "pivot": "지면 중앙 / Y 위 / +Z 앞 / m",
+      "attachment": "지면",
+      "collision": "폭 28cm 선분",
+      "lod": "구역별 표면 병합, 시야 밖 생략",
+      "module": "src/town/catalog.ts",
+      "meshes": 2,
+      "triangles": 588,
+      "size": [
+        5.7455,
+        1.4255,
+        0.343
+      ],
+      "materials": 1,
+      "textures": 0,
+      "pixels": [
+        16177,
+        9854,
+        16215,
+        9884
+      ]
+    },
+    {
+      "id": "town-bench",
+      "name": "나무 벤치",
+      "group": "거리 시설",
+      "source": "그로잉스타즈 2 · 자체 제작",
+      "notes": "야외의 네 줄 나무 좌판과 금속 다리 · 좌판 외곽",
+      "pivot": "지면 중앙 / Y 위 / +Z 앞 / m",
+      "attachment": "지면",
+      "collision": "좌판 외곽",
+      "lod": "구역별 표면 병합, 시야 밖 생략",
+      "module": "src/town/catalog.ts",
+      "meshes": 1,
+      "triangles": 344,
+      "size": [
+        1.91,
+        0.9359,
+        0.6761
+      ],
+      "materials": 1,
+      "textures": 0,
+      "pixels": [
+        17511,
+        9387,
+        12539,
+        13223
+      ]
+    },
+    {
+      "id": "town-lamp",
+      "name": "육각 가로등",
+      "group": "거리 시설",
+      "source": "그로잉스타즈 2 · 자체 제작",
+      "notes": "산책로 옆 작은 금속 등 · 기둥 원형",
+      "pivot": "지면 중앙 / Y 위 / +Z 앞 / m",
+      "attachment": "지면",
+      "collision": "기둥 원형",
+      "lod": "구역별 표면 병합, 시야 밖 생략",
+      "module": "src/town/catalog.ts",
+      "meshes": 1,
+      "triangles": 360,
+      "size": [
+        0.716,
+        3.038,
+        0.6201
+      ],
+      "materials": 1,
+      "textures": 0,
+      "pixels": [
+        2500,
+        2503,
+        2500,
+        2503
+      ]
+    },
+    {
+      "id": "town-goal",
+      "name": "축구 골대",
+      "group": "거리 시설",
+      "source": "그로잉스타즈 2 · 자체 제작",
+      "notes": "운동장 흰색 골대와 격자 그물 · 골망 외곽",
+      "pivot": "지면 중앙 / Y 위 / +Z 앞 / m",
+      "attachment": "지면",
+      "collision": "골망 외곽",
+      "lod": "구역별 표면 병합, 시야 밖 생략",
+      "module": "src/town/catalog.ts",
+      "meshes": 1,
+      "triangles": 1684,
+      "size": [
+        5.638,
+        2.107,
+        1.7794
+      ],
+      "materials": 1,
+      "textures": 0,
+      "pixels": [
+        16304,
+        8336,
+        11546,
+        12385
+      ]
+    },
+    {
+      "id": "town-school",
+      "name": "운정초 교사동",
+      "group": "건축",
+      "source": "© OpenStreetMap contributors · ODbL",
+      "notes": "실제 외곽을 유지하고 높이와 창 배치를 추정 · 실제 외곽",
+      "pivot": "지면 중앙 / Y 위 / +Z 앞 / m",
+      "attachment": "지면",
+      "collision": "실제 외곽",
+      "lod": "구역별 표면 병합, 시야 밖 생략",
+      "module": "src/town/catalog.ts",
+      "meshes": 31,
+      "triangles": 44569,
+      "size": [
+        97.888,
+        16.2325,
+        73.8459
+      ],
+      "materials": 6,
+      "textures": 5,
+      "pixels": [
+        18340,
+        19781,
+        18315,
+        19797
+      ]
+    },
+    {
+      "id": "town-middle",
+      "name": "운정중 교사동",
+      "group": "건축",
+      "source": "© OpenStreetMap contributors · ODbL",
+      "notes": "4층 두 동과 지상층이 빈 연결동 · 실제 외곽",
+      "pivot": "지면 중앙 / Y 위 / +Z 앞 / m",
+      "attachment": "지면",
+      "collision": "실제 외곽",
+      "lod": "구역별 표면 병합, 시야 밖 생략",
+      "module": "src/town/catalog.ts",
+      "meshes": 35,
+      "triangles": 37503,
+      "size": [
+        88.5477,
+        16.2325,
+        51.7786
+      ],
+      "materials": 5,
+      "textures": 4,
+      "pixels": [
+        22254,
+        28859,
+        22247,
+        28861
+      ]
+    },
+    {
+      "id": "town-705",
+      "name": "한빛마을 705동",
+      "group": "건축",
+      "source": "© OpenStreetMap contributors · ODbL",
+      "notes": "12층·35m 외곽 전체 보존 · 실제 외곽",
+      "pivot": "지면 중앙 / Y 위 / +Z 앞 / m",
+      "attachment": "지면",
+      "collision": "실제 외곽",
+      "lod": "구역별 표면 병합, 시야 밖 생략",
+      "module": "src/town/catalog.ts",
+      "meshes": 26,
+      "triangles": 10598,
+      "size": [
+        53.1782,
+        35.6325,
+        33.8119
+      ],
+      "materials": 8,
+      "textures": 7,
+      "pixels": [
+        23714,
+        11533,
+        23768,
+        11570
+      ]
+    },
+    {
+      "id": "town-707",
+      "name": "한빛마을 707동",
+      "group": "건축",
+      "source": "© OpenStreetMap contributors · ODbL",
+      "notes": "25층·71m 외곽 전체 보존 · 실제 외곽",
+      "pivot": "지면 중앙 / Y 위 / +Z 앞 / m",
+      "attachment": "지면",
+      "collision": "실제 외곽",
+      "lod": "구역별 표면 병합, 시야 밖 생략",
+      "module": "src/town/catalog.ts",
+      "meshes": 29,
+      "triangles": 11080,
+      "size": [
+        41.6225,
+        71.6325,
+        28.712
+      ],
+      "materials": 8,
+      "textures": 7,
+      "pixels": [
+        13266,
+        10371,
+        13292,
+        10354
+      ]
+    },
+    {
+      "id": "town-708",
+      "name": "한빛마을 708동",
+      "group": "건축",
+      "source": "© OpenStreetMap contributors · ODbL",
+      "notes": "25층·71m 외곽 전체 보존 · 실제 외곽",
+      "pivot": "지면 중앙 / Y 위 / +Z 앞 / m",
+      "attachment": "지면",
+      "collision": "실제 외곽",
+      "lod": "구역별 표면 병합, 시야 밖 생략",
+      "module": "src/town/catalog.ts",
+      "meshes": 26,
+      "triangles": 11080,
+      "size": [
+        41.6215,
+        71.6325,
+        28.7118
+      ],
+      "materials": 8,
+      "textures": 7,
+      "pixels": [
+        13265,
+        10371,
+        13292,
+        10346
+      ]
+    },
+    {
+      "id": "town-716",
+      "name": "한빛마을 716동",
+      "group": "건축",
+      "source": "© OpenStreetMap contributors · ODbL",
+      "notes": "16층·46m 외곽 전체 보존 · 실제 외곽",
+      "pivot": "지면 중앙 / Y 위 / +Z 앞 / m",
+      "attachment": "지면",
+      "collision": "실제 외곽",
+      "lod": "구역별 표면 병합, 시야 밖 생략",
+      "module": "src/town/catalog.ts",
+      "meshes": 27,
+      "triangles": 12936,
+      "size": [
+        55.4442,
+        46.6325,
+        30.4107
+      ],
+      "materials": 8,
+      "textures": 7,
+      "pixels": [
+        20845,
+        11567,
+        20812,
+        11589
+      ]
+    },
+    {
+      "id": "town-shops-west",
+      "name": "동서대로 낮은 상가",
+      "group": "건축",
+      "source": "© OpenStreetMap contributors · ODbL",
+      "notes": "건물 외곽은 원본, 높이와 상호·차양은 창작 · 실제 외곽",
+      "pivot": "지면 중앙 / Y 위 / +Z 앞 / m",
+      "attachment": "지면",
+      "collision": "실제 외곽",
+      "lod": "구역별 표면 병합, 시야 밖 생략",
+      "module": "src/town/catalog.ts",
+      "meshes": 24,
+      "triangles": 20941,
+      "size": [
+        60.1456,
+        7.8605,
+        38.9464
+      ],
+      "materials": 7,
+      "textures": 6,
+      "pixels": [
+        15471,
+        19971,
+        15518,
+        19887
+      ]
+    },
+    {
+      "id": "town-shops-corner",
+      "name": "모퉁이 상가",
+      "group": "건축",
+      "source": "© OpenStreetMap contributors · ODbL",
+      "notes": "도로 쪽 입면, 높이와 상호는 창작 · 실제 외곽",
+      "pivot": "지면 중앙 / Y 위 / +Z 앞 / m",
+      "attachment": "지면",
+      "collision": "실제 외곽",
+      "lod": "구역별 표면 병합, 시야 밖 생략",
+      "module": "src/town/catalog.ts",
+      "meshes": 17,
+      "triangles": 12542,
+      "size": [
+        34.9989,
+        7.8605,
+        42.6008
+      ],
+      "materials": 7,
+      "textures": 6,
+      "pixels": [
+        14579,
+        16717,
+        13768,
+        15297
+      ]
+    },
+    {
+      "id": "town-sandSlide",
+      "name": "운동장 미끄럼틀",
+      "group": "놀이기구",
+      "source": "그로잉스타즈 2 · 자체 제작",
+      "notes": "P0 · 계단과 낮은 활강면 · 계단·발판·활강면",
+      "pivot": "지면 중앙 / Y 위 / +Z 앞 / m",
+      "attachment": "지면",
+      "collision": "계단·발판·활강면",
+      "lod": "구역별 표면 병합, 시야 밖 생략",
+      "module": "src/town/catalog.ts",
+      "meshes": 1,
+      "triangles": 1996,
+      "size": [
+        2.7106,
+        1.995,
+        4.0524
+      ],
+      "materials": 1,
+      "textures": 0,
+      "pixels": [
+        10349,
+        9295,
+        8567,
+        13244
+      ]
+    },
+    {
+      "id": "town-arch",
+      "name": "무지개 오름대",
+      "group": "놀이기구",
+      "source": "그로잉스타즈 2 · 자체 제작",
+      "notes": "P0 · 둥근 가로대 · 다각형",
+      "pivot": "지면 중앙 / Y 위 / +Z 앞 / m",
+      "attachment": "지면",
+      "collision": "다각형",
+      "lod": "구역별 표면 병합, 시야 밖 생략",
+      "module": "src/town/catalog.ts",
+      "meshes": 1,
+      "triangles": 736,
+      "size": [
+        2.8273,
+        1.6096,
+        0.974
+      ],
+      "materials": 1,
+      "textures": 0,
+      "pixels": [
+        6940,
+        5099,
+        6940,
+        5099
+      ]
+    },
+    {
+      "id": "town-tower",
+      "name": "작은 조합놀이대",
+      "group": "놀이기구",
+      "source": "그로잉스타즈 2 · 자체 제작",
+      "notes": "P1 · 줄무늬 지붕과 미끄럼틀 · 계단·발판·활강면",
+      "pivot": "지면 중앙 / Y 위 / +Z 앞 / m",
+      "attachment": "지면",
+      "collision": "계단·발판·활강면",
+      "lod": "구역별 표면 병합, 시야 밖 생략",
+      "module": "src/town/catalog.ts",
+      "meshes": 1,
+      "triangles": 2192,
+      "size": [
+        3.0517,
+        3.434,
+        4.3959
+      ],
+      "materials": 1,
+      "textures": 0,
+      "pixels": [
+        7492,
+        7145,
+        6667,
+        9073
+      ]
+    },
+    {
+      "id": "town-rockerDuck",
+      "name": "오리 흔들기구",
+      "group": "놀이기구",
+      "source": "그로잉스타즈 2 · 자체 제작",
+      "notes": "P1 · 코일과 발 받침 · 원형",
+      "pivot": "지면 중앙 / Y 위 / +Z 앞 / m",
+      "attachment": "지면",
+      "collision": "원형",
+      "lod": "구역별 표면 병합, 시야 밖 생략",
+      "module": "src/town/catalog.ts",
+      "meshes": 1,
+      "triangles": 1394,
+      "size": [
+        0.678,
+        1.14,
+        1.1151
+      ],
+      "materials": 1,
+      "textures": 0,
+      "pixels": [
+        5598,
+        7971,
+        6291,
+        7602
+      ]
+    },
+    {
+      "id": "town-rockerRabbit",
+      "name": "토끼 흔들기구",
+      "group": "놀이기구",
+      "source": "그로잉스타즈 2 · 자체 제작",
+      "notes": "P1 · 코일과 손잡이 · 원형",
+      "pivot": "지면 중앙 / Y 위 / +Z 앞 / m",
+      "attachment": "지면",
+      "collision": "원형",
+      "lod": "구역별 표면 병합, 시야 밖 생략",
+      "module": "src/town/catalog.ts",
+      "meshes": 1,
+      "triangles": 1532,
+      "size": [
+        0.678,
+        1.221,
+        1.0435
+      ],
+      "materials": 1,
+      "textures": 0,
+      "pixels": [
+        5563,
+        7493,
+        6179,
+        7190
+      ]
+    },
+    {
+      "id": "town-rockerBear",
+      "name": "곰 흔들기구",
+      "group": "놀이기구",
+      "source": "그로잉스타즈 2 · 자체 제작",
+      "notes": "P2 · 동물형 좌석 · 원형",
+      "pivot": "지면 중앙 / Y 위 / +Z 앞 / m",
+      "attachment": "지면",
+      "collision": "원형",
+      "lod": "구역별 표면 병합, 시야 밖 생략",
+      "module": "src/town/catalog.ts",
+      "meshes": 1,
+      "triangles": 1532,
+      "size": [
+        0.678,
+        1.141,
+        1.0657
+      ],
+      "materials": 1,
+      "textures": 0,
+      "pixels": [
+        5805,
+        8051,
+        6500,
+        7701
+      ]
+    },
+    {
+      "id": "town-swing",
+      "name": "두 자리 그네",
+      "group": "놀이기구",
+      "source": "그로잉스타즈 2 · 자체 제작",
+      "notes": "P2·P3·P4 · 상단 회전축을 가진 두 좌석 · 양쪽 다리와 좌석",
+      "pivot": "지면 중앙 / Y 위 / +Z 앞 / m",
+      "attachment": "지면",
+      "collision": "양쪽 다리와 좌석",
+      "lod": "구역별 표면 병합, 시야 밖 생략",
+      "module": "src/town/catalog.ts",
+      "meshes": 3,
+      "triangles": 868,
+      "size": [
+        3.98,
+        2.517,
+        2.0211
+      ],
+      "materials": 1,
+      "textures": 0,
+      "pixels": [
+        5595,
+        4274,
+        5594,
+        4273
+      ]
+    },
+    {
+      "id": "town-aerial",
+      "name": "하늘길 매달림 장치",
+      "group": "놀이기구",
+      "source": "그로잉스타즈 2 · 자체 제작",
+      "notes": "P2 · 공중놀이기구의 실제 외형 미확인 · 기둥·발판·손잡이 위치",
+      "pivot": "지면 중앙 / Y 위 / +Z 앞 / m",
+      "attachment": "지면",
+      "collision": "기둥·발판·손잡이 위치",
+      "lod": "구역별 표면 병합, 시야 밖 생략",
+      "module": "src/town/catalog.ts",
+      "meshes": 1,
+      "triangles": 1124,
+      "size": [
+        10.3302,
+        3.1884,
+        2.1357
+      ],
+      "materials": 1,
+      "textures": 0,
+      "pixels": [
+        3804,
+        2853,
+        3803,
+        2852
+      ]
+    },
+    {
+      "id": "town-combo",
+      "name": "쌍둥이 조합놀이대",
+      "group": "놀이기구",
+      "source": "그로잉스타즈 2 · 자체 제작",
+      "notes": "P3 · 두 지붕에 이어진 구름다리 · 계단·다리·발판·활강면",
+      "pivot": "지면 중앙 / Y 위 / +Z 앞 / m",
+      "attachment": "지면",
+      "collision": "계단·다리·발판·활강면",
+      "lod": "구역별 표면 병합, 시야 밖 생략",
+      "module": "src/town/catalog.ts",
+      "meshes": 2,
+      "triangles": 4452,
+      "size": [
+        6.6349,
+        3.584,
+        4.3959
+      ],
+      "materials": 1,
+      "textures": 0,
+      "pixels": [
+        11038,
+        7639,
+        9673,
+        7789
+      ]
+    },
+    {
+      "id": "town-pyramid",
+      "name": "그물 오름대",
+      "group": "놀이기구",
+      "source": "그로잉스타즈 2 · 자체 제작",
+      "notes": "P4 · 사선 그물과 중앙 기둥 · 원형",
+      "pivot": "지면 중앙 / Y 위 / +Z 앞 / m",
+      "attachment": "지면",
+      "collision": "원형",
+      "lod": "구역별 표면 병합, 시야 밖 생략",
+      "module": "src/town/catalog.ts",
+      "meshes": 1,
+      "triangles": 2796,
+      "size": [
+        3.95,
+        2.864,
+        3.4516
+      ],
+      "materials": 1,
+      "textures": 0,
+      "pixels": [
+        4850,
+        4268,
+        4850,
+        4266
+      ]
+    },
+    {
+      "id": "town-set-p0",
+      "name": "P0 모래 놀이터",
+      "group": "놀이터 구성",
+      "source": "동봉 시설 등록 자료 · 자체 제작",
+      "notes": "112㎡ · 모래, 미끄럼틀, 오르기 · 미확인 치수·색·방향은 게임용으로 재구성 · 기구별 충돌",
+      "pivot": "지면 중앙 / Y 위 / +Z 앞 / m",
+      "attachment": "지면",
+      "collision": "기구별 충돌",
+      "lod": "구역별 표면 병합, 시야 밖 생략",
+      "module": "src/town/catalog.ts",
+      "meshes": 3,
+      "triangles": 3208,
+      "size": [
+        14.147,
+        1.995,
+        8.147
+      ],
+      "materials": 2,
+      "textures": 1,
+      "pixels": [
+        19108,
+        16070,
+        19108,
+        16070
+      ]
+    },
+    {
+      "id": "town-set-p1",
+      "name": "P1 두 친구 놀이터",
+      "group": "놀이터 구성",
+      "source": "동봉 시설 등록 자료 · 자체 제작",
+      "notes": "200.1㎡ · 흔들기구 2개와 조합놀이대 · 미확인 치수·색·방향은 게임용으로 재구성 · 기구별 충돌",
+      "pivot": "지면 중앙 / Y 위 / +Z 앞 / m",
+      "attachment": "지면",
+      "collision": "기구별 충돌",
+      "lod": "구역별 표면 병합, 시야 밖 생략",
+      "module": "src/town/catalog.ts",
+      "meshes": 4,
+      "triangles": 6648,
+      "size": [
+        16.109,
+        3.434,
+        16.2422
+      ],
+      "materials": 2,
+      "textures": 1,
+      "pixels": [
+        14402,
+        14420,
+        14404,
+        14417
+      ]
+    },
+    {
+      "id": "town-set-p2",
+      "name": "P2 하늘길 놀이터",
+      "group": "놀이터 구성",
+      "source": "동봉 시설 등록 자료 · 자체 제작",
+      "notes": "696.25㎡ · 흔들기구 4개, 그네, 조합놀이대, 공중놀이기구 · 미확인 치수·색·방향은 게임용으로 재구성 · 기구별 충돌",
+      "pivot": "지면 중앙 / Y 위 / +Z 앞 / m",
+      "attachment": "지면",
+      "collision": "기구별 충돌",
+      "lod": "구역별 표면 병합, 시야 밖 생략",
+      "module": "src/town/catalog.ts",
+      "meshes": 14,
+      "triangles": 14730,
+      "size": [
+        55.109,
+        3.5854,
+        13.0299
+      ],
+      "materials": 2,
+      "textures": 1,
+      "pixels": [
+        15322,
+        10137,
+        15322,
+        10139
+      ]
+    },
+    {
+      "id": "town-set-p3",
+      "name": "P3 바람 놀이터",
+      "group": "놀이터 구성",
+      "source": "동봉 시설 등록 자료 · 자체 제작",
+      "notes": "696.67㎡ · 그네, 조합놀이대, 넓은 여백 · 미확인 치수·색·방향은 게임용으로 재구성 · 기구별 충돌",
+      "pivot": "지면 중앙 / Y 위 / +Z 앞 / m",
+      "attachment": "지면",
+      "collision": "기구별 충돌",
+      "lod": "구역별 표면 병합, 시야 밖 생략",
+      "module": "src/town/catalog.ts",
+      "meshes": 9,
+      "triangles": 8644,
+      "size": [
+        27.609,
+        3.584,
+        27.2573
+      ],
+      "materials": 2,
+      "textures": 1,
+      "pixels": [
+        18593,
+        18556,
+        18658,
+        18512
+      ]
+    },
+    {
+      "id": "town-set-p4",
+      "name": "P4 오름 놀이터",
+      "group": "놀이터 구성",
+      "source": "동봉 시설 등록 자료 · 자체 제작",
+      "notes": "489.49㎡ · 흔들기구 2개, 그네, 조합놀이대, 오르기 · 미확인 치수·색·방향은 게임용으로 재구성 · 기구별 충돌",
+      "pivot": "지면 중앙 / Y 위 / +Z 앞 / m",
+      "attachment": "지면",
+      "collision": "기구별 충돌",
+      "lod": "구역별 표면 병합, 시야 밖 생략",
+      "module": "src/town/catalog.ts",
+      "meshes": 10,
+      "triangles": 12496,
+      "size": [
+        28.2952,
+        3.584,
+        20.109
+      ],
+      "materials": 2,
+      "textures": 1,
+      "pixels": [
+        17328,
+        15538,
+        17339,
+        15556
+      ]
+    },
+    {
+      "id": "town-paver",
+      "name": "학교 보도와 경계석",
+      "group": "거리 시설",
+      "source": "그로잉스타즈 2 · 자체 제작",
+      "notes": "밝은 바닥 타일 · 보행면",
+      "pivot": "지면 중앙 / Y 위 / +Z 앞 / m",
+      "attachment": "지면",
+      "collision": "보행면",
+      "lod": "구역별 표면 병합, 시야 밖 생략",
+      "module": "src/town/catalog.ts",
+      "meshes": 2,
+      "triangles": 110,
+      "size": [
+        4.2,
+        0.281,
+        2.8
+      ],
+      "materials": 2,
+      "textures": 1,
+      "pixels": [
+        22434,
+        25414,
+        22434,
+        25414
+      ]
+    },
+    {
+      "id": "town-walk",
+      "name": "단지 보행로",
+      "group": "거리 시설",
+      "source": "그로잉스타즈 2 · 자체 제작",
+      "notes": "엇갈림 무늬 벽돌 · 보행면",
+      "pivot": "지면 중앙 / Y 위 / +Z 앞 / m",
+      "attachment": "지면",
+      "collision": "보행면",
+      "lod": "구역별 표면 병합, 시야 밖 생략",
+      "module": "src/town/catalog.ts",
+      "meshes": 2,
+      "triangles": 110,
+      "size": [
+        4.2,
+        0.281,
+        2.8
+      ],
+      "materials": 2,
+      "textures": 1,
+      "pixels": [
+        22434,
+        25414,
+        22434,
+        25414
+      ]
+    },
+    {
+      "id": "town-sand",
+      "name": "모래 바닥",
+      "group": "거리 시설",
+      "source": "그로잉스타즈 2 · 자체 제작",
+      "notes": "운동장과 P0의 모래 · 보행면",
+      "pivot": "지면 중앙 / Y 위 / +Z 앞 / m",
+      "attachment": "지면",
+      "collision": "보행면",
+      "lod": "구역별 표면 병합, 시야 밖 생략",
+      "module": "src/town/catalog.ts",
+      "meshes": 2,
+      "triangles": 110,
+      "size": [
+        4.2,
+        0.281,
+        3.2
+      ],
+      "materials": 2,
+      "textures": 1,
+      "pixels": [
+        23117,
+        25135,
+        23117,
+        25135
+      ]
+    },
+    {
+      "id": "town-rubber",
+      "name": "탄성 바닥",
+      "group": "거리 시설",
+      "source": "그로잉스타즈 2 · 자체 제작",
+      "notes": "P1~P4의 포설형 바닥재 · 보행면",
+      "pivot": "지면 중앙 / Y 위 / +Z 앞 / m",
+      "attachment": "지면",
+      "collision": "보행면",
+      "lod": "구역별 표면 병합, 시야 밖 생략",
+      "module": "src/town/catalog.ts",
+      "meshes": 2,
+      "triangles": 110,
+      "size": [
+        4.2,
+        0.281,
+        3.2
+      ],
+      "materials": 2,
+      "textures": 1,
+      "pixels": [
+        23117,
+        25135,
+        23117,
+        25135
+      ]
+    },
+    {
+      "id": "town-crossing",
+      "name": "횡단보도 확장 견본",
+      "group": "거리 시설",
+      "source": "그로잉스타즈 2 · 자체 제작",
+      "notes": "본편 미배치 · 실측 도형 확인 시에만 적용 · 차도·보도 분리용",
+      "pivot": "지면 중앙 / Y 위 / +Z 앞 / m",
+      "attachment": "지면",
+      "collision": "차도·보도 분리용",
+      "lod": "구역별 표면 병합, 시야 밖 생략",
+      "module": "src/town/catalog.ts",
+      "meshes": 3,
+      "triangles": 2336,
+      "size": [
+        6.6,
+        0.381,
+        9.262
+      ],
+      "materials": 3,
+      "textures": 2,
+      "pixels": [
+        23595,
+        20995,
+        23595,
+        20995
+      ]
+    }
+  ],
+  "errors": [],
+  "remaining": {
+    "geometries": 0,
+    "textures": 0
+  },
+  "issues": []
+}

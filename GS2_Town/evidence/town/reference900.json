@@ -1,0 +1,209 @@
+{
+  "summary": {
+    "gameFeatures": 1268,
+    "exteriorPairs": 8104,
+    "holePairs": 14,
+    "maximumRounding": 0.0007016277607122986,
+    "shiftedPairs": 14,
+    "eastBankGap": 0.5929,
+    "routeSegments": 684,
+    "testedByLayer": {
+      "회차부": 22,
+      "road": 40,
+      "building": 59,
+      "water": 10,
+      "campus": 4
+    },
+    "sanctionedContacts": {
+      "횡단선": 4262,
+      "교량 하부": 270,
+      "보도교": 3289
+    },
+    "failures": 0
+  },
+  "crossings": [
+    {
+      "blockedId": 643634219,
+      "pathId": 643634228,
+      "kind": "횡단선",
+      "sample": [
+        -316.4,
+        -682.0
+      ]
+    },
+    {
+      "blockedId": 1096510301,
+      "pathId": 1204323829,
+      "kind": "횡단선",
+      "sample": [
+        433.01277955271564,
+        77.6773162939297
+      ]
+    },
+    {
+      "blockedId": 342662322,
+      "pathId": 1204323829,
+      "kind": "횡단선",
+      "sample": [
+        443.4,
+        81.8
+      ]
+    },
+    {
+      "blockedId": 342662314,
+      "pathId": 1204323829,
+      "kind": "횡단선",
+      "sample": [
+        461.8898978433598,
+        82.59591373439274
+      ]
+    },
+    {
+      "blockedId": 1463035011,
+      "pathId": 1204323829,
+      "kind": "횡단선",
+      "sample": [
+        476.2489675516224,
+        81.26430678466076
+      ]
+    },
+    {
+      "blockedId": 553809801,
+      "pathId": 1204323831,
+      "kind": "횡단선",
+      "sample": [
+        555.3718887262079,
+        62.56222547584187
+      ]
+    },
+    {
+      "blockedId": 402146075,
+      "pathId": 768068062,
+      "kind": "교량 하부",
+      "sample": [
+        573.3463016330452,
+        -239.8626320845341
+      ]
+    },
+    {
+      "blockedId": 469324159,
+      "pathId": 643634231,
+      "kind": "보도교",
+      "sample": [
+        590.4168451106352,
+        -573.3369022127052
+      ]
+    }
+  ],
+  "supplements": [
+    {
+      "name": "한빛 숲길 진입",
+      "id": "U0",
+      "minimumGap": 4.22,
+      "reference": 641490973
+    },
+    {
+      "name": "남동 산책로의 끊긴 구간",
+      "id": "U1",
+      "minimumGap": 0.3674,
+      "reference": 1096510301
+    },
+    {
+      "name": "소리천 산책로 연결",
+      "id": "U2",
+      "minimumGap": 3.7416,
+      "reference": 553809801
+    },
+    {
+      "name": "물가 정류소 길",
+      "id": "U3",
+      "minimumGap": 5.8208,
+      "reference": 469324159
+    },
+    {
+      "name": "체험 데크 진입",
+      "id": "U4",
+      "minimumGap": 6.834,
+      "reference": 469324159
+    },
+    {
+      "name": "소리천 둔치 진입",
+      "id": "U5",
+      "minimumGap": 12.6123,
+      "reference": 469324159
+    },
+    {
+      "name": "새암공원 남쪽",
+      "id": "U6",
+      "minimumGap": 9.4643,
+      "reference": 302747532
+    },
+    {
+      "name": "시비길",
+      "id": "U7",
+      "minimumGap": null,
+      "reference": null
+    },
+    {
+      "name": "새암 숲터",
+      "id": "U8",
+      "minimumGap": null,
+      "reference": null
+    },
+    {
+      "name": "한빛공원 동쪽",
+      "id": "U9",
+      "minimumGap": null,
+      "reference": null
+    },
+    {
+      "name": "한빛 쉼터",
+      "id": "U10",
+      "minimumGap": null,
+      "reference": null
+    },
+    {
+      "name": "오름공원 입구",
+      "id": "U11",
+      "minimumGap": 1.8852,
+      "reference": 643634177
+    },
+    {
+      "name": "오름 마당",
+      "id": "U12",
+      "minimumGap": 22.198,
+      "reference": 643634235
+    },
+    {
+      "name": "덕이 정류소",
+      "id": "U13",
+      "minimumGap": 0.9418,
+      "reference": 645296328
+    },
+    {
+      "name": "책뜰 앞길",
+      "id": "U14",
+      "minimumGap": 8.9541,
+      "reference": 645296328
+    },
+    {
+      "name": "덕이 풀밭",
+      "id": "U15",
+      "minimumGap": 15.5942,
+      "reference": 666419578
+    },
+    {
+      "name": "축구장 가는 길",
+      "id": "U16",
+      "minimumGap": 10.7556,
+      "reference": 666419571
+    },
+    {
+      "name": "야당역 광장",
+      "id": "U17",
+      "minimumGap": 6.8861,
+      "reference": 603742883
+    }
+  ],
+  "errors": []
+}
