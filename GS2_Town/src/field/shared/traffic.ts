@@ -59,36 +59,60 @@ export type Brake={hold:'clear'|'brake'|'';step:number;from:number;end:number}
 export type Clock={at:number;elapsed:number;lanes:Record<number,Brake>}
 export const roadTime=(c:Clock,now:number)=>c.elapsed+Math.max(0,now-c.at)
 export const period=32000
-export function light(time:number){
- const t=time%period
+export const signals=raw.signals
+const crossingNodes=new Map(stripes.map((q,i)=>[q.id,signals.stripes[i]]))
+export const crossingSignal=(q:Crossing)=>crossingNodes.get(q.id)!
+export function signalAt(x:number,z:number){
+ const stripe=stripeAt(x,z,1.65)
+ if(stripe)return crossingSignal(stripe)
+ let best=0,min=Infinity
+ for(const [i,[u,v]] of signals.nodes.entries()){
+  const d=(u-x)**2+(v-z)**2
+  if(d<min){min=d;best=i}
+ }
+ return best
+}
+export function light(time:number,signal=0){
+ const t=((time-signals.nodes[signal][2])%period+period)%period
  const phase=t<10000?'main':t>=10800&&t<20800?'side':t>=21600&&t<30600?'walk':'stop'
- return {phase,walk:phase==='walk',flash:t>=27600&&t<30600,
+ return {signal,t,phase,walk:phase==='walk',flash:t>=27600&&t<30600,
   seconds:Math.ceil((phase==='walk'?30600-t:t<21600?21600-t:period+21600-t)/1000),
   amber:t>=8500&&t<10000||t>=19300&&t<20800}
 }
-// 한 주기에 정지선 한 칸을 이동한다. 정지 중에도 다른 차선의 시간과 보행 신호는 계속 흐른다.
+// 차선별로 정지선 한 칸씩 이동하되, 각 칸을 출발하는 시각은 그 앞 교차로에 맞춘다.
+// 모든 차가 도착한 뒤에만 차종 순서를 한 칸 넘겨 시차가 큰 구간에서도 차가 중복되지 않는다.
+const offsets=signals.slots.map(row=>row.map(id=>signals.nodes[id][2]))
+const finish=offsets.map(row=>Math.max(...row)+10000)
+const start=(id:number)=>lanes[id].main?0:10800
+const skipped=(id:number,b:Brake)=>Math.floor((b.end-start(id))/period)-Math.floor(b.step/period)
+export const synced=(time:number,id:number,b:Brake)=>!b.hold&&time>=b.end&&!skipped(id,b)
 function motion(time:number,id:number,b?:Brake){
- const t=time-(lanes[id].main?0:10800),cycle=Math.floor(t/period),ms=t-cycle*period
- let rate=ms>0&&ms<10000?1:0,step=cycle+clamp(ms/10000)
+ let step=time-start(id)
  if(b){
   if(b.hold||time<b.from)return {step:b.step,rate:0}
+  const delay=skipped(id,b)*period
   if(time<b.end){
-   rate=(Math.floor(b.step)+1-b.step)*10000/(b.end-b.from)
-   step=b.step+(time-b.from)*rate/10000
-  }else step-=Math.round((b.end-10000-(lanes[id].main?0:10800))/period)-Math.floor(b.step)
+   const rate=(b.end-start(id)-delay-b.step)/(b.end-b.from)
+   return {step:b.step+(time-b.from)*rate,rate}
+  }
+  step-=delay
  }
- return {step,rate}
+ const cycle=Math.floor(step/period)
+ if(step-cycle*period>=finish[id])return {step:(cycle+1)*period,rate:0}
+ return {step,rate:1}
 }
 export function halt(time:number,id:number,hold:Brake['hold'],last?:Brake):Brake{
  return {hold,step:motion(time,id,last).step,from:time,end:0}
 }
 export function release(time:number,id:number,b:Brake):Brake{
- const start=lanes[id].main?0:10800
- let green=Math.floor((time-start)/period)*period+start
- const remaining=(1-(b.step-Math.floor(b.step)))*10000
- // 재출발 가능한 녹색 시간 안에서만 정지선까지 전진한다. 놓친 주기는 차종 순서에만 반영한다.
- if(green+10000-time<remaining/1.25)green+=period
- return {hold:'',step:b.step,from:Math.max(time,green+10000-remaining),end:green+10000}
+ const phase=b.step-Math.floor(b.step/period)*period
+ let green=Math.floor((time-start(id))/period)*period+start(id)
+ // 제동한 차선에서 가장 먼저 끝나는 녹색까지 최대 1.25배속으로 복귀한다.
+ // 시간이 모자라면 다음 주기의 같은 위치에서 이어 간다.
+ let end=finish[id]
+ for(const offset of offsets[id])if(offset+10000>phase)end=Math.min(end,offset+10000)
+ if(green+end-time<(end-phase)/1.25)green+=period
+ return {hold:'',step:b.step,from:Math.max(time,green+phase),end:green+end}
 }
 function pose(line:number,d:number){
  const {pts,ids}=lanes[line]
@@ -108,9 +132,10 @@ export function fleet(time:number,states:Clock['lanes']={},focus?:Point,range=25
  const cars:Car[]=[]
  for(const line of focus?nearby(focus,range):all){
   const {slots}=lanes[line],{step,rate}=motion(time,line,states[line])
-  const cycle=Math.floor(step),t=step-cycle,k=.15
-  const f=(t<k?t*t/(2*k):t>1-k?1-k-(1-t)**2/(2*k):t-k/2)/(1-k)
+  const cycle=Math.floor(step/period),ms=step-cycle*period,k=.15
   for(let i=0;i<slots.length-1;i++){
+   const t=clamp((ms-offsets[line][i])/10000)
+   const f=(t<k?t*t/(2*k):t>1-k?1-k-(1-t)**2/(2*k):t-k/2)/(1-k)
    const delta=slots[i+1]-slots[i],p=pose(line,slots[i]+delta*f)
    if(focus&&(Math.abs(p.x-focus.x)>range||Math.abs(p.z-focus.z)>range))continue
    const model=((i-cycle+line*3)%6+6)%6

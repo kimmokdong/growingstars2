@@ -1,5 +1,5 @@
 import * as THREE from 'three'
-import {TAU,hypot, type Pair} from './map'
+import {TAU,hypot, type Pair} from './map.ts'
 
 export type V = [number,number,number]
 export type UV = [number,number]

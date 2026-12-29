@@ -1,4 +1,6 @@
+import {lakeWalk} from './lakeWalk.ts'
 import {hills} from './hills.ts'
+import {tourStops,tourGroups} from './gardenTour.ts'
 import {riseAt} from './terrain.ts'
 import type {Game} from '../game'
 import {type MapData,type Pair,type Point,pilot,preset,fullTown,trafficPilot,detailPilot,environmentPilot,brookDeck,getData} from './map.ts'
@@ -104,6 +106,7 @@ export async function visit(game:Game){
  const fly=environmentPilot&&requested.endsWith('-sky')
  const start=(fly?requested.slice(0,-4):requested).replace(/^envBefore-/,'')
  if(environmentPilot){
+  if(detailPilot)Object.assign(stops,tourStops)
   Object.assign(stops,(await import('./environment')).scenicStops,(await import('./pilotObjects')).environmentStops)
   const q=new URLSearchParams(location.search),x=Number(q.get('ex')),z=Number(q.get('ez'))
   if(start==='envEdit'&&Number.isFinite(x)&&Number.isFinite(z)&&Math.abs(x)<2500&&Math.abs(z)<2500)
@@ -174,10 +177,11 @@ export async function visit(game:Game){
    const park=/^env(Park.*|Street.*|Rose|Blossom|WaterGarden|Pier|Arcade|Plaza|Avenue|Edit)$/
    const school=/Door|Road|Zone|Flag|Gate|School|Play|Chalk|Shade|Water$|Farm|West|Lot|Clock|Shuttle/
    for(const [label,keys] of [
+    ...(detailPilot?tourGroups:[]),
     ['호수공원과 번화가',Object.keys(stops).filter(k=>park.test(k))],
     ['아파트 단지 안쪽',Object.keys(stops).filter(k=>k.startsWith('envBlock'))],
-    ['7·8단지와 상가',Object.keys(stops).filter(k=>k.startsWith('env')&&!k.startsWith('envBlock')&&!school.test(k)&&!park.test(k))],
-    ['운정초 주변',Object.keys(stops).filter(k=>k.startsWith('env')&&school.test(k))],
+    ['7·8단지와 상가',Object.keys(stops).filter(k=>!(k in tourStops)&&k.startsWith('env')&&!k.startsWith('envBlock')&&!school.test(k)&&!park.test(k))],
+    ['운정초 주변',Object.keys(stops).filter(k=>!(k in tourStops)&&k.startsWith('env')&&school.test(k))],
     ['다른 지역',Object.keys(stops).filter(k=>!k.startsWith('env'))]
    ] as const){
     const group=document.createElement('optgroup')
@@ -233,7 +237,7 @@ export async function visit(game:Game){
  strip.append(stats,detail)
  if(fullTown){
    strip.dataset.pilotBar=''
-   await (await import('./flight')).flight(game,strip,stops,start,fly)
+   await (await import('./flight')).flight(game,strip,stops,start,fly,jump)
    fitStrip()
  }
  // 지형 검수에서만 학생이 실제로 오른 높이를 읽는다. 일반 플레이 화면은 그대로 둔다.
@@ -242,10 +246,12 @@ export async function visit(game:Game){
  meter.hidden=true
  if(fullTown)strip.append(meter)
  let px=game.hero.x,pz=game.hero.z,prev=riseAt(px,pz)
+ const visitLake=town.root.userData.lakeGardens?lakeWalk(strip,jump):undefined
  const timer=setInterval(()=>{
+  if(!strip.hidden&&game.outdoors&&!game.active)visitLake?.(game.hero)
   if(fullTown){
     const {x,z}=game.hero,y=riseAt(x,z),d=Math.hypot(x-px,z-pz)
-    meter.hidden=y<.07||innerWidth<1140
+    meter.hidden=y<.07||innerWidth<1140||!!strip.querySelector('.lake-pass:not([hidden])')
     if(!meter.hidden){
       const trend=d>.06&&d<4?(y-prev)/d:0
       const name=trend>.025?'↗ 오르막':trend<-.025?'↘ 내리막':'지면'

@@ -18,6 +18,10 @@ function lobbyName(b:Feature){
 
 /** 나무를 심기 전에 현관 앞 여유 공간을 한 번만 표시한다. 장애물이나 차도는 열지 않는다. */
 export function apartmentApproach(w:Wall,u:number,cell:number,paths=w.art.walk.preferred){
+ if(detailPilot&&!w.art.sample&&paths===w.art.walk.preferred){
+  const side=Math.min(1.6,cell*.41)
+  w.art.lobbies.push({front:w.xy(u,1.88),sides:[w.xy(u,1.03),w.xy(u-side,1.24),w.xy(u+side,1.24)]})
+ }
  if(!w.art.sample)paths.segment(w.xy(u,.15),w.xy(u,2),opening(cell)*.5+.47)
 }
 

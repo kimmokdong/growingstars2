@@ -31,7 +31,7 @@ export const environmentStops:Record<string,[string,Point]>={
  envSnack:['분식집 진열대',{x:77.73,z:-82.34}],
  envSeven:['7단지 정문상가 · 동쪽',{x:26.06,z:-111.09}],
  envDok:['도깨비냉장고 · 무인마트',{x:29.59,z:-107.4}],
- envWaffle:['7단지 와플숲 앞',{x:37.79,z:-103.64}],
+ envWaffle:['7단지 새로움네일 앞',{x:37.79,z:-103.64}],
  envSevenOther:['7단지 서쪽 상가',{x:-241.38,z:-171.75}],
  envShuttle:['운정초 셔틀 정류장',at('bus0')],
  envFlag:['운동장 깃발',{x:13,z:47.85}],

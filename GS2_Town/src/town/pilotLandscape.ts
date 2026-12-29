@@ -1,13 +1,17 @@
+import {boulder} from './rockGarden.ts'
+import {redPine} from './redPine.ts'
+import {PlantPaint,plantMaterial} from './plantCards.ts'
 import {breeze} from './pilotWind'
+import {canopyShade} from './groundShade'
 import * as THREE from 'three'
 import type {TownArt} from './art'
 import type {Garden} from './foliage'
 import {TAU,random,type Pair} from './map'
-import {offset,point,shade,sun,Paint,type V} from './paint'
+import {offset,point,shade,sun,type V} from './paint'
 
 // 두 시범 구역에만 얹는 조경이다. 실측된 시설 위치나 교사용 도형은 변경하지 않는다.
 // 포장 끝의 돌과 흙은 모두 발 아래에 두고 진입로나 교차부는 비워 둔다.
-function edge(a:TownArt,start:Pair,end:Pair,side:number,style:'sand'|'lawn'|'clay'='lawn'){
+function gravel(g:Garden,a:TownArt,start:Pair,end:Pair,side:number,style:'sand'|'lawn'|'clay'='lawn'){
  const [x,z]=start,dx=end[0]-x,dz=end[1]-z,len=Math.hypot(dx,dz),yaw=Math.atan2(-dz,dx)
  const at=(u:number,v:number)=>offset(x,z,u,v*side,yaw)
  const [cx,cz]=at(len/2,0),p=a.brush(cx,cz,'concrete',32),stone=a.brush(cx,cz,'bare',32)
@@ -39,7 +43,9 @@ function edge(a:TownArt,start:Pair,end:Pair,side:number,style:'sand'|'lawn'|'cla
    }
    if(i%3!==2){
      const m=at(u+rng()*.25,.125+.18*rng())
-     stone.disk(m[0],y+.0012,m[1],.018+.026*rng(),.018,rough?0xc79e6e:0xe4d4b1,5,yaw+.73)
+     const w=.018+.026*rng()
+     boulder(g.bed(...m),m[0],y,m[1],w,.017,.021,rough?0xc79e6e:0xe4d4b1,yaw+i,10)
+     a.shadow(m[0],m[1],w*1.47,.034,yaw)
    }
  }
  stone.stripe(at(0,-.081),at(len,-.081),-.007,rough?.21:.39,rough?0xb28762:0x956f57)
@@ -73,7 +79,8 @@ function gardenWalk(a:TownArt){
  }
 }
 
-function paving(a:TownArt){
+function paving(g:Garden){
+ const a=g.art,edge=gravel.bind(null,g)
  // 815동 주변. 단지 안길, 현관 접근로와 둥근 모자이크에 경계석을 가로지르지 않는다.
  for(const x of [99,132])for(const side of [-1,1]){
    if(x===99&&side===1)continue // 상가 앞은 입구에서 테라스로 평평하게 연결한다.
@@ -109,132 +116,15 @@ function paving(a:TownArt){
  a.brush(-39,15,'tile',52).floor(-53.41,-.0185,42.63,2.27,2.238,0xecd1ae,.025)
 }
 
-// 바늘잎 한 쌍, 그 사이의 봄눈, 뒤편의 진한 솔가지를 하나의 투명 재질에 넣어 공유한다.
-function needles(art:TownArt){
- const canvas=document.createElement('canvas')
- canvas.width=canvas.height=256
- const c=canvas.getContext('2d')!,rng=random(561137)
- c.lineCap='round'
- c.fillStyle='rgba(243,245,217,.08)'
- c.fillRect(0,0,256,256)
- for(let i=0;i<58;i++){
-   const angle=i*2.4,r=Math.sqrt(rng())*83
-   const x=128+Math.cos(angle)*r,y=135+Math.sin(angle)*r
-   const a=-Math.PI/2+(x-128)*.018+rng()-.5
-   c.save();c.translate(x,y);c.rotate(a)
-   const tone=146+68*i/57+29*rng()
-   c.fillStyle='rgb('+[tone*.68,tone*.78,tone*.72]+')'
-   c.beginPath();c.ellipse(9,0,17,9,0,0,TAU);c.fill()
-   for(let j=0;j<8;j++){
-     const h=20+24*rng(),t=tone+39*rng()
-     for(const side of [-1,1]){
-       const b=side*(.14+1.11*j/8+rng()*.18)
-       c.strokeStyle='rgb('+[t*1.01,t,t*.91]+')'
-       c.lineWidth=2.6+2.1*rng()
-       c.beginPath();c.moveTo(0,0);c.lineTo(h*Math.cos(b),h*Math.sin(b));c.stroke()
-     }
-   }
-   c.strokeStyle='#fcf6cc';c.lineWidth=3;c.beginPath();c.moveTo(10,0);c.lineTo(28,0);c.stroke()
-   c.restore()
- }
- const map=new THREE.CanvasTexture(canvas)
- map.colorSpace=THREE.SRGBColorSpace
- return art.occluder(new THREE.MeshLambertMaterial({map,vertexColors:true,side:THREE.DoubleSide,alphaTest:.41}))
-}
-
-// 소나무의 짙은 잎 아랫면, 밝은 새순이 난 윗면. 잔가지 끝의 바늘잎을 안팎으로 겹친다.
-function spray(p:Paint,fans:Paint,q:V,r:number,t:number,c:number){
- const [x,y,z]=q
- const top:V=[x-.079*r,y+.32*r,z],bottom:V=[x,y-.17*r,z]
- const edge=(i:number):V=>{
-   const a=TAU*i/10,d=r*(i%2?.49:.605)*(.94+.132*Math.cos(i*3+t))
-   return point(offset(x,z,Math.cos(a)*d,Math.sin(a)*d*.82,t),y+(.023+.089*Math.sin(i+t))*r)
- }
- let prev=edge(9)
- for(let i=0;i<10;i++){
-   const b=edge(i)
-   p.tri(top,b,prev,c,[sun(c,.14),i%2?c:shade(c,.071),c])
-   p.tri(bottom,prev,b,c,[shade(c,.47),shade(c,.18),shade(c,.12)])
-   prev=b
- }
- for(let j=0;j<8;j++){
-   const a=t+j*2.39,top=j>=5
-   const at=(u:number,v:number)=>{
-     const reach=top?.21:.531,h=top?.299:.09
-     return point(offset(x,z,r*(reach+v),r*u,a),y+r*(h-.541*v+.054*Math.sin(a)))
-   }
-   const size=top?.49:.55,color=top?sun(c,.235):j%2?sun(c,.153):sun(c,.051)
-   fans.quad(at(-size,-size),at(size,-size),at(size,size),at(-size,size),color)
- }
-}
-
 function pine(g:Garden,x:number,z:number,h:number,yaw:number,mat:THREE.Material){
- const art=g.art,p=art.brush(x,z)
- const fans=new Paint(0,true)
- const k=h/4,pt=(u:number,y:number,v:number)=>point(offset(x,z,u*k,v*k,yaw),y*k)
- // 휘어진 적송 줄기에 중간 단면을 두고 수피 조각을 둘러싼다. 같은 자리에 늘 같은 수형이 나온다.
- const rng=random(Math.floor(x*100+z*52)),lean=.15+.193*rng()
- const axis=[pt(0,-.044,0),pt(-lean,.92,.063),pt(.137,1.977,.118),
-   pt(.105,2.832,-.092),pt(.49,3.337,-.043),pt(.616,3.764,.01)]
- const r=[.199,.148,.117,.08,.057,.038]
- const stem=new THREE.CatmullRomCurve3(axis.map(v=>new THREE.Vector3(...v)))
- const node=new THREE.Vector3()
- function bark(i:number,t:number,j:number):V{
-   stem.getPoint((i+t)/(axis.length-1),node)
-   const angle=(j+.121*t)*TAU/9
-   const radius=k*(r[i]+(r[i+1]-r[i])*t)*(1+.082*Math.cos(3*angle))
-   return [node.x+radius*Math.cos(angle),node.y,node.z+radius*Math.sin(angle)]
- }
- for(let i=0;i<axis.length-1;i++){
-   const n=i<2?5:2
-   for(let j=0;j<9;j++)for(let l=0;l<n;l++){
-     const u=l/n,v=(l+1)/n
-     const base=i>1?0x9e5c38:i===1?0x834b31:0x73402a
-     const tone=sun(base,rng()*.121)
-     p.quad(bark(i,u,j),bark(i,v,j),bark(i,v,j+1),bark(i,u,j+1),tone,
-       undefined,[shade(tone,.147),tone,sun(tone,.111),tone])
-     if(i<2&&rng()>.36){
-       const at=(f:number):V=>{
-         const q=bark(i,u+f/n,j+.051+.073*f)
-         return [q[0]+.008*k*Math.cos(j*TAU/9),q[1],q[2]+.008*k*Math.sin(j*TAU/9)]
-       }
-       p.rod(at(.04),at(.891),.016*k,rng()>.51?0x573b2d:0xb4764e,3,.004*k,false)
-     }
-   }
- }
- for(let i=0;i<5;i++){
-   const t=i*TAU/5
-   p.rod(pt(-.02,.23,.012),pt(.427*Math.cos(t),-.01,.427*Math.sin(t)),.107*k,0x70442b,5,.046*k)
- }
- const greens=[0x29654d,0x46835b,0x478957,0x52954f,0x599a53,0x639948]
- for(let i=0;i<8;i++){
-   const t=i*2.39+rng()*.365,level=i<3?2:i<6?3:4
-   const w=(i<3?1.27:i<6?1.041:.625)*(.89+rng()*.21)
-   const height=1.898+i*.197+.153*rng()
-   const at=(u:number,v:number,y:number)=>pt(.196+u*Math.cos(t)-v*Math.sin(t),y,.018+u*Math.sin(t)+v*Math.cos(t))
-   const a=at(w*.67,.097,height-.225),b=at(w,0,height)
-   const start=axis[level-1],bend=at(w*.41,.038,(height+start[1]/k)/2-.18)
-   p.rod(start,bend,.075*k,0x724432,6,.057*k)
-   p.rod(bend,a,.057*k,0x824934,6,.043*k)
-   p.rod(a,b,.046*k,0x965935,5,.028*k)
-   const width=(.631-.022*i)*k
-   spray(p,fans,b,width,t,greens[(i+1)%4])
-   for(const side of [-1,1]){
-     const c=at(w*.76,side*.37,height+.083)
-     p.rod(a,c,.031*k,0x815037,4,.014*k)
-     spray(p,fans,c,width*.688,t+.524,greens[i%4+1])
-   }
- }
- spray(p,fans,axis[5],.717*k,yaw,greens[4])
- spray(p,fans,pt(.91,3.726,.37),.534*k,yaw+.35,greens[5])
- spray(p,fans,pt(.204,3.587,-.31),.569*k,yaw+.35,greens[3])
+ const art=g.art,p=art.brush(x,z),k=h/4
+ const fans=new PlantPaint()
+ redPine(p,fans,x,z,h,yaw)
  const crown=new THREE.Mesh(fans.build(),mat)
  crown.name='소나무 · 바늘잎'
  art.add(crown)
  art.walk.solid.dot(x,z,.195*k)
- art.shadow(x,z,.88*k,.71*k,yaw)
- art.shadow(x+.68*k,z-1.05*k,2.12*k,1.79*k,yaw,true)
- art.shadow(x+.38*k,z-.68*k,1.625*k,1.223*k,yaw+.87,true)
+ canopyShade(art,x,z,h,1.64*k,yaw)
 }
 
 // 흙빛 중심에서 잔디 가장자리까지 너비가 다른 띠로 풀어 준다. 한 덩어리 안의 명암을 정점에서 섞는다.
@@ -279,7 +169,7 @@ function bed(g:Garden,x:number,z:number,w:number,d:number,yaw:number,seed:number
 
 export function landscape(g:Garden){
  const a=g.art
- paving(a)
+ paving(g)
  // 여유가 있는 가장자리 위주. 북측 입구 두 시설 사이에만 키 큰 나무를 모아 심는다.
  const gardens=[
    // x, z, 화단 반폭·반깊이, 회전, 소나무 높이. 0은 관목만 심는다.
@@ -294,7 +184,7 @@ export function landscape(g:Garden){
    [50.38,-13.03,2,1.54,.33,3.89],[-54.97,31.53,1.86,.718,1.6,0],
    [-46.34,46.145,1.84,.759,-.012,0],[-33.88,46.834,1.688,.732,.12,0]
  ]
- const pines:Pair[]=[],mat=needles(a)
+ const pines:Pair[]=[],mat=plantMaterial(a)
  breeze(a,[{mat}],true)
  for(const [i,[x,z,w,d,yaw,h]] of gardens.entries()){
    if(h&&g.allowed(x,z,.92,.935)&&!a.shopPaving.contains(x,z,.44)){

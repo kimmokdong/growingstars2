@@ -1,3 +1,5 @@
+import {discoveries} from './town/playSites'
+import {environmentPilot} from './town/map'
 import {riseAt} from './town/terrain.ts'
 import * as T from 'three'
 import type {createTown} from './town'
@@ -31,6 +33,7 @@ const angles:Record<string,Setting>={
  P11:{x:625.65,z:-568.6,az:-82,tilt:-3.5},
  water:{x:583.52,z:-132,az:-53,tilt:12}
 }
+if(environmentPilot)for(const [id,,x,z] of discoveries)angles[id]={x,z,az:9,tilt:7}
 export const placesForPhotos=Object.keys(angles)
 export const initialShot=(site='entrance'):Shot=>({site,pose:'smile',close:false,mirror:false,yaw:0})
 

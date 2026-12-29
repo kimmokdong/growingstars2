@@ -1,5 +1,8 @@
+import {boulder,rockGroup} from './rockGarden.ts'
 import {drawVehicle} from './pilotParking'
-import {Paint, type V, mix} from './paint'
+import {PlantPaint} from './plantCards.ts'
+import {redPine} from './redPine.ts'
+import {type V, mix} from './paint'
 import {TAU} from './map'
 
 // 원점은 지면의 가운데, 정면은 +Z. 같은 종류는 월드 전체에서 한 메시를 공유한다.
@@ -7,7 +10,7 @@ const wood=0xb57248,honey=0xe2a965,dark=0x25474b,teal=0x2f8179,cream=0xfff3e0,go
 const green=0x3e6b3a,pink=0xe8476b,soft=0xf7b7c3,leaf=0x79ad55
 const roses=[pink,soft,cream,soft]
 export function gardenModel(kind:string){
- const p=new Paint()
+ const p=new PlantPaint()
  const box=p.box.bind(p),ball=p.ellipsoid.bind(p),rod=p.rod.bind(p)
  function bud(x:number,y:number,z:number,r:number,c:number){
   ball(x,y,z,r,.79*r,r,c,6,3)
@@ -20,7 +23,7 @@ export function gardenModel(kind:string){
  function tuft(x:number,y:number,z:number,k:number,c:number,n=5){
   for(let i=0;i<n;i++){
    const a=i*2.4,r=.29*k,u=x+Math.cos(a)*r*.8,v=z+Math.sin(a)*r*.8
-   ball(u,y+r*(1+.39*Math.sin(i)),v,r*1.16,r*.89,r*.91,i%2?leaf:green,6,3,-a)
+   p.leaves(u,y+r*(1+.39*Math.sin(i)),v,r*1.16,r*.89,r*.91,i%2?leaf:green,-a)
    if(c)bud(u,y+r*(1.73+.39*Math.sin(i)),v,r*.45,c)
   }
  }
@@ -71,7 +74,7 @@ export function gardenModel(kind:string){
    for(const z of [-.36,.36])rod(arc(j,z),arc(j+1,z),.073,cream,6)
    const [x,y]=arc(j,0)
    box(x,y,0,.103,.121,.98,honey)
-   ball(x,y+.06,0,.33,.279,.576,j%2?green:leaf,7,4)
+   p.leaves(x,y+.06,0,.33,.279,.576,j%2?green:leaf,j*2.4)
    for(let q=0;q<3;q++)bud(x+.068*(q-1),y+.248-.091*Math.cos(j*2.4+q),.41*(q-1),.145,roses[(q+j)%4])
    if(j%4===1)rod([x,y,0],[x,y-.4,0],.024,teal,4,.013)
    if(j%4===1)ball(x,y-.4,0,.075,.12,.075,0xffec94,6,4)
@@ -102,10 +105,13 @@ export function gardenModel(kind:string){
   if(rose)rod([0,-.085,0],[0,.12,0],.782,0xdab489,12,.763)
   for(let i=0;i<6;i++){
    const a=i*2.4,r=.21*Math.sqrt(i),x=r*Math.cos(a),z=r*Math.sin(a),h=.31+.076*Math.sin(5*i)+(rose?.12:0)
-   ball(x,h-.093,z,.372,.289,.325,[green,0x529348,leaf][i%3],6,3)
+   p.leaves(x,h-.055,z,.407,.289,.374,[green,0x529348,leaf][i%3],a)
    const c=rose?roses[i%4]:blue?[0xa49ae6,0x80bcfa,0xd5c4fb][i%3]:[0xffcd59,cream,0xfd8457][i%3]
    if(rose){bud(x,h+.204,z,.129,c);bud(x+.12,h+.142,z-.19,.094,roses[(i+1)%4])}
-   else for(let j=0;j<6;j++)ball(x+.138*Math.cos(j*2.4),h+.163+.074*Math.cos(j),z+.138*Math.sin(j*2.4),.105,.089,.104,mix(c,cream,j*.076),5,2)
+   else for(let j=0;j<6;j++){
+    const t=j*2.4,r=blue?.246:.218
+    p.card('bloom',x+.138*Math.cos(t),h+.163+.074*Math.cos(j),z+.138*Math.sin(t),r,r,t,j%2?.73:.22,mix(c,cream,j*.076))
+   }
   }
   break
  }
@@ -122,7 +128,8 @@ export function gardenModel(kind:string){
   parasol(0,2.91,0,2.55,.97,teal,8)
   break
  case 'reed':
-  for(let i=0;i<32;i++){
+  p.blades(0,-.035,0,1.34,.88,0x8da45c,.33,true)
+  for(let i=0;i<22;i++){
    const a=i*2.4,x=Math.cos(a)*.08*Math.sqrt(i),z=Math.sin(a)*.08*Math.sqrt(i),h=.33+.51*Math.sin(i*1.345)**2
    const tip:V=[1.43*x,h,1.43*z]
    rod([x,-.085,z],tip,.035,i%3?0x739660:0xacc77b,3,.004)
@@ -132,7 +139,7 @@ export function gardenModel(kind:string){
  case 'lotus':
   for(let i=0;i<7;i++){
    const a=i*2.4,x=Math.cos(a)*.277*Math.sqrt(i),z=Math.sin(a)*.253*Math.sqrt(i)
-   p.disk(x,.002*i,z,.313,.237,i%2?0x4f9770:0x82b766,11,a)
+   p.card('lotus',x,.002*i,z,.692,.528,a,0,i%2?0x4f9770:0x82b766)
    if(i%3===0)bud(x,.073,z,.097,i?0xffb3ce:cream)
   }
   break
@@ -162,16 +169,11 @@ export function gardenModel(kind:string){
   for(let j=-1;j<=1;j++)vase(j*.578,0,.66+.17*Math.cos(2*j),roses[j+1])
   break
  case 'pine':
-  rod([0,-.09,0],[.22,3.39,0],.179,wood,7,.077)
-  for(let j=0;j<8;j++){
-   const x=Math.sin(2.41*j)*(1-.123*j),z=Math.cos(2.41*j)*(1-.123*j),h=1.91+j*.239
-   rod([.12,h-.57,0],[x,h,z],.08,wood,6,.034)
-   ball(x,h,z,1-j*.069,.436,.9-j*.05,[0x245c49,0x377850,0x478557][j%3],9,4)
-  }
+  redPine(p,p,0,0,4,0)
   tuft(-.34,0,.23,1,cream)
   break
  case 'stone':
-  for(let j=0;j<3;j++)ball(.53*Math.sin(j*2.47),.079,.32*Math.cos(j*2.47),.431-j*.052,.367-j*.071,.326,j?0x9d9b85:0x868985,6,3)
+  for(const [j,[x,y,z,w,h,d,c]] of rockGroup.entries())boulder(p,x,y,z,w,h,d,c,j*2.42,j<3?20:12)
   tuft(-.11,0,-.2,.92,0)
   break
  case 'deck':for(let i=0;i<9;i++)box(0,.022,i*.225-.9,2,.064,.213,i%2?honey:wood);break
@@ -240,29 +242,26 @@ export function gardenModel(kind:string){
  return p.build()
 }
 
-// 확대했을 때만 꽃술, 풀잎, 가지를 전부 그린다. 원경에서도 같은 좌표와 꽃 색을 남긴다.
+// 일반 플레이용 원경 모델이다. 자유 카메라에서는 거리에 관계없이 gardenModel을 쓴다.
 export function distantPlant(kind:string){
- const p=new Paint()
+ const p=new PlantPaint()
  if(kind==='pine'){
-  p.rod([0,0,0],[.14,3.29,0],.174,wood,4,.065,false)
-  for(let j=0;j<4;j++)p.ellipsoid(Math.cos(j*2.4)*(.8-j*.2),1.99+j*.483,Math.sin(j*2.4)*.61,
-   1.18-j*.135,.61,1.07-j*.138,[0x205446,0x357354,0x428252,0x518854][j],6,3,j)
+  redPine(p,p,0,0,4,0,true)
  }else if(kind==='lotus'){
-  for(let j=0;j<5;j++)p.disk(.45*Math.cos(j*2.4),.006+j*.002,.45*Math.sin(j*2.4),.37,.26,j%2?0x4f9770:0x85c474,5,j)
+  for(let j=0;j<5;j++)p.card('lotus',.45*Math.cos(j*2.4),.006+j*.002,.45*Math.sin(j*2.4),.77,.55,j,0,j%2?0x4f9770:0x85c474)
   p.ellipsoid(.36,.091,.15,.143,.113,.145,0xffbad3,5,2)
  }else if(kind==='reed'){
-  for(let j=0;j<7;j++){
-   const x=Math.sin(j*2.4)*.325,z=Math.cos(j*2.4)*.325
-   p.tri([x-.106,-.04,z],[x+.106,-.04,z],[x*1.4,.855-.061*j,z*1.4],j%2?0xaec57b:0x718f5a)
-  }
+  p.blades(0,-.035,0,1.36,.94,0x94a759,.33,true)
  }else if(kind==='stone'){
-  p.ellipsoid(0,.19,0,.52,.43,.42,0x909073,5,3)
-  p.ellipsoid(.349,.19,.2,.302,.24,.281,green,5,2)
+  for(const [j,[x,y,z,w,h,d,c]] of rockGroup.entries())boulder(p,x,y,z,w,h,d,c,j*2.42,10)
+  p.leaves(-.11,.22,-.2,.47,.24,.45,green,1,true)
  }else if(['rose','border','hydrangea'].includes(kind)){
-  p.ellipsoid(0,.189,0,.867,.394,.841,0x4f9040,7,3)
+  p.leaves(0,.224,0,.85,.394,.836,0x559045,1.1,true)
   for(let j=0;j<5;j++){
    const c=kind==='rose'?roses[j%4]:kind==='border'?[cream,0xf28153,0xffd554][j%3]:[0xab90eb,0x81b9fa,0xcfb9fc][j%3]
-   p.ellipsoid(.46*Math.cos(j*2.4),.491+.063*Math.sin(j),.46*Math.sin(j*2.4),.194,.144,.173,c,4,2,j)
+   const x=.46*Math.cos(j*2.4),y=.491+.063*Math.sin(j),z=.46*Math.sin(j*2.4)
+   p.card('bloom',x,y,z,.42,.387,j,.17,c)
+   p.card('bloom',x,y,z,.412,.334,j+1,.99,c)
   }
  }else return
  return p.build()

@@ -78,13 +78,14 @@ export const at = (id: string) => landmarks.find(p=>p.id===id)!
 export const feature = (data: MapData,id:number) => data.features.find(f=>f.id===id)!
 // 화면의 8방향 키로 곧장 걸을 수 있는 열린 쪽에서 단서를 건넨다.
 export function trailEnd(mark:Landmark,from:Point):Point {
+ if(mark.trail)return mark.trail
  const diagonal=20*Math.SQRT1_2
  switch(mark.id){
   case 'P1':return from.x<mark.x?{x:mark.x-diagonal,z:mark.z-diagonal}:{x:mark.x+20,z:mark.z}
   case 'P2':return from.x<mark.x?{x:mark.x+12,z:mark.z-12}:{x:mark.x+diagonal,z:mark.z+diagonal}
   case 'P3':return {x:mark.x+20,z:mark.z}
   case 'P4':return {x:mark.x+diagonal,z:mark.z+diagonal}
-  default:return mark.trail??mark
+  default:return mark
  }
 }
 
@@ -217,7 +218,9 @@ export async function getData() {
       expandArea(core,await response.json(),outer)
       if(environmentPilot){
         const {photoPlan}=await import('./pilotSchoolPlan')
+        const {revisePlaygrounds}=await import('./playSites.ts')
         photoPlan(core,landmarks)
+        revisePlaygrounds(core,landmarks)
       }
     }
     core.pilotPacket={...packet,full:fullTown}
@@ -273,7 +276,7 @@ export function drawMap(c:CanvasRenderingContext2D,p:Point,size:number,meters:nu
   }
   for (const f of view) {
     if(f.layer==='pitch') line(f.xy,'',0,true,f.kind==='basketball'?'#7ab8b1':'#f0cd8e')
-    if(f.layer==='playground') line(f.xy,'#b0765d',.5,true,'#e9a283')
+    if(f.layer==='playground'&&!(environmentPilot&&(f.id===1182992140||f.id===1182992141))) line(f.xy,'#b0765d',.5,true,'#e9a283')
   }
   // 보도는 차로보다 먼저 한 번에 그려 사거리 안에 테두리가 가로지르지 않게 한다.
   for(const f of view)if(f.layer==='road'&&f.sidewalk&&!f.tunnel)line(f.xy,'#edeadd',f.width+4.5)
@@ -306,6 +309,7 @@ export function drawMap(c:CanvasRenderingContext2D,p:Point,size:number,meters:nu
     }
   }
   for(const f of data.pads)if(visible(f.bounds))line(f.xy,'#b77948',.42,true,({
+    carrot:'#fc9b51',heart:'#f78e99',plane:'#73bbdc',web:'#69b9bd',ship:'#4ea1c5',rope:'#98cea5',square:'#ebcb8e',
     sand:'#f9db87',mint:'#7dcab7',tangerine:'#ef9962',sky:'#8cc5d9',apricot:'#f3ac84'
   } as Record<string,string>)[f.floor])
   for(const f of view)if(f.layer==='building'){

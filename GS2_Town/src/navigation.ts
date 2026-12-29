@@ -1,4 +1,5 @@
-import {brookDeck,fullTown,inPlayArea,drawMap,landmarks,isSouth,trailEnd,type Landmark,type Point} from './town/map'
+import {discoveries} from './town/playSites'
+import {environmentPilot,brookDeck,fullTown,inPlayArea,drawMap,landmarks,isSouth,trailEnd,type Landmark,type Point} from './town/map'
 import {quarterView} from './town/compass'
 import {distance,heading} from './activities/life'
 import type {SchoolSpot} from './school'
@@ -21,6 +22,7 @@ export function nearestBus(p:Point){
 export const outside=(zone:Zone)=>zone==='yard'||zone==='town'
 export const explorePlaces=landmarks.filter(p=>p.id.startsWith('P')&&p.id!=='P0')
 export const observationNotes:Record<string,string>={P1:'동물 흔들기구가 나란히 선 곳',P2:'파란 바닥 위의 공중 놀이길',P3:'민트색 바닥과 그네가 있는 곳',P4:'그물로 만든 오름대가 있는 곳'}
+if(environmentPilot)for(const [id,,,,hint] of discoveries)observationNotes[id]=hint
 // 마지막 굽이에서 거리를 빼면 그네 뒤나 울타리 쪽에서 길이 끊긴다.
 const eq=(a:Point,b:Point)=>distance(a,b)<.025
 function line(s:Geometry,a:Point,b:Point,r=.204){

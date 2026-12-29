@@ -3,13 +3,14 @@ import {banks,dist, feature, fenceSegments, inside, segments, squaredToSegment, 
 import {gameCrossings,districtCrossings,gateWalks,southWalks} from './crossings.ts'
 
 import {districtEnd,railLanes,railPath,deckHalf} from './railDeck.ts'
+import {waterSpans} from './waterBridges.ts'
 
 const bucket = (x:number,z:number) => Math.floor(x/8) + Math.floor(z/8)*2048
 type Barrier = { x:number;z:number;u:number;v:number;r:number;polygon?:Pair[];holes?:Pair[][] }
 
 /** 충돌과 길찾기는 같은 스냅샷을 쓴다. 지면의 길과 차도는 별개다. */
 export class Space {
-  record?:(b:Barrier)=>void
+  record?:(b:Barrier,outline?:boolean)=>void
   private cells=new Map<number,Barrier[]>()
   // 호수처럼 긴 다각형은 현재 8m 행에 걸친 변만 교차 검사한다.
   private bands=new WeakMap<Pair[],Map<number,number[]>>()
@@ -35,8 +36,8 @@ export class Space {
     }
     return on
   }
-  add(b:Barrier){
-    this.record?.(b)
+  add(b:Barrier,outline=false){
+    this.record?.(b,outline)
     const pad=b.r+1.6
     const x1=Math.floor((Math.min(b.x,b.u)-pad)/8),x2=Math.floor((Math.max(b.x,b.u)+pad)/8)
     const z1=Math.floor((Math.min(b.z,b.v)-pad)/8),z2=Math.floor((Math.max(b.z,b.v)+pad)/8)
@@ -58,7 +59,8 @@ export class Space {
     const xs=points.map(p=>p[0]),zs=points.map(p=>p[1])
     this.add({x:Math.min(...xs),z:Math.min(...zs),u:Math.max(...xs),v:Math.max(...zs),r:padding,polygon:points,holes})
     for(const hole of holes??[])segments(hole,true,(a,b)=>this.segment(a,b,padding))
-    segments(points,true,(a,b)=>this.segment(a,b,padding))
+    // 서버가 다각형에서 재생성하는 외곽선은 구별한다. 로컬 판정에는 그대로 사용한다.
+    segments(points,true,([x,z],[u,v])=>this.add({x,z,u,v,r:padding},true))
   }
   private hit(cell:Barrier[]|undefined,x:number,z:number,r:number) {
     if(!cell)return false
@@ -157,6 +159,7 @@ class Heap {
 export class Walking {
   readonly solid=new StreetSpace()
   readonly preferred=new Space()
+  waterSpans:ReturnType<typeof waterSpans>=[]
   private campus: Pair[]
   private boundary?:Pair[]
   private rim=new Space()
@@ -207,6 +210,7 @@ export class Walking {
       if(f.layer==='wall')segments(f.xy,false,(a,b)=>this.solid.segment(a,b,f.width*.5+.24))
       if(f.layer==='parking'||f.layer==='parcel'&&f.kind==='construction')this.solid.polygon(f.xy,.09)
     }
+    if(data.boundary)this.waterSpans=waterSpans(data,this.solid)
     // 철로와 평면에서 만나는 통로는 없다. 실재하는 두 보행교 상판 안쪽을 따라갈 때만 반대편에 닿는다.
     for(const lane of railLanes){
       if(!data.features.some(f=>f.id===lane.id&&f.layer==='path'&&f.bridge&&!f.restricted))continue

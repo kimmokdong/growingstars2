@@ -1,5 +1,7 @@
 import * as THREE from 'three'
 import { type TownArt } from './art'
+import {playSites,siteKeys} from './playSites'
+import {themed} from './neighborhoodPlay'
 import { bench } from './street'
 import {hypot, lerp, segments, TAU, environmentPilot, type Pad, type Pair} from './map'
 import {Paint,corners,offset,point,mix,shade,sun,type V} from './paint'
@@ -9,7 +11,7 @@ const blue=0x498ac3,pink=0xee8ea2,orange=0xff934b,cream=0xfff2d6,rail=0x5d717c
 const bark=0xad7052,honey=0xf5b464,leaf=0x68ab5a
 const front=Math.PI*.25
 
-class Device {
+export class Device {
   readonly p:Paint
   constructor(readonly art:TownArt,readonly x:number,readonly z:number,readonly yaw:number=front) {
     this.p=art.brush(x,z)
@@ -45,6 +47,12 @@ class Device {
     const q=(j:number,r:number)=>this.at(u+r*Math.cos(TAU*j/n),y,v+r*Math.sin(TAU*j/n))
     for(let i=0;i<n;i++)p.quad(q(i,r),q(i+1,r),q(i+1,r-thick),q(i,r-thick),c)
   }
+  platform(h:number,c:number,accent:number,covered:boolean){
+    tower(this,h,c,accent,covered?1:-1,true,-1)
+    steps(this,h,-1,accent)
+  }
+  swings(c:number,seat:number){swing(this,c,seat)}
+  spring(c:number,variant:number){rocker(this,c,variant)}
   spot(u:number,v:number,r:number,c:number,y=-.012) {
     const [x,z]=this.xy(u,v)
     this.art.brush(x,z,'rubber').disk(x,y,z,r,r,c,Math.max(14,Math.ceil(r*14)))
@@ -446,12 +454,21 @@ export function playSample(art:TownArt,key:PlayItem){
 }
 
 export function* makePlaygrounds(art:TownArt) {
-  for(const [idx,pad] of art.data.pads.entries()){
+  if(environmentPilot&&art.data.boundary){
+    for(const pad of art.data.pads)if(pad.id==='P0')padSample(art,pad)
+    for(const [i,key] of siteKeys.entries()){
+      const {x,z}=playSites[key]
+      themed(new Device(art,x,z,0),key)
+      yield (i+1)/9
+    }
+    art.root.userData.playgrounds=playSites
+  }else for(const [idx,pad] of art.data.pads.entries()){
     padSample(art,pad)
     yield (idx+1)/6
   }
   // OSM의 별도 놀이터 윤곽은 등록점과 동일하다고 단정하지 않고 배경으로 구별한다.
   for(const [x,z] of [[-41.3,-66.2],[-218.4,35.7],[-62.1,-231.6]]){
+    if(environmentPilot&&art.data.boundary&&z!==-231.6)continue
     const d=new Device(art,x,z)
     d.spot(0,0,3.95,0xeeb586)
     arch(d.child(-1.7,0),1.18,1.36,sea,orange)

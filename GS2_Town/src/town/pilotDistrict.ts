@@ -14,7 +14,7 @@ export const plazas:Record<number,Plaza>={
   1182992142:{title:'한빛마을 7단지 정문상가 · 동쪽',address:'와석순환로 61',floors:2,edge:1,color:0x365875,accent:0x68b4b3,
     shops:[['한빛옷수선','tailor'],['도깨비냉장고','unmanned']],upstairs:['차 수학학원','한빛미술교습소'],
     sides:[
-      {edge:2,shops:[['와플숲 보물창고','waffle']],upstairs:['해피클래스영어학원']},
+      {edge:2,shops:[['새로움네일','nail']],upstairs:['해피클래스영어학원']},
       {edge:3,shops:[['JJ헤어','salon']],upstairs:[]},
       {edge:4,shops:[['한빛세븐부동산','estate']],upstairs:[]}
     ]},
@@ -195,8 +195,9 @@ function placeShops(b:Feature,walk:Walking){
 // 서버는 합쳐진 지도, 학생판은 중심부와 외곽을 각각 넘긴다. 같은 입력 도형에 같은 규칙을 한 번만 쓴다.
 export function expandArea(core:MapData,area:PlayArea,outer?:MapData){
  if(!area?.boundary?.length)throw Error('건물 지도 경계가 없습니다.')
+ const align=lakeWalks(core.features.concat(outer?.features??[],area.extras))
  const convert=(fs:Feature[])=>fs.filter(f=>f.layer!=='building'||!area.omitted.includes(f.id))
-  .map(f=>districtFeature(f,area.updates[f.id]))
+  .map(f=>districtFeature(align(f),area.updates[f.id]))
  const extra=area.extras.concat(waterside())
  core.boundary=area.boundary
  if(outer){
@@ -207,4 +208,34 @@ export function expandArea(core:MapData,area:PlayArea,outer?:MapData){
  const features=outer?core.features.concat(outer.features):core.features
  const walk=new Walking({...core,features})
  for(const b of features)if(b.plaza)placeShops(b,walk)
+}
+
+// 지도에서 확대된 왕복 차로 폭에 맞춰 경의로 양쪽 보행교와 접속 산책로를 함께 물린다.
+// 공통 꼭짓점의 좌표를 같이 바꿔 지도·길찾기·서버의 길과 실제 상판이 한 선을 쓴다.
+export function lakeWalks(features:Feature[]){
+ const west=[768068055,768068054,476335604]
+ const east=[768068071,768068070,477542466,952545035]
+ const roads=features.filter(f=>f.layer==='road'&&f.name==='경의로'&&!f.tunnel)
+ return (f:Feature)=>{
+  if(f.layer!=='path')return f
+  // 심학산로 아래의 수변 길은 평면 게임에서 차로를 가로질러 열지 않는다.
+  if(f.id===1204323841)return {...f,bridge:false}
+  const side=west.includes(f.id)?-1:east.includes(f.id)?1:0
+  if(!side)return f
+  const xy=f.xy.map(([x,z]):Pair=>{
+   if(z< -1390||z> -1070)return [x,z]
+   for(const road of roads){
+    if(z<road.bounds[1]||z>road.bounds[3])continue
+    for(let i=1;i<road.xy.length;i++){
+     const [u,v]=road.xy[i-1],[a,b]=road.xy[i]
+     if(b===v||(z-v)*(z-b)>0||Math.sign(v-b)!==side)continue
+     const slope=(a-u)/(b-v),center=u+(z-v)*slope
+     const edge=center+side*((road.width+f.width)/2+.5)*Math.hypot(1,slope)
+     if(Math.abs(x-center)<11&&side*(edge-x)>0)x=edge
+    }
+   }
+   return [x,z]
+  })
+  return outline(f,xy)
+ }
 }

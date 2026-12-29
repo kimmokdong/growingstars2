@@ -1,6 +1,9 @@
+import {inPlaySite} from './playSites.ts'
+import {plantedShade} from './groundShade'
 import {riseAt} from './terrain.ts'
 import * as THREE from 'three'
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js'
+import {roundBoulder} from './rockGarden.ts'
 import { roundTrees } from './roundTrees'
 import { shrub } from './groveLeaves'
 import { surfaceDetail } from './grove'
@@ -10,11 +13,8 @@ import { TAU,hypot,inside,random,segments,discoveryPaths,detailPilot,environment
 import { growOuter } from './avenues'
 import { Space,type Walking } from './walk'
 import { Paint, mix, shade, sun, type V } from './paint'
-
-// 마지막 방향 단서와 관찰 지점 사이는 키 하나로 걸을 수 있어야 한다.
-// 통로 중심에서 양옆 56cm는 줄기 대신 낮은 풀을 심는다. 판정 반경과 경로는 그대로 둔다.
-const approaches=new Space()
-for(const {mark,start} of discoveryPaths())approaches.segment([start.x,start.z],[mark.x,mark.z],.56)
+import { PlantPaint,plantMaterial } from './plantCards.ts'
+import { canopyCover, canopyTint, openGarden, patch } from './planting'
 
 const trees=['oak','birch','sapling','apple','cherry'] as const
 const stone=['slate','granite','river','split'] as const
@@ -45,7 +45,7 @@ function leaf(p:Paint,x:number,y:number,z:number,r:number,w:number,h:number,a:nu
   p.tri(c1,s1,s2,sun(c,.13))
 }
 function tuft(full:boolean){
-  const p=new Paint(),rng=random(full?5751:864)
+  const p=detailPilot?new PlantPaint():new Paint(),rng=random(full?5751:864)
   const count=full?18:6
   for(let i=0;i<count;i++){
     const a=i*2.399,x=Math.cos(a)*.051,z=Math.sin(a)*.051
@@ -66,10 +66,15 @@ function tuft(full:boolean){
       p.tri(rib,tip,edge,col,[tint,sun(tint),col])
     }
   }
+  if(p instanceof PlantPaint){
+    if(full)p.leaves(0,.145,0,.34,.148,.336,0x74a846,.6)
+    else p.blades(0,-.023,0,.45,.285,0x95bc51,.31)
+  }
   return p.build()
 }
 function flowers(tint:number) {
-  const p=new Paint()
+  const p=detailPilot?new PlantPaint():new Paint()
+  if(p instanceof PlantPaint)p.leaves(0,.087,0,.258,.116,.253,0x66983f,1.2)
   const rng=random(tint)
   for(let j=0;j<6;j++){
     const a=j*2.399,x=.195*Math.sin(a),z=.172*Math.cos(a)
@@ -103,6 +108,21 @@ function flowers(tint:number) {
   return p.build()
 }
 
+// 넓은 시야에서도 초화의 꽃색과 풀잎 방향을 남긴다. 먼 곳에서는 꽃술과 줄기를 생략한다.
+function groundCards(key:Flora) {
+  const p=new PlantPaint(),i=blooms.indexOf(key as typeof blooms[number])
+  if(key==='grass')p.blades(0,-.019,0,.45,.28,0x90ad53,.31)
+  else{
+    const r=key==='ferns'?.43:.31
+    p.leaves(0,r*.39,0,r,r*.44,r,0x73a34d,1.15,true)
+    if(i>=0)for(let j=0;j<4;j++){
+      const a=j*2.4
+      p.card('bloom',.16*Math.cos(a),.29+.048*Math.cos(j),.16*Math.sin(a),.204,.199,a,.5,petal[i])
+    }
+  }
+  return p.build()
+}
+
 /** dogfooter의 경량 GLB를 한 번씩 읽는다. 벚나무만 같은 수형에 꽃빛을 입힌다. */
 async function models(art:TownArt,only?:Flora) {
   const loader=new GLTFLoader()
@@ -114,6 +134,7 @@ async function models(art:TownArt,only?:Flora) {
     if(!obj)throw Error('수목·암석 파일의 형상을 찾을 수 없습니다. '+key)
     const geometry=obj.geometry.applyMatrix4(obj.matrixWorld)
     if(trees.includes(key as Tree))roundTrees(geometry,key==='birch'||key==='sapling',key==='apple')
+    else roundBoulder(geometry)
     const mat=art.occluder(new THREE.MeshLambertMaterial({
       map:obj.material.map,vertexColors:true,side:THREE.DoubleSide
     }))
@@ -131,6 +152,7 @@ async function models(art:TownArt,only?:Flora) {
       out.set('cherry',{geometry:cherry,mat})
     }
   }
+  let ground:THREE.Material|undefined
   const done=Promise.all((['oak','birch','sapling','apple',...stone] as const).filter(k=>!only||k===only||k==='oak'&&only==='cherry').map(load))
   for(const key of ['bush','low','grass','ferns',...blooms] as const){
     if(only&&key!==only)continue
@@ -142,7 +164,7 @@ async function models(art:TownArt,only?:Flora) {
       continue
     }
     const geometry=key==='grass'||key==='ferns'?tuft(key==='ferns'):flowers(petal[blooms.indexOf(key)])
-    out.set(key,{geometry,mat:art.material('solid')})
+    out.set(key,{geometry,mat:detailPilot?(ground??=plantMaterial(art)):art.material('solid')})
   }
   await done
   if(detailPilot){
@@ -150,6 +172,7 @@ async function models(art:TownArt,only?:Flora) {
     for(const [key,asset] of out){
       const tree=trees.includes(key as Tree)
       if(tree||key==='bush'||key==='low')asset.far=shapeCanopy(asset.geometry,tree,key==='birch')
+      else if(!stone.includes(key as Rock))asset.far=groundCards(key)
     }
   }
   return out
@@ -167,11 +190,27 @@ export class Garden {
   readonly rng=random(2756219)
   readonly plants=new Map<Flora,Seed[]>()
   readonly object=new THREE.Object3D()
+  // 화단에 붙은 작물과 갈대는 시설의 일부다. 길 위 식재를 솎을 때 이동시키지 않는다.
+  private readonly beds=new Map<number,PlantPaint>()
+  bed(x:number,z:number){
+    const key=Math.floor(x/32)+256*Math.floor(z/32)
+    let p=this.beds.get(key)
+    if(!p){p=new PlantPaint();this.beds.set(key,p)}
+    return p
+  }
   // 같은 난수로 만든 다른 구역의 숲이 달라지지 않게 조경 간격만 따로 기억한다.
   readonly skipped=new Space()
-  constructor(readonly art:TownArt,public planting?:Walking){}
+  // 편집 가능한 항목을 얹기 전까지, 기존 절차식 숲이 정원이나 현관을 덮지 않게 한다.
+  automatic=detailPilot
+  // 시범판에서 관찰 지점을 옮긴 뒤 접근로를 계산한다. 통로 양옆 56cm에는 줄기 대신 낮은 풀을 심는다.
+  private approaches=new Space()
+  constructor(readonly art:TownArt,public planting?:Walking){
+    for(const {mark,start} of discoveryPaths())this.approaches.segment([start.x,start.z],[mark.x,mark.z],.56)
+  }
   place(name:Flora,x:number,z:number,k:number,y=-.031,yaw=this.rng()*TAU,scaleY=1,col=0xffffff) {
     if(this.art.shopPaving.contains(x,z,.13))return false
+    if(environmentPilot&&inPlaySite(x,z,trees.includes(name as Tree)?1.03:.4))return false
+    if(this.automatic&&openGarden(x,z,trees.includes(name as Tree)?1.84:.37))return false
     if(this.planting&&x>=70&&x<=195&&z>=-150&&z<=-44){
       if((x>=95&&x<=136&&z>=-93&&z<=-54)||this.art.walk.solid.contains(x,z,.36))return false
     }
@@ -182,7 +221,8 @@ export class Garden {
     m.updateMatrix()
     let list=this.plants.get(name)
     if(!list){list=[];this.plants.set(name,list)}
-    list.push({x,z,mat:m.matrix.clone(),rgb:new THREE.Color(col)})
+    const shade=detailPilot&&(name==='oak'||name==='birch'||name==='sapling')?canopyTint(x,z,col):col
+    list.push({x,z,mat:m.matrix.clone(),rgb:new THREE.Color(shade)})
     return true
   }
   activity(x:number,z:number,r:number) {
@@ -206,13 +246,28 @@ export class Garden {
     const walk=this.planting??art.walk
     if(this.activity(x,z,.48)||this.skipped.contains(x,z,.32)||walk.solid.contains(x,z,.32)||walk.preferred.contains(x,z,.19))return
     const height={oak:1.88,apple:1.81,birch:1.95,sapling:2.66,cherry:1.88}[key]
-    const k=h/height
     const yaw=(rng()-.5)*1.59+turn+Math.round(rng())*Math.PI
     const tone=[0xfffcdb,0xf3fcff,0xfffdea,0xf4fff9][Math.floor(rng()*4)]
-    const tint=key==='cherry'?0xfff8ff:tone
+    let tint=key==='cherry'?0xfff8ff:tone
     const radius=Math.min(.41,h*.064)
-    const open=approaches.contains(x,z,radius)
-    if(open||!this.place(key,x,z,k,-.048,yaw,1,tint)){
+    const open=this.approaches.contains(x,z,radius)
+    let shape:Flora=key,k=h/height,vertical=1
+    if(this.automatic){
+      // 기존 보행 반경·난수 순서는 지키면서 작은 관목, 중층목, 교목이 이어지게 한다.
+      // 교문과 차도 가까이에서는 기존 높이를 유지하고 잎 색만 구간마다 바꾼다.
+      const cover=canopyCover(x,z),sunny=patch(x,z,21,9642)
+      const tall=hypot(x,z)>315&&!walk.solid.road.contains(x,z,2.55)&&!walk.preferred.contains(x,z,1.93)
+      if(tall&&cover<.39){
+        shape='bush';k=.95+cover*1.35;vertical=.8+sunny*.47
+        h=k*1.35
+      }else if(tall){
+        k*=.78+.79*cover
+        vertical=.83+sunny*.39
+        h=k*height
+      }
+      if(key!=='cherry'||shape==='bush')tint=mix(0xb5d5df,0xfff8c7,sunny)
+    }
+    if(open||!this.place(shape,x,z,k,-.048,yaw,vertical,tint)){
       if(open)this.place('ferns',x,z,.72,-.035,yaw,.74)
       this.skipped.dot(x,z,radius)
       if(bed)this.clump(x,z,flowers)
@@ -220,10 +275,12 @@ export class Garden {
     }
     const crown=h*(key==='sapling'?.31:key==='birch'?.42:.537)
     art.walk.solid.dot(x,z,radius)
-    art.shadow(x,z,h*.25,h*.186,yaw)
-    art.shadow(x,z,h*.12,h*.11,yaw)
-    art.shadow(x+h*.214,z-h*.321,crown*1.29,crown*1.08,yaw,true)
-    art.shadow(x+h*.141,z-h*.254,crown*1.06,crown*.83,yaw+.27,true)
+    if(!detailPilot){
+      art.shadow(x,z,h*.25,h*.186,yaw)
+      art.shadow(x,z,h*.12,h*.11,yaw)
+      art.shadow(x+h*.214,z-h*.321,crown*1.29,crown*1.08,yaw,true)
+      art.shadow(x+h*.141,z-h*.254,crown*1.06,crown*.83,yaw+.27,true)
+    }
     if(!bed)return
     this.clump(x,z,flowers)
   }
@@ -249,7 +306,7 @@ export class Garden {
       if(k>.82)this.skipped.dot(x,z,k*.417)
       return
     }
-    this.art.shadow(x,z,k*.83,k*.74)
+    if(!detailPilot)this.art.shadow(x,z,k*.83,k*.74)
     if(k>.82)this.art.walk.solid.dot(x,z,k*.417)
   }
   bush(x:number,z:number,k:number,low=false) {
@@ -258,17 +315,28 @@ export class Garden {
       if(k>1.14&&!low)this.skipped.dot(x,z,k*.38)
       return
     }
-    this.art.shadow(x,z,k*.83,k*.664)
+    if(!detailPilot)this.art.shadow(x,z,k*.83,k*.664)
     if(k>1.14&&!low)this.art.walk.solid.dot(x,z,k*.38)
   }
   bloom(x:number,z:number,k:number,index=2,y=-.026) {
-    if(this.place(blooms[index],x,z,k,y)&&y<.1)this.art.shadow(x,z,k*.396,k*.35)
+    if(this.place(blooms[index],x,z,k,y)&&y<.1&&!detailPilot)this.art.shadow(x,z,k*.396,k*.35)
   }
   *finish(assets:Map<Flora,Model>) {
     const art=this.art
     // 교외 식물 수와 무관하게, 카메라가 닿는 32m 구획만 훑어 행렬을 올린다.
     const cell=(v:number)=>Math.floor(v/32)
     const batches:{mesh:THREE.InstancedMesh;far?:THREE.InstancedMesh;cells:Map<number,Seed[]>;radius:number}[]=[]
+    let distant:THREE.Material|undefined
+    for(const bed of this.beds.values()){
+      const geometry=bed.build(),v=geometry.getAttribute('position')
+      for(let i=0;i<v.count;i++)v.setY(i,v.getY(i)+riseAt(v.getX(i),v.getZ(i)))
+      geometry.computeBoundingBox()
+      geometry.computeBoundingSphere()
+      const mesh=new THREE.Mesh(geometry,distant??=plantMaterial(art))
+      mesh.name='화단 · 잎과 꽃'
+      art.add(mesh,22)
+    }
+    this.beds.clear()
     for(const [name,asset] of assets) {
       yield
       const seeds=this.plants.get(name)||[]
@@ -279,15 +347,17 @@ export class Garden {
       }
       const cells=new Map<number,Seed[]>()
       for(const seed of seeds){
+        if(detailPilot)plantedShade(art,name,asset.geometry,seed.mat)
         const key=cell(seed.x)+128*cell(seed.z)
         let group=cells.get(key)
         if(!group)cells.set(key,group=[])
         group.push(seed)
       }
       const instances=(geo:THREE.BufferGeometry,mat:THREE.Material,far=false)=>{
-        const mesh=new THREE.InstancedMesh(geo,mat,Math.min(seeds.length,far?4096:680))
+        const mesh=new THREE.InstancedMesh(geo,mat,far?Math.min(seeds.length,4096):seeds.length)
         mesh.name=(far?'가로수 원경 · ':'한빛마을 · ')+name
         if(!stone.includes(name as Rock))mesh.userData.flora=name
+        mesh.userData.far=far
         mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage)
         mesh.setColorAt(0,seeds[0].rgb)
         mesh.instanceColor!.setUsage(THREE.DynamicDrawUsage)
@@ -298,7 +368,7 @@ export class Garden {
         return mesh
       }
       const mesh=instances(asset.geometry,asset.mat)
-      const far=asset.far&&instances(asset.far,art.material('bare'),true)
+      const far=asset.far&&instances(asset.far,distant??=plantMaterial(art),true)
       const radius=trees.includes(name as Tree)?14.5:12.1
       batches.push({mesh,far,cells,radius})
     }
@@ -315,8 +385,25 @@ export class Garden {
       mesh.instanceColor!.needsUpdate=true
     }
     // 시야가 바뀐 경우에만 가까운 개체의 행렬을 앞부분에 모은다.
+    let frame:THREE.Frustum|undefined
     let x=Infinity,z=Infinity,range=0,vx=0,vz=0,slope=0,aspect=0
     art.animators.push((_,p,view)=>{
+      if(art.inspection){
+        if(frame===art.inspection)return
+        frame=art.inspection
+        for(const {mesh,far,cells} of batches){
+          let n=0
+          for(const group of cells.values())for(const seed of group){
+            if(!art.inFrame(mesh.geometry,seed.mat))continue
+            mesh.setMatrixAt(n,seed.mat)
+            mesh.setColorAt(n++,seed.rgb)
+          }
+          upload(mesh,n)
+          if(far)upload(far,0)
+        }
+        return
+      }
+      if(frame){frame=undefined;range=0}
       const ratio=detailPilot?innerWidth/Math.max(1,innerHeight):1.78
       const changed=detailPilot&&(vx!==view.x||vz!==view.z||slope!==view.slope||aspect!==ratio)
       if(!changed&&Math.abs(p.x-x)+Math.abs(p.z-z)<.55&&art.range===range)return
@@ -354,13 +441,13 @@ export class Garden {
             }
             // 정사영에서는 확대율이 잎의 화면 크기를 결정한다. 같은 거리에서
             // 나무가 한꺼번에 바뀌지 않게 개체의 고정 회전값으로 전환 폭을 나눈다.
-            if(far&&(range>3.73||n>=mesh.instanceMatrix.count||
+            if(far&&(range>3.73||n>=680||
               range>2.45&&range>3.09+.64*Math.sin(seed.mat.elements[0]*8))){
               if(f>=far.instanceMatrix.count)continue
               far.setMatrixAt(f,seed.mat)
               far.setColorAt(f++,seed.rgb)
             }else{
-              if(n>=mesh.instanceMatrix.count)break
+              if(n>=680)break
               mesh.setMatrixAt(n,seed.mat)
               mesh.setColorAt(n++,seed.rgb)
             }
@@ -592,6 +679,7 @@ export async function makeNature(art:TownArt,outer:MapData|undefined,prep:Prepar
     districtDetails(g,outer)
   }
   if(outer)await prep.run(.616,'공원과 가로수',growOuter(g,outer))
+  g.automatic=false
   if(import.meta.env.DEV&&art.data.pilotPacket){
     const {pocketGarden}=await import('./pilotGarden')
     g.planting=undefined

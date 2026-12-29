@@ -25,10 +25,11 @@ try{
   return {x:h.x,z:h.z,zone:game.zone,tip:game.roadTip,sit:game.me.sit,returnNo:game.me.returnNo,warp:game.me.warp,
     latest:game.me.latest,...town.traffic.state}
  })
- const wait=async(t,w=300)=>p.waitForFunction(([t,w])=>{
-  const ms=pilot8.town.traffic.state.time%32000
+ const wait=async(t,w=300,local=false)=>p.waitForFunction(([t,w,local])=>{
+  const state=pilot8.town.traffic.state
+  const ms=local?state.t:state.time%32000
   return ms>=t&&ms<t+w
- },[t,w],{timeout:40000})
+ },[t,w,local],{timeout:40000})
  const session=await p.context().newCDPSession(p)
  session.on('Page.screencastFrame',({data,metadata,sessionId})=>{
    session.send('Page.screencastFrameAck',{sessionId}).catch(()=>{})
@@ -66,7 +67,8 @@ try{
  assert.ok(proof.arrive.x>70.9&&proof.arrive.zone==='town')
  await wait(26000)
  assert.ok(await p.evaluate(()=>pilot8.jump({x:62.5,z:-45})))
- await wait(3400,120)
+ // 한빛 산책로의 차량은 교문과 다른 시각에 움직인다.
+ await wait(3400,120,true)
  await p.keyboard.down('d')
  await p.waitForTimeout(710)
  await p.keyboard.up('d')
@@ -94,7 +96,7 @@ try{
  assert.equal((await state()).hold,'')
  await p.evaluate(()=>pilot8.jump({x:62.5,z:-45}))
  await wait(23000,1600)
- await wait(5700,120)
+ await wait(5700,120,true)
  await p.keyboard.down('d');await p.waitForTimeout(446);await shot('risk')
  await p.waitForTimeout(375);await p.keyboard.up('d')
  await p.waitForFunction(()=>pilot8.game.zone==='class',undefined,{timeout:4000})

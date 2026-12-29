@@ -205,6 +205,10 @@ export function campusParking(a:TownArt){
  a.brush(-32,-32,'brick').floor(...point(at(15.55,13.65),-.017),34.7,1.31,0xda9d83,yaw)
  a.brush(15,-28,'brick').floor(...point(at(65.6,17.64),-.017),65.28,1.88,0xe2ab96,yaw)
  const occupied=[[1,2,5,6,7,11,12,13,16,19,20,21,25,27,30,31,33],[1,3,4,8,9,11,14,15]]
+ if(detailPilot){
+  occupied[0].push(3,8,10,15,22,28,32)
+  occupied[1].push(2,6,12)
+ }
  const palette=[0xf4f2e7,0x416175,0xd6d9d7,0xa95848,0xe6eadf,0x638887,0x37517b,0xf5efd1]
  for(const row of [0,1]){
   const count=row?17:35,begin=row?47:0,v=2.67+11.04*row,dir=row?1:-1
@@ -249,6 +253,7 @@ export function parkingBays(art:TownArt){
  if(detailPilot){
   rows[0][1][0]=['shuttle',0xffb623,-.024]
   rows[1][1][0]=['truck',0x5487ab,.017]
+   rows[1][1][1]=['compact',0xd97b63,Math.PI-.015]
   rows[1][1][3]=['van',0xede8d7,-.023]
  }
  for(const [x,spaces] of rows){

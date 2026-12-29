@@ -1,4 +1,4 @@
-import {fleet,gap,touches,occupied,halt,release,trafficRoad,roadTime,light,period,stripeAt,wakeReason} from '../src/field/shared/traffic.ts'
+import {fleet,gap,touches,occupied,halt,release,synced,trafficRoad,roadTime,light,crossingSignal,stripeAt,wakeReason} from '../src/field/shared/traffic.ts'
 
 // 실내와 게임 활동은 원래의 빈도를 유지한다. 거리가 바뀌거나 멈추면 마지막 위치를 바로 보낸다.
 export function sendMovement(history,id,from,to,now){
@@ -22,7 +22,7 @@ export class SchoolTraffic{
   this.waiting=new Map()
  }
  tick(room,now){
-  const t=roadTime(this.clock,now),signal=light(t),world=room.field.world
+  const t=roadTime(this.clock,now),world=room.field.world
   const lanes=this.clock.lanes,holds=new Map()
   let dirty=false
   for(const p of room.s.pupils){
@@ -30,13 +30,13 @@ export class SchoolTraffic{
    if(!p.online||p.activity||!['yard','town'].includes(p.zone)||!q||!trafficRoad(q.x,q.z)||!world.onRoad(q.x,q.z)){
     this.crossing.delete(p.id);this.waiting.delete(p.id);continue
    }
-   const stripe=stripeAt(q.x,q.z)
+   const stripe=stripeAt(q.x,q.z),signal=stripe&&light(t,crossingSignal(stripe))
    if(!stripe)this.crossing.delete(p.id)
    else if(signal.walk)this.crossing.set(p.id,stripe.id)
    const legal=!!stripe&&this.crossing.get(p.id)===stripe.id
    const wait=new Map()
    for(const id of occupied(q)){
-    if(legal&&(t%period>=31300||t%period<21600))wait.set(id,'clear')
+    if(legal&&(signal.t>=31300||signal.t<21600))wait.set(id,'clear')
     else if(lanes[id]?.hold==='brake')wait.set(id,'brake')
    }
    for(const car of fleet(t,lanes,q,24)){
@@ -67,7 +67,7 @@ export class SchoolTraffic{
   let next
   for(const [id,b] of Object.entries(lanes)){
    if(b.hold&&!holds.has(+id))(next??={...lanes})[id]=release(t,+id,b)
-   else if(!b.hold&&t>=b.end&&Math.floor(b.end/period)===Math.floor(b.step))delete (next??={...lanes})[id]
+   else if(synced(t,+id,b))delete (next??={...lanes})[id]
   }
   for(const [id,why] of holds)if(lanes[id]?.hold!==why)(next??={...lanes})[id]=halt(t,id,why,lanes[id])
   if(next)this.clock={...this.clock,lanes:next}

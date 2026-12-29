@@ -1,5 +1,5 @@
 import * as THREE from 'three'
-import {Paint} from './paint'
+import {PlantPaint} from './plantCards.ts'
 
 /** groveLeaves의 잎 다발은 공통 대각선을 쓰는 두 삼각형이다.
  * 가운데 잎맥은 남기고 양쪽 모서리를 뒤로 말아, 판이 옆에서도 빛을 받게 한다.
@@ -26,7 +26,7 @@ export function shapeCanopy(g:THREE.BufferGeometry,tree:boolean,birch=false){
       const k=j===i+1?1.118:.823
       c.setXYZ(j,c.getX(j)*k,c.getY(j)*k,c.getZ(j)*k)
     }
-    if(tree)samples.push({pos:start.clone().lerp(tip,.5),radius:span*.252,
+    samples.push({pos:start.clone().lerp(tip,.5),radius:span*.252,
       tint:new THREE.Color(c.getX(i+2),c.getY(i+2),c.getZ(i+2))})
     i+=3
   }
@@ -62,9 +62,9 @@ export function shapeCanopy(g:THREE.BufferGeometry,tree:boolean,birch=false){
       center.divideScalar(members.length)
     }
   }
-  const paint=new Paint(),wood=birch?0xbba98c:0x805039
+  const paint=new PlantPaint(),wood=birch?0xbba98c:0x805039
   const height=Math.max(...clusters.map(q=>q.center.y))*.87
-  paint.rod([0,0,0],[0,height,0],.063,wood,5,.022,false)
+  if(tree)paint.rod([0,0,0],[0,height,0],.063,wood,5,.022,false)
   for(const [i,{center,members}] of clusters.entries()){
     if(!members.length)continue
     const bounds=new THREE.Box3(),color=new THREE.Color(0,0,0)
@@ -74,8 +74,9 @@ export function shapeCanopy(g:THREE.BufferGeometry,tree:boolean,birch=false){
     }
     const half=bounds.getSize(new THREE.Vector3()).multiplyScalar(.505).addScalar(padding/members.length)
     const {x,y,z}=bounds.getCenter(center)
-    if(x*x+z*z>.055)paint.rod([0,y*.65,0],[x,y,z],.023,wood,3,.012,false)
-    paint.ellipsoid(x,y,z,half.x,half.y,half.z,color.multiplyScalar(.85/members.length).getHex(),5,3,i*.49)
+    if(tree&&x*x+z*z>.055)paint.rod([0,y*.65,0],[x,y,z],.023,wood,3,.012,false)
+    const tint=color.multiplyScalar((.78+.045*i)/members.length).getHex()
+    paint.leaves(x,y,z,half.x,half.y,half.z,tint,i*.49,true)
   }
   return paint.build()
 }

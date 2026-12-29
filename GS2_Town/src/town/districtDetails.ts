@@ -7,7 +7,8 @@ import {bench,lamp} from './street'
 
 const navy=0x254c57,mint=0x349188,cream=0xfff1ce,honey=0xffba3b,red=0xce5343,oak=0xc4844c
 
-function bed(art:TownArt,x:number,z:number,w:number,d:number,tint:number){
+function bed(g:Garden,x:number,z:number,w:number,d:number,tint:number){
+ const art=g.art
  const p=art.brush(x,z)
  art.shadow(x,z,w*.71,d*.72)
  art.walk.solid.box(x,z,w,d)
@@ -18,12 +19,14 @@ function bed(art:TownArt,x:number,z:number,w:number,d:number,tint:number){
  for(let i=0;i<n;i++){
    const t=(i+.5)/n-.5,s=(i%2-.5)*.26
    const a=x+(w>d?t*w:s),b=z+(w>d?s:d*t)
-   p.ellipsoid(a,.53,b,.24,.17,.23,[0x549950,0x77b348,0x86be50][i%3],6,3)
-   p.ellipsoid(a+.053,.702,b,.096,.089,.095,[0xff835f,0xffe9b6,0xffb544,0xec6b83][i%4],6,3)
+   const shrubs=g.bed(a,b)
+   shrubs.leaves(a,.568,b,.24,.179,.23,[0x549950,0x77b348,0x86be50][i%3],i*2.4)
+   shrubs.card('bloom',a+.053,.725,b,.231,.221,i*2.4,.51,[0xff835f,0xffe9b6,0xffb544,0xec6b83][i%4])
  }
 }
 
-function station(art:TownArt){
+function station(g:Garden){
+ const art=g.art
  const x=626,z=-566,p=art.brush(x,z)
  const stone=art.brush(x,z,'tile')
  stone.disk(x,-.013,z,3.38,3.38,0xe0c69c,40)
@@ -57,9 +60,9 @@ function station(art:TownArt){
  p.box(x,2.706,z,2.75,.066,.35,cream)
  art.sign('야당역',x,2.33,z+.16,1.52,.58)
  art.sign('야당역',x,2.33,z-.16,1.52,.58,Math.PI)
- for(const u of [623.84,628.01])bed(art,u,-564.4,1.34,.63,mint)
+ for(const u of [623.84,628.01])bed(g,u,-564.4,1.34,.63,mint)
  bench(art,625.94,-563.51,Math.PI)
- bed(art,632.24,-565.1,.76,3.41,navy)
+ bed(g,632.24,-565.1,.76,3.41,navy)
  // 역 앞 자전거 거치대
  for(let j=0;j<3;j++){
    const u=624.48+j*.82,v=-568.78
@@ -104,7 +107,8 @@ function terrace(art:TownArt,x:number,z:number,color:number){
  }
 }
 
-function movies(art:TownArt){
+function movies(g:Garden){
+ const art=g.art
  const x=523.94,z=-563.95,p=art.brush(x,z)
  art.walk.solid.box(x,z,2.16,1.19)
  art.shadow(x,z,1.65,1.13)
@@ -136,11 +140,12 @@ function movies(art:TownArt){
      p.tri([u,.007,v],at(j+1),at(j),honey)
    }
  }
- bed(art,531.8,-562.82,3.42,.72,red)
+ bed(g,531.8,-562.82,3.42,.72,red)
  bench(art,528.9,-562.62,Math.PI)
 }
 
-function mart(art:TownArt){
+function mart(g:Garden){
+ const art=g.art
  const p=art.brush(-787,-231)
  // 서로 포개진 손수레. 바퀴, 바구니, 손잡이의 색을 분리한다.
  for(let i=0;i<4;i++){
@@ -177,7 +182,7 @@ function mart(art:TownArt){
    p.post(x,-227.12,.61,.176,.119,honey)
    art.walk.solid.dot(x,-227.12,.118)
  }
- for(const x of [-790.76,-783.24])bed(art,x,-225.16,2.7,.79,navy)
+ for(const x of [-790.76,-783.24])bed(g,x,-225.16,2.7,.79,navy)
  lamp(art,-781.3,-225.6,.91)
 }
 
@@ -202,12 +207,13 @@ function skiff(art:TownArt,x:number,z:number){
    p.box(x+dir*1.03,.46,z+.922,.179,.055,.503,honey,.4*dir)
  }
 }
-function lilies(art:TownArt,x:number,z:number){
+function lilies(g:Garden,x:number,z:number){
+ const art=g.art
  const p=art.brush(x,z)
  for(let i=0;i<14;i++){
    const u=x+Math.sin(i*2.4)*Math.sqrt(i)*.376,v=z+.28*Math.cos(i*2.4)*Math.sqrt(i)
    if(!art.walk.solid.water.contains(u,v,0)||art.walk.solid.bridge.contains(u,v,.34))continue
-   p.disk(u,-.009+.0007*i,v,.244,.173,i%2?0x72ad61:0x4c926a,9,i*.3)
+   g.bed(u,v).card('lotus',u,-.009+.0007*i,v,.552,.381,i*.3,0,i%2?0x72ad61:0x4c926a)
    if(i%4)continue
    for(let j=0;j<5;j++){
      const a=j*TAU/5
@@ -220,7 +226,7 @@ function lilies(art:TownArt,x:number,z:number){
 function lake(g:Garden){
  const art=g.art,p=art.brush(370,-1186)
  skiff(art,215.48,-1606.04)
- for(const [x,z] of [[215.97,-1608.41],[207.54,-1605.94],[208.01,-1613.18],[363.71,-1189.16],[373.52,-1188.97],[224.61,-1572.06]])lilies(art,x,z)
+ for(const [x,z] of [[215.97,-1608.41],[207.54,-1605.94],[208.01,-1613.18],[363.71,-1189.16],[373.52,-1188.97],[224.61,-1572.06]])lilies(g,x,z)
  // 호숫가 그늘 쉼터와 분수 전망 구간. 산책길 가운데와 물가 접근부는 비워 둔다.
  const deck=art.brush(370,-1184,'timber')
  for(let i=0;i<19;i++){
@@ -282,7 +288,7 @@ function lake(g:Garden){
  bench(art,373.15,-1184.39,Math.PI)
  lamp(art,374.57,-1184.41,.91)
  bench(art,221.9,-1564.66,Math.PI)
- bed(art,221.92,-1563.64,2.46,.68,mint)
+ bed(g,221.92,-1563.64,2.46,.68,mint)
  for(const [x,z,k] of [[207.66,-1609.68,1],[208.31,-1609.03,.62],[208.64,-1608.17,.61],[367,-1188,.96],[366.2,-1188.32,.57],[224,-1572,1]]){
    const q=art.brush(x,z)
    q.disk(x,-.009,z,.64*k,.466*k,0xc2f1e5)
@@ -299,10 +305,10 @@ function lake(g:Garden){
 
 export function districtDetails(g:Garden,outer:MapData){
  const art=g.art
- station(art);movies(art);mart(art);lake(g)
+ station(g);movies(g);mart(g);lake(g)
  terrace(art,519.22,-524.42,red)
  terrace(art,519.31,-517.24,mint)
- bed(art,520.04,-520.93,.74,2.28,navy)
+ bed(g,520.04,-520.93,.74,2.28,navy)
  // 일반 상권에도 넓은 보도 끝에 한정해 작은 화단을 둔다. 정면 출입구와 기존 경로는 비운다.
  for(const b of [...art.data.features,...outer.features]){
    if(!b.plaza||b.plaza.address||b.id===642080908)continue
@@ -312,7 +318,7 @@ export function districtDetails(g:Garden,outer:MapData){
    for(const side of [-1,1]){
      const a=x+.12*(u-x)+side*(v-z)*3.35/len,c=z+.12*(v-z)-side*(u-x)*3.35/len
      if(!art.walk.walkable(a,c,1.41)||art.walk.preferred.contains(a,c,1.52))continue
-     bed(art,a,c,1.32,.68,b.plaza.color)
+     bed(g,a,c,1.32,.68,b.plaza.color)
      break
    }
  }

@@ -2,6 +2,7 @@ import * as THREE from 'three'
 import type {TownArt} from './art'
 import {banks,brookDeck,detailPilot,fullTown,WATER_LEVEL, hypot, random, segments, type Feature, type Pair} from './map'
 import {Paint, corners, point, shade, sun, type V} from './paint'
+import {lakeLevel} from './waterBridges'
 
 
 
@@ -89,7 +90,7 @@ export function makeWater(art:TownArt,features:Feature[]) {
   // 호수의 섬을 제외해 산책로가 물에 덮이지 않게 한다. 보행교는 수면보다 높다.
   for(const lake of features.filter(f=>f.layer==='lake')){
     const surface=new Paint(0,true)
-    surface.poly(lake.xy,-.029,0xffffff,lake.holes)
+    surface.poly(lake.xy,lakeLevel,0xffffff,lake.holes)
     const geometry=surface.build()
     const uv=geometry.getAttribute('uv')
     for(let j=0;j<uv.count;j++)uv.setX(j,.5)

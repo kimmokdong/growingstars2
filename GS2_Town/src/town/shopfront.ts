@@ -13,7 +13,7 @@ const decor:Record<string,Finish>={
   pharmacy:[0x237c74,0x46a58b,0x197466,3], salon:[0x85576c,0xd78f97,0x865769,1],
   laundry:[0x386886,0x5ba3c2,0x346889,2], stationery:[0x855235,0xefb24b,0x276e74,0],
   tailor:[0x365572,0x7db0b3,0x30566b,0],
-  waffle:[0x88512a,0xf0ac43,0x74402c,1],
+  nail:[0x96596e,0xeeb2bd,0x854e69,1],
   unmanned:[0x225774,0x59c7bf,0x164765,3],
   flowers:[0x49684f,0xe69093,0x4c7258,1], academy:[0x305369,0x5199ad,0x2a596c,3],
   estate:[0x844835,0xdaa25d,0x924b39,3], glasses:[0x375468,0x568597,0x334e61,3],
@@ -77,16 +77,17 @@ export class Relief {
     this.rect(0,-.179,.83,.127,ink,2)
     this.line(.042,-.181,.139,-.456,.082,ink,3)
   }
-  waffle(){
-    this.oval(0,0,.535,.534,0xbd6427,0,16)
-    this.oval(0,0,.47,.469,0xffca65,1,16)
-    for(let i=-1;i<=1;i++){
-      const h=i?.381:.455
-      this.line(i*.218,-h,i*.218,h,.043,0xbf722f,2)
-      this.line(-h,i*.218,h,i*.218,.043,0xbf722f,2)
-    }
-    this.oval(.114,.168,.164,.161,ivory,3,10)
-    this.oval(.209,.217,.102,.103,0xd74836,4,9)
+  nail(tint=0xe65f87){
+    this.rect(-.04,.294,.272,.432,ink)
+    this.rect(-.108,.31,.047,.352,0x79637b,1)
+    this.rect(-.04,.071,.311,.079,brass,2)
+    this.oval(-.04,-.166,.313,.254,ivory,1,24)
+    this.rect(-.04,-.286,.59,.334,ivory,1)
+    this.oval(-.04,-.18,.25,.193,tint,2,24)
+    this.rect(-.04,-.29,.484,.236,tint,2)
+    this.line(-.213,-.23,-.196,-.133,.039,paper,3)
+    this.line(.34,.298,.34,.048,.046,brass,2)
+    this.line(.233,.174,.447,.174,.046,brass,2)
   }
   house(){
     this.rect(0,-.114,.79,.58,honey)
@@ -165,7 +166,7 @@ export class Relief {
     switch(type){
       case 'toys':this.bear();break
       case 'studio':this.palette();break
-      case 'waffle':this.waffle();break
+      case 'nail':this.nail();break
       case 'unmanned':
         for(const d of [-1,1])this.line(.264*d,.27,.37*d,.53,.142,brass)
         this.oval(0,-.038,.478,.419,0x218c9a,1,14)
@@ -271,7 +272,7 @@ export class Relief {
 
 
 // 작은 물건을 반복하는 대신 진열창 한 칸에 큰 완성품 한 점씩 놓는 업종.
-const featureWindow=(type:string)=>type==='toys'||type==='studio'||type==='scoops'||type==='frost'||type==='tailor'||type==='waffle'
+const featureWindow=(type:string)=>type==='toys'||type==='studio'||type==='scoops'||type==='frost'||type==='tailor'||type==='nail'
 
 // 선반의 단면과 매대 앞틀을 유리 뒤 서로 다른 깊이에 둔다.
 function wares(w:Wall,type:string,x:number,y:number,s:number,i:number){
@@ -317,9 +318,13 @@ function wares(w:Wall,type:string,x:number,y:number,s:number,i:number){
         }
       }
       break
-    case 'waffle':
-      r.case(0,.071,.85,.133,0x9a512b)
-      new Relief(w,x,y+.479*s,.194,s*.724).waffle()
+    case 'nail':
+      for(let shelf=0;shelf<2;shelf++){
+        const level=.08+shelf*.43
+        r.case(0,level,.98,.066,0xf9dcbc)
+        row(3,(p,j)=>new Relief(w,x+p*s,y+(level+.205)*s,.212,s*.31)
+          .nail([0xeb6386,0x9671b6,0xf59073,0xb25467,0xeaabb8,0x7dbab3][(i+3*shelf+j)%6]))
+      }
       break
     case 'tailor':{
       // 옷걸이에 건 셔츠, 앞섶과 단추를 창마다 다른 천 색으로 만든다.

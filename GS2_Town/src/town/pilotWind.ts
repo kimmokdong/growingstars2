@@ -26,7 +26,7 @@ export function breeze(art:TownArt,plants:Iterable<{mat:Material}>,pine=false){
        #include <begin_vertex>
        #ifdef USE_INSTANCING
          vec2 anchor = instanceMatrix[3].xz;
-         if (gustTime>0. && anchor.x > -67. && anchor.x < 171. && anchor.y > -129. && anchor.y < 61.) {
+         if (gustTime>0.) {
            float bend = smoothstep(.055,1.37,position.y);
            float phase = dot(anchor, vec2(.24,.095));
            float pulse = sin(1.52*gustTime-phase) + .29*sin(2.61*gustTime-.4*phase);

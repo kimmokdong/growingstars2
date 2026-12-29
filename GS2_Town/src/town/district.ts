@@ -1,4 +1,6 @@
 import {civicBuilding,civicFront} from './civic'
+import {parkFacade,parkHouse,publicPlaque} from './parkHouses'
+import {detailPilot} from './map.ts'
 import {roofDetails,roofing} from './roofscape'
 import {apartmentApproach,apartmentTrim} from './apartments'
 import * as THREE from 'three'
@@ -160,8 +162,24 @@ function nearby(art:TownArt,lots:Chunk[]){
     active.add(lot)
   }
   let warm:Chunk[]=[]
+  let frame:THREE.Frustum|undefined
+  const box=new THREE.Box3()
   let lastAssembly=-1
   art.animators.push((time,p:Point)=>{
+    if(art.inspection){
+      if(frame===art.inspection)return
+      frame=art.inspection;warm=[]
+      for(const lot of lots){
+        const [a,b,c,d]=lot.bounds
+        box.min.set(a-6,-3,b-6);box.max.set(c+6,55,d+6)
+        if(frame.intersectsBox(box)){
+          assemble(lot)
+          if(lot.group)lot.group.visible=true
+        }else retire(lot)
+      }
+      return
+    }
+    if(frame){frame=undefined;range=0}
     if(hypot(x-p.x,z-p.z)>2.2||range!==art.range){
       x=p.x;z=p.z;range=art.range;warm=[]
       for(const lot of lots){
@@ -197,6 +215,20 @@ export function* makeDistrict(art:TownArt,features:Feature[]){
     yield idx/features.length
     art.footprint(b)
     const contour=b.xy
+    const house=detailPilot?parkHouse(b):undefined
+    if(house){
+      const ccw=contour.reduce((sum,[x,z],i)=>{
+        const [u,v]=contour[(i+1)%contour.length]
+        return sum+x*v-z*u
+      },0)>0
+      segments(contour,true,(a,d,i)=>{
+        const w=ccw?new Wall(art,d,a):new Wall(art,a,d)
+        w.skin(0,-.05,0,w.width,b.height-.12,house.wall,house.style==='books',shade(house.wall,.09),.13)
+        if(w.width>2)w.shadow(0,-.29,w.width*.72,1.25)
+        parkFacade(w,b,house,i)
+      })
+      continue
+    }
     const [x,z]=contour[0]
     const tint=b.kind==='library'?0x7ea28b:b.kind==='train_station'?0x42789c:art.data.boundary?roofing(b):mix(0xb1beb3,0xb6af96,(Math.abs(b.id)%5)/5)
     art.brush(x,z,'roof',92).poly(contour,b.height,tint,b.holes)
@@ -221,6 +253,7 @@ export function* makeDistrict(art:TownArt,features:Feature[]){
         const [u,v]=sign>0?[d,a]:[a,d]
         const front:Front={a:u,b:v,feature:b,index:path!==contour&&b.plaza?-1:i,main:i===id&&path===contour&&!excluded(b)}
         shell(art,front)
+        if(detailPilot&&path===contour)publicPlaque(art,b,i,u,v)
         if(art.data.boundary&&path===contour&&civicFront(b,i))civicBuilding(new Wall(art,u,v),b)
         const key=Math.floor((a[0]+d[0])/96)+'/'+Math.floor((a[1]+d[1])/96)
         let lot=chunks.get(key)

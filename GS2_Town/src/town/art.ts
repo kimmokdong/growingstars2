@@ -12,7 +12,7 @@ import { FixedShadows } from './shadows'
 import { deckHeight } from './railDeck'
 
 type Surface = { batch:Packed; key:MaterialKey; name:string; mat:THREE.Material }
-type Region = { obj?:THREE.Object3D; pending?:Surface; bounds:THREE.Box3; reach:number }
+type Region = { obj?:THREE.Object3D; pending?:Surface; owned?:THREE.BufferGeometry; bounds:THREE.Box3; reach:number }
 type Draw = { batch:Paint; key:MaterialKey; size:number }
 
 function surface({batch,key,name,mat}:Surface){
@@ -20,7 +20,7 @@ function surface({batch,key,name,mat}:Surface){
   mesh.name=name
   mesh.matrixAutoUpdate=false
   mesh.receiveShadow=true
-  if(key==='shade'||key==='leaves')mesh.renderOrder=-1
+  if(key==='plantShade'||key==='shade'||key==='leaves')mesh.renderOrder=-1
   return mesh
 }
 
@@ -31,6 +31,8 @@ export class TownArt {
   get letters():Letters{return this.parent?this.parent.letters:this.bank??=new Letters()}
   // 조경에서만 쓰는 포장 영역이다. 학생 보행과 길찾기를 막지 않는다.
   readonly shopPaving = new Space()
+  readonly lobbies: {front:[number,number];sides:[number,number][]}[]=[]
+  readonly parkDoors: {at:[number,number];width:number}[]=[]
   // 돌출 간판은 시야만 가린다. 보행용 장애물에는 등록하지 않는다.
   readonly hangingSigns: {x:number;z:number;half:number;base:number;top:number;label:string;floor:number}[]=[]
   // 처마·놀이대처럼 비어 있는 아래쪽과 외곽을 가진 시설은 통행과 시야 경계를 따로 둔다.
@@ -49,6 +51,8 @@ export class TownArt {
   readonly disposeCallbacks:(()=>void)[]=[]
   private areas=new Map<string,Draw>()
   private regions:Region[]=[]
+  // 다시 경계 안으로 들어오면 기존 정점 배열로 즉시 복구한다. 공유 모델은 이 캐시에 넣지 않는다.
+  private idleGeometry=new Set<THREE.BufferGeometry>()
   private materials=new Map<MaterialKey,THREE.Material>()
   private lastX=Infinity
   private lastZ=Infinity
@@ -115,8 +119,8 @@ export class TownArt {
     const map=colorOnly?null:key==='ink'||key==='fascia'?this.letters.map:ready??makeTexture(key)
     const options={vertexColors:true,map,side:THREE.DoubleSide}
     let mat:THREE.Material
-    if(key==='shade'||key==='leaves'){
-      mat=new THREE.MeshBasicMaterial({...options,transparent:true,opacity:key==='shade'?.38:.34,
+    if(key==='plantShade'||key==='shade'||key==='leaves'){
+      mat=new THREE.MeshBasicMaterial({...options,transparent:true,opacity:key==='plantShade'?.68:key==='leaves'?.34:this.data.boundary?.54:.38,
         depthWrite:false,forceSinglePass:true})
     } else if(key==='ink'||key==='fascia'){
       mat=this.occluder(new THREE.MeshBasicMaterial({...options,alphaTest:.28}),key==='fascia')
@@ -168,8 +172,24 @@ export class TownArt {
   bake() {
     for(const _ of this.bakeParts()){}
   }
-  *bakeParts() {
-    const shadows=new FixedShadows()
+  readonly casters=new Map<THREE.BufferGeometry,THREE.Matrix4[]>()
+  cast(geometry:THREE.BufferGeometry,matrix:THREE.Matrix4){
+    if(!this.data.boundary||this.sample)return
+    let placements=this.casters.get(geometry)
+    if(!placements)this.casters.set(geometry,placements=[])
+    placements.push(matrix)
+  }
+  *bakeParts(features=this.data.features) {
+    const whole=!!this.data.boundary&&!this.sample
+    const shadows=new FixedShadows(whole)
+    if(whole){
+      shadows.buildings(features)
+      for(const [geometry,positions] of this.casters){
+        shadows.instances(geometry,positions)
+        yield
+      }
+      this.casters.clear()
+    }
     let casting=0
     let at=0
     for(const [name,{batch,key}] of this.areas){
@@ -197,7 +217,8 @@ export class TownArt {
         if(this.sample||this.parent||key==='grass'){
           const mesh=surface(pending)
           if(key==='grass')this.lawns.push(mesh.geometry)
-          this.add(mesh,this.parent?Infinity:21)
+          if(this.parent||this.sample)this.root.add(mesh)
+          else this.regions.push({obj:mesh,owned:mesh.geometry,bounds:part.bounds,reach:21})
         }else{
           this.regions.push({pending,bounds:part.bounds,reach:21})
         }
@@ -208,8 +229,19 @@ export class TownArt {
     yield* shadows.finish(this)
     if(import.meta.env.DEV)this.timings.staticShadows=casting
   }
-  setRange(factor:number) {
-    if(this.reach===factor)return
+  inspection?:THREE.Frustum
+  private sphere=new THREE.Sphere()
+  inFrame(geometry:THREE.BufferGeometry,matrix:THREE.Matrix4){
+    if(!this.inspection)return true
+    if(!geometry.boundingSphere)geometry.computeBoundingSphere()
+    return this.inspection.intersectsSphere(this.sphere.copy(geometry.boundingSphere!).applyMatrix4(matrix))
+  }
+  setRange(factor:number,camera?:THREE.OrthographicCamera) {
+    if(!camera&&!this.inspection&&this.reach===factor)return
+    camera?.updateMatrixWorld()
+    this.inspection=camera?new THREE.Frustum().setFromProjectionMatrix(
+      new THREE.Matrix4().multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse)):undefined
+    this.root.userData.inspection=!!camera
     this.reach=factor
     this.cover.value=factor<1.1
     this.lastX=Infinity
@@ -220,7 +252,7 @@ export class TownArt {
     this.cuts?.update(p,this.cover.value,this.root,()=>this.material('roof'),view)
     // 고정 시점은 제자리에서 전환해도 한 번 갱신한다. 편집기의 자유 회전은 기존대로 갱신한다.
     const fixed=view===quarterView||view===northView
-    if(!fixed||this.lastView!==view||Math.abs(this.lastX-p.x)+Math.abs(this.lastZ-p.z)>.65) {
+    if(!this.inspection&&(!fixed||this.lastView!==view)||Math.abs(this.lastX-p.x)+Math.abs(this.lastZ-p.z)>.65) {
       this.lastX=p.x;this.lastZ=p.z;this.lastView=view
       const half=Math.max(9.02,4.3*window.innerWidth/Math.max(1,window.innerHeight)+1.09)
       // 보이지 않는 구역은 등록 정보만 남긴다. 매 프레임 수천 개의 월드 행렬을 갱신하지 않는다.
@@ -228,7 +260,7 @@ export class TownArt {
       for(const region of this.regions) {
         const {bounds,reach}=region
         const pad=reach*this.reach
-        let active=p.x>=bounds.min.x-pad&&p.x<=bounds.max.x+pad&&p.z>=bounds.min.z-pad&&p.z<=bounds.max.z+pad
+        let active=this.inspection?this.inspection.intersectsBox(bounds):p.x>=bounds.min.x-pad&&p.x<=bounds.max.x+pad&&p.z>=bounds.min.z-pad&&p.z<=bounds.max.z+pad
         if(active&&this.reach<=1&&(fixed||Math.abs(view.x-.7071)<.001&&Math.abs(view.z-.7071)<.001)){
           const left=(bounds.min.x-p.x)*view.z-(bounds.max.z-p.z)*view.x
           const right=(bounds.max.x-p.x)*view.z-(bounds.min.z-p.z)*view.x
@@ -238,12 +270,25 @@ export class TownArt {
           active=left<=half&&right>=-half&&far>=-depth+.85*(bounds.min.y-floor)&&near<=Math.min(16.6,depth+.94*(bounds.max.y-floor))
         }
         if(active&&region.pending){
-          region.obj=surface(region.pending)
+          const mesh=surface(region.pending)
+          region.obj=mesh
+          region.owned=mesh.geometry
           region.pending=undefined
         }
         const obj=region.obj
-        if(active&&obj&&!obj.parent)this.root.add(obj)
-        else if(!active&&obj?.parent===this.root)this.root.remove(obj)
+        if(active&&obj&&!obj.parent){
+          if(region.owned)this.idleGeometry.delete(region.owned)
+          this.root.add(obj)
+        }else if(!active&&obj?.parent===this.root){
+          this.root.remove(obj)
+          if(region.owned)this.idleGeometry.add(region.owned)
+        }
+      }
+      // 시야 경계에서 자주 왕복하는 구역만 남기고 오래된 GPU 버퍼는 반환한다.
+      for(const geometry of this.idleGeometry){
+        if(this.idleGeometry.size<=128)break
+        this.idleGeometry.delete(geometry)
+        geometry.dispose()
       }
     }
     for(const f of this.animators)f(t,p,view)
@@ -272,6 +317,7 @@ export class TownArt {
     for(const f of this.disposeCallbacks)f()
     this.root.clear()
     this.regions.length=0
+    this.idleGeometry.clear()
     this.lawns.length=0
     this.animators.length=0
     this.disposeCallbacks.length=0

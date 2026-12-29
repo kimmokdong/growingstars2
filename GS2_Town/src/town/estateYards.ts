@@ -26,12 +26,7 @@ export function estateYards(g:Garden,estates:Estate[]){
   !byCell.get(Math.floor(q.x/16)+512*Math.floor(q.z/16))?.some(([,x,z,w,d])=>Math.abs(x-q.x)<w&&Math.abs(z-q.z)<d)))
  a.architecture=true
  try{
-  for(const {town,n,lots,links} of estates){
-   for(const [x,z,u,v,w] of links){
-    const curb=a.brush(x,z,'bare',54),tile=a.brush(x,z,w>3?'road':'brick',54)
-    curb.stripe([x,z],[u,v],-.031,w+.26,0xbbaa91)
-    tile.stripe([x,z],[u,v],-.028,w,w>3?0x849393:0xefd8b4)
-   }
+  for(const {town,n,lots} of estates){
    const theme=[0x2a8677,0xb2694d,0x437e9d,0x74689c][n%4]
    for(const [kind,x,z,w,d] of lots){
     const p=a.brush(x,z,'building',38)

@@ -80,15 +80,15 @@ function boxGarden(g:Garden,x:number,z:number,kind:number,yaw:number){
    p.post(u,v,.598,.78,.018,0xd49c5a,5)
    for(let j=0;j<4;j++){
     const d=j%2?1:-1,y=.782+.151*j
-    p.ellipsoid(u+d*.083,y,v,.126,.048,.08,0x458353,6,3,d*.54)
+    g.bed(u,v).card('twig',u+d*.083,y,v,.21,.285,yaw+d*1.57,.46,0x458353,j)
     p.ellipsoid(u-d*.061,y-.01,v+.067,.068,.062,.061,j>2?0xebbd39:0xe35335,7,4)
    }
   }else if(kind===1){
    for(let k=0;k<5;k++){
     const w=tau*k/5
-    p.ellipsoid(u+.082*Math.cos(w),.705,v+.065*Math.sin(w),.129,.099,.083,k%2?0x6eac4b:0x88bc54,6,3,-w)
+    g.bed(u,v).card('twig',u+.082*Math.cos(w),.705,v+.065*Math.sin(w),.23,.282,Math.PI/2-w,.59,k%2?0x6eac4b:0x88bc54,k)
    }
-   p.ellipsoid(u,.788,v,.093,.078,.083,0xb9d964,7,3)
+   g.bed(u,v).card('crown',u,.788,v,.225,.209,yaw,.23,0xb9d964)
   }else{
    g.bloom(u,v,1.141,(kind+i)%4,.605)
    g.place('ferns',u,v,.61,.612,.57*i)

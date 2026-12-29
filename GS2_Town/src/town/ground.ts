@@ -1,6 +1,7 @@
 import {Surfaces} from './surfaces'
-import {TAU,TOWN_RADIUS, hypot, segments, type MapData,type Feature, type Pair, type Polyline} from './map'
+import {environmentPilot,TAU,TOWN_RADIUS, hypot, segments, type MapData,type Feature, type Pair, type Polyline} from './map'
 import {makeWater} from './river'
+import {paintWaterBridges} from './waterBridges'
 import {deckStart,deckEnd,railLanes,laneZ,roadStart} from './railDeck'
 import retail from './retail.json'
 import { Paint, mix, point, sun, corners } from './paint'
@@ -329,7 +330,7 @@ export function* makeGround(art:TownArt,data:MapData=art.data) {
     if(f.layer==='parcel'&&f.kind==='construction')art.brush(x,z,'sand').poly(f.xy,-.04,0xc8ac8c)
     if(f.layer==='campus')grass.poly(f.xy,-.039,0xaed188)
     if(f.layer==='pitch')pitch(art,f)
-    if(f.layer==='playground')art.brush(x,z,'rubber').poly(f.xy,-.021,0xe7a171)
+    if(f.layer==='playground'&&!(environmentPilot&&(f.id===1182992140||f.id===1182992141)))art.brush(x,z,'rubber').poly(f.xy,-.021,0xe7a171)
     if(f.layer==='road')road(art,f,data,plan)
     if(f.layer==='building')shopLane(art,f,roads)
     if(f.layer==='path'){
@@ -348,6 +349,7 @@ export function* makeGround(art:TownArt,data:MapData=art.data) {
       p.floor(x,-.018,z-7.6,5.8,3.6,0x859399)
     }
   }
+  paintWaterBridges(art)
   for(const t of data.trails){
     if(t.id==='G4'||t.id==='G5'||t.id==='G6'){
       // 활동 원판 내부에는 모험·채집용 잔디를 남긴다.

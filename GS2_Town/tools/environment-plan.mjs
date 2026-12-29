@@ -4,6 +4,11 @@ import {readFileSync,writeFileSync} from 'node:fs'
 import {districtFill} from './district-fill.mjs'
 import {parkFill} from './park-fill.mjs'
 import {estatePlan} from './estate-plan.mjs'
+import {plantingBeds} from './planting-beds.mjs'
+import {drivewayEstates} from '../src/town/parkingPlan.ts'
+import {inLakePlot} from '../src/town/lakePlan.ts'
+import {onLilyDeck} from '../src/town/planting.ts'
+import {inDrive} from '../src/town/estateDrive.ts'
 import {Walking,Space} from '../src/town/walk.ts'
 import {inside,discoveryPaths} from '../src/town/map.ts'
 const root='evidence/map-pilot/'
@@ -32,6 +37,27 @@ for(const {mark,start} of discoveryPaths())margins.segment([start.x,start.z],[ma
 for(const [x,z] of [[29.59,-107.4],[26.06,-111.09],[37.79,-103.64],[-241.38,-171.75],[629,-567.6],[521,-518],[-787,-231]])margins.dot(x,z,1.44)
 for(const m of data.landmarks)margins.dot(m.x,m.z,(m.radius||1)+2)
 for(const f of data.features)if(['pitch','playground','campus'].includes(f.layer))margins.polygon(f.xy,.7)
+const output='src/town/environment.json'
+const walks=data.features.filter(f=>f.layer==='path'&&!f.restricted).map(f=>[f.width,f.xy])
+function save(plan){
+ if(new Set(plan.items.map(q=>q[0])).size!==plan.items.length)throw Error('중복된 배치')
+ writeFileSync(output,JSON.stringify({...plan,walks})+'\n')
+}
+// 기존 편집 ID와 고정시설을 보존하고 장식용 식재만 다시 산정할 때 사용한다.
+if(process.argv.includes('--replant')){
+ const plan=JSON.parse(readFileSync(output,'utf8'))
+ const streets=process.argv.includes('--streets'),lake=process.argv.includes('--lake')
+ const touches=([id,k,x,z,,s,solid])=>{
+  const r=plan.types[k][2]*s
+  return lake&&!solid&&/^(border-|reed-|park-(oak|pine|cherry|stone|border|hydrangea|reed|rose)-)/.test(id)&&inLakePlot(x,z,r+.15)||
+   streets&&(inDrive(x,z,r+.05)||k==='reed'&&onLilyDeck(x,z,r+.05))
+ }
+ if(streets||lake)console.log('기존 구역에서 옮길 항목',plan.items.filter(touches).length)
+ plantingBeds({...plan,data,walk,margins},drivewayEstates(plan.estates),streets||lake?touches:undefined)
+ save(plan)
+ console.log('식재 갱신 완료 · 기존 환경 항목',plan.items.length)
+ process.exit(0)
+}
 // 표시 이름, 지도 색, 배치 여유 반경, 충돌 반지름(0은 기본 통과), 양 끝점 거리의 절반
 const types={
  bed:['벽돌 꽃상자','#b96174',1.22,.31,.83],
@@ -201,7 +227,6 @@ const settings={data,walk,taken,margins,items,types,zones}
 const estates=estatePlan(settings)
 console.log('호수공원 추가',parkFill(settings))
 districtFill(settings)
-if(new Set(items.map(q=>q[0])).size!==items.length)throw Error('중복된 배치')
+plantingBeds(settings,estates)
 console.log(totals,items.length,solidCount,props.length)
-const walks=data.features.filter(f=>f.layer==='path'&&!f.restricted).map(f=>[f.width,f.xy])
-writeFileSync('src/town/environment.json',JSON.stringify({types,zones,items,walks,estates})+'\n')
+save({types,zones,items,walks,estates})

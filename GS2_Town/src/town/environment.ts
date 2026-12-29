@@ -1,9 +1,21 @@
 import * as THREE from 'three'
 import type {Garden} from './foliage'
 import {inside,TAU,type Feature} from './map'
+import {inPlaySite} from './playSites.ts'
+import {plantedShade} from './groundShade'
 import {riseAt} from './terrain'
+import {plantMaterial} from './plantCards.ts'
+import {breeze} from './pilotWind'
 import {distantPlant,gardenModel} from './environmentArt'
 import {lakeTracks} from './lakeTracks'
+import {parkingLots} from './parkingLots'
+import {inParking,drivewayEstates} from './parkingPlan'
+import {courtyards} from './courtyards'
+import {inLakePlot} from './lakePlan.ts'
+import {parkGardens} from './parkGardens'
+import {inDrive} from './estateDrive'
+import {lotusFits} from './waterBridges'
+import {Space} from './walk'
 import {estateYards,type Estate} from './estateYards'
 import raw from './environment.json?raw'
 
@@ -32,17 +44,42 @@ export function plantTown(g:Garden,neighborhood:(g:Garden,omit:Set<string>)=>voi
  }catch{console.warn('환경 수정본을 읽을 수 없어 기본 배치를 사용합니다.')}
  const omit=new Set(plan.items.filter(([id])=>id.startsWith('pilot-')&&(!table.has(id)||custom.has(id))).map(([id])=>id))
  neighborhood(g,omit)
- estateYards(g,plan.estates)
+ const estates=drivewayEstates(plan.estates)
+ estateYards(g,estates)
  lakeTracks(g,outer)
- const groups=new Map<string,Item[]>(),canopy:Item[]=[]
- const stats={total:0,solid:0,skipped,custom:[] as Item[]}
- for(const row of table.values()){
-  const [id,name,x,z,degrees,k,solid]=row
+ const groups=new Map<string,Item[]>(),canopy:Item[]=[],keep=new Space()
+ const stats={total:0,solid:0,skipped,relocated:0,custom:[] as Item[]}
+ for(let row of table.values()){
+  const [id,name,,,degrees,k,solid]=row
+  let x=row[2],z=row[3]
   if(id.startsWith('pilot-')&&!custom.has(id)){stats.total++;continue}
   const [, ,pad,r,extent]=plan.types[name],a=degrees*Math.PI/180
   const wet=name==='lotus',user=custom.has(id)
+  // 꽃시계와 장미 아치, 기존 산책로의 시설은 보존한다.
+  if(!user&&!wet&&inLakePlot(x,z,.65)){
+   const clock=Math.hypot(x-380,z+1173)<8.8
+   if(['oak','cherry','pine','stone','border','reed','hydrangea'].includes(name)||name==='rose'&&!clock)continue
+   if(!clock&&!['arch','dial','deck'].includes(name)&&!walk.preferred.contains(x,z,3.6))continue
+  }
+  if(!user&&!wet&&(inDrive(x,z,.48)||inPlaySite(x,z,.58)))continue
+  // 고정 식재가 바뀐 곳은 2m 안쪽의 빈자리만 찾는다. 교사가 배치한 항목은 옮기지 않는다.
+  if(!user&&!wet&&!walk.walkable(x,z,.085)){
+   const h=Math.max(.3,r*k)
+   for(let j=0;j<40;j++){
+    const d=.45+j*.039,u=x+Math.cos(j*2.4)*d,v=z+Math.sin(j*2.4)*d
+    if(!walk.walkable(u,v,h)||walk.preferred.contains(u,v,h)||keep.contains(u,v,h)||inDrive(u,v,h)||inParking(u,v,h)||inPlaySite(u,v,h))continue
+    x=u;z=v
+    row=[id,name,x,z,degrees,k,solid]
+    stats.relocated++
+    break
+   }
+  }
+  if(user||['bench','light','lantern','tea','bike','van','car','truck','shade','rest','market','planter'].includes(name))keep.dot(x,z,pad*k)
+  if(!user&&!solid&&inParking(x,z,.6)&&['pine','oak','cherry','hydrangea','border','reed','stone','rose'].includes(name))continue
   const dx=Math.cos(a)*extent*k,dz=-Math.sin(a)*extent*k,radius=(r||Math.min(pad*.5,.47))*k
-  if(wet?!walk.solid.water.contains(x,z)||walk.solid.bridge.contains(x,z,.45):!walk.walkable(x,z,.085)){
+  // 전체 지도와 사용자가 옮긴 수련에 같은 여유 폭을 둔다. 경의로 중앙분리대와 보도도 비워 둔다.
+  const blocked=wet?!lotusFits(walk,x,z,k):!walk.walkable(x,z,.085)
+  if(blocked){
    skipped.push(id);continue
   }
   // 보행로, 교문, 건널목 위에는 장식만 허용한다. 충돌체도 서버 검수판의 같은 선분으로 전송한다.
@@ -116,24 +153,41 @@ export function plantTown(g:Garden,neighborhood:(g:Garden,omit:Set<string>)=>voi
    if(!groups.has(name))groups.set(name,[])
    groups.get(name)!.push(row)
   }
-  if(!(name==='border'||name==='stone'||name==='reed'||name==='hydrangea')&&!wet&&name!=='dial'&&name!=='deck'&&name!=='arch'){
-   const tree=name==='oak'||name==='cherry'||name==='pine'
-   const d=tree?1.47:Math.min(pad,1.84)
-   art.shadow(x,z,d*k,d*k*(tree?.8:extent?.46:.78),a,tree)
+  if(!['border','stone','reed','hydrangea','rose','pine','oak','cherry','dial','deck','arch'].includes(name)&&!wet){
+   const d=Math.min(pad,1.84)
+   art.shadow(x,z,d*k,d*k*(extent?.46:.78),a)
   }
+ }
+ const district={...art.data,features:art.data.features.concat(outer)}
+ for(const [k,list] of g.plants)g.plants.set(k,list.filter(p=>
+  !(inParking(p.x,p.z,.58)||inDrive(p.x,p.z,.48))||keep.contains(p.x,p.z,.12)||!walk.walkable(p.x,p.z,.14)))
+ parkingLots(art,district)
+ const paving=courtyards(g,district,estates,keep)
+ parkGardens(g)
+ for(const [name,list] of groups){
+  if(['hydrangea','rose','border','reed','stone','pine'].includes(name))groups.set(name,list.filter(([id,,x,z])=>custom.has(id)||!paving.contains(x,z,.38)||!walk.walkable(x,z,.16)))
  }
  art.root.userData.environment=stats
  // 32m 셀에 행렬을 한 번 저장한다. 카메라와 가까운 칸만 인스턴스 버퍼로 복사한다.
  const cell=(x:number,z:number)=>Math.floor(x/32)+256*Math.floor(z/32)
  const matrix=new THREE.Matrix4()
+ let still:THREE.Material|undefined,wind:THREE.Material|undefined
+ const surface=(g:THREE.BufferGeometry,move=false)=>{
+  if(!g.hasAttribute('groveUv'))return art.material('solid')
+  if(move)return wind??=plantMaterial(art)
+  return still??=plantMaterial(art)
+ }
  for(const [kind,list] of groups){
+  const fixture=!['rose','pine','hydrangea','reed','border','stone','lotus','deck','dial'].includes(kind)
   const model=gardenModel(kind),cells=new Map<number,{x:number,z:number,m:THREE.Matrix4}[]>()
-  const near=new THREE.InstancedMesh(model,art.material('solid'),Math.min(384,list.length))
+  const near=new THREE.InstancedMesh(model,surface(model,['pine','border','hydrangea','reed','rose'].includes(kind)),list.length)
   const proxy=distantPlant(kind)
-  const far=proxy?new THREE.InstancedMesh(proxy,art.material('solid'),Math.min(4096,list.length)):undefined
+  const far=proxy?new THREE.InstancedMesh(proxy,surface(proxy),Math.min(4096,list.length)):undefined
   for(const mesh of far?[near,far]:[near]){
    mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage)
    mesh.frustumCulled=false;mesh.name='산책 · '+plan.types[kind][0]
+   mesh.userData.garden=kind
+   mesh.userData.far=mesh===far
    mesh.visible=false;art.root.add(mesh)
   }
   for(const [, ,x,z,angle,k] of list){
@@ -141,23 +195,28 @@ export function plantTown(g:Garden,neighborhood:(g:Garden,omit:Set<string>)=>voi
    if(!cells.has(idx))cells.set(idx,[])
    const m=matrix.makeRotationY(angle*Math.PI/180).scale(new THREE.Vector3(k,k,k)).setPosition(x,kind==='lotus'?-.01:riseAt(x,z),z).clone()
    cells.get(idx)!.push({x,z,m})
+   if(fixture)art.cast(model,m)
+   else plantedShade(art,kind,model,m)
   }
-  let px=Infinity,pz=Infinity,prev=0
+  let px=Infinity,pz=Infinity,prev=0,frame:THREE.Frustum|undefined
   art.animators.push((_,p)=>{
    const range=art.range
-   if(range===prev&&Math.hypot(px-p.x,pz-p.z)<1.6)return
+   if(art.inspection?frame===art.inspection:!frame&&range===prev&&Math.hypot(px-p.x,pz-p.z)<1.6)return
+   frame=art.inspection
    px=p.x;pz=p.z;prev=range
-   const mesh=range>2.76&&far?far:near
+   const mesh=!frame&&range>2.76&&far?far:near
    if(far)far.visible=false
    near.visible=false
    const distance=Math.min(318,range*20+3),limit=distance*distance
    let n=0
-   for(let i=Math.floor((px-distance)/32);i<=Math.floor((px+distance)/32);i++)
+   if(frame){
+    for(const group of cells.values())for(const s of group)if(art.inFrame(model,s.m))mesh.setMatrixAt(n++,s.m)
+   }else for(let i=Math.floor((px-distance)/32);i<=Math.floor((px+distance)/32);i++)
     for(let j=Math.floor((pz-distance)/32);j<=Math.floor((pz+distance)/32);j++){
      const seeds=cells.get(i+j*256)
      if(!seeds)continue
      for(const s of seeds){
-      if(n>=mesh.instanceMatrix.count||(s.x-px)**2+(s.z-pz)**2>limit)continue
+      if(n>=(mesh===near?1024:mesh.instanceMatrix.count)||(s.x-px)**2+(s.z-pz)**2>limit)continue
       mesh.setMatrixAt(n++,s.m)
      }
     }
@@ -165,25 +224,43 @@ export function plantTown(g:Garden,neighborhood:(g:Garden,omit:Set<string>)=>voi
    if(n){mesh.instanceMatrix.clearUpdateRanges();mesh.instanceMatrix.addUpdateRange(0,n*16);mesh.instanceMatrix.needsUpdate=true}
   })
  }
+ if(wind)breeze(art,[{mat:wind}])
  if(!canopy.length)return
  const petal=new THREE.CircleGeometry(.042,5)
  petal.scale(1.51,1,1)
- const petals=new THREE.InstancedMesh(petal,new THREE.MeshBasicMaterial({color:0xffdae5,side:THREE.DoubleSide}),112)
+ const petals=new THREE.InstancedMesh(petal,new THREE.MeshBasicMaterial({color:0xffdae5,side:THREE.DoubleSide}),Math.max(112,canopy.length*16))
+ petals.instanceMatrix.setUsage(THREE.DynamicDrawUsage)
  petals.name='흩날리는 벚꽃';petals.frustumCulled=false;art.root.add(petals)
+ const petalsArea=new THREE.Sphere(new THREE.Vector3(),4.65)
  const reduced=matchMedia('(prefers-reduced-motion: reduce)')
+ const trees=canopy.map(([, ,x,z])=>({x,z,base:riseAt(x,z)}))
+ let previous:THREE.Frustum|undefined,visible=trees
  art.animators.push((time,p)=>{
   let n=0
-  if(!reduced.matches&&art.range<2.7)for(const [, ,x,z] of canopy){
-   if(Math.hypot(p.x-x,p.z-z)>13)continue
-   const base=riseAt(x,z)
-   for(let i=0;i<16&&n<112;i++){
+  const frame=art.inspection
+  // 정지한 자유 카메라에서는 화면에 들어온 나무의 꽃잎만 매 프레임 움직인다.
+  if(previous!==frame){
+   previous=frame
+   visible=frame?trees.filter(({x,z,base})=>{
+    petalsArea.center.set(x,base+2,z)
+    return frame.intersectsSphere(petalsArea)
+   }):trees
+  }
+  if(!reduced.matches&&(frame||art.range<2.7))for(const {x,z,base} of visible){
+   if(!frame&&Math.hypot(p.x-x,p.z-z)>13)continue
+   for(let i=0;i<16&&(art.inspection||n<112);i++){
     const q=i*2.399+x+z,d=((time*.174+i*.618+Math.abs(x))%1),a=q+d*TAU
     matrix.makeRotationFromEuler(rot.set(q+d*6,a,q))
     matrix.setPosition(x+Math.cos(q)*2+Math.sin(a)*.58+d,base+(1-d)*3.69+.063,z+Math.sin(q)*2+.44*Math.cos(a))
     petals.setMatrixAt(n++,matrix)
    }
   }
-  petals.count=n;petals.visible=n>0;if(n)petals.instanceMatrix.needsUpdate=true
+  petals.count=n;petals.visible=n>0
+  if(n){
+   petals.instanceMatrix.clearUpdateRanges()
+   petals.instanceMatrix.addUpdateRange(0,n*16)
+   petals.instanceMatrix.needsUpdate=true
+  }
  })
 }
 const rot=new THREE.Euler()

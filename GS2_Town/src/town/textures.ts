@@ -1,10 +1,11 @@
+import {shadeAtlas} from './groundShade'
 import * as THREE from 'three'
 import {paintFinishes} from '../school/finishes'
 import {random, TAU,fullTown} from './map'
 import type {UV} from './paint'
 import { architectureMap, type FacadeKey } from './facade'
 
-export type MaterialKey=FacadeKey|'schoolwood'|'solid'|'bare'|'building'|'fascia'|'ink'|'shade'|'leaves'|'grass'|'sand'|'road'|'brick'|'rubber'|'tile'|'concrete'|'planks'|'timber'
+export type MaterialKey=FacadeKey|'schoolwood'|'solid'|'bare'|'building'|'fascia'|'ink'|'shade'|'leaves'|'plantShade'|'grass'|'sand'|'road'|'brick'|'rubber'|'tile'|'concrete'|'planks'|'timber'
 export const repeat:Partial<Record<MaterialKey,number>>={
   grass:8,sand:6,road:5,brick:2.2,rubber:3,tile:2.8,concrete:3.2,planks:2.4,roof:6.4
 }
@@ -196,6 +197,13 @@ export function makeTexture(key:MaterialKey) {
   }
   if(key==='timber')return timber()
   if(key==='windows'||key==='glass'||key==='masonry'||key==='stonework'||key==='roof')return architectureMap(key)
+  if(key==='plantShade'){
+    const canvasMap=canvas(1024)
+    shadeAtlas(canvasMap)
+    const map=texture(canvasMap,false)
+    map.flipY=false
+    return map
+  }
   if(key==='shade'||key==='leaves') {
     const ctx=canvas(256)
     const fade=ctx.createRadialGradient(128,128,0,128,128,128)

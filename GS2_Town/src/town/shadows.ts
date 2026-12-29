@@ -1,20 +1,16 @@
 import * as THREE from 'three'
 import type { TownArt } from './art'
-import {Packed} from './paint'
+import {Packed,Paint} from './paint'
 import {followTerrain} from './terrainMesh'
 import {field} from './terrain.ts'
-import { landmarks } from './map'
+import { landmarks,type Feature } from './map'
 
 /** 이동하지 않는 기구는 주광 방향으로 수평면에 한 번 투영한다.
  * 중복 삼각형은 가장 진한 값만 남긴다. 화면마다 깊이 맵을 다시 그릴 필요가 없다.
  * 16m 사각형 중 그늘이 실제로 있는 칸만 단일 적색 채널 아틀라스에 저장한다.
  */
 const TILE=16
-const PX=14
-const WIDTH=TILE*PX
 const PAD=1
-const BAND=WIDTH+2*PAD
-const COLUMNS=16
 // 촬영 시설과 정류장만 추가로 투영해 900m 전체가 그림자 텍스처에 상주하지 않도록 한다.
 const ornaments=landmarks.filter(p=>p.stop&&!p.id.startsWith('arena')).map(p=>p.photo??p)
 const selected=new Set<number>()
@@ -24,9 +20,43 @@ for(const p of ornaments)for(let x=Math.floor((p.x-17)/TILE);x<=Math.floor((p.x+
 type Cell={x:number;z:number;data:Uint8Array}
 
 export class FixedShadows {
+  private PX:number
+  private WIDTH:number
+  constructor(private whole=false){
+    this.PX=whole?5:14
+    this.WIDTH=this.PX*TILE
+  }
+  // 지붕의 외곽과 네 면을 함께 투영한다. 안뜰을 보존하고 창틀과 간판은 중복 투영하지 않는다.
+  buildings(features:Feature[]){
+    const p=new Paint()
+    for(const b of features){
+      if(b.layer!=='building'||b.xy.length<3||!b.height)continue
+      p.sides(b.xy,0,b.height,0)
+      for(const hole of b.holes??[])p.sides(hole,0,b.height,0)
+      p.poly(b.xy,b.height,0,b.holes)
+    }
+    if(p.length)this.add(p.pack(),false)
+  }
+  // 공용 모형은 지형 높이를 제외한 회전·배율과 위치만 투영한다. 지면의 높이는 마지막에 한 번 더한다.
+  instances(geometry:THREE.BufferGeometry,matrices:THREE.Matrix4[]){
+    const index=geometry.index?.array,p=geometry.getAttribute('position')
+    if(!index)return
+    const xx=new Float32Array(p.count),zz=new Float32Array(p.count)
+    for(const {elements:e} of matrices){
+      for(let i=0;i<p.count;i++){
+        const x=p.getX(i),z=p.getZ(i),h=e[5]*p.getY(i)
+        xx[i]=this.PX*(e[12]+e[0]*x+e[8]*z+h*(4.75/14))
+        zz[i]=this.PX*(e[14]+e[2]*x+e[10]*z-h*(6.9/14))
+      }
+      for(let i=0;i<index.length;i+=3){
+        const a=index[i],b=index[i+1],c=index[i+2]
+        this.triangle(xx[a],zz[a],xx[b],zz[b],xx[c],zz[c])
+      }
+    }
+  }
   private fields=new Map<number,Cell>()
   private cell(x:number,z:number){
-    const id=z*128+x
+    const id=z*1024+x,WIDTH=this.WIDTH
     let c=this.fields.get(id)
     if(!c) {
       c={x,z,data:new Uint8Array(WIDTH*WIDTH)}
@@ -35,6 +65,7 @@ export class FixedShadows {
     return c
   }
   private span(l:number,r:number,z:number) {
+    const WIDTH=this.WIDTH
     if(l>r){const q=l;l=r;r=q}
     const vz=Math.floor(z/WIDTH),row=(z-vz*WIDTH)*WIDTH
     let x=Math.floor(l)
@@ -70,6 +101,8 @@ export class FixedShadows {
     }
   }
   add(g:Packed,house:boolean){
+    if(house&&this.whole)return
+    const {PX,WIDTH}=this
     const {min,max}=g.bounds
     if(max.y<.13||house&&min.y>3.28)return
     if(house&&(min.x+min.y*(4.75/14)>102.001||max.x+max.y*(4.75/14)<-251.001||
@@ -82,7 +115,7 @@ export class FixedShadows {
     }
     for(let i=0;i<index.length;i+=3) {
       const a=index[i],b=index[i+1],c=index[i+2]
-      if(xx[a]<-251*PX||xx[a]>102*PX||zz[a]<-114*PX||zz[a]>89*PX){
+      if(!this.whole&&(xx[a]<-251*PX||xx[a]>102*PX||zz[a]<-114*PX||zz[a]>89*PX)){
         if(house||!selected.has(Math.floor(xx[a]/WIDTH)+128*Math.floor(zz[a]/WIDTH)))continue
         if(Math.max(xx[a],xx[b],xx[c])>585.56*PX&&Math.abs(zz[a]+133*PX)<5*PX)continue
       }
@@ -96,11 +129,19 @@ export class FixedShadows {
     const tiles=[...this.fields.values()]
     if(!tiles.length)return
     if(import.meta.env.DEV)art.root.userData.shadowTiles=tiles.length
+    this.fields.clear()
+    // 지도의 그늘이 늘어나도 텍스처 한 변이 4096px를 넘지 않게 나눈다.
+    const columns=Math.floor(4096/(this.WIDTH+2*PAD)),capacity=columns*columns
+    for(let start=0;start<tiles.length;start+=capacity)
+      yield* this.page(art,tiles.slice(start,start+capacity),columns,start,tiles.length)
+  }
+  private *page(art:TownArt,tiles:Cell[],COLUMNS:number,start:number,total:number){
+    const WIDTH=this.WIDTH,BAND=WIDTH+2*PAD
     const texW=COLUMNS*BAND,texH=Math.ceil(tiles.length/COLUMNS)*BAND
     const bytes=new Uint8Array(texW*texH)
     const vertices:number[]=[],uv:number[]=[],index:number[]=[]
     for(let t=0;t<tiles.length;t++){
-      if(t%12===0)yield .966+.034*t/tiles.length
+      if(t%12===0)yield .966+.034*(start+t)/total
       const {x,z,data}=tiles[t]
       const a=PAD+t%COLUMNS*BAND,b=PAD+Math.floor(t/COLUMNS)*BAND
       for(let row=0;row<WIDTH;row++){
@@ -118,17 +159,18 @@ export class FixedShadows {
       }
       index.push(u,u+1,u+2,u,u+2,u+3)
     }
-    this.fields.clear()
     const map=new THREE.DataTexture(bytes,texW,texH,THREE.RedFormat)
     map.minFilter=map.magFilter=THREE.LinearFilter
     map.needsUpdate=true
     const mat=new THREE.ShaderMaterial({
-      uniforms:{mask:{value:map},ink:{value:new THREE.Color(0x36424d)}},
+      uniforms:{mask:{value:map},delta:{value:new THREE.Vector2(.84/texW,.84/texH)},ink:{value:new THREE.Color(0x36424d)}},
       transparent:true,depthWrite:false,
       vertexShader:'varying vec2 vTex; void main(){ vTex=uv; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.); }',
       fragmentShader:[
-        'uniform sampler2D mask; uniform vec3 ink; varying vec2 vTex;',
-        'void main(){ float a=texture2D(mask,vTex).r; if(a<.015)discard; gl_FragColor=vec4(ink,a*.26);',
+        'uniform sampler2D mask; uniform vec2 delta; uniform vec3 ink; varying vec2 vTex;',
+        'void main(){ vec2 d=delta*vec2(1.,-1.);',
+        'float a=texture2D(mask,vTex).r*.4+.15*(texture2D(mask,vTex+delta).r+texture2D(mask,vTex-delta).r+texture2D(mask,vTex+d).r+texture2D(mask,vTex-d).r);',
+        'if(a<.015)discard; gl_FragColor=vec4(ink,a*.32);',
         '#include <colorspace_fragment>',
         '}'
       ].join('\n')
@@ -146,7 +188,7 @@ export class FixedShadows {
       geo.setIndex(index)
     }
     const mesh=new THREE.Mesh(geo,mat)
-    mesh.name='운동장과 놀이기구 · 정적 그림자'
+    mesh.name='건물과 시설물 · 고정 그림자'
     mesh.renderOrder=-2
     art.root.add(mesh)
     art.disposeCallbacks.push(()=>map.dispose())

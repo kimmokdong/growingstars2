@@ -51,7 +51,7 @@ for item in release['files']:
     include(src)
 include(DIST / 'release.json')
 tree('server')
-for name in ['walk', 'map', 'campuses', 'crossings', 'railDeck']:
+for name in ['walk', 'map', 'campuses', 'crossings', 'railDeck', 'waterBridges', 'surfaces']:
     include(GAME / 'src/town' / (name + '.ts'))
 tree('src/field/shared')
 entry = '그로잉스타즈2_실행.cmd'

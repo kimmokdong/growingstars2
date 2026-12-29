@@ -8,6 +8,14 @@
 #gs-flight button[aria-pressed=true]{background:#ffdf85;box-shadow:inset 0 -3px #e1ad45}
 #gs-flight button:hover{background:#b4f5dd}
 #gs-flight [data-exit]{background:#ffde86}
+#gs-flight [data-walk]{background:#a3edd2}
+.lake-pass{box-sizing:border-box;position:absolute;top:calc(100% + 9px);left:50%;transform:translateX(-50%);width:min(390px,85vw);background:#fffcf0f5;color:#234b41;padding:11px 15px;border-radius:15px;box-shadow:0 3px 20px #1237272e;text-align:center;border:1px solid #fff}
+.lake-pass div{display:flex;align-items:center;justify-content:space-between;font-size:15px}
+.lake-pass span{color:#9e4d30;font-size:12px;font-variant-numeric:tabular-nums}
+.lake-pass p{margin:6px 0 9px;font-size:12px;line-height:1.5;white-space:normal;text-wrap:balance;font-weight:500}
+.lake-pass button{font:inherit;background:#206957;color:#fffae6;border:none;border-radius:12px;padding:6px 14px;cursor:pointer}
+.lake-pass button:disabled{background:#f7d18c;color:#724933;cursor:default}
+@media(max-width:1139px){.lake-pass{top:auto;bottom:calc(100% + 7px)}}
 #gs-flight aside{right:14px;top:14px;padding:9px;flex-direction:column}
 #gs-flight aside div{display:flex;justify-content:space-between;align-items:center;gap:9px;width:100%}
 #gs-flight canvas{width:clamp(155px,18vw,298px);border-radius:12px;cursor:crosshair;touch-action:none}

@@ -62,7 +62,7 @@ for(let more=true;more;){
   routes.splice(routes.indexOf(s),1);more=true;break outer
  }
 }
-const lanes=[],heads=[],junctions=[]
+const lanes=[],heads=[],junctions=[],headNodes=[],movements=[]
 function at(r,s){
  const p=r.points
  let i=1
@@ -77,10 +77,10 @@ for(const r of routes){
  r.main=Math.abs(r.pts.at(-1)[1]-r.pts[0][1])>Math.abs(r.pts.at(-1)[0]-r.pts[0][0])
  if(r.ids.includes(880314068))r.main=true
  if(r.ids.includes(880314069))r.main=false
- for(const q of stripes)if(r.ids.includes(q.road)){
+ for(const [id,q] of stripes.entries())if(r.ids.includes(q.road)){
   segments(r.pts,(a,b,l,s)=>{
    const h=hit(a,b,q.a,q.b)
-   if(h)r.cuts.push([s+h[0]*l,q.width/2+(q.id.startsWith('P')?5.6:3.28)])
+   if(h)r.cuts.push([s+h[0]*l,q.width/2+(q.id.startsWith('P')?5.6:3.28),id])
   })
  }
 }
@@ -92,9 +92,10 @@ for(let i=0;i<routes.length;i++)for(const s of routes.slice(i+1)){
   if(!h)return
   const p=mix(a,b,h[0])
   if(!valid(p))return
-  if(!junctions.some(q=>dist(q,p)<6))junctions.push(p)
-  r.cuts.push([s0+l*h[0],s.w/2+4,true])
-  s.cuts.push([s1+d*h[1],r.w/2+4,true])
+  let id=junctions.findIndex(q=>dist(q,p)<6)
+  if(id===-1)id=junctions.push(p)-1
+  r.cuts.push([s0+l*h[0],s.w/2+4,stripes.length+id])
+  s.cuts.push([s1+d*h[1],r.w/2+4,stripes.length+id])
  }))
 }
 for(const r of routes){
@@ -112,14 +113,16 @@ for(const r of routes){
   })
   // 각 차선이 실제로 정지할 수 있는 지점만 남긴다. 흰 띠와 교차로 위에서는 정차하지 않는다.
   let holes=[]
-  for(const [m,half,junction] of r.cuts){
+  for(const [m,half,node] of r.cuts){
    const t=dir===1?m:len-m
    holes.push([t-half,t+half])
-   if(junction&&off===offsets[0]&&t>6){
+   if(node>=stripes.length&&off===offsets[0]&&t>6){
     const q=at({points:order},t-half-2.5)
     const x=q.x+q.dz*(w/2+.53),z=q.z-q.dx*(w/2+.53)
-    if(!heads.some(a=>Math.hypot(a[0]-x,a[1]-z)<5))
+    if(!heads.some(a=>Math.hypot(a[0]-x,a[1]-z)<5)){
      heads.push([x,z,Math.atan2(-q.dx,-q.dz),+main])
+     headNodes.push(node)
+    }
    }
   }
   holes=holes.sort((a,b)=>a[0]-b[0]).reduce((out,interval)=>{
@@ -171,12 +174,63 @@ for(const r of routes){
   const lane={ids:r.ids,name:r.name,tag,pts,slots,main,dir,w,off}
   if(school)lane.school=true
   lanes.push(lane)
+  movements.push(slots.slice(1).map((end,i)=>r.cuts.filter(([m])=>{
+   const s=dir===1?m:len-m
+   return slots[i]<=s&&s<end
+  }).map(c=>c[2])))
  }
 }
 const edges=[]
 for(const f of roads)segments(f.xy,(a,b)=>edges.push([...a,...b,f.width/2,f.id===402146075?1:0]))
 const bridge=[roadStart({features}),districtEnd,deckTop]
-const simple=JSON.stringify({lanes,heads,stripes,edges,bridge,dispatch:lanes.map(()=>63)},(_,v)=>typeof v==='number'?+v.toFixed(4):v)
+// 정지선 사이에 교차점이 여럿이면 한 신호로 통과한다. 중앙분리대 양쪽과
+// 사거리의 네 횡단보도도 같은 신호를 쓴다. 독립 횡단보도는 따로 둔다.
+const points=[...stripes.map(q=>mix(q.a,q.b,.5)),...junctions]
+const groups=points.map((_,i)=>i)
+function join(i,j){
+ const a=groups[i],b=groups[j]
+ if(a===b)return
+ for(let k=0;k<groups.length;k++)if(groups[k]===b)groups[k]=a
+}
+for(const [i,p] of points.entries())for(let j=0;j<i;j++){
+ const both=i<stripes.length
+ if(both&&stripes[i].road===stripes[j].road)continue
+ const radius=both?Math.max(20,(stripes[i].span+stripes[j].span)/2+15):28
+ if(dist(points[j],p)<radius)join(i,j)
+}
+for(const ids of movements.flat())for(const id of ids.slice(1))join(ids[0],id)
+const unique=[...new Set(groups)]
+const group=i=>unique.indexOf(groups[i])
+const nodes=unique.map(id=>{
+ const members=points.filter((_,i)=>groups[i]===id)
+ const [x,z]=[0,1].map(axis=>members.reduce((n,p)=>n+p[axis],0)/members.length)
+ // 교문을 0초 기준으로 한 고정 시차. 모든 차가 다음 주기 전에 도착할 수 있도록 21초 미만이다.
+ const dx=Math.round(x)-Math.round(points[0][0]),dz=Math.round(z)-Math.round(points[0][1])
+ const delay=((dx*809+dz*431)%21000+21000)%21000
+ return [x,z,delay]
+})
+const signals={nodes,heads:headNodes.map(group),stripes:stripes.map((_,i)=>group(i)),
+ slots:movements.map((row,line)=>row.map((ids,i)=>{
+  if(ids.length)return group(ids[0])
+  // 긴 직선의 중간 정차 지점에는 가까운 교차로의 흐름을 이어 준다.
+  const {pts,slots}=lanes[line],{x,z}=at({points:pts},(slots[i]+slots[i+1])/2)
+  const d=nodes.map(p=>dist(p,[x,z]))
+  return d.indexOf(Math.min(...d))
+ }))}
+// 앞차가 너무 늦게 출발하면 뒤차가 같은 정지선에 겹친다. 가감속을 제외한
+// 8.5초 구간을 기준으로 앞뒤 두 구간 중 짧은 쪽에서도 6.5m 간격을 남긴다.
+for(let changed=true;changed;){
+ changed=false
+ for(const [i,row] of signals.slots.entries()){
+  const s=lanes[i].slots
+  for(let j=1;j<row.length;j++){
+   const gap=Math.min(s[j]-s[j-1],s[j+1]-s[j])
+   const limit=nodes[row[j-1]][2]+Math.max(0,Math.floor(8500*(1-6.5/gap)))
+   if(nodes[row[j]][2]>limit){nodes[row[j]][2]=limit;changed=true}
+  }
+ }
+}
+const simple=JSON.stringify({lanes,heads,stripes,edges,bridge,signals,dispatch:lanes.map(()=>63)},(_,v)=>typeof v==='number'?+v.toFixed(4):v)
 writeFileSync('src/field/shared/roads.json',simple+'\n')
 const plan=JSON.parse(simple)
 plan.dispatch=await dispatch(plan,valid)

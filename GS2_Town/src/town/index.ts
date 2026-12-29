@@ -37,8 +37,9 @@ export async function createTown(options:TownPreparation={}) {
   if(import.meta.env.DEV&&pilot==='8'&&data.core?.planting){
     // 조경 후보는 원래의 대지에서 같은 순서로 뽑아야 다른 동네의 나무·바위 위치가 유지된다.
     planting=new Walking({...data,features:data.core.planting.concat(data.outer!.features)})
-    walk.solid.record=b=>{
+    walk.solid.record=(b,outline)=>{
       planting?.solid.add(b)
+      if(fullTown&&outline)return
       if(fullTown||b.x>=70&&b.x<=195&&b.z>=-150&&b.z<=-44)props.push(b)
     }
   }
@@ -73,7 +74,7 @@ export async function createTown(options:TownPreparation={}) {
   }
   const traffic=import.meta.env.DEV&&trafficPilot?(await import('./traffic')).streetTraffic(art):undefined
   mark('nature')
-  await prep.run(options.renderer ? .914 : .98,'표면과 그림자',art.bakeParts())
+  await prep.run(options.renderer ? .914 : .98,'표면과 그림자',art.bakeParts(data.features))
   mark('bake')
   await prep.do(options.renderer ? .923 : .994,'운동장 입구',()=>art.tick(0,at('entrance')))
   if(options.renderer)art.root.userData.entrance=await warmEntrance(options.renderer,art.root,prep)
@@ -90,6 +91,6 @@ export async function createTown(options:TownPreparation={}) {
     setSeason:seasons(art.root,art.lawns),
     root:art.root, tick:art.tick, walkable:walk.walkable, inYard:walk.inYard,
     roadAt:(x:number,z:number)=>walk.solid.road.contains(x,z,.2)&&!walk.solid.crossing.contains(x,z,-.2),
-    route:walk.route, dispose:art.dispose, setRange:(factor:number)=>art.setRange(factor)
+    route:walk.route, dispose:art.dispose, setRange:art.setRange.bind(art)
   }
 }
