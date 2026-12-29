@@ -9,6 +9,7 @@ import {Painted,clamp,ring,disk,disposeAll} from '../activities/art'
 import {fishingDeck,brookDeck,WATER_LEVEL as water} from '../town/map'
 import {baits,Cast,pools} from './cast'
 import {shoalHint} from '../field/shared/outings.ts'
+import {fishBook,fishName,waters} from './species.ts'
 import {makeFish} from './fish'
 import {line3,makeRod,makeFloat,Ripples} from './tackle'
 import {Stance} from './stance'
@@ -42,6 +43,7 @@ export class Fishing implements Trial{
  private status:HTMLElement
  private locations:HTMLButtonElement[]
  private baitButtons:HTMLButtonElement[]
+ private water:HTMLSelectElement
  private baitTray:HTMLElement
  private dial:HTMLElement
  private main:HTMLElement
@@ -64,6 +66,7 @@ export class Fishing implements Trial{
  get hint(){
    if(this.stance.blocked)return '안전한 데크 위에서 다시 시작해요.'
    const {shoal,phase}=this.cast
+   if(this.cast.waterway&&phase==='aim')return '도감 어군 · 포인트와 미끼를 바꾸면 다른 물고기를 만나요.'
    if(shoal&&phase==='aim')return '어군 단서 · '+shoalHint(shoal)
    if(this.stance.ready)return this.cast.hint
    return this.stance.queued?'준비가 끝나면 바로 던져요.':'물가를 향해 낚싯대를 펼쳐요.'
@@ -97,6 +100,7 @@ export class Fishing implements Trial{
    }
   })
   this.cast.shoal=g.me.activity?.shoal
+  this.cast.book=g.me.catchBook
   this.root.name=site+' · 체험 낚시'
   g.stage.scene.add(this.root)
   this.root.add(this.rod.root,this.float,this.pick,this.shadow)
@@ -117,6 +121,7 @@ export class Fishing implements Trial{
   this.gauge.hidden=true
   this.gauge.className='trial-widget river-gauge'
   this.gauge.innerHTML=`<header>${icon('fish')}<b></b><span>${site}</span></header>
+   <label class="river-water"><span>도감 물길</span><select aria-label="낚시 물길"></select></label>
    <nav>${pools.map((p,i)=>`<button type="button" data-pool="${i}">${p.name}</button>`).join('')}</nav>
    <div class="river-baits" role="group" aria-label="미끼 고르기"><span>미끼</span>${baits.map((b,i)=>`<button type="button" data-bait="${i}" title="${b.hint}"><kbd>${i+1}</kbd>${b.name}</button>`).join('')}</div>
    <section class="river-gauges">
@@ -126,6 +131,18 @@ export class Fishing implements Trial{
   this.cue.className='river-cue'
   this.cue.hidden=true
   byId('s-hud').append(this.gauge,this.cue)
+  const water=this.water=this.gauge.querySelector('select')!
+  for(const group of [{id:'',title:'동네 낚시',fish:fishBook},...waters]){
+   const caught=group.fish.filter(f=>g.me.catchBook[f.id]?.count).length
+   water.add(new Option(group.title+'　'+caught+' / '+group.fish.length,group.id))
+  }
+  water.onchange=()=>{
+   const c=this.cast
+   if(c.phase!=='aim'||!g.unlocked){water.value=c.waterway;return}
+   c.waterway=water.value
+   c.select(c.shoal?.pool??0);c.chooseBait(c.shoal?.bait??0)
+   g.fx.play('tap');water.blur();this.update()
+  }
   this.locations=Array.from(this.gauge.querySelectorAll<HTMLButtonElement>('[data-pool]'))
   this.baitTray=this.gauge.querySelector('.river-baits')!
   this.baitButtons=Array.from(this.baitTray.querySelectorAll('button'))
@@ -146,7 +163,7 @@ export class Fishing implements Trial{
  private async save(){
    if(this.lost)return
    const c=this.cast
-   await this.game.finish({item:'fish',fish:c.species.id,length:c.length,pool:c.slot,bait:c.baitIndex})
+   await this.game.finish({item:'fish',fish:c.species.id,length:c.length,pool:c.slot,bait:c.baitIndex,waterway:c.waterway})
    if(!this.lost&&this.game.active==='fish'&&c.phase==='done'){
     c.phase='watch';c.age=1.22
    }
@@ -165,13 +182,18 @@ export class Fishing implements Trial{
  private update(){
    const c=this.cast,phase=c.phase
    const a=phase==='aim',r=phase==='reel',view=phase==='watch'
-   const state=[phase,c.resist,c.slot,c.baitIndex].join()
+   const state=[phase,c.resist,c.slot,c.baitIndex,c.waterway].join()
    if(state!==this.last){
      this.last=state
      this.gauge.dataset.phase=phase
      this.gauge.dataset.fight=String(c.resist)
      this.status.textContent=view?c.species.name:r?c.resist?'힘겨루기 · 손 떼기':'지금 감아요':phase==='release'&&this.deck===brookDeck?'다시 실개천으로':names[phase]
      this.load.textContent=view?c.length+' cm':a&&!c.shoal?'←  →':c.pool.name+' · '+c.bait.name
+     this.water.parentElement!.hidden=!a
+     if(a&&c.waterway){
+      this.status.textContent=fishName(c.species.id)
+      this.load.textContent=c.book[c.species.id]?'낚은 물고기':'첫 만남 도전'
+     }
      this.dial.hidden=!a
      this.baitTray.hidden=!a
      this.baitButtons.forEach((btn,i)=>btn.setAttribute('aria-pressed',String(i===c.baitIndex)))

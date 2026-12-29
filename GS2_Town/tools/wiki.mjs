@@ -2,14 +2,14 @@
 import {readFileSync,writeFileSync,existsSync} from 'node:fs'
 import {fileURLToPath} from 'node:url'
 import {chromium} from 'playwright'
-import {cropPlan} from '../src/field/shared/plotPlan.ts'
+import {basicSupplies,cropPlan,isSpecial,specialSupplies} from '../src/field/shared/plotPlan.ts'
 import {crops} from '../src/field/shared/crops.ts'
 import {missions,stamps,gardenNames,steps} from '../src/field/shared/garden.ts'
 import {districts} from '../src/field/shared/districts.ts'
 import {trails} from '../src/field/shared/outings.ts'
 import {cardIds} from '../src/field/shared/lakeCards.ts'
 import {lakeSpots} from '../src/town/lakePlan.ts'
-import {fishBook} from '../src/river/species.ts'
+import {allFish,fishName} from '../src/river/species.ts'
 import {wildPlants} from '../src/field/shared/plantTrail.ts'
 import {species} from '../src/field/shared/bugs.ts'
 import {souvenirs} from '../src/field/shared/finder.ts'
@@ -68,7 +68,7 @@ const originals={
  "habitatGuide":"output/playwright/wiki-connect/habitats.jpg",
  "owlArrival":"output/playwright/wiki-connect/before-owl.jpg",
  "owlAttack":"output/playwright/wiki-connect/owl-skill.jpg",
- "fieldProgress":"output/playwright/wiki-connect/journal.jpg",
+ "fieldProgress":"evidence/wild-catch/journal.jpg",
  "plotTap":"output/playwright/wiki-connect/tap.jpg",
  "plotFriends":"output/playwright/wiki-connect/friends.jpg",
  "plotModel":"output/playwright/wiki-connect/plant.jpg",
@@ -76,6 +76,10 @@ const originals={
  "plotField": "evidence/school-plot/place-farm.jpg",
  "plotCare": "evidence/school-plot/growth.jpg",
  "plotTools": "evidence/school-plot/tools.jpg",
+ "plotSeeds": "evidence/school-plot/seeds.jpg",
+ "plotIntro": "evidence/school-plot/intro.jpg",
+ "plotMissing": "evidence/school-plot/missing.jpg",
+ "plotSpecial": "evidence/school-plot/special.jpg",
  "plotPlan": "evidence/school-plot/plan.jpg",
  "hub": "output/playwright/wiki-final/hub.jpg",
  "room": "output/playwright/wiki-final/class.jpg",
@@ -117,20 +121,24 @@ const originals={
  "exhibitBattle": "evidence/gallery-art/detail-battle.png",
  "exhibitQuest": "evidence/gallery-art/detail-quest.png",
  "allBugs": "public/insects/portraits.webp",
- "allFish": "evidence/nature/물고기_56종_한눈에.png",
+ "allFish": "public/fish/portraits.webp",
+ "deckBugs": "evidence/wild-catch/bank.jpg",
+ "deckCatch": "evidence/wild-catch/caught.jpg",
+ "riverPick": "evidence/wild-catch/lake.jpg",
+ "riverGold": "evidence/wild-catch/gold-3d.jpg",
  "wall": "evidence/gallery/photo-wall.png",
  "splash": "output/playwright/wiki-final/splash.jpg",
  "tv": "output/playwright/wiki-final/tv.jpg",
  "album": "output/playwright/wiki-final/album.jpg",
- "fishBook": "evidence/nature/insect-review/aquariumBook.jpg",
+ "fishBook": "evidence/wild-catch/fishBook.jpg",
  "bugBook": "evidence/nature/insect-review/terrariumBook.jpg",
  "bugHomes":"evidence/nature/insect-review/terrariumMenu.jpg",
- "fishHomes":"evidence/nature/insect-review/aquariumMenu.jpg",
+ "fishHomes":"evidence/wild-catch/homes.jpg",
  "habitatMarsh":"evidence/nature/insect-review/marsh.jpg",
  "habitatRoots":"evidence/nature/insect-review/jungle.jpg",
  "habitatButterfly":"evidence/nature/insect-review/close-ff-ed5b0587.jpg",
  "habitatStag":"evidence/nature/insect-review/close-ff-b4edbf44.jpg",
- "gold": "evidence/nature/check-goldfishnote.jpg",
+ "gold": "evidence/wild-catch/info.jpg",
  "horse": "evidence/nature/check-horse.jpg",
  "whale": "evidence/nature/check-shark.jpg",
  "butterfly": "evidence/nature/check-feeding.jpg",
@@ -169,7 +177,7 @@ const stats=locate('facts'), album=locate('photos')
 const names=xs=>xs.map(x=>x.name)
 const bio=[['곤충',canopyZones],['식물',botanyZones],['물고기',oceanZones]].map(([name,places])=>{
  const cards=places.flatMap(z=>z.cards)
- return {name,count:name==='물고기'?new Set(cards.map(x=>x.latin)).size:cards.length,cards:cards.length,
+ return {name,count:new Set(cards.map(x=>x.name)).size,cards:cards.length,
   zones:places.map(z=>[z.name,names(z.cards).join(' · ')])}
 })
 const labURL=new URL('../plant-lab/src/crops.ts',base)
@@ -183,6 +191,10 @@ function plantList({crops:list,groups,count}){
   forks:list.filter(c=>c.paths.length>1).length}
 }
 const next={
+ plotMaterials:{
+  basic:basicSupplies,special:specialSupplies,
+  simple:crops.filter(c=>c.paths.some((_,i)=>cropPlan(c,i).steps.every(t=>!isSpecial(t.item)))).length
+ },
  plotPlans:crops.flatMap(c=>c.paths.map(({name},path)=>{
   const {interval,steps}=cropPlan(c,path)
   const days=1+(steps.reduce((n,s)=>n+s.times,0)-1)*interval
@@ -192,7 +204,7 @@ const next={
   }),days+'일']
  })),
  lab:lab?plantList(lab):stats.value.lab,
- bio,catchable:names(Object.values(species)),wild:names(wildPlants),fish:names(fishBook),
+ bio,catchable:names(Object.values(species)),wild:names(wildPlants),fish:allFish.map(f=>fishName(f.id)),
  missions:missions.map(m=>[m.name,m.tasks.map(k=>stamps[k]).join(' · ')]),
  garden:gardenNames.map((s,i)=>steps[i]+'점 '+s),areas:districts.map(d=>[d.name,d.sub]),
  trails:trails.map(t=>[t.name,names(t.steps).join(' → '),t.prize]),
@@ -203,7 +215,7 @@ const [mode,...pick]=process.argv.slice(2)
 if(!['--update','--check'].includes(mode))throw Error('node tools/wiki.mjs --check 또는 --update [교체할 사진 키 ...]')
 for(const key of pick)if(!Object.hasOwn(originals,key))throw Error('등록되지 않은 사진 '+key)
 const stale=Object.keys(next).filter(k=>JSON.stringify(stats.value[k])!==JSON.stringify(next[k]))
-const needed=Object.keys(originals).filter(k=>!photos[k]||pick.includes(k)||k==='allBugs'&&stale.includes('bio'))
+const needed=Object.keys(originals).filter(k=>!photos[k]||pick.includes(k)||(k==='allBugs'||k==='allFish')&&stale.includes('bio'))
 if(mode==='--check'&&(stale.length||needed.length))throw Error('위키 갱신 필요 · '+[...stale,...needed].join(', '))
 const browser=await chromium.launch({channel:'chrome',headless:true})
 try{
@@ -212,10 +224,10 @@ try{
   const path=new URL(originals[k],base)
   const bytes=readFileSync(path)
   const uri='data:image/'+(path.pathname.endsWith('.png')?'png':path.pathname.endsWith('.webp')?'webp':'jpeg')+';base64,'+bytes.toString('base64')
-  if(k==='allBugs'){
+  if(k==='allBugs'||k==='allFish'){
    // 도감의 초상화 순서와 이름을 그대로 사용한다. 종이 늘어도 별도의 사진판이 필요 없다.
-   const list=names(canopyZones.flatMap(z=>z.cards))
-   photos[k]=await page.evaluate(async({uri,list,fresh})=>{
+   const list=names((k==='allBugs'?canopyZones:oceanZones).flatMap(z=>z.cards))
+   photos[k]=await page.evaluate(async({uri,list,fresh,label})=>{
     const im=new Image()
     im.src=uri;await im.decode()
     const cv=document.createElement('canvas'),ctx=cv.getContext('2d')
@@ -223,7 +235,7 @@ try{
     cv.width=1330;cv.height=60+Math.ceil(list.length/10)*145
     ctx.fillStyle='#eaf3ef';ctx.fillRect(0,0,cv.width,cv.height)
     ctx.fillStyle='#195d51';ctx.font='bold 23px "Malgun Gothic", sans-serif'
-    ctx.fillText('생물도감   /   곤충 '+list.length+'종',19,35)
+    ctx.fillText('생물도감   /   '+label+' '+list.length+'종',19,35)
     ctx.textAlign='center';ctx.font='bold 15px "Malgun Gothic", sans-serif'
     list.forEach((name,i)=>{
      const col=i%10,row=Math.floor(i/10),x=10+col*132,y=50+row*145
@@ -232,7 +244,7 @@ try{
      ctx.fillStyle='#173b32';ctx.fillText(name,x+61,y+126,116)
     })
     return cv.toDataURL('image/webp',.92)
-   },{uri,list,fresh:names(additions)})
+   },{uri,list,fresh:names(additions),label:k==='allBugs'?'곤충':'물고기'})
    continue
   }
   // 기존 화면 전체를 유지하고 웹용으로 인코딩한다.

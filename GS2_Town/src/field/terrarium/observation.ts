@@ -1,6 +1,7 @@
 import * as T from 'three'
 import {icon} from '../../icons.ts'
 import type {Student} from '../../data.ts'
+import {species} from '../shared/bugs.ts'
 import {food,cooldown,type Tank} from '../shared/terrarium.ts'
 import {subjects,schoolFish,deepStart,samples,type Habitat,type Subject} from './subjects.ts'
 import {observationLens,type LensMode} from './lens.ts'
@@ -60,7 +61,7 @@ function hud(kind:Habitat,outside:boolean){
      <p>F 따라보기　R 처음으로　H 화면 숨김　P 사진　Esc 뒤로</p>
      <p>생물도감에서 관찰할 생물을 골라요. 탐사를 누른 뒤 직접 찾아 눌러야 발견 기록이 남아요.</p>
      <p>${outside?'관찰을 마치면 원래 있던 곳으로 돌아가요.':water?'낚시 기념품을 책상에서 반에 공유하면 해당 어종이 전시로 표시돼요.':'기증한 곤충을 골라 따라보면 휴식과 식사 모습을 도감에 기록해요.'}</p>
-     ${water?'<p>관찰 주제별로 수조를 나눴어요. 실제 서식지와 모형 출처는 실제 크기 카드에서 확인해요.</p><small>붕어와 금붕어는 한 종으로 세요. · <a href="/licenses/sea.txt" target="_blank" style="color:inherit">물속 재료 출처</a></small>':''}
+     ${water?'<p>관찰 주제별로 수조를 나눴어요. 실제 서식지와 모형 출처는 실제 크기 카드에서 확인해요.</p><small>도감에서 붕어와 금붕어를 각각 세요. · <a href="/licenses/sea.txt" target="_blank" style="color:inherit">물속 재료 출처</a></small>':''}
      ${water?'':'<small>관찰 주제별로 모았어요. 외국 곤충 일부는 관찰용 별칭이에요. 크기와 학명, 실제 서식지, 모형 출처는 실제 크기에서 확인해요. <a href="/licenses/forest.txt" target="_blank" style="color:inherit">숲 재료 출처</a></small>'}
     </div>
     <div class="bio-modes">${button('home','전체','revert','전체 보기 R')+button('free','자유','compass','자유 관찰')+button('follow','따라보기','pin','따라보기 F')+button('tour','안쪽으로','play',water?'유목 아치 지나기':'숲속 꽃밭으로')}</div>
@@ -291,7 +292,20 @@ export function observe(panel:HTMLDialogElement,kind:Habitat,actions:Observation
   }
   canvas.focus({preventScroll:true})
  }
- let bookKey=''
+ let bookKey='',jumpKey=''
+ // 기본 관찰대의 기증·공유 목록에서 각 종의 실제 서식지로 바로 이동한다.
+ function classVisits(s:Student,next:Tank){
+  if(life||actions.outside)return []
+  const visits:{zone:Zone;actor:number;title:string}[]=[]
+  for(const zone of chapters[0].zones.slice(1)){
+   zone.cards.forEach((c,actor)=>{
+    const guests=water?s.shares.filter(a=>a.item==='fish'&&a.fish===c.id):
+     next.list.filter(b=>species[b.species].model===c.id)
+    if(guests.length)visits.push({zone,actor,title:(water?'공유':'기증')+' · '+c.name+' ('+guests.length+')'})
+   })
+  }
+  return visits
+ }
  function update(next:Tank,s:Student){
   tank=next;student=s
   const data=s.me.field?.terrarium
@@ -317,19 +331,29 @@ export function observe(panel:HTMLDialogElement,kind:Habitat,actions:Observation
    row.title=c.name
    row.note=c.fact
   }
-  const changed=all.length!==choices.length||all.some((c,i)=>{
+  if(life)for(const row of all){
+   const donations=water?[]:next.list.filter(b=>species[b.species].model===row.id)
+   const n=water?s.shares.filter(a=>a.item==='fish'&&a.fish===row.id).length:donations.length
+   if(!n)continue
+   row.shared=true
+   row.meta=(water?'우리 반 공유 '+n+'건':'기증 · '+donations.map(b=>b.name).join(' · '))+'　'+row.meta
+  }
+  const visits=classVisits(s,next)
+  const links=JSON.stringify(visits.map(v=>v.title))
+  const changed=jumpKey!==links||all.length!==choices.length||all.some((c,i)=>{
    const was=choices[i]
    return c.id!==was.id||c.title!==was.title||c.meta!==was.meta||c.note!==was.note
   })
   if(insects){
    btn('gift').disabled=!s.me.field?.bugs?.box?.length
    btn('gift').title=btn('gift').disabled?'곤충통에 있는 친구를 기증할 수 있어요.':'곤충 기증'
-   btn('food').disabled=!next.list.length
-   btn('food').title=next.list.length?'관찰 먹이 놓기':'기증한 곤충에게 먹이를 놓을 수 있어요.'
+   const feeding=next.list.some(b=>!species[b.species].model)
+   btn('food').disabled=!feeding
+   btn('food').title=feeding?'유리장에 관찰 먹이 놓기':'유리장 먹이는 배추흰나비·메뚜기·사슴벌레에게 줄 수 있어요.'
   }
   if(!changed)return
-  choices=all
-  list.replaceChildren(...all.map(c=>new Option(c.title,c.id)))
+  choices=all;jumpKey=links
+  list.replaceChildren(...all.map(c=>new Option(c.title,c.id)),...visits.map(v=>new Option(v.title,'visit:'+v.zone.id+':'+v.actor)))
   const chosen=all.find(c=>c.id===current?.id)??all.find(c=>c.id===next.recent?.id)??all.find(c=>c.shared)??all[0]
   if(insects)samples.forEach((b,i)=>insects!.select(i,all.find(c=>c.actor===i)?.bug??b))
   select(chosen,chosen.actor)
@@ -409,6 +433,11 @@ export function observe(panel:HTMLDialogElement,kind:Habitat,actions:Observation
  }
  list.onchange=()=>{
   places.close()
+  if(list.value.startsWith('visit:')){
+   const [,zone,index]=list.value.split(':')
+   switchZone(chapters[0].zones.find(z=>z.id===zone)!,Number(index))
+   return
+  }
   select(choices[list.selectedIndex]);lens.setMode('follow',observed)
  }
  const hot:Record<string,string>={KeyF:'follow',KeyR:'home',KeyH:'hide',KeyP:'photo',BracketLeft:'prev',BracketRight:'next',Equal:'in',Minus:'out'}

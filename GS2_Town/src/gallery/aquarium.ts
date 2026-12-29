@@ -6,7 +6,7 @@ import { fishBy,type FishId } from '../river/species.ts'
 import { cabinet,caption,ink,painted,quarter,signboard,type Display } from './trim.ts'
 import { cases,labels } from './layout.ts'
 
-const tracks:Record<FishId,[number,number,number,number,number,number]>={
+const tracks:Record<string,[number,number,number,number,number,number]>={
   silver:[.445,2.172,1.471,.68,.0,.088],
   sunny:[.586,1.861,1.307,.49,2.13,.117],
   koi:[.734,1.468,1.313,.391,4.16,.065],
@@ -142,11 +142,15 @@ export function aquarium():Display {
       item.dispose();live.delete(id)
     }
     for(const id of fish) if(!live.has(id)) {
+      if(!tracks[id]){
+       const i=fish.findIndex(f=>f===id)
+       tracks[id]=[.36,1.2+(i*.613%1)*.97,1.36,.38+.1*(i%4),i*2.39,.078]
+      }
       const model=makeFish(fishBy(id))
       model.root.scale.setScalar(tracks[id][0])
       live.set(id,model);root.add(model.root)
     }
-    label(fish.length?fish.map(id=>fishBy(id).name).join('  ·  '):'낚시한 물고기를 전시해 보세요')
+    label(fish.length?fish.length>5?'우리 반 물고기 '+fish.length+'종':fish.map(id=>fishBy(id).name).join('  ·  '):'낚시한 물고기를 전시해 보세요')
   }
   return {root,update,tick,dispose(){
     for(const item of live.values()) item.dispose()

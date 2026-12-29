@@ -1,6 +1,6 @@
 import type { Exhibit, Item } from '../data'
 import type { Kind } from '../creatures'
-import type { FishId } from '../river/species'
+import {isFish,type FishId} from '../river/species.ts'
 import {parseVariant} from '../field/shared/bugs.ts'
 
 export type { Exhibit }
@@ -90,7 +90,7 @@ export function collect(rows:Exhibit[]):Collection {
         }
         break
       }
-      case 'fish': fish.add(row.fish==='koi'||row.fish==='silver'||row.fish==='loach'?row.fish:'sunny');break
+      case 'fish': fish.add(isFish(row.fish)?row.fish:'sunny');break
       case 'life':
         if(parseVariant(row.variant))variants.add(row.variant!)
         else life.add(row.kind===1?1:0)

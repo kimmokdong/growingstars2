@@ -1,5 +1,5 @@
 import {count} from '../src/field/shared/crops.ts'
-import {plotCrops,cropPlan,supplies,freeSeed,canSize,freshPlot,needs} from '../src/field/shared/plotPlan.ts'
+import {plotCrops,cropPlan,supplies,canSize,freshPlot,needs,isSpecial,canPickSpecial} from '../src/field/shared/plotPlan.ts'
 import {atPlotSite} from '../src/field/shared/plotSites.ts'
 import {schoolDay} from '../src/field/shared/garden.ts'
 
@@ -18,8 +18,11 @@ const validLook=a=>{
 }
 export function validPlot(v,day){
  const date=d=>typeof d==='string'&&/^\d{4}-\d\d-\d\d$/.test(d)&&d<=day&&Number.isFinite(Date.parse(d))&&new Date(d).toISOString().startsWith(d)
- if(!v||![v.revision,v.seeds,v.water,v.harvests].every(n=>Number.isSafeInteger(n)&&n>=0)||v.water>canSize||
+ // 예전 저장본의 선택권 수는 형식만 검사한다. 실제 씨앗은 개인 식물도감에 있다.
+ if(!v||![v.revision,v.water,v.harvests].every(n=>Number.isSafeInteger(n)&&n>=0)||v.water>canSize||
+  v.seeds!==undefined&&(!Number.isSafeInteger(v.seeds)||v.seeds<0)||
   v.item!==undefined&&!(typeof v.item==='string'&&Object.hasOwn(supplies,v.item))||[v.rewardDay,v.lastWater].some(d=>d!==undefined&&!date(d)))return false
+ if(v.specialReady!==undefined&&typeof v.specialReady!=='boolean'||isSpecial(v.item)&&!canPickSpecial(v))return false
  if(!Array.isArray(v.album)||v.album.length>40||!v.album.every(a=>validLook(a)&&date(a.day)&&
   (a.note===undefined||typeof a.note==='string'&&a.note.length<=100)))return false
  if(v.plant===undefined)return true
@@ -38,11 +41,12 @@ function record(v,day){
  v.album.unshift({crop,stage,path,day})
  if(v.album.length>40)v.album.pop()
 }
-export function seedReward(room,p,stamp){
+export function supplyReward(room,p,stamp){
  if(!room.persistent||!['tend','life','lake','sort','explore','observe','donate'].includes(stamp))return
  const v=p.journal.plot??=freshPlot()
  if(v.rewardDay!==room.s.campus.day){
-  v.seeds++;v.rewardDay=room.s.campus.day;v.revision++
+  // 하루 첫 자연 활동으로 한 번만 채운다. 안 쓴 재료는 다음 날에도 남는다.
+  v.specialReady=true;v.rewardDay=room.s.campus.day;v.revision++
  }
 }
 export function workPlot(room,p,d,need,earn){
@@ -61,17 +65,16 @@ export function workPlot(room,p,d,need,earn){
    break
   case 'take':
    need(typeof d.item==='string'&&Object.hasOwn(supplies,d.item)&&v.item!==d.item,'재료를 다시 골라 주세요.')
+   need(!isSpecial(d.item)||canPickSpecial(v),v.rewardDay===day?'오늘은 특수 재료를 썼어요. 내일 자연 활동을 해 보세요.':'정원 돌봄이나 산책 등 자연 활동을 먼저 해 보세요.')
+   if(isSpecial(v.item))v.specialReady=true
    v.item=d.item
    break
   case 'sow':{
    const c=plotCrops.get(d.crop)
    need(!a&&c&&Number.isInteger(d.path)&&d.path>=0&&d.path<c.paths.length,'빈 밭에 심을 씨앗을 다시 골라 주세요.')
-   const index=p.field?.study?.seeds.indexOf(c.id)??-1
-   if(index>=0)p.field.study.seeds.splice(index,1)
-   else if(!freeSeed(c)){
-    need(v.seeds>0,'오늘의 자연 활동으로 씨앗을 받아요.')
-    v.seeds--
-   }
+   const seeds=p.field?.study?.seeds,index=seeds?.indexOf(c.id)??-1
+   need(index>=0,c.name+' 씨앗을 먼저 구해 주세요.')
+   seeds.splice(index,1)
    v.plant={crop:c.id,path:d.path,stage:1,dates:[],applied:false}
    record(v,day)
    break
@@ -101,6 +104,8 @@ export function workPlot(room,p,d,need,earn){
     v.water--;v.lastWater=day;a.dates.push(day)
    }else{
     need(item&&v.item===item,'지금 필요한 재료를 확인해 주세요.')
+    // 재료대에서 바꿀 때는 그대로 두고, 내 밭에서 실제 사용했을 때만 차감한다.
+    if(isSpecial(item))v.specialReady=false
     a.applied=true;delete v.item
    }
    const next=needs(v,day)

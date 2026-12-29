@@ -933,7 +933,8 @@ export async function start(){
   if(prev.me.journal&&s.me.journal&&s.me.journal.xp>prev.me.journal.xp&&prev.me.online&&s.mode!=='recall'){
    const j=s.me.journal
    const text=j.level>prev.me.journal.level?'레벨 상승!  Lv. '+j.level:j.complete&&!prev.me.journal.complete?'오늘의 임무 완료':'성장 기록'
-   if(screen!=='school-plot')toast(text+'  +'+(j.xp-prev.me.journal.xp)+' XP')
+   const special=j.plot?.specialReady&&!prev.me.journal.plot?.specialReady
+   if(screen!=='school-plot')toast(text+'  +'+(j.xp-prev.me.journal.xp)+' XP'+(special?' · 텃밭 재료대에서 특수 재료 하나를 골라요!':''))
   }
   if(prev.me.zone==='puzzle'&&s.me.zone!=='puzzle'){
    const record=s.me.field?.puzzle?.record

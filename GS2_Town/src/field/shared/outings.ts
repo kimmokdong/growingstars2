@@ -16,8 +16,8 @@ export function unjeongField(base:Layout):Layout{
   ]}
 }
 export const sapTree=(id:string)=>id==='sap'||id==='bark'
-export const habitatGroup=(id:string)=>sapTree(id)?'trees':id==='poem'||id==='leaf'?'meadow':'school'
-export const habitatName=(id:string)=>({poem:'새암 시비길 꽃밭',leaf:'새암 숲터 풀밭',sap:'새암 숲터 참나무',bark:'새암 북쪽 참나무'} as Record<string,string>)[id]
+export const habitatGroup=(id:string)=>id.startsWith('bank-')?'waterside':sapTree(id)?'trees':id==='poem'||id==='leaf'?'meadow':'school'
+export const habitatName=(id:string)=>({'bank-river':'소리천 물가','bank-brook':'한빛 실개천 물가',poem:'새암 시비길 꽃밭',leaf:'새암 숲터 풀밭',sap:'새암 숲터 참나무',bark:'새암 북쪽 참나무'} as Record<string,string>)[id]
 export const trees=(habitats:Habitat[])=>habitats.filter(h=>h.kind==='oak'&&sapTree(h.id))
 export const minutes=(lo:number,hi:number,random:()=>number)=>Math.round((lo+(hi-lo)*random())*60000)
 export function insectRest(id:string,random:()=>number){

@@ -1,5 +1,6 @@
 import * as T from 'three'
 import {Painted,mesh,disposeAll} from '../activities/art.ts'
+import {wildModel} from '../field/wildModel.ts'
 import type {FishInfo} from './species'
 const tau=2*Math.PI
 
@@ -59,6 +60,18 @@ function scales(f:FishInfo){
  return tex
 }
 export function makeFish(f:FishInfo){
+ if(f.waterway){
+  const model=wildModel(f.id,f.name,.92,true),mouth=new T.Object3D()
+  const pivot=f.id==='horse'?.44:.19
+  model.shape.position.y=pivot
+  mouth.position.set(0,f.id==='horse'?.29:0,f.id==='horse'?.12:.44)
+  model.shape.add(mouth)
+  return {root:model.root,pivot,mouth,dispose:model.dispose,swim(t:number,power=.8){
+   model.animate(t*6*f.rate,power)
+   model.shape.rotation.y=.115*Math.sin(t*5)*power
+   model.shape.rotation.z=.055*Math.sin(t*2)*power
+  }}
+ }
  const root=new T.Group()
  root.name=f.name
  const body=new T.Group();root.add(body)

@@ -1,6 +1,7 @@
 import {type Exhibit,type Item,type Me,items} from './data'
 import {picture} from './icons'
-import {fishBook} from './river/species'
+import {portrait} from './field/portrait.ts'
+import {allFish as fishBook} from './river/species'
 import {at} from './town/map'
 import {parseVariant,species} from './field/shared/bugs.ts'
 import {bugArt} from './field/bugs/view.ts'
@@ -31,6 +32,7 @@ export function pieceInfo(r:Work){
  if(r.item==='life'&&r.kind!==undefined){name=bugs[r.kind];art='action-butterfly-'+r.kind}
  if(r.item==='fish'&&r.fish){
    const f=fishBook.find(t=>t.id===r.fish)
+   if(f?.portrait!==undefined)return {name:f.name,caption:items.fish,art:portrait('fish',f.portrait,f.name)}
    if(f){name=f.name;art='fish-'+f.id}
  }
  if(r.item==='battle'&&r.arena&&Object.hasOwn(figures,r.arena))[name,art]=figures[r.arena]

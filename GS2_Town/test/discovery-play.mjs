@@ -114,7 +114,8 @@ try{
  await press('sow');await done()
  const data=(await state()).me
  assert.deepEqual(data.field.terrarium.study.seeds,[])
- assert.equal(data.journal.plot.seeds,1)
+ assert.deepEqual(data.field.terrarium.study.plants,['flytrap'])
+ assert.equal(data.journal.plot.seeds,undefined)
  assert.equal(data.journal.plot.plant.crop,'flytrap')
  await page.locator('.sp-note input').fill('덫이 아직 작은 잎처럼 보여요.')
  await press('note');await page.getByText('나만의 관찰 기록을 저장했어요.').waitFor()

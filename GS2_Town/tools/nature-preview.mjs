@@ -31,7 +31,7 @@ async function* embed(id,path){
 async function* page(){
  yield `<!doctype html>
 <html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>그로잉스타즈 2 · 우리 반 생물도감 · 물고기 ${new Set(oceanZones.flatMap(z=>z.cards.map(c=>c.latin))).size}종과 곤충 ${canopyZones.flatMap(z=>z.cards).length}종, 식물</title>
+<title>그로잉스타즈 2 · 우리 반 생물도감 · 물고기 ${new Set(oceanZones.flatMap(z=>z.cards.map(c=>c.name))).size}종과 곤충 ${canopyZones.flatMap(z=>z.cards).length}종, 식물</title>
 <style>
 *{box-sizing:border-box}
 body{margin:0;background:#123c3b}

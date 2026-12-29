@@ -73,7 +73,7 @@ export function discoverySite(p:Point,zone:string,extended=fullTown,habitats:rea
   }
  }
 }
-export const speciesCount=(names:string[],family:Family)=>new Set(names.filter(n=>discoveryNames[family].includes(n)).map(n=>n==='금붕어'?'붕어':n)).size
+export const speciesCount=(names:string[],family:Family)=>new Set(names.filter(n=>discoveryNames[family].includes(n))).size
 // 이전 전시에서 얻은 기록은 보관한다. 새 탐사 가능 여부는 familyOf만 사용한다.
 const retiredNames=new Set([
   '송사리','전기뱀장어','가시복','동자개','블루캣피시',

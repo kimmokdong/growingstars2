@@ -1,5 +1,6 @@
 import type {Game} from '../../game.ts'
 import type {FieldPlay} from '../index.ts'
+import {at,brookDeck} from '../../town/map.ts'
 import {screenSide} from '../../town/compass.ts'
 import {icon} from '../../icons.ts'
 import {distance,position,species,type Segment,type Point} from '../shared/bugs.ts'
@@ -126,32 +127,32 @@ export function search(game:Game,field:FieldPlay){
    const q=position(b,now)
    const d=distance(q,hero)
    if(!point||d<distance(point,hero)){near=b;point=q}
-   if(d<8)mark(q,q.h,aim===b?'ready':'bug',aim===b?'지금!':'')
+   if(d<8)mark(q,q.h,aim===b?'ready':'bug',aim===b?'지금!':d<5&&near===b?species[b.species].name:'')
   }
   if(!aim&&near&&point&&distance(point,hero)<6&&distance(point,near.to)>1){
-   const flower=near.species==='butterfly'&&near.mode==='fly'
-   const grass=near.species==='hopper'&&near.mode==='jump'
+   const flower=species[near.species].motion==='fly'&&near.mode==='fly'
+   const grass=species[near.species].motion==='jump'&&near.mode==='jump'
    if((flower||grass)&&wildPlants.some((p,i)=>(i<3)===grass&&found().includes(p.name))){
     mark(near.to,.08,'landing',flower?'다음 꽃':'착지')
    }
   }
   tip='곤충 탐색 · '
-  if(aim)tip+='지금 J 또는 휘두르기를 눌러요!'
+  if(aim)tip+=species[aim.species].name+' · 지금 J 또는 휘두르기를 눌러요!'
   else if(!point||!near){
    const timers=game.me.field?.outings?.until
    const homes=game.s.field?.bugs?.habitats??[]
    const tree=trees(homes).find(h=>Math.hypot(hero.x-h.center[0],hero.z-h.center[1])<12)
    const home=tree??homes.find((h:{center:number[]})=>Math.hypot(hero.x-h.center[0],hero.z-h.center[1])<25)
-   const until=home&&timers?.[habitatGroup(home.id)]
+   const bank=distance(hero,at('water'))<6||distance(hero,brookDeck)<6
+   const until=bank?timers?.waterside:home&&timers?.[habitatGroup(home.id)]
    if(until>now)tip+='곤충이 '+minuteText(until,now)+'에 돌아와요. '+(tree?'시비길 꽃밭도 살펴봐요.':'다른 서식지를 찾아봐요.')
+   else if(bank)tip+='데크 끝 물가에서 다음 곤충이 나타날 때까지 기다려요.'
    else if(tree)tip+=timers?.['lure-'+tree.id]>now?'나무 뒤쪽도 살펴봐요.':'참나무에 다가가 E로 수액 젤을 놓아요.'
    else if(timers)tip+='꽃밭이나 풀밭을 찾아요. M에서 새암 수액 나무로 갈 수도 있어요.'
    else tip+='곤충이 돌아올 때까지 잠깐 기다려요.'
   }
   else if(distance(point,hero)>3)tip+=species[near.species].name+' '+direction(point)
-  else if(near.species==='hopper')tip+='메뚜기가 뛰어갈 쪽에서 기다려요.'
-  else if(near.species==='stag')tip+='나무의 같은 쪽으로 살금살금 다가가요.'
-  else tip+='살금살금 다가가 나비가 앉을 때를 기다려요.'
+  else tip+=species[near.species].name+' · '+species[near.species].note
   return !!aim
  }
  function frame(list:Segment[],now:number,aim?:Segment){

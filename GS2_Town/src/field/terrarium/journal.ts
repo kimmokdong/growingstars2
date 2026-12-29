@@ -23,8 +23,8 @@ export function journal(panel:HTMLElement,chapters:Chapter[],jump:(zone:Zone,ind
  const total=chapters.flatMap(c=>c.zones.flatMap(z=>z.cards))
  const fish=chapter.family==='물고기'
  const rows=Math.ceil(chapter.zones.flatMap(zone=>zone.cards).length/10)
- // 붕어와 금붕어는 각각 탐사할 수 있지만 서로 같은 종으로 집계한다.
- const distinct=(cards:BioCard[])=>fish?new Set(cards.map(c=>c.latin)).size:cards.length
+ // 같은 학명을 가진 품종도 이름별로 수집한다.
+ const distinct=(cards:BioCard[])=>new Set(cards.map(c=>c.name)).size
  const search=document.createElement('input')
  {
   search.type='search'
@@ -158,7 +158,7 @@ export function journal(panel:HTMLElement,chapters:Chapter[],jump:(zone:Zone,ind
    const note=document.createElement('small')
    note.className='bio-source'
    const pair=card.id==='sunny'||card.id==='goldfish'
-   note.textContent=(pair?'붕어와 금붕어는 두 모습을 따로 관찰하고 한 종으로 세요. ':'')+'관찰용 3D 모형 · dogfooter (kArchive)'
+   note.textContent=(pair?'금붕어는 붕어의 관상 품종이에요. 도감에서는 따로 세요. ':'')+'관찰용 3D 모형 · dogfooter (kArchive)'
    detail.append(note)
   }
  }

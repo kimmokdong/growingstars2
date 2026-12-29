@@ -3,9 +3,11 @@ import {book as outing} from './outings.mjs'
 import {habitatGroup,habitatName,insectRest,sapTree,plantKey,minuteText} from '../../src/field/shared/outings.ts'
 import {plantSpots,canFocus,wildPlants} from '../../src/field/shared/plantTrail.ts'
 import {discoveryTime} from '../../src/field/shared/discovery.ts'
-import {emptyStudy,plantsById} from '../../src/field/shared/study.ts'
-import {advance,aimAt,capacity,contact,distance,miss,position,recovery,sites,spawn,species,variant} from '../../src/field/shared/bugs.ts'
+import {at as landmark,brookDeck} from '../../src/town/map.ts'
+import {emptyStudy,plantsById,recordCapture} from '../../src/field/shared/study.ts'
+import {advance,aimAt,capacity,contact,distance,miss,position,recovery,sites,spawn,species,variant,guestKinds} from '../../src/field/shared/bugs.ts'
 
+const rotation=24000
 const kinds={flowers:'butterfly',grass:'hopper',oak:'stag'}
 const fail=reason=>({ok:false,reason})
 const collection=p=>p.field.bugs??={box:[],book:{}}
@@ -80,9 +82,22 @@ export function create(ctx){
    const places=sites(h).filter(p=>h.kind==='oak'||valid(p))
    return {...h,center,places,species:kinds[h.kind],base:regional?1:h.kind==='oak'?1+pick(2):3}
   }).filter(h=>h.places.length)
+  // 물속까지 걷지 않아도 채 끝이 닿는 데크 동쪽 가장자리.
+  for(const [id,point] of [['bank-river',landmark('water')],...(regional||room.lab?[['bank-brook',brookDeck]]:[])]){
+   if(!world.ground.closedAt||world.ground.closedAt(point.x,point.z))continue
+   const places=[-1.22,-.6,0,.6,1.22].map((dz,index)=>({index,x:point.x+1.31,z:point.z+dz,h:.07,yaw:0}))
+   homes.push({id,center:point,places,kind:'water',r:2})
+  }
+  const offsets={}
+  for(const home of homes){
+   home.guests=guestKinds(home.kind)
+   const n=offsets[home.kind]??0
+   home.offset=Math.floor(home.guests.length/2)*n
+   offsets[home.kind]=n+1
+  }
  }
- function newBug(home,now,arrival,people){
-  const kind=home.species
+ function newBug(home,now,arrival,people,kind=home.species,round){
+  const tree=home.kind==='oak'?home.center:undefined
   const taken=[...bugs.values()].filter(b=>b.habitat===home.id)
   const plants=home.places.filter(p=>!taken.some(b=>b.to.index===p.index))
   const choices=plants.length?plants:home.places
@@ -91,9 +106,9 @@ export function create(ctx){
    const gap=p=>Math.min(...people.map(q=>distance(q,p)))
    to=choices.reduce((a,b)=>gap(a)>gap(b)?a:b)
   }
-  const tree=kind==='stag'?home.center:undefined
   if(tree){
-   const yaw=to.yaw+Math.PI*taken.length+pick(12)*Math.PI/6
+   const yaw=round===undefined?to.yaw+Math.PI*taken.length+pick(12)*Math.PI/6:
+    (taken[0]?.to.yaw??0)+2*Math.PI*taken.length/3
    to={...to,yaw,x:tree.x+(home.r+.06)*Math.sin(yaw),z:tree.z+(home.r+.06)*Math.cos(yaw)}
   }
   const mean=species[kind].mm
@@ -101,16 +116,33 @@ export function create(ctx){
   const mm=Math.round(mean*(Math.max(.65,Math.min(1.32,1+normal*.1))+(random()<.025?.38:0)))
   const id=randomUUID()
   const seed=pick(4294967296)
-  const b={id,habitat:home.id,species:kind,pattern:pick(4),habit:pick(4),mm,seed,to,tree}
+  const b={id,round,habitat:home.id,species:kind,pattern:pick(4),habit:pick(4),mm,seed,to,tree}
   bugs.set(id,spawn(b,now,arrival))
  }
  function populate(now,people){
   const counts={}
   for(const home of homes){
    const nearby=people.filter(q=>distance(q,home.center)<=home.r+4&&(!regional||available(room.pupil(q.id),home.id,now)))
-   const limit=regional?Math.min(4,1+Math.floor(nearby.length/2)):Math.min(6-(counts[home.species]??0),home.base+Math.floor(nearby.length/2))
+   // 기본 개체와 별개로 두 종류씩 순환한다. 학생이 바뀌거나 재접속해도 같은 개체를 본다.
+   const round=Math.floor(now/rotation)
+   if(home.round!==round){
+    for(const [id,b] of bugs)if(b.habitat===home.id&&b.round!==undefined)bugs.delete(id)
+    home.round=round;home.arrived=false
+   }
+   if(home.kind!=='water')regulars(home,nearby,counts,now)
+   if(!home.arrived&&(nearby.length||!regional)){
+    home.arrived=true
+    for(let i=0;i<Math.min(2,home.guests.length);i++){
+     const kind=home.guests[(2*round+i+home.offset)%home.guests.length]
+     newBug(home,now,false,nearby,kind,round)
+    }
+   }
+  }
+ }
+ function regulars(home,nearby,counts,now){
+   const limit=regional?Math.min(2,1+Math.floor(nearby.length/2)):Math.min(6-(counts[home.species]??0),home.base+Math.floor(nearby.length/2))
    counts[home.species]=(counts[home.species]??0)+limit
-   const live=[...bugs.values()].filter(b=>b.habitat===home.id)
+   const live=[...bugs.values()].filter(b=>b.habitat===home.id&&b.round===undefined)
    const missing=respawn.filter(r=>r.home===home.id)
    if(regional){
     // 늦게 온 친구의 차례는 보장하되, 같은 학생의 휴식 시간은 가방 정리나 재접속으로 줄지 않는다.
@@ -119,7 +151,7 @@ export function create(ctx){
     const wanted=nearby.length?limit:resting?0:1
     while(live.length>wanted)bugs.delete(live.pop().id)
     for(let i=live.length;i<wanted;i++)newBug(home,now,resting||i>0,nearby)
-    continue
+    return
    }
    while(live.length+missing.length>limit){
     if(live.length)bugs.delete(live.pop().id)
@@ -131,7 +163,6 @@ export function create(ctx){
     newBug(home,now,true,nearby)
    }
    for(let i=live.length+missing.length;i<limit;i++)newBug(home,now,i>=home.base,nearby)
-  }
  }
  function moved(p,now){
   const q=p.position,prev=walk.get(p)
@@ -184,16 +215,12 @@ export function create(ctx){
   if(room.closedDistrict(s)||room.closedDistrict(position(b,s.due)))return fail('열린 구역에서 채집해요.')
   const result=record(p,b,s.due)
   if(result.ok){
-   if(room.persistent){
-    const name=species[b.species].name,found=p.field.discoveries??=[],study=p.field.study??=emptyStudy()
-    if(!found.includes(name))found.push(name)
-    if(!study.field.includes(name))study.field.push(name)
-   }
+   recordCapture(p.field,species[b.species].name,room.persistent)
    bugs.delete(b.id)
    caught.set(b.id,{b,at:s.due})
    const at=s.due+(regional?insectRest(b.habitat,random):20000+pick(20001))
    if(regional)outing(p).until[habitatGroup(b.habitat)]=at
-   respawn.push({home:b.habitat,at})
+   if(b.round===undefined)respawn.push({home:b.habitat,at})
    ctx.earn?.(p,'life')
    ctx.log(p,species[b.species].name+' 채집','life')
   }

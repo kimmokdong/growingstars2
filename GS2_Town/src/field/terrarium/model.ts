@@ -2,7 +2,7 @@ import {BoxGeometry,Group,PlaneGeometry} from 'three'
 import {Painted,disposeAll,flat,mesh,tau} from '../../activities/art.ts'
 import {sign} from '../../school/craft.ts'
 import {createBug} from '../bugs/model.ts'
-import {pose,targets,visible,type Tank,type Zone} from '../shared/terrarium.ts'
+import {pose,targets,zones,visible,type Tank,type Zone} from '../shared/terrarium.ts'
 
 const wood='#a56742',light='#efbd82',rim='#44877c',leaf='#689a44'
 function cabinet(p:Painted){
@@ -116,7 +116,7 @@ export function createTank(){
    const model=models.get(b.id)!
    const q=pose(b,t,feed)
    model.root.position.set(q.x,q.y,q.z)
-   model.root.rotation.set(b.species==='stag'?-Math.PI/2:0,q.yaw,0,'YXZ')
+   model.root.rotation.set(zones[b.species]==='oak'?-Math.PI/2:0,q.yaw,0,'YXZ')
    model.pose({t:t/1000,mode:q.mode==='eat'?'feed':q.mode,phase:q.phase})
   }
  }

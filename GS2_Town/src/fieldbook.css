@@ -6,6 +6,12 @@
 .fb-study summary{cursor:pointer;font-weight:700}
 .fb-caption,.fb-caption strong,.a-records .fb-seen i,.fb-controls,.fb-controls button,.fb-index,.fb-index button,.fb-log,.fb-place,.fb-help{display:flex;align-items:center;gap:.42em}
 .fb-caption{justify-content:space-between;flex-wrap:wrap;line-height:1.4;padding:.48em .3em .1em}
+.fb-wild{background:#f3f8f2;margin:.45em 0;border:1px solid #dce9de;border-radius:.86em;padding:.25em .7em}
+.fb-wild summary{padding:.62em .3em;cursor:pointer;color:#215943;font-weight:bold}
+.fb-wild[open] summary{color:#135449;border-bottom:1px solid #ceded4;margin-bottom:.42em}
+.fb-wild article h3 img{vertical-align:middle;margin-right:.5em}
+.fb-wild article+article{border-top:1px solid #d9e5d7}
+@media(max-width:570px){.s-bug-book .fb-wild article>div{grid-template-columns:repeat(2,minmax(0,1fr))}.s-bug-book .fb-wild article{padding:.54em}.fb-wild .a-records{grid-template-columns:1fr}}
 .s-bug-book{display:grid;gap:.7em;margin:.8em 0}
 .s-bug-book article{padding:1em;background:#f2f8eb;border-radius:1em}
 .s-bug-book article>div{display:grid;grid-template-columns:repeat(4,1fr);gap:.5em}

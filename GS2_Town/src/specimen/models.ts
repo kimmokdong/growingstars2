@@ -5,7 +5,7 @@ import { clamp,disposeAll,insect,tau } from '../activities/art'
 import { paperTrouble } from '../activities/fx'
 import { makeCreature,type Kind } from '../creatures'
 import { makeFish } from '../river/fish'
-import { fishBy,type FishId } from '../river/species'
+import { fishBy,isFish,type FishId } from '../river/species'
 
 type Profile={
   family:'fish'|'wing'|'book'
@@ -104,16 +104,20 @@ const library:Record<string,()=>Specimen>={
 }
 export const specimenKeys=Object.keys(library)
 export function specimen(key:string):Specimen {
+  if(key.startsWith('fish-')){
+    const id=key.slice(5)
+    if(isFish(id))return swimmer(id)
+  }
   const match=/^bug-(.+)-(\d{1,3})$/.exec(key)
   const bug=match&&parseVariant(match[1])
   if(bug&&match){
     const {species:kind,pattern}=bug
     const model=createBug(kind,pattern,Number(match[2])||species[kind].mm)
-    const wing=kind==='butterfly'
+    const wing=species[kind].motion==='fly'
     return {family:'wing',yaw:.32,tilt:wing?.96:.63,center:.16,height:.68,width:.74,radius:.25,
       root:model.root,dispose:model.dispose,
       pose(t,u){
-        const mode=!u?'rest':wing?'fly':kind==='hopper'?'jump':'walk'
+        const mode=!u?'rest':wing?'fly':species[kind].motion==='jump'?'jump':'walk'
         model.pose({t,mode,phase:u})
         model.root.position.set(0,.16+(wing?.08:.11)*Math.sin(u*Math.PI),0)
         model.root.rotation.y=.48*Math.sin(tau*u)

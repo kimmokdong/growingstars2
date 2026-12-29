@@ -1,5 +1,5 @@
-import {publicPlots} from './schoolPlot.mjs'
 import { randomUUID } from 'node:crypto'
+import {publicPlots} from './schoolPlot.mjs'
 import {Field} from './field/index.mjs'
 import {newCampus,newJournal,nextDay,earn,personalView,campusView,reviews,campusStudent,campusTeacher} from './campus.mjs'
 import {levelOf} from '../src/field/shared/garden.ts'
@@ -10,12 +10,14 @@ import {closedDistrict,districts} from '../src/field/shared/districts.ts'
 import {makeGround} from '../src/field/shared/ground.ts'
 import {at,brookDeck,dist} from '../src/town/map.ts'
 import {book as outing} from './field/outings.mjs'
-import {arenaRest,deckKey,minutes,minuteText,fishIndex,owlClearing} from '../src/field/shared/outings.ts'
+import {recordCapture} from '../src/field/shared/study.ts'
+import {fishName,fishBook,hook} from '../src/river/species.ts'
+import {arenaRest,deckKey,minutes,minuteText,owlClearing} from '../src/field/shared/outings.ts'
 
 export const activities=['life','explore','quest','battle','fish']
 export const arenas=['arena1','arena2','arena3','arena4','arena5']
 export const views=Array.from({length:11},(_,i)=>'P'+(i+1))
-export const riverFish=['silver','sunny','loach','koi']
+export const riverFish=fishBook.map(f=>f.id)
 const names=['한별','보라','하늘','새봄','은하','솔빛','해든','새나','누리','아라','다온','이든','나래','가람','소율','나린','다솔','이안','나온','지호','여름','유주','라온','시우']
 const roles=['창가 식물 돌봄','학급문고 정리','오늘의 날짜','칠판 지우기','환기 도우미','분리수거','학습 준비물','학급 소식 안내']
 const indoorParent={hall:'class',lab:'hall',gym:'hall',yard:'hall',town:'yard'}
@@ -424,17 +426,21 @@ export class Classroom {
       p.battleLog[site]={wins:(old?.wins??0)+1,fastest:Math.min(old?.fastest??Infinity,seconds),clean:!!old?.clean||d.flawless,dodges:(old?.dodges??0)+d.dodges}
       if(this.field.world.boundary&&arenaRest[site])outing(p).until[site]=this.now+minutes(...arenaRest[site],this.field.ctx.random)
     }else if(item==='fish'){
-      const kind=choices(d.fish,riverFish),len=d.length,old=p.catchBook[kind]
-      need(Number.isSafeInteger(len)&&len>=5&&len<=120,'물고기 길이를 다시 확인해 주세요.')
-      const shoal=p.activity.shoal
+      const {fish:kind,length:len,pool,bait,waterway=''}=d,shoal=p.activity.shoal
+      need(typeof waterway==='string','물길을 다시 골라 주세요.')
+      const match=waterway||shoal
+      if(match)need([0,1,2,3].includes(pool)&&[0,1,2].includes(bait),'낚시 포인트와 미끼를 골라 주세요.')
+      const fish=match?hook(waterway,shoal,pool,bait,p.catchBook):fishBook.find(f=>f.id===kind)
+      need(fish&&fish.id===kind,'낚시 포인트와 미끼를 확인해 주세요.')
+      const old=p.catchBook[kind],[min,max]=waterway?fish.range:[5,120]
+      need(Number.isSafeInteger(len)&&len>=min&&len<=max,'물고기 길이를 다시 확인해 주세요.')
       if(shoal){
-       const {pool,bait}=d
-       need([0,1,2,3].includes(pool)&&[0,1,2].includes(bait)&&riverFish[fishIndex(shoal,pool,bait)]===kind,'낚시 포인트와 미끼를 확인해 주세요.')
        const {until,shoals}=outing(p),key=deckKey(activitySite(p.activity))
        const count=shoal.brook?3:4,random=this.field.ctx.random
        until[key]=this.now+(shoal.brook?minutes(5,8,random):minutes(3,5,random))
        shoals[key]={brook:shoal.brook,pool:(shoal.pool+1+Math.floor(random()*(count-1)))%count,bait:Math.floor(random()*3)}
       }
+      recordCapture(p.field,fishName(kind),this.persistent)
       p.catchBook[kind]={count:(old?.count??0)+1,best:Math.max(old?.best??0,len)}
     }
     const choice=item==='fish'?d.fish:item==='battle'?site:null

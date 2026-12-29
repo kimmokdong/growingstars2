@@ -168,7 +168,7 @@ try{
  await btn(p,'journal')
  await shot(p,'collection')
  assert.equal(await p.locator('.fb-seen').count(),4)
- assert.equal(await p.locator('.a-records button').count(),12)
+ assert.equal(await p.locator('.a-records button').count(),65)
  await checkModel(p,'fish-koi',shot)
  if(film)stopClip=await recordGame(p,h.out+'/fieldbook')
  if(film)await p.waitForTimeout(570)

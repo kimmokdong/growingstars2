@@ -2,6 +2,8 @@ import {Group} from 'three'
 import {Painted,clamp,disposeAll} from '../../activities/art.ts'
 import {species,type Species} from '../shared/bugs.ts'
 
+import {wildModel} from '../wildModel.ts'
+
 const ink='#332e38'
 const wings=['#fffdf1','#fff5d8','#fffbe6','#f6ffff']
 const greens=['#84bd49','#74a755','#a5ca54','#50a562']
@@ -55,6 +57,20 @@ function stag(p:Painted,w:Painted,side:number,i:number){
 }
 
 export function createBug(kind:Species,pattern:number,mm:number){
+ const info=species[kind]
+ if(info.model){
+  const size=clamp(.24+Math.sqrt(info.mm)*.017,.28,.44)
+  const model=wildModel(info.model,info.name,size,false,pattern)
+  const scale=clamp(mm/info.mm,.78,1.32)
+  model.root.scale.setScalar(scale)
+  return {root:model.root,scale,dispose:model.dispose,
+   pose({t,mode,phase=0,speed=1}:{t:number;mode:string;phase?:number;speed?:number}){
+    const active=mode==='fly'||mode==='walk'||mode==='jump'
+    model.animate(t*(active?20:5)*speed,active?1:.21)
+    model.shape.rotation.x=mode==='jump'?-.38*Math.sin(phase*2*Math.PI):mode==='feed'?.16:.025*Math.sin(t*4)
+    model.shape.rotation.y=info.motion==='swim'?.16*Math.sin(t*6):0
+   }}
+ }
  const root=new Group(),p=new Painted(),parts=[new Painted(),new Painted()]
  const wing=kind==='butterfly',hop=kind==='hopper'
  const color=wing?ink:hop?greens[pattern]:'#40262e'

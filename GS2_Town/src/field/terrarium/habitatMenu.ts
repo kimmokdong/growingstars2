@@ -24,13 +24,13 @@ export function habitatMenu(panel:HTMLElement,water:boolean,zones:Zone[],go:(zon
  const title=panel.querySelector<HTMLElement>('.bio-habitat')!
  const selected=new Map<string,string>()
  const tried=places.map(p=>p.stops.flatMap(id=>byId.get(id)!.cards))
- const counts=tried.map(cards=>new Set(cards.map(c=>c.latin)).size)
+ const counts=tried.map(cards=>new Set(cards.map(c=>c.name)).size)
  sheet.innerHTML=`<header><strong>어디를 관찰할까요?</strong><button type="button" class="bio-skip">현재 풍경 보기</button></header>
   <div class="bio-trips">${places.map(p=>`<button type="button" data-place="${p.id}">
    <img alt="" src="${document.getElementById('place-'+p.id)?.textContent?'data:image/webp;base64,'+document.getElementById('place-'+p.id)!.textContent:import.meta.env.BASE_URL+'habitats/'+p.id+'.webp'}">
    <span><b>${p.name}</b><small>${p.hint}</small></span><em></em>
   </button>`).join('')}</div>
-  <footer><button type="button" class="bio-class"></button><small>${water?'붕어와 금붕어는 한 종으로 세요.':'왼쪽 위에서 관찰 지점을 바꿀 수 있어요.'}</small></footer>`
+  <footer><button type="button" class="bio-class"></button><small>${water?'붕어와 금붕어는 각각 발견할 수 있어요.':'왼쪽 위에서 관찰 지점을 바꿀 수 있어요.'}</small></footer>`
  const shortcut=sheet.querySelector<HTMLButtonElement>('.bio-class')!
  const buttons=[...sheet.querySelectorAll<HTMLButtonElement>('[data-place]')]
  const canvas=panel.querySelector('canvas')!
@@ -67,7 +67,7 @@ export function habitatMenu(panel:HTMLElement,water:boolean,zones:Zone[],go:(zon
  function sync(shared:number){
   shortcut.textContent=water?'우리 반 소리천 · 공유 '+shared+'건':'우리 반 유리장 · 기증 '+shared+'마리'
   buttons.forEach((b,i)=>{
-   const n=new Set(tried[i].filter(c=>has(c.name)).map(c=>c.latin)).size
+   const n=new Set(tried[i].filter(c=>has(c.name)).map(c=>c.name)).size
    b.querySelector('em')!.textContent='발견 '+n+' / '+counts[i]+'종'
   })
  }

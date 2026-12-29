@@ -1,5 +1,6 @@
 import {type Student} from './data'
-import {fishBook} from './river/species'
+import {portrait} from './field/portrait.ts'
+import {allFish,fishBy,fishName,waters,waterways} from './river/species'
 import {creatureNames,type Kind} from './creatures'
 import {openTrips} from './expeditions'
 import {fullTown} from './town/map'
@@ -7,7 +8,7 @@ import {closedGoal,place} from './navigation'
 import {action} from './student-view'
 import {icon} from './icons'
 import {bugArt} from './field/bugs/view.ts'
-import {species,type Collection,type Species} from './field/shared/bugs.ts'
+import {classic,guestKinds,species,type Collection,type Species} from './field/shared/bugs.ts'
 import './fieldbook.css'
 import {discoveryNames,speciesCount} from './field/shared/discovery.ts'
 import {emptyStudy,plantsById,type Study} from './field/shared/study.ts'
@@ -28,9 +29,9 @@ const hints:Record<Kind,string>={
 function pages(s:Student){
  const {me}=s
  const water=fullTown?closedGoal(s,'water')?'한빛 실개천':'한빛 실개천 · 소리천':'소리천 체험 데크'
- const book:Page[]=fishBook.map(f=>{
+ const book:Page[]=allFish.map(f=>{
    const log=me.catchBook[f.id]
-   return {id:'fish-'+f.id,title:f.name,family:'fish',location:water,route:'fish',note:f.note,record:log?`관찰 ${log.count}회 · 가장 큰 친구 ${log.best} cm`:''}
+   return {id:'fish-'+f.id,title:f.name,family:'fish',location:water+' · '+(f.waterway?waterways[f.waterway]:'동네 낚시 · '+fishName(f.id)),route:'fish',note:f.note,record:log?`관찰 ${log.count}회 · 가장 큰 친구 ${log.best} cm`:''}
  })
  const insects=[
   ['햇살무늬 나비','꽃 위에 살짝 내려앉아 노란 날개를 천천히 펴고 접어요. 날개 끝에 어떤 무늬가 있나요?'],
@@ -55,7 +56,7 @@ function pages(s:Student){
 }
 function insectBook(s:Student){
  const data:Collection|undefined=s.me.field?.bugs
- return '<div class="s-bug-book">'+(Object.keys(species) as Species[]).map(kind=>{
+ function entry(kind:Species){
   const info=species[kind],page=data?.book[kind]
   const count=data?.box.filter(b=>b.species===kind).length??0
   const marks=info.patterns.map((name,pattern)=>{
@@ -65,10 +66,31 @@ function insectBook(s:Student){
     '<span>□ '+name+'</span>'
   }).join('')
   const seen=(key:'rest'|'feed')=>page?.seen.includes(key)?'✓ ':'□ '
-  return '<article><h3>'+info.name+' <small>게임 속 모습 · '+info.place+'</small></h3>'+
+  return '<article><h3>'+(info.model?portrait('insects',info.portrait,info.name):'')+info.name+' <small>게임 속 모습 · '+info.place+'</small></h3>'+
    '<p>곤충통 '+count+'마리 · 최고 '+(page?.best?page.best+'mm':'아직 없어요')+' · 무늬 '+(page?.patterns.length??0)+'/4</p>'+
-   '<div>'+marks+'</div><p>'+seen('rest')+'쉬는 모습　'+seen('feed')+'먹이 먹는 모습</p><small>'+info.note+'</small></article>'
- }).join('')+'</div>'
+   '<div>'+marks+'</div>'+(info.model?'':'<p>'+seen('rest')+'쉬는 모습　'+seen('feed')+'먹이 먹는 모습</p>')+'<small>'+info.note+'</small></article>'
+ }
+ const groups=(['flowers','grass','oak','water'] as const).map(home=>{
+  const keys=guestKinds(home)
+  const where={flowers:'꽃밭',grass:'풀밭',oak:'참나무 · 새암에서는 수액 젤',water:'낚시 데크 물가'}[home]
+  const tip={flowers:'교문 밖 산책길과 새암 시비길',grass:'산책길 꽃밭 남쪽과 새암 숲터',oak:s.persistent?'새암 숲터에서 E로 수액 젤을 놓아요.':'산책길의 참나무 줄기를 살펴봐요.',water:'낚시를 시작하기 전에 데크 끝에서 물가를 향해 서요.'}[home]
+  return '<details class="fb-wild"><summary>'+where+'　'+keys.filter(k=>data?.book[k]?.count).length+' / '+keys.length+'</summary><p>'+tip+'</p>'+keys.map(entry).join('')+'</details>'
+ })
+ const n=Object.keys(species).filter(k=>data?.book[k as Species]?.count).length
+ return '<div class="s-bug-book"><b>잠자리채로 잡은 곤충　'+n+' / '+Object.keys(species).length+'종</b><small>2 잠자리채 · Shift로 살금살금 다가가 J로 잡아요. 24초마다 두 종류씩 바뀌어요.</small>'+groups.join('')+classic.map(entry).join('')+'</div>'
+}
+function catchPages(list:Page[],s:Student){
+ const render=(p:Page)=>{
+  const f=fishBy(p.id.slice(5))
+  const image=f.portrait===undefined?'<img src="/catalog/'+p.id+'.webp" alt="">':portrait('fish',f.portrait,f.name)
+  return '<button data-pick="'+(p.record?'specimen:'+p.id:'go:fish')+'" '+(p.record||allowed(s,'fish','fish')?'':'disabled')+' class="'+(p.record?'fb-seen':'a-hidden')+'">'+image+
+   '<span><strong>'+fishName(f.id)+'</strong><small>'+(p.record||'낚시터 길 찾기')+'</small></span>'+(p.record?'<i>3D '+icon('expand')+'</i>':icon('pin'))+'</button>'
+ }
+ return '<p>데크에서 낚시를 시작한 뒤 도감 물길을 골라요. 포인트와 미끼를 바꾸면 다른 물고기가 나타나요.</p>'+
+  waters.map((group,i)=>{
+   const rows=list.filter(p=>group.fish.some(f=>'fish-'+f.id===p.id))
+   return '<details class="fb-wild" '+(i===0?'open':'')+'><summary>'+group.title+'　'+rows.filter(p=>p.record).length+' / '+rows.length+'</summary><div class="a-records">'+rows.map(render).join('')+'</div></details>'
+  }).join('')
 }
 function fieldStudy(s:Student){
  if(!s.persistent)return ''
@@ -87,18 +109,21 @@ function fieldStudy(s:Student){
 export function journal(s:Student){
  const all=pages(s)
  const groups:Family[]=['fish','life','battle']
- return fieldStudy(s)+`<div class="fb-caption"><strong>${icon('book')} 내 관찰 수첩　${all.filter(p=>p.record).length} / ${all.length}</strong><small>만난 친구는 돌려 보고, 빈칸을 누르면 길을 찾아요.</small></div>`+
+ const bugs=Object.keys(species) as Species[]
+ const caught=bugs.filter(k=>s.me.field?.bugs?.book[k]?.count).length+allFish.filter(f=>s.me.catchBook[f.id]?.count).length
+ return fieldStudy(s)+`<div class="fb-caption"><strong>${icon('book')} 내 관찰 수첩　${caught} / ${bugs.length+allFish.length}</strong><small>직접 잡은 곤충과 물고기를 한 번씩 세요.</small></div>`+
  groups.map(f=>{
   const list=all.filter(p=>p.family===f)
-  return `<div class="a-heading"><h3>${icon(symbols[f])} ${group[f]}　${list.filter(p=>p.record).length} / ${list.length}</h3></div>${f==='life'?insectBook(s):''}
+  if(f==='fish')return '<div class="a-heading"><h3>'+icon('fish')+' 물고기 낚시　'+list.filter(p=>p.record).length+' / '+list.length+'</h3></div>'+catchPages(list,s)
+  return `${f==='life'?insectBook(s):''}<div class="a-heading"><h3>${icon(symbols[f])} ${f==='life'?'나비 장식':group[f]}　${list.filter(p=>p.record).length} / ${list.length}</h3></div>
   <div class="a-records">${list.map(p=>`<button data-pick="${p.record?'specimen:'+p.id:'go:'+p.route}" ${p.record||allowed(s,f,p.route)?'':'disabled'} class="${p.record?'fb-seen':'a-hidden'}">
    <img src="/catalog/${p.id}.webp" alt=""><span><strong>${p.record||f==='battle'?p.title:'아직 만나지 못했어요'}</strong><small>${p.record||p.location}</small></span>
    ${p.record?`<i>3D ${icon('expand')}</i>`:icon('pin')}</button>`).join('')}</div>`
  }).join('')+action('scenes','풍경 엽서도 보기','album')
 }
 export function detail(s:Student,id:string){
- const match=/^bug-(butterfly|hopper|stag)-([0-3])-(\d+)$/.exec(id)
- if(match){
+ const match=/^bug-([a-z0-9-]+)-([0-3])-(\d+)$/.exec(id)
+ if(match&&Object.hasOwn(species,match[1])){
   const kind=match[1] as Species,pattern=Number(match[2]),info=species[kind]
   const page=s.me.field?.bugs?.book[kind]
   if(!page?.patterns.includes(pattern))return

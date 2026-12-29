@@ -21,7 +21,7 @@ import {FieldPlay,type FieldModule} from './field'
 import {started} from './field/motion'
 const fieldZones=new Set<string>(['tag','puzzle'])
 export type Drive=ReturnType<Controls['read']>
-export type Prize={item:Item;point?:string;photo?:string;kind?:0|1;fresh?:boolean;arena?:string;flawless?:boolean;seconds?:number;dodges?:number;retries?:number;fish?:string;length?:number;pool?:number;bait?:number}
+export type Prize={item:Item;point?:string;photo?:string;kind?:0|1;fresh?:boolean;arena?:string;flawless?:boolean;seconds?:number;dodges?:number;retries?:number;fish?:string;length?:number;pool?:number;bait?:number;waterway?:string}
 export type Prompt={text:string;icon:string;spot?:SchoolSpot;place?:Landmark;item?:Item;id?:string;module?:FieldModule;point?:Point}
 export type GameUI={
  plot?:()=>void
@@ -344,7 +344,7 @@ export class Game{
    this.finishing=true;this.retry=undefined
    const fresh=!this.me.bag.includes(prize.item)
    const {item,photo,point,arena,seconds,flawless,retries,dodges,fish,length}=prize
-   const recorded=item==='explore'?{point,photo}:item==='fish'?{fish,length,pool:prize.pool,bait:prize.bait}:arena?{arena,seconds,flawless,dodges,retries}:{}
+   const recorded=item==='explore'?{point,photo}:item==='fish'?{fish,length,pool:prize.pool,bait:prize.bait,waterway:prize.waterway}:arena?{arena,seconds,flawless,dodges,retries}:{}
    // 응답보다 먼저 상태가 도착할 수 있다. 같은 활동을 다시 보내도 기록은 1건이다.
    for(const delay of [0,350,1000]){
     if(delay)await new Promise(resolve=>setTimeout(resolve,delay))

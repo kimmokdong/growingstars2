@@ -1,7 +1,8 @@
 import { Group } from 'three'
 import { createBug } from '../field/bugs/model.ts'
 import { parseVariant, species } from '../field/shared/bugs.ts'
-import { fishBook, type FishInfo } from '../river/species.ts'
+import {wildModel} from '../field/wildModel.ts'
+import { allFish as fishBook, type FishInfo } from '../river/species.ts'
 import { art, panel, Parts, tau, text, type V } from './craft.ts'
 
 export const souvenirLabels: Record<string, string> = {
@@ -134,7 +135,7 @@ function waveGlass(p: Parts, fish: FishInfo) {
     sunny: [0x1f7c9f, 0x2087a8, 0x2492ae, 0x31a5be, 0x35b9c6],
     loach: [0x175671, 0x246d7a, 0x268583, 0x429c91, 0x64b7a4],
     koi: [0x2b4383, 0x364b92, 0x405ca3, 0x536db7, 0x7b9ad7],
-  }[fish.id]
+  }[fish.waterway ? 'silver' : fish.id as 'silver'|'sunny'|'loach'|'koi']
   const rows = [
     [.043, .034, water[0]], [.051, .059, water[1]], [.069, .077, water[2]],
     [.101, .098, water[3]], [.137, .105, water[4]], [.18, .095, 0x9ff5eb],
@@ -418,7 +419,13 @@ export function souvenir(item: string, photo?: string, variant = 0, featured?: s
       }
       p.orb(0x213d62, [0, .152, .025], [.016, .064, .017])
     } else if (fish) {
-      waveGlass(p, fish)
+      if (fish.waterway) {
+        const model = wildModel(fish.id,fish.name,.183,true)
+        model.root.position.y=.17
+        model.root.rotation.y=1.2
+        root.add(model.root)
+        p.rod(0xd59d4d, [0,.045,0], [0,.17,0], .007)
+      } else waveGlass(p, fish)
     } else if (item === 'fish') {
       // 유리 표면의 반짝임과 물결·금붕어를 불투명한 한 묶음으로 굽는다.
       p.orb(0x95e6ee, [0, .14, 0], [.104, .105, .104])

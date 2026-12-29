@@ -54,6 +54,7 @@ tree('server')
 for name in ['walk', 'map', 'campuses', 'crossings', 'railDeck', 'waterBridges', 'surfaces', 'mapPatch', 'pilotDistrict', 'lakePlan', 'daylight']:
     include(GAME / 'src/town' / (name + '.ts'))
 tree('src/field/shared')
+include(GAME / 'src/river/species.ts')
 entry = '그로잉스타즈2_실행.cmd'
 launcher = ROOT / entry
 if tag == '300m' and (ROOT / '그로잉스타즈2_300m_실행.cmd').exists():

@@ -6,6 +6,7 @@ import {drawMap,reachable,fullTown,starsRoom,lakeWalks,TOWN_RADIUS,type Point} f
 import {distance} from './activities/life'
 import {creatureNames,type Kind} from './creatures'
 import {openTrips,trip,stopFor,stopNotes} from './expeditions'
+import {portrait} from './field/portrait.ts'
 import {fishBy} from './river/species'
 import {journal} from './fieldbook'
 import type {Prize} from './game'
@@ -106,7 +107,7 @@ export function record(s:Student,r:Prize){
  const heading=fish?fish.name+' · '+r.length+' cm':q?.title
  const about=fish?fish.note+' 물고기를 물로 돌려보냈어요.':`${r.seconds?.toFixed(1)}초 · 회피 ${r.dodges??0}번 · ${r.flawless?'피해 없이 성공':'도전 성공'}`
  const tag=fish?`관찰 ${s.me.catchBook[fish.id]?.count??1}회`:`${log?.wins??1}번째 성공`
- return `<div class="a-intro a-done"><div>${fish?art('fish',fish.id):q?.foes.map(k=>monster(k)).join('')}</div>
+ return `<div class="a-intro a-done"><div>${fish?fish.portrait===undefined?art('fish',fish.id):portrait('fish',fish.portrait,fish.name):q?.foes.map(k=>monster(k)).join('')}</div>
  <small>${tag}</small><h3>${heading}</h3><p>${about}</p></div>
  <div class="a-controls">${picture(r.item)}${r.item==='fish'?'물결 유리병':'방해꾼 모형'} · ${r.fresh?'가방에 넣었어요':'이미 가지고 있어요'}</div>
  ${action('journal','내 도감 보기','book','s-major')}

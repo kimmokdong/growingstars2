@@ -9,6 +9,9 @@ import {validCards} from '../src/field/shared/lakeCards.ts'
 import {nextDay} from './campus.mjs'
 import {validDeskStyle} from '../src/field/shared/deskStyle.ts'
 
+import {fishName,isFish} from '../src/river/species.ts'
+import {recordCapture} from '../src/field/shared/study.ts'
+import {species} from '../src/field/shared/bugs.ts'
 import {validDiscoveries} from '../src/field/shared/discovery.ts'
 import {validStudy} from '../src/field/shared/study.ts'
 import {validPlot} from './schoolPlot.mjs'
@@ -106,6 +109,9 @@ function restore(room,data){
   }
   p.journal.stamps=p.journal.stamps.filter(key=>key!=='cultivate')
   Object.assign(p.field,pick(row.field,['bugs','litter','foes','finder','discoveries','outings','study']))
+  // 이전 학급에서 이미 낚았거나 채집한 종도 도감에 한 번만 반영한다.
+  for(const [id,page] of Object.entries(p.catchBook))if(isFish(id)&&page.count>0)recordCapture(p.field,fishName(id),true)
+  for(const [id,page] of Object.entries(p.field.bugs.book))if(Object.hasOwn(species,id)&&page.count>0)recordCapture(p.field,species[id].name,true)
  }
  for(const [name,mod] of Object.entries(room.field.modules))mod.load?.(data.activities[name])
 }

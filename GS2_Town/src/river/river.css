@@ -3,6 +3,11 @@
 .river-gauge.trial-widget[data-phase=watch]{background:#235240;border-bottom-color:#ffdd7e}
 .river-gauge header,.river-gauge nav,.river-gauges>div{display:flex;align-items:center;gap:.54em}
 .river-gauge header b{font-size:1.19em}
+.river-water{display:flex;gap:.8em;align-items:center;color:#b9f4ec}
+.river-water select{min-width:0;flex:1;border:1px solid #7dc8bb;border-radius:.65em;background:#e5fff4;color:#104343;font:inherit;padding:.36em .55em;cursor:pointer}
+.river-gauge header b{overflow-wrap:anywhere}
+.river-gauge header span{flex-shrink:0}
+@media(max-height:480px){.river-gauge.trial-widget{gap:.28em}.river-water select{padding:.19em}}
 .river-gauge header .gs-icon{width:1.63em;height:1.63em;color:#94efec}
 .river-gauge header span{margin-left:auto;color:#ffde80;font-size:1.08em}
 .river-gauge nav{gap:.34em}

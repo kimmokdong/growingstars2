@@ -2,10 +2,14 @@ import {picture} from '../../icons.ts'
 import {action} from '../../student-action.ts'
 import {capacity,habits,species,variant,type Bug,type Collection} from '../shared/bugs.ts'
 
+import {portrait} from '../portrait.ts'
+
 const art=new Map<string,string>()
 export function bugArt(b:Pick<Bug,'species'|'pattern'>){
  const key=variant(b)
  if(art.has(key))return art.get(key)!
+ const info=species[b.species]
+ if(info.model)return portrait('insects',info.portrait,info.name)
  if(typeof document==='undefined')return picture('life')
  const canvas=document.createElement('canvas')
  canvas.width=canvas.height=96

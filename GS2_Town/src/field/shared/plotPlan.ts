@@ -1,4 +1,4 @@
-import {crops,count,groups,pathOf,type Crop} from './crops.ts'
+import {crops,count,pathOf,type Crop} from './crops.ts'
 
 // 학교 텃밭 전용 게임 규칙. 실제 재배 주기가 아니라 학급 활동에 맞춘 날짜다.
 export const supplies={
@@ -8,6 +8,9 @@ export const supplies={
  '수태':'뿌리 곁에 촉촉한 자리를 만들어요', '꽃가루붓':'꽃 사이로 꽃가루를 옮겨요'
 } as const
 export type Supply=keyof typeof supplies
+export const specialSupplies:readonly Supply[]=['마사토','수태','유인끈','꽃가루붓']
+export const basicSupplies=(Object.keys(supplies) as Supply[]).filter(k=>!specialSupplies.includes(k))
+export const isSpecial=(item?:Supply)=>item!==undefined&&specialSupplies.includes(item)
 type Target={times:number;item?:Supply}
 type Plan={interval:number;steps:Target[]}
 const goal=(times:number,item?:Supply):Target=>({times,item})
@@ -117,13 +120,14 @@ export function cropPlan(c:Crop,path:number){
 export type PlotLook={crop:string;path:number;stage:number}
 export type Entry=PlotLook & {day:string;note?:string}
 export type Plot={
- revision:number;water:number;item?:Supply;seeds:number;rewardDay?:string
+ revision:number;water:number;item?:Supply;rewardDay?:string;specialReady?:boolean
  plant?:PlotLook & {dates:string[];applied:boolean};lastWater?:string
  album:Entry[];harvests:number
 }
-export const freshPlot=():Plot=>({revision:0,water:0,seeds:1,album:[],harvests:0})
+export const freshPlot=():Plot=>({revision:0,water:0,album:[],harvests:0})
+// 예전 반에서 이미 받은 자연 활동 보상과 손에 든 재료도 한 번 사용할 수 있다.
+export const canPickSpecial=(v:Plot)=>v.specialReady??(!!v.rewardDay||isSpecial(v.item))
 export const canSize=3
-export const freeSeed=(c:Crop)=>c.group===groups[0]||c.id==='lettuce'
 export const shot=({crop,stage,path}:PlotLook)=>'/plants/'+crop+'-'+stage+'-'+pathOf(plotCrops.get(crop)!,stage,path)+'.webp'
 export function needs(plot:Plot,day:string){
  const plant=plot.plant!

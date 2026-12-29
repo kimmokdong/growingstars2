@@ -5,7 +5,9 @@ import {tmpdir} from 'node:os'
 import {join} from 'node:path'
 import {StarsRoom} from '../server/stars.mjs'
 import {plotSites,plotApproach,plotOwner} from '../src/field/shared/plotSites.ts'
-import {needs} from '../src/field/shared/plotPlan.ts'
+import {needs,canPickSpecial,isSpecial,plotCrops} from '../src/field/shared/plotPlan.ts'
+import {count} from '../src/field/shared/crops.ts'
+import {TERRARIUM} from '../src/field/shared/terrarium.ts'
 import {garden,levelOf} from '../src/field/shared/garden.ts'
 import {lakeSpots} from '../src/town/lakePlan.ts'
 const file=join(mkdtempSync(join(tmpdir(),'gs2-week-')),'class.json')
@@ -55,16 +57,30 @@ for(let day=0;day<7;day++){
    send(who,'diary',{text:'관찰 기록 '+who+' '+date,question:room.s.campus.question,day:date})
    notes.push(j.notes[0].id)
   }
+  const crop=crops[i%8]
+  if(!j.plot?.plant){
+   move(who,{x:-4.5,z:TERRARIUM.z})
+   const observe=(stage,begin)=>room.fieldAct(who,{type:'discover',id:'seed-'+ ++seq,epoch:room.s.epoch,data:{crop,stage,begin}},now)
+   assert.ok(observe(1,true).ok)
+   now+=1500
+   assert.ok(observe(count(plotCrops.get(crop)),false).ok)
+   assert.deepEqual(p.field.study.seeds,[crop])
+  }
   zone(who,'hall');zone(who,'yard')
   const bed=plotApproach(who)
   move(who,bed)
-  if(!j.plot?.plant)plot(who,'sow',{crop:crops[i%8],path:0})
+  if(!j.plot?.plant)plot(who,'sow',{crop,path:0})
+  assert.deepEqual(p.field.study.seeds,[])
   const v=j.plot,required=needs(v,date)
   if(required.waterDue&&!required.remaining){
    if(!v.water){move(who,tap);plot(who,'fill');move(who,bed)}
    plot(who,'water');waters++
   }
   if(required.item){
+   if(isSpecial(required.item)&&!canPickSpecial(v)){
+    zone(who,'town');move(who,garden);send(who,'tend')
+    zone(who,'yard')
+   }
    move(who,toolshed);plot(who,'take',{item:required.item})
    move(who,bed);plot(who,'apply');uses++
   }

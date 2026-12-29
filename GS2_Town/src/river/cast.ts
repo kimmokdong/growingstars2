@@ -1,5 +1,5 @@
-import {fishBook} from './species.ts'
-import {fishIndex,type Shoal} from '../field/shared/outings.ts'
+import {hook} from './species.ts'
+import {type Shoal} from '../field/shared/outings.ts'
 import type {RodMotion} from '../avatar/angling.ts'
 
 export const pools=[
@@ -19,6 +19,8 @@ const smooth=(a:number,b:number,x:number)=>{const v=cap((x-a)/(b-a));return v*v*
 const pi=Math.PI
 export class Cast{
  shoal?:Shoal
+ waterway=''
+ book:Record<string,{count:number}>={}
  phase:Phase='aim'
  age=0
  time=0
@@ -52,7 +54,7 @@ export class Cast{
   this.baitIndex=i
   this.direct=true
  }
- get species(){return fishBook[this.shoal?fishIndex(this.shoal,this.slot,this.baitIndex):this.slot]}
+ get species(){return hook(this.waterway,this.shoal,this.slot,this.baitIndex,this.book)!}
  get action(){
    switch(this.phase){
      case 'aim':return '던지기'

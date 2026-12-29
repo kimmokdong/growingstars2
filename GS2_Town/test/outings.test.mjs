@@ -5,7 +5,9 @@ import {tmpdir} from 'node:os'
 import {join} from 'node:path'
 import {StarsRoom} from '../server/stars.mjs'
 import {at,brookDeck} from '../src/town/map.ts'
-import {position} from '../src/field/shared/bugs.ts'
+import {aimAt,position,parseVariant,species,variant} from '../src/field/shared/bugs.ts'
+import {allFish,fishName,hook,waters} from '../src/river/species.ts'
+import {Cast} from '../src/river/cast.ts'
 import {trails,fishIndex,trailRound,clawMarks,insectRest} from '../src/field/shared/outings.ts'
 import {riverFish} from '../server/session.mjs'
 import {owlClearing} from '../src/field/shared/outings.ts'
@@ -18,6 +20,96 @@ import {HeightField} from '../src/town/terrain.ts'
 import relief from '../src/town/relief.json' with {type:'json'}
 
 const noon=Date.UTC(2026,11,29,3)
+
+test('도감의 물고기 57종을 물길·포인트·미끼로 각각 낚아 방류하고 재접속한다',t=>{
+ const {room,p,event,move,step,now,file}=setup(t)
+ assert.deepEqual(allFish.map(f=>fishName(f.id)).sort(),[...discoveryNames.물고기].sort())
+ move(p,at('water'))
+ const original=room.field.ctx.random
+ room.field.ctx.random=()=>.15
+ for(const group of waters){
+  for(const fish of group.fish){
+   const waterway=group.id
+   event(p,'start',{item:'fish',site:'water'})
+   const {shoal,id:run}=p.activity
+   // 각 물길에서 단서와 일치하는 조합은 아직 낚지 않은 종을 우선한다.
+   const cast=new Cast(()=>{},()=>.4)
+   cast.shoal=shoal;cast.book=p.catchBook;cast.waterway=waterway
+   cast.select(shoal.pool);cast.chooseBait(shoal.bait)
+   if(waterway){
+    const visit=Array.from({length:12},(_,i)=>hook(waterway,shoal,i%4,Math.floor(i/4),p.catchBook).id)
+    assert.deepEqual([...new Set(visit)].sort(),group.fish.map(f=>f.id).sort())
+    assert.equal(cast.species.id,fish.id)
+   }
+   cast.press()
+   for(let i=0;i<1200&&cast.phase!=='done';i++){
+    if(cast.phase==='bite'||cast.phase==='watch')cast.press()
+    cast.tick(1/30,!cast.resist&&cast.tension<.83)
+   }
+   assert.equal(cast.phase,'done')
+   const result={run,waterway,fish:cast.species.id,length:cast.length,pool:cast.slot,bait:cast.baitIndex}
+   if(waterway){
+    assert.throws(()=>event(p,'finish',{...result,fish:fish.id==='koi'?'silver':'koi'}))
+    assert.throws(()=>event(p,'finish',{...result,length:9999}))
+    assert.throws(()=>event(p,'finish',{...result,waterway:'bad'}))
+   }
+   event(p,'finish',result)
+   step(301000)
+  }
+ }
+ room.field.ctx.random=original
+ room.save()
+ const saved=new StarsRoom(file,now()+100).pupil(p.id)
+ assert.equal(Object.keys(saved.catchBook).length,57)
+ assert.equal(speciesCount(saved.field.discoveries,'물고기'),57)
+ assert.equal(speciesCount(saved.field.study.field,'물고기'),57)
+ assert.equal(saved.samples.fish.length,57)
+})
+
+test('도감 곤충 50종을 실제 서버의 출현·접근·휘두르기로 채집하고 방사 후 기록을 복원한다',t=>{
+ const {room,p,step,act,move,file,now}=setup(t)
+ const bugs=room.field.modules.bugs
+ assert.deepEqual(Object.values(species).map(s=>s.name).sort(),[...discoveryNames.곤충].sort())
+ const groups=bugs.open().habitats.slice(0,2).concat(bugs.open().habitats.find(h=>h.id==='sap'),
+  {id:'bank-river',kind:'water',center:[at('water').x,at('water').z]})
+ for(const h of groups){
+  const [x,z]=h.center,tree=h.kind==='oak'
+  const remaining=new Set(Object.keys(species).filter(k=>species[k].home===h.kind))
+  for(let k=0;k<150&&remaining.size;k++){
+   move(p,{x,z:z+(tree?1.4:0)})
+   if(p.field.tool!=='net')assert.ok(act(p,'tool',{tool:'net'}).ok)
+   if(tree)assert.ok(act(p,'tree-lure',{home:'sap'}).ok)
+   step(24000-now()%24000+60)
+   const list=bugs.live(p).filter(b=>b.habitat===h.id)
+   const target=list.find(b=>remaining.has(b.species))
+   if(!target)continue
+   const q=position(target,now()+200)
+   let swing
+   for(let i=0;i<16;i++){
+    const yaw=tree?q.yaw+Math.PI:Math.PI/2+i*Math.PI/8
+    const aim={x:q.x-1.1*Math.sin(yaw),z:q.z-1.1*Math.cos(yaw),yaw,at:now()}
+    if(room.field.world.walkable(aim.x,aim.z,.18)&&aimAt(list,aim,now()+200)?.id===target.id){swing=aim;break}
+   }
+   if(!swing)continue
+   move(p,swing)
+   if(!act(p,'swing',swing).ok)continue
+   step(205)
+   const caught=p.field.bugs.box[0]
+   if(!caught){step(800);continue}
+   assert.equal(parseVariant(variant(caught)).species,caught.species)
+   remaining.delete(caught.species)
+   assert.ok(act(p,'release',{id:caught.id}).ok)
+   step(721000)
+  }
+  assert.deepEqual([...remaining],[],h.kind+' 출현·채집 누락 '+[...remaining])
+ }
+ room.save()
+ const saved=new StarsRoom(file,now()+100).pupil(p.id)
+ assert.equal(saved.field.bugs.box.length,0)
+ assert.equal(Object.keys(saved.field.bugs.book).length,50)
+ assert.equal(speciesCount(saved.field.discoveries,'곤충'),50)
+ assert.equal(speciesCount(saved.field.study.field,'곤충'),50)
+})
 function setup(t,count=2){
  const path=mkdtempSync(join(tmpdir(),'gs2-outing-'))
  t.after(()=>rmSync(path,{recursive:true,force:true}))
@@ -46,7 +138,7 @@ test('교실 탐사와 야외 기록은 독립적이고 이전 발견을 지우�
  assert.ok(find('잉어',true).ok);step(1500);assert.ok(find('잉어',false).ok)
  assert.deepEqual(p.field.discoveries,['메뚜기','잉어'])
  assert.deepEqual(p.field.study.field,p.field.discoveries)
- assert.equal(speciesCount(['금붕어','붕어','잉어','잉어','메뚜기'],'물고기'),2)
+ assert.equal(speciesCount(['금붕어','붕어','잉어','잉어','메뚜기'],'물고기'),3)
  assert.equal(speciesCount(discoveryNames.곤충,'곤충'),discoveryNames.곤충.length)
  room.save()
  assert.deepEqual(new StarsRoom(file,now()).pupil(p.id).field.study,p.field.study)
@@ -85,9 +177,17 @@ test('89종의 성장 관찰은 장소·단계·시간을 검사하고 내 밭�
  sow()
  assert.throws(()=>sow())
  assert.equal(own.seeds.length,88)
- assert.equal(p.journal.plot.seeds,1)
+ assert.equal(p.journal.plot.seeds,undefined)
  assert.ok(!own.seeds.includes('flytrap')&&own.plants.includes('flytrap'))
  assert.deepEqual(room.snapshot('student',q.id).plots[p.id],{crop:'flytrap',stage:1,path:0})
+ room.field.move(q,'yard',plotApproach(q.id))
+ assert.throws(()=>event(q,'school-plot',{...data,owner:q.id}),/씨앗을 먼저/)
+ room.field.move(p,'class',tank)
+ assert.ok(find('flytrap',1,true).ok)
+ step(1300)
+ assert.ok(find('flytrap',count(crops.find(c=>c.id==='flytrap')),false).ok)
+ assert.equal(own.seeds.length,89)
+ assert.equal(own.plants.length,89)
  room.save()
  const back=new StarsRoom(file,now()).pupil(p.id)
  assert.deepEqual(back.field.study,own)
