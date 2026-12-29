@@ -1,0 +1,83 @@
+그로잉스타즈 2 테라리움 숲 재료 · Forest asset credits
+
+아래 3D 모형은 원작자가 공개한 자료를 게임용으로 고친 것입니다.
+고친 내용: 배경과 받침 제거, 크기와 방향 조정, 면 수 줄이기, 색과 요철을 새 무늬판에 다시 굽기, 일부 색 바꾸기.
+Changes: cropped, rescaled, rotated, decimated, colour and normals re-baked into shared atlases, some hues changed.
+배포본은 Objaverse 1.0(https://huggingface.co/datasets/allenai/objaverse)에서 받았습니다.
+CC BY 4.0: https://creativecommons.org/licenses/by/4.0/   CC0 1.0: https://creativecommons.org/publicdomain/zero/1.0/
+
+광대버섯(큰 것)
+  "Amanita muscaria mushroom" by JevinJones · CC BY 4.0
+  https://sketchfab.com/3d-models/fc4ad155dc954025886425388f714135
+
+광대버섯(작은 것)
+  "Amanita muscaria mushroom" by JevinJones · CC BY 4.0
+  https://sketchfab.com/3d-models/e5964d20519f41afba07e01cf1aa96a4
+
+그물버섯
+  "Boletus edulis mushroom" by JevinJones · CC BY 4.0
+  https://sketchfab.com/3d-models/d4ce6c6ce6e5449485936f9efb46a97c
+
+자작나무 껄껄이그물버섯
+  "Orange Birch Bolete" by Nik · CC BY 4.0
+  https://sketchfab.com/3d-models/65602efb8e14441f8c05e0b93767dee1
+
+꾀꼬리버섯
+  "Cantharellus formosus mushroom" by JevinJones · CC BY 4.0
+  https://sketchfab.com/3d-models/81b06e5fb337405b9d277048a39758f8
+
+송이류 흰 버섯
+  "Tricholoma murrillianum mushroom" by JevinJones · CC BY 4.0
+  https://sketchfab.com/3d-models/4949f967e01c480388c5b32c48598c22
+
+무리 지어 난 갈황색미치광이버섯
+  "Gymnopilus junonius （オオワライタケ）" by daicha2021 · CC BY 4.0
+  https://sketchfab.com/3d-models/a240d63023c84574960673d6558777da
+
+땅에 모여 난 둥근 버섯
+  "Bunch of mushrooms" by 3dhdscan · CC BY 4.0
+  https://sketchfab.com/3d-models/9e49c850c57846eaad5f13517a2274e9
+
+나무에 붙은 선반버섯
+  "Polyporus mushroom" by matousekfoto · CC BY 4.0
+  https://sketchfab.com/3d-models/fc7ef8ede6bd4301a9fb51987c73f10d
+
+큰 꽃(분홍·흰색·노랑은 색을 바꾼 것)
+  "Rudbeckia Flower" by 3dhdscan · CC BY 4.0
+  https://sketchfab.com/3d-models/eee1a1ebdb614f38a722b52e26ebe038
+
+난초
+  "Orchid" by Rigsters · CC BY 4.0
+  https://sketchfab.com/3d-models/ed453cd6b12f4dfa8d4f3dcf68c97cf1
+
+긴 도토리
+  "Acorn" by Moshe Caine · CC BY 4.0
+  https://sketchfab.com/3d-models/940e996b136e4db0a364a88be43ef0ff
+
+도토리 한 쌍
+  "Acorns 3D Scan" by Arkify 3D · CC BY 4.0
+  https://sketchfab.com/3d-models/31d225a345b34841a562504ca19c56ca
+
+붉은참나무 도토리
+  "Red oak acorn" by Digital Archive of Natural History (DiNArDa) · CC0 1.0
+  https://sketchfab.com/3d-models/94bf085f6b5344afb18e45eb8fca5e85
+
+솔방울
+  "Pine cone 2" by Digital Archive of Natural History (DiNArDa) · CC0 1.0
+  https://sketchfab.com/3d-models/7982178a74c24bfcbfa51af8cc726494
+
+가문비나무 솔방울
+  "Spruce Cone" by Jakob Waldhäusl · CC BY 4.0
+  https://sketchfab.com/3d-models/87334b3f6c4f43e2b470961a86d52322
+
+쓰러진 통나무
+  "Log (photogrammetrised)" by DJMiddi · CC BY 4.0
+  https://sketchfab.com/3d-models/9438e6da442d4f848368104b7c83666a
+
+Poly Haven · CC0 1.0 · https://polyhaven.com
+  fern_02, nettle_plant, weed_plant_02, celandine_01, dandelion_01, shrub_sorrel_01, moss_01, grass_medium_01, grass_medium_02, dry_branches_medium_01,
+  rock_moss_set_01, rock_moss_set_02, dead_tree_trunk_02, flower_gazania, flower_ursinia, flower_empodium, flower_heliophila, periwinkle_plant,
+  shrub_01, shrub_03, shrub_04, food_pomegranate_01, bark_brown_02, forest_leaves_02, leaves_forest_ground, forrest_ground_01, mossy_rock, mossy_forest
+
+ambientCG · CC0 1.0 · https://ambientcg.com
+  LeafSet012, LeafSet016, LeafSet017, LeafSet024, LeafSet030
