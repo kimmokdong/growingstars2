@@ -1,4 +1,4 @@
-import { getData, at, pilot, fullTown, trafficPilot } from './map'
+import { getData, at, pilot, fullTown, trafficPilot, trafficRoom } from './map'
 import { Walking } from './walk'
 import { TownArt } from './art'
 import { makeGround } from './ground'
@@ -67,7 +67,7 @@ export async function createTown(options:TownPreparation={}) {
     walk.solid.record=undefined
     walk.preferred.record=undefined
     const packet=data.core?.pilotPacket
-    const answer=await fetch(trafficPilot?'/api/pilot8?room=traffic':'/api/pilot8',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({packet,props})})
+    const answer=await fetch(trafficRoom?'/api/pilot8?room=traffic':'/api/pilot8',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({packet,props})})
     if(!answer.ok)throw Error('검수 서버 응답 오류 '+await answer.text())
     art.root.userData.serverCheck=await answer.json()
   }
@@ -86,7 +86,7 @@ export async function createTown(options:TownPreparation={}) {
     if(import.meta.env.DEV)art.root.userData.hangingSigns=art.hangingSigns
   }
   return {
-    oak,silhouette,traffic,crossings:data.crossings,
+    oak,silhouette,traffic,crossings:traffic?.crossings??data.crossings,
     setSeason:seasons(art.root,art.lawns),
     root:art.root, tick:art.tick, walkable:walk.walkable, inYard:walk.inYard,
     roadAt:(x:number,z:number)=>walk.solid.road.contains(x,z,.2)&&!walk.solid.crossing.contains(x,z,-.2),

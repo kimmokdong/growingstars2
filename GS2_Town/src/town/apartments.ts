@@ -11,7 +11,7 @@ const opening=(cell:number)=>Math.min(2.36,canopyWidth(cell)-1.06)
 
 // 단지명과 동 번호를 분리해 간판 글자를 재사용한다. 긴 명칭은 현관에서 읽기 쉬운 형태로 줄인다.
 function lobbyName(b:Feature){
- const title=(names[String(b.id)]||(b.source==='pilot'?b.name:''))?.replace(/^일산하이파크시티(\d+)단지.*$/,'하이파크시티 $1단지').replace(/아파트$/,'')
+ const title=(names[String(b.id)]||(detailPilot?b.name?.match(/^(한빛마을|한울마을|해솔마을)\s*(\d+)단지/)?.[0].replace(/마을\s*/,'마을 ')||b.name:b.source==='pilot'?b.name:''))?.replace(/^일산하이파크시티(\d+)단지.*$/,'하이파크시티 $1단지').replace(/아파트$/,'')
  const label=b.number?.trim()
  return {title,tag:label?label.endsWith('동')?label:label+'동':''}
 }
@@ -36,7 +36,7 @@ export function apartmentTrim(w:Wall,b:Feature,index:number){
  const color=trims[(Number.parseInt(b.number,10)||Math.abs(b.id))%trims.length]
  const stone=mix(ivory,color,.18),frame=shade(color,.39)
  const radius=span*.5
- const localDoor=detailPilot&&!district&&title==='한빛마을 8단지'&&/^81[456]동$/.test(tag)&&span>3.53&&jamb>.74
+ const localDoor=detailPilot&&!!tag&&span>3.53&&jamb>.74
  if(!district)apartmentApproach(w,u,cell)
 
  // 입구의 목재 벽과 유리 미닫이문. 연속된 외벽 하단 띠를 가리고 바깥쪽 통로는 그대로 둔다.

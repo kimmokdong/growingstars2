@@ -2,7 +2,7 @@ import * as THREE from 'three'
 import type {TownArt} from './art'
 import {TAU,environmentPilot,fenceSegments,feature,hypot,lerp,segments,type Pair} from './map'
 import {Paint,corners,offset,point,shade,sun,type V} from './paint'
-import {gameCrossings, gateWalks, type Crossing} from './crossings'
+import {gameCrossings, gateWalks,southWalks, type Crossing} from './crossings'
 import {detailPilot} from './map.ts'
 import {wireFence,photoGate} from './pilotGate'
 
@@ -322,7 +322,7 @@ function paintCrossing(art:TownArt,{a,b,width,span,id}:Crossing){
 }
 
 function schoolApproaches(art:TownArt){
-  for(const path of gateWalks){
+  for(const path of art.data.boundary?gateWalks.concat(southWalks):gateWalks){
     const p=art.brush(...path[0],'tile',40)
     const edge=art.brush(...path[0],'bare',40)
     segments(path,false,(a,b)=>{
@@ -379,6 +379,7 @@ export function* makeStreet(art:TownArt) {
   }
   // 남쪽 간선도로와 산책 녹지 사이에 분리 난간을 둔다.
   for(let x=-311;x<312;x+=4){
+    if(art.data.boundary&&x===-79)continue
     const z=82.1+.005*x
     const p=art.brush(x,z)
     p.box(x,.45,z,4.04,.11,.12,0x718481,-.005)

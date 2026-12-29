@@ -145,7 +145,7 @@
    localStorage.setItem('gs2.pilot8.game',JSON.stringify(review.snapshot()))
    const url=new URL('/student?room=test&pilot=8',location.origin)
    url.searchParams.set('start',start)
-   if(start.startsWith('traffic')){
+   if(start.startsWith('traffic')||q.get('room')==='traffic'){
     url.searchParams.set('room','traffic')
     if(/^s(?:0[1-9]|1\d|2[0-4])$/.test(q.get('who')))url.searchParams.set('who',q.get('who'))
    }

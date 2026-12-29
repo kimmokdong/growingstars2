@@ -82,6 +82,7 @@ export async function visit(game:Game){
    fountain:['분수',{x:370,z:-1186.49}],park:['쉼터',{x:220,z:-1565}],lake:['호수공원',{x:211.395,z:-1607.649}],school:['학교',places['학교']]
  }
  if(trafficPilot)Object.assign(stops,{
+   trafficSouth:['동서대로 건널목',{x:-79,z:85.99}],
    trafficGate:['운정초 신호등',{x:62.092,z:-8.86}],
    trafficJunction:['와석순환로 사거리',{x:68.054,z:-175.306}],
    trafficShops:['7·8단지 상가 앞',{x:63.057,z:-86.062}],
@@ -137,7 +138,7 @@ export async function visit(game:Game){
  }
  let fitStrip=()=>{}
  const extra=(key:string)=>key.startsWith('env')||key.startsWith('hill-')||key.startsWith('gate')||['front','back','park','fire','church','fountain','cinema'].includes(key)
- for(const [name,point] of fullTown?Object.entries(stops).filter(([k])=>environmentPilot?(trafficPilot?k.startsWith('traffic'):['8','school'].includes(k)):!extra(k)).map(([,v])=>v):Object.entries(places)){
+ for(const [name,point] of fullTown?Object.entries(stops).filter(([k])=>environmentPilot?(trafficPilot?['envEntry','envRose','trafficGate','trafficJunction'].includes(k):['8','school'].includes(k)):!extra(k)).map(([,v])=>v):Object.entries(places)){
   const button=document.createElement('button')
   button.style.cssText='background:#fff9e9;border:0;color:#24554b;border-radius:9px;padding:5px 9px;font:inherit;cursor:pointer'
   button.textContent=name
@@ -149,10 +150,9 @@ export async function visit(game:Game){
   more.title='다른 장소로 이동'
   more.style.cssText='border:none;padding:5px 3px;background:#ffdf8a;border-radius:9px;font:inherit;color:#214740'
   more.style.width=environmentPilot?'10em':'5.2em'
-  more.add(new Option(environmentPilot?'시범 장소 이동':'더보기',''))
+  more.add(new Option(environmentPilot?'전체 장소 이동':'더보기',''))
   if(environmentPilot){
    const compare=document.createElement('button')
-   if(trafficPilot)compare.hidden=true
    compare.textContent=detailPilot?'이전 모습 보기':'개선판 보기'
    compare.dataset.compare='';compare.title='같은 자리에서 두 시범판 비교'
    compare.style.cssText='background:#f8f1d6;color:#175951;border:none;border-radius:9px;font:inherit;cursor:pointer'
@@ -171,11 +171,12 @@ export async function visit(game:Game){
     sessionStorage.removeItem('pilot8.north')
     if((north==='true')!==game.stage.northUp)document.getElementById(north==='true'?'s-north':'s-quarter')?.click()
    }
-   const park=/^env(Rose|Blossom|WaterGarden|Pier|Arcade|Plaza|Avenue|Edit)$/
+   const park=/^env(Park.*|Street.*|Rose|Blossom|WaterGarden|Pier|Arcade|Plaza|Avenue|Edit)$/
    const school=/Door|Road|Zone|Flag|Gate|School|Play|Chalk|Shade|Water$|Farm|West|Lot|Clock|Shuttle/
    for(const [label,keys] of [
     ['호수공원과 번화가',Object.keys(stops).filter(k=>park.test(k))],
-    ['7·8단지와 상가',Object.keys(stops).filter(k=>k.startsWith('env')&&!school.test(k)&&!park.test(k))],
+    ['아파트 단지 안쪽',Object.keys(stops).filter(k=>k.startsWith('envBlock'))],
+    ['7·8단지와 상가',Object.keys(stops).filter(k=>k.startsWith('env')&&!k.startsWith('envBlock')&&!school.test(k)&&!park.test(k))],
     ['운정초 주변',Object.keys(stops).filter(k=>k.startsWith('env')&&school.test(k))],
     ['다른 지역',Object.keys(stops).filter(k=>!k.startsWith('env'))]
    ] as const){

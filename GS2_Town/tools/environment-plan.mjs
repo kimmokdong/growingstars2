@@ -1,6 +1,9 @@
 // 로컬 검수판의 실제 보행면에서 산책로와 건물 입구를 남겨 두고 조경 시안을 만든다.
 // node tools/environment-plan.mjs --capture 로 입력 갱신. 교사 검수 자료나 개인 수정본은 변경하지 않는다.
 import {readFileSync,writeFileSync} from 'node:fs'
+import {districtFill} from './district-fill.mjs'
+import {parkFill} from './park-fill.mjs'
+import {estatePlan} from './estate-plan.mjs'
 import {Walking,Space} from '../src/town/walk.ts'
 import {inside,discoveryPaths} from '../src/town/map.ts'
 const root='evidence/map-pilot/'
@@ -194,7 +197,11 @@ for(const s of [-1,1]){
 }
 for(const [x,z,n] of [[18.82,-1.792,8],[14.66,-1.792,8],[106.66,-87.68,10],[122.1,-87.68,11],[120.3,-63.04,12],[105.03,-76.94,10],[125.29,-77.24,9],[89.23,-55.01,8]])
  items.push(['pilot-bed'+x.toString().replace('.','_'),'bed',x,z,0,fix(n/6),true])
+const settings={data,walk,taken,margins,items,types,zones}
+const estates=estatePlan(settings)
+console.log('호수공원 추가',parkFill(settings))
+districtFill(settings)
 if(new Set(items.map(q=>q[0])).size!==items.length)throw Error('중복된 배치')
 console.log(totals,items.length,solidCount,props.length)
 const walks=data.features.filter(f=>f.layer==='path'&&!f.restricted).map(f=>[f.width,f.xy])
-writeFileSync('src/town/environment.json',JSON.stringify({types,zones,items,walks})+'\n')
+writeFileSync('src/town/environment.json',JSON.stringify({types,zones,items,walks,estates})+'\n')

@@ -28,8 +28,8 @@ function flowerStrip(g:Garden,x:number,z:number,w:number){
  art.walk.solid.segment([x-w/2+.38,z],[x+w/2-.38,z],.41)
 }
 
-function marker(g:Garden){
- const art=g.art,x=80.12,z=-100.47,p=art.brush(x,z,'building')
+export function marker(g:Garden,x=80.12,z=-100.47,town='한빛마을',number='8'){
+ const art=g.art,p=art.brush(x,z,'building')
  const face=art.brush(x,z,'stonework',48)
  p.extrude(cutCorners(x,z,5.61,1.074,.217),-.038,.302,pearl,0x908578)
  p.extrude(cutCorners(x,z,5.34,.868,.143),.264,1.203,slate,deep)
@@ -40,10 +40,10 @@ function marker(g:Garden){
  p.extrude(cutCorners(col,z,1.307,1.153,.139),.21,2.206,pine,deep)
  p.extrude(cutCorners(col,z,1.392,1.221,.141),2.416,.067,brass)
  p.extrude(cutCorners(col,z,1.427,1.26,.156),2.483,.146,pearl,0xc1ac85,cream)
- art.sign('8',col,1.46,z+.591,.718,1.38,0,daylight)
+ art.sign(number,col,1.46,z+.591,.718,1.38,0,daylight)
  art.sign('단 지',col,.645,z+.591,.615,.249)
- art.sign('한빛마을',x+.575,1.057,z+.458,2.558,.691)
- art.sign('H A N B I T',x+.575,.645,z+.458,1.475,.219,0,daylight)
+ art.sign(town,x+.575,1.057,z+.458,2.558,.691)
+ art.sign(town==='한빛마을'?'H A N B I T':'W E L C O M E',x+.575,.645,z+.458,1.475,.219,0,daylight)
  for(const s of [-1,1]){
   const u=x+.575+s*1.537
   p.box(u,.919,z+.459,.036,.81,.055,brass)
@@ -54,8 +54,8 @@ function marker(g:Garden){
  art.shelters.push({x,z,rx:2.81,rz:.59,top:2.66})
 }
 
-function guardHouse(art:TownArt){
- const x=85.75,z=-101.398,p=art.brush(x,z,'building')
+export function guardHouse(art:TownArt,x=85.75,z=-101.398){
+ const p=art.brush(x,z,'building')
  const deck=(w:number,d:number,y:number,h:number,c:number,r=.21)=>
    p.extrude(cutCorners(x,z,w,d,r),y,h,c,shade(c,.22),sun(c,.13))
  deck(3.904,3.061,-.053,.205,0xb5ab99)
@@ -118,8 +118,8 @@ function guardHouse(art:TownArt){
 }
 
 // 보행로를 막지 않는 열린 차단봉과 번호 인식기.
-function barrier(art:TownArt){
- const x=88.797,z=-99.12,p=art.brush(x,z,'building')
+export function barrier(art:TownArt,x=88.797,z=-99.12){
+ const p=art.brush(x,z,'building')
  p.extrude(cutCorners(x,z,1.592,.846,.307),-.047,.216,0xf1b744,slate)
  for(const i of [-1,0,1])p.box(x+i*.426,.065,z+.419,.191,.165,.017,iron)
  p.box(x,.788,z,.401,1.242,.361,pearl,0,0x969fa4)
@@ -171,8 +171,8 @@ function guide(art:TownArt){
 }
 
 // 내부 통행이 없는 시범 진입부. 옹벽과 캐노피 사이의 주차장 안쪽만 어두워진다.
-function garage(g:Garden){
- const art=g.art,x=114.81,z=-101.803,p=art.brush(x,z,'building')
+export function garage(g:Garden,x=114.81,z=-101.803){
+ const art=g.art,p=art.brush(x,z,'building')
  const at=(u:number,y:number,v:number):V=>[x+u,y,z+v]
  const box=(u:number,y:number,v:number,w:number,h:number,d:number,c:number)=>
   p.box(...at(u,y,v),w,h,d,c,0,shade(c,.21))

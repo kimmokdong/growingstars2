@@ -76,7 +76,7 @@ function gardenBed(g:Garden,x:number,z:number,n:number,seed:number){
  a.shadow(x,z,width*.58,.51)
 }
 
-function lockers(a:TownArt,x:number,z:number){
+export function lockers(a:TownArt,x:number,z:number){
  const p=a.brush(x,z)
  p.box(x,.091,z,2.53,.226,.81,0x9a9787)
  p.box(x,1.01,z,2.42,1.66,.672,ink)
@@ -107,7 +107,7 @@ function lockers(a:TownArt,x:number,z:number){
  a.walk.solid.box(x,z,2.51,.769)
 }
 
-function recycling(a:TownArt,x:number,z:number){
+export function recycling(a:TownArt,x:number,z:number){
  const p=a.brush(x,z),labels=['종이','플라스틱','캔','유리'],tones=[0x417dad,0x268369,0xdc8750,0x406879]
  a.brush(x,z,'tile').floor(x,-.019,z+.28,5.38,2.12,0xe1d9c6)
  for(const side of [-1,1])for(const d of [-1,1]){
@@ -139,13 +139,26 @@ function recycling(a:TownArt,x:number,z:number){
 
 function court(g:Garden,omit:Set<string>){
  const a=g.art,x=110.94,z=-55.04,p=a.brush(x,z,'building')
- a.shelters.push({x,z,rx:2.611,rz:1.387,top:2.919})
+
  const floor=a.brush(x,z,'tile',32)
  floor.floor(x,-.019,z+.96,7.44,5.49,0xf0ddbb)
  floor.floor(x,-.017,-50.46,17.41,1.94,0xe5d9b5)
  floor.floor(x-4.63,-.016,-55.35,1.9,10.24,0xe5d9b5)
  floor.floor(x+4.60,-.016,-55.35,1.035,10.24,0xe5d9b5)
  for(const d of [-1,1])p.floor(x,-.009,-50.46+d*.857,17.41,.114,0xb08865)
+ arbor(g,x,z,omit)
+ for(const [u,v] of [[103,-55.16],[118.61,-53.25],[128.24,-54.42],[102.62,-49.3],[97,-54.42],[135.6,-56.74]]){
+  if(g.allowed(u,v,.92))g.tree(u,v,u>120?'birch':'cherry',3.34,true,true)
+ }
+ for(const d of [-1,1]){
+  for(let i=0;i<10;i++)g.bush(x+d*(6.02+i*.612),-48.68+.174*Math.cos(i),.823,true)
+  if(!omit.has('pilot-lamp'+d))lamp(a,x+d*7,-51.93,.874)
+ }
+}
+
+export function arbor(g:Garden,x:number,z:number,omit=new Set<string>()){
+ const a=g.art,p=a.brush(x,z,'building')
+ a.shelters.push({x,z,rx:2.611,rz:1.387,top:2.919})
  // 넓은 지붕 대신 빛이 통하는 목재 덧살을 얹어 통로 위를 비운다.
  for(const s of [-1,1]){
   for(const d of [-1,1]){
@@ -165,13 +178,6 @@ function court(g:Garden,omit:Set<string>){
   p.floor(u-.48,-.004,z+.138,.107,2.291,0xbfa984)
  }
  a.shadow(x,z,3.177,1.82)
- for(const [u,v] of [[103,-55.16],[118.61,-53.25],[128.24,-54.42],[102.62,-49.3],[97,-54.42],[135.6,-56.74]]){
-  if(g.allowed(u,v,.92))g.tree(u,v,u>120?'birch':'cherry',3.34,true,true)
- }
- for(const d of [-1,1]){
-  for(let i=0;i<10;i++)g.bush(x+d*(6.02+i*.612),-48.68+.174*Math.cos(i),.823,true)
-  if(!omit.has('pilot-lamp'+d))lamp(a,x+d*7,-51.93,.874)
- }
 }
 
 function shopPatio(g:Garden){

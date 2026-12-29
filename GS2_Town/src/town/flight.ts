@@ -161,7 +161,7 @@ export async function flight(game:Game,strip:HTMLElement,stops:Record<string,[st
  button('minus').onclick=()=>zoom(.34)
  // 가로 간판이 보이도록 상가의 바깥에서 바라본다. 학생 시점과 이동 방향은 유지한다.
  const reviews:Record<string,[number,number,number,number,number]>={
-   trafficJunction:[73.6,-187.6,36,54,0],trafficGate:[66.88,-9,18,48,0],trafficEntry:[68,-96,33,54,0],trafficShops:[68,-85,20,48,0],
+   trafficSouth:[-79,105,50,57,0],trafficJunction:[73.6,-187.6,36,54,0],trafficGate:[66.88,-9,18,48,0],trafficEntry:[68,-96,33,54,0],trafficShops:[68,-85,20,48,0],
    envRose:[380,-1173,16,44,21],envBlossom:[85,-1550.3,14,36,-58],
    envWaterGarden:[370,-1186,13,40,8],envPier:[316,-1146,17,48,30],
    envArcade:[521,-518,17,43,24],envPlaza:[628,-569,19,45,-24],envAvenue:[-787,-231,21,43,34],
@@ -171,6 +171,18 @@ export async function flight(game:Game,strip:HTMLElement,stops:Record<string,[st
    envSnack:[79,-82,11,36,-58]
  }
  function go(key:string){
+   if(key.startsWith('envBlock')&&stops[key]){
+    const p=stops[key][1]
+    span=key.endsWith('Bike')?10:21
+    tilt=key.endsWith('Bike')?29:key==='envBlock7In'?53:key.endsWith('In')?42:64
+    // 바로 남쪽에 아파트가 붙은 마당은 빈 쪽에서 바라본다.
+    angle=({envBlockHighpark:Math.PI,envBlock7In:.92,envBlock7Bike:-.61} as Record<string,number>)[key]??.16
+    locate(p.x,p.z-2);return
+   }
+   if(key.startsWith('envPark')&&stops[key]){
+    const p=stops[key][1]
+    span=key==='envParkRink'?51:43;tilt=45;angle=-.23;locate(p.x,p.z);return
+   }
    if(key==='envEdit'&&stops.envEdit){const p=stops.envEdit[1];locate(p.x,p.z);tilt=48;angle=0;span=11;return}
    if(Object.hasOwn(reviews,key)&&Object.hasOwn(stops,key)){
      const [x,z,size,e,a]=reviews[key]

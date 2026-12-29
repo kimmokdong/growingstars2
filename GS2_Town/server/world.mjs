@@ -132,7 +132,7 @@ export function createWorld(file,pilot=false){
  function preview(packet,props,applyPilot){
   const extended=packet?.full===true
   const within=b=>extended?Math.abs(b.x)<2500&&Math.abs(b.z)<2500:b.x>=70&&b.x<=195&&b.z>=-150&&b.z<=-44
-  if(!Array.isArray(props)||props.length>(extended?22000:500)||!props.every(b=>within(b)&&
+  if(!Array.isArray(props)||props.length>(extended?24500:500)||!props.every(b=>within(b)&&
      [b.x,b.z,b.u,b.v,b.r].every(Number.isFinite)&&Math.hypot(b.x-b.u,b.z-b.v)<(extended?180:30)&&b.r>=0&&b.r<(extended?15:6)))
     throw Error('시범 구역 조경 자료 오류')
   const next={...data}

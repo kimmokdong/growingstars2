@@ -3,7 +3,7 @@ import type {TownArt} from './art'
 import {Paint} from './paint'
 import {drawVehicle} from './pilotParking'
 import {riseAt} from './terrain'
-import {fleet,light,roadTime,stripeAt,stripes,touches,trafficRoad,type Car,type Clock} from '../field/shared/traffic'
+import {fleet,light,roadTime,stripeAt,stripes,touches,trafficRoad,heads as signals,onLane,deck,type Car,type Clock} from '../field/shared/traffic'
 
 const dark=0x213740,metal=0x617880,amber=0xffbe35
 const models=[
@@ -13,7 +13,7 @@ const models=[
 
 export function streetTraffic(art:TownArt){
  const group=new T.Group()
- group.name='운정초 교통 시범';art.root.add(group)
+ group.name='운정 전체 지도 교통';art.root.add(group)
  const paint=art.material('solid')
  // 차량 모델과 광원은 종류별로 한 번만 만든다.
  function batch(model:Paint,n:number,material=paint){
@@ -24,15 +24,15 @@ export function streetTraffic(art:TownArt){
   return mesh
  }
  const bodies=models.map(([type,c])=>{
-  const p=new Paint();drawVehicle(p,0,0,[type,c,0]);return batch(p,12)
+  const p=new Paint();drawVehicle(p,0,0,[type,c,0]);return batch(p,128)
  })
  const shade=new Paint();shade.disk(0,.012,0,1.21,2.38,0x142a34,18)
- const shadow=batch(shade,40,new T.MeshBasicMaterial({vertexColors:true,transparent:true,opacity:.29,depthWrite:false}))
+ const shadow=batch(shade,256,new T.MeshBasicMaterial({vertexColors:true,transparent:true,opacity:.29,depthWrite:false}))
  const luminous=new T.MeshBasicMaterial({vertexColors:true})
  const lamp=(c:number)=>{
   const p=new Paint()
   p.ellipsoid(0,0,0,.137,.137,.125,c,10,5)
-  return batch(p,32,luminous)
+  return batch(p,Math.max(stripes.length,signals.length)*2,luminous)
  }
  const lights=[lamp(0xff4935),lamp(0xffc127),lamp(0x61ff90)]
  const people=[false,true].map(go=>{
@@ -43,7 +43,7 @@ export function streetTraffic(art:TownArt){
    p.rod([0,.062,0],[s*.115,go?s*.062:-.045,0],.023,ink)
    p.rod([0,-.043,0],[s*(go?.106:.04),-.199,0],.028,ink)
   }
-  return batch(p,32,luminous)
+  return batch(p,Math.max(stripes.length,signals.length)*2,luminous)
  })
  const posts=new Paint(),heads=new Paint()
  // 한쪽은 보행자 신호, 반대 차로에는 차량용 신호를 설치한다. 위에서 읽히도록 살짝 기울인다.
@@ -64,7 +64,7 @@ export function streetTraffic(art:TownArt){
  heads.box(2.15,3.92,0,1.39,.55,.33,dark)
  heads.box(2.15,4.193,0,1.46,.066,.49,amber)
  for(const u of [-.44,0,.44])heads.ellipsoid(2.15+u,3.92,.169,.151,.151,.021,0x0f2328,9,4)
- const poles=batch(posts,32),arms=batch(heads,8)
+ const poles=batch(posts,stripes.length*2),arms=batch(heads,signals.length)
  const signs=stripes.flatMap(q=>{
   const dx=(q.b[0]-q.a[0]),dz=(q.b[1]-q.a[1]),l=Math.hypot(dx,dz)
   return [-1,1].map(s=>{
@@ -73,10 +73,7 @@ export function streetTraffic(art:TownArt){
    return {x,z,y:riseAt(x,z),a:.18*s}
   })
  })
- const approaches=[
-  [68.1,-171.3,-.062,1],[78.9,-206.5,Math.PI-.067,1],
-  [56,-188.6,-1.284,0],[100.6,-189,1.858,0]
- ].map(([x,z,a,main])=>({x,y:riseAt(x,z),z,a,main}))
+ const approaches=signals.map(([x,z,a,main])=>({x,y:riseAt(x,z),z,a,main}))
  const matrix=new T.Matrix4(),offset=new T.Matrix4()
  const put=(mesh:T.InstancedMesh,u=0,y=0,v=0)=>{
    if(u||y||v)offset.makeTranslation(u,y,v).premultiply(matrix)
@@ -85,25 +82,27 @@ export function streetTraffic(art:TownArt){
  const all=[...bodies,shadow,poles,arms,...people,...lights]
  let cars:Car[]=[],time=0,clock:Clock|undefined
  const api={
+  crossings:stripes,
   sample:():{now:number;clock?:Clock}=>({now:Date.now()}),
-  get cars(){return cars},get state(){return {...light(time),time,hold:clock?.hold}},
+  get cars(){return cars},get state(){return {...light(time),time,lanes:clock?.lanes,hold:Object.values(clock?.lanes??{}).find(b=>b.hold)?.hold||''}},
   manual(x:number,z:number,r:number){
    return !!clock&&trafficRoad(x,z)&&art.walk.walkable(x,z,r,true)
   },
   blocked(x:number,z:number){
-   return trafficRoad(x,z)&&cars.some(c=>(c.speed<.01||clock?.hold)&&touches(c,{x,z}))
+   return trafficRoad(x,z)&&cars.some(c=>c.y<.01&&c.speed<.01&&touches(c,{x,z}))
   },
   wait(x:number,z:number,u:number,v:number){
    if(!trafficRoad(u,v)||!art.walk.solid.road.contains(u,v,.32)||art.walk.solid.road.contains(x,z,.31))return false
    const state=light(time)
-   return !clock||!!clock.hold||!state.walk||state.flash
+   return !clock||!state.walk||state.flash
   },
   tip(x:number,z:number){
    const q=stripeAt(x,z,1.65),state=light(time)
    if(!q&&(!trafficRoad(x,z)||!art.walk.solid.road.contains(x,z,.38)))return ''
    if(!clock)return '교통 신호 연결 중'
    const guide=q&&!art.walk.solid.road.contains(x,z,.05)?'　Space 꾹':''
-   if(clock.hold)return clock.hold==='brake'?'차량 긴급 정지 · 인도로 이동하세요':'횡단 중인 친구를 기다려요'
+   const stopped=cars.find(c=>clock?.lanes?.[c.line]?.hold&&onLane(c.line,{x,z}))
+   if(stopped)return clock.lanes[stopped.line].hold==='brake'?'차량 긴급 정지 · 인도로 이동하세요':'횡단 중인 친구를 기다려요'
    if(!q||!stripeAt(x,z)&&art.walk.solid.road.contains(x,z,.05))return '차도예요! 인도로 돌아가 횡단보도를 이용해요.'
    if(!state.walk)return '보행 신호 · 빨간불　'+state.seconds+'초 후 초록불'+guide
    return state.flash?'초록불 점멸 · 건너던 친구만 마저 건너요':'초록불　'+state.seconds+'초 · 차가 멈췄는지 살펴요'+guide
@@ -112,21 +111,23 @@ export function streetTraffic(art:TownArt){
  art.animators.push((_,p)=>{
   const sample=api.sample()
   clock=sample.clock
-  const range=Math.max(35,art.range*16)
-  group.visible=!!clock&&p.x>=-24-range&&p.x<=224+range&&p.z>=-270-range&&p.z<=9+range
+  const range=Math.min(165,Math.max(35,art.range*16))
+  group.visible=!!clock
   if(!group.visible||!clock){cars=[];return}
   time=roadTime(clock,sample.now)
   const close=(q:{x:number,z:number})=>Math.abs(q.x-p.x)<range&&Math.abs(q.z-p.z)<range
   const sig=light(time)
   for(const m of all)m.count=0
-  cars=fleet(time)
+  cars=fleet(time,clock.lanes,p,range)
   for(const car of cars){
    if(!close(car))continue
    const {x,z,dx,dz}=car
-   matrix.makeRotationY(Math.atan2(dx,dz)).setPosition(x,riseAt(x,z),z)
+   matrix.makeRotationY(Math.atan2(dx,dz))
+   if(car.y)matrix.multiply(offset.makeRotationX(-Math.atan((deck(x+dx)-deck(x-dx))*.5)))
+   matrix.setPosition(x,riseAt(x,z)+car.y,z)
    put(bodies[car.model]);put(shadow)
   }
-  const go=sig.walk&&!clock.hold
+  const go=sig.walk
   for(const post of signs){
    if(!close(post))continue
    matrix.makeRotationY(post.a).setPosition(post.x,post.y,post.z);put(poles)
@@ -135,13 +136,13 @@ export function streetTraffic(art:TownArt){
   for(const post of approaches){
    if(!close(post))continue
    matrix.makeRotationY(post.a).setPosition(post.x,post.y,post.z);put(arms)
-   const color=!clock.hold&&sig.phase===(post.main?'main':'side')?sig.amber?1:2:0
+   const color=sig.phase===(post.main?'main':'side')?sig.amber?1:2:0
    put(lights[color],2.15+(color-1)*.44,3.97,.274)
    put(lights[color],2.15+(color-1)*.44,4.218,0)
   }
   for(const m of all){
    m.visible=m.count!==0
-   if(m.visible)m.instanceMatrix.needsUpdate=true
+   if(m.visible){m.instanceMatrix.clearUpdateRanges();m.instanceMatrix.addUpdateRange(0,m.count*16);m.instanceMatrix.needsUpdate=true}
   }
  })
  return api

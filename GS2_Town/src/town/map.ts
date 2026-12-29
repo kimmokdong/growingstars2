@@ -167,7 +167,8 @@ export const preset=trial?.get('style')||'D'
 export const pilot=trial&&['test','test2','traffic'].includes(trial.get('room')??'')&&location.hostname==='127.0.0.1'
   ?trial.get('pilot')||'':''
 export const fullTown=pilot==='8'&&preset==='D'
-export const trafficPilot=fullTown&&trial?.get('room')==='traffic'
+export const trafficRoom=trial?.get('room')==='traffic'
+export const trafficPilot=fullTown&&(trafficRoom||trial?.get('room')==='test')
 export const environmentPilot=fullTown&&trial?.get('environment')!=='off'
 /** 환경 시범에서만 새 디테일을 켠다. 같은 배치와 위치에서 이전 모델로도 볼 수 있다. */
 export const detailPilot=environmentPilot&&trial?.get('detail')!=='before'&&!trial?.get('start')?.startsWith('envBefore-')

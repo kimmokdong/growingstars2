@@ -1,6 +1,6 @@
 import {campusGate} from './campuses.ts'
 import {banks,dist, feature, fenceSegments, inside, segments, squaredToSegment, isSouth, underpasses, TOWN_RADIUS, type MapData, type Pair, type Point} from './map.ts'
-import {gameCrossings,districtCrossings,gateWalks} from './crossings.ts'
+import {gameCrossings,districtCrossings,gateWalks,southWalks} from './crossings.ts'
 
 import {districtEnd,railLanes,railPath,deckHalf} from './railDeck.ts'
 
@@ -229,7 +229,7 @@ export class Walking {
       this.solid.crossing.segment(a,b,width*.5)
       this.preferred.segment(a,b,width*.5+.21)
     }
-    for(const path of gateWalks)segments(path,false,(a,b)=>this.preferred.segment(a,b,1.1))
+    for(const path of data.boundary?gateWalks.concat(southWalks):gateWalks)segments(path,false,(a,b)=>this.preferred.segment(a,b,1.1))
     fenceSegments(data,(a,b)=>this.solid.segment(a,b,.14))
   }
   inYard=(p:Point)=>inside(this.campus,p.x,p.z)

@@ -111,13 +111,14 @@ async function api(req,res,url){
   res.end(await fs.promises.readFile(areaFile));return
  }
  if(pilotLab&&pathname==='/api/pilot8'&&req.method==='POST'&&req.headers.origin==='http://'+req.headers.host){
-  const {packet,props}=await payload(req,2900000)
-  const trial=getRoom(q.get('room')==='traffic'?'traffic':'test').field.world
+  const {packet,props}=await payload(req,3400000)
+  const room=getRoom(q.get('room')==='traffic'?'traffic':'test'),trial=room.field.world
   const {applyPilot}=await import('../src/town/pilot.ts')
   if(packet?.full){
    const {expandArea}=await import('../src/town/pilotDistrict.ts')
    const area=JSON.parse(await fs.promises.readFile(areaFile,'utf8'))
    trial.preview(packet,props,(data,edits)=>{applyPilot(data,edits);expandArea(data,area)})
+   room.traffic??=new SchoolTraffic(Date.now())
   }else trial.preview(packet,props,applyPilot)
   return json(res,200,{ok:true,center:trial.walkable(86,-74),edge:trial.walkable(91.66,-74)})
  }

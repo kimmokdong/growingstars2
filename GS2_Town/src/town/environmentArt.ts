@@ -239,3 +239,31 @@ export function gardenModel(kind:string){
  }
  return p.build()
 }
+
+// 확대했을 때만 꽃술, 풀잎, 가지를 전부 그린다. 원경에서도 같은 좌표와 꽃 색을 남긴다.
+export function distantPlant(kind:string){
+ const p=new Paint()
+ if(kind==='pine'){
+  p.rod([0,0,0],[.14,3.29,0],.174,wood,4,.065,false)
+  for(let j=0;j<4;j++)p.ellipsoid(Math.cos(j*2.4)*(.8-j*.2),1.99+j*.483,Math.sin(j*2.4)*.61,
+   1.18-j*.135,.61,1.07-j*.138,[0x205446,0x357354,0x428252,0x518854][j],6,3,j)
+ }else if(kind==='lotus'){
+  for(let j=0;j<5;j++)p.disk(.45*Math.cos(j*2.4),.006+j*.002,.45*Math.sin(j*2.4),.37,.26,j%2?0x4f9770:0x85c474,5,j)
+  p.ellipsoid(.36,.091,.15,.143,.113,.145,0xffbad3,5,2)
+ }else if(kind==='reed'){
+  for(let j=0;j<7;j++){
+   const x=Math.sin(j*2.4)*.325,z=Math.cos(j*2.4)*.325
+   p.tri([x-.106,-.04,z],[x+.106,-.04,z],[x*1.4,.855-.061*j,z*1.4],j%2?0xaec57b:0x718f5a)
+  }
+ }else if(kind==='stone'){
+  p.ellipsoid(0,.19,0,.52,.43,.42,0x909073,5,3)
+  p.ellipsoid(.349,.19,.2,.302,.24,.281,green,5,2)
+ }else if(['rose','border','hydrangea'].includes(kind)){
+  p.ellipsoid(0,.189,0,.867,.394,.841,0x4f9040,7,3)
+  for(let j=0;j<5;j++){
+   const c=kind==='rose'?roses[j%4]:kind==='border'?[cream,0xf28153,0xffd554][j%3]:[0xab90eb,0x81b9fa,0xcfb9fc][j%3]
+   p.ellipsoid(.46*Math.cos(j*2.4),.491+.063*Math.sin(j),.46*Math.sin(j*2.4),.194,.144,.173,c,4,2,j)
+  }
+ }else return
+ return p.build()
+}

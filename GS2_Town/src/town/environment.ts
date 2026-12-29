@@ -1,16 +1,18 @@
 import * as THREE from 'three'
 import type {Garden} from './foliage'
-import {inside,TAU} from './map'
+import {inside,TAU,type Feature} from './map'
 import {riseAt} from './terrain'
-import {gardenModel} from './environmentArt'
+import {distantPlant,gardenModel} from './environmentArt'
+import {lakeTracks} from './lakeTracks'
+import {estateYards,type Estate} from './estateYards'
 import raw from './environment.json?raw'
 
 // 수동 수정은 실측 자료와 분리한 작은 차이 파일이다. 모델·좌표·판정 값만 허용한다.
 type Item=[id:string,kind:string,x:number,z:number,yaw:number,size:number,solid:boolean]
-type Kit={items:Item[],types:Record<string,[string,string,number,number,number]>,zones:Record<string,[string,number,number]>}
+type Kit={estates:Estate[],items:Item[],types:Record<string,[string,string,number,number,number]>,zones:Record<string,[string,number,number]>}
 const plan:Kit=JSON.parse(raw),key='gs2.environment.v1'
 export const scenicStops=Object.fromEntries(Object.entries(plan.zones).map(([id,[name,x,z]])=>[id,[name,{x,z}]]))
-export function plantTown(g:Garden,neighborhood:(g:Garden,omit:Set<string>)=>void){
+export function plantTown(g:Garden,neighborhood:(g:Garden,omit:Set<string>)=>void,outer:Feature[]){
  const {art}=g,walk=art.walk,ring=art.data.boundary!
  const table=new Map(plan.items.map(a=>[a[0],a]))
  const custom=new Set<string>(),skipped:string[]=[]
@@ -30,6 +32,8 @@ export function plantTown(g:Garden,neighborhood:(g:Garden,omit:Set<string>)=>voi
  }catch{console.warn('환경 수정본을 읽을 수 없어 기본 배치를 사용합니다.')}
  const omit=new Set(plan.items.filter(([id])=>id.startsWith('pilot-')&&(!table.has(id)||custom.has(id))).map(([id])=>id))
  neighborhood(g,omit)
+ estateYards(g,plan.estates)
+ lakeTracks(g,outer)
  const groups=new Map<string,Item[]>(),canopy:Item[]=[]
  const stats={total:0,solid:0,skipped,custom:[] as Item[]}
  for(const row of table.values()){
@@ -98,7 +102,7 @@ export function plantTown(g:Garden,neighborhood:(g:Garden,omit:Set<string>)=>voi
     art.brush(x,z,'tile').floor(x,-.019,z,k*3.51,k*2.68,0xe6d6b8,a)
   }
   if(name==='oak'||name==='cherry'){
-   if(name==='cherry'){
+   if(name==='cherry'&&!id.startsWith('ds-')&&!id.startsWith('park-')&&!id.startsWith('yard-')){
     const ink=art.brush(x,z)
     for(let i=0;i<48;i++){
      const r=k*(.51+Math.sqrt(i)*.398),theta=i*2.4+x
@@ -112,7 +116,7 @@ export function plantTown(g:Garden,neighborhood:(g:Garden,omit:Set<string>)=>voi
    if(!groups.has(name))groups.set(name,[])
    groups.get(name)!.push(row)
   }
-  if(!wet&&name!=='dial'&&name!=='deck'&&name!=='arch'){
+  if(!(name==='border'||name==='stone'||name==='reed'||name==='hydrangea')&&!wet&&name!=='dial'&&name!=='deck'&&name!=='arch'){
    const tree=name==='oak'||name==='cherry'||name==='pine'
    const d=tree?1.47:Math.min(pad,1.84)
    art.shadow(x,z,d*k,d*k*(tree?.8:extent?.46:.78),a,tree)
@@ -124,10 +128,14 @@ export function plantTown(g:Garden,neighborhood:(g:Garden,omit:Set<string>)=>voi
  const matrix=new THREE.Matrix4()
  for(const [kind,list] of groups){
   const model=gardenModel(kind),cells=new Map<number,{x:number,z:number,m:THREE.Matrix4}[]>()
-  const mesh=new THREE.InstancedMesh(model,art.material('solid'),Math.min(256,list.length))
-  mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage)
-  mesh.frustumCulled=false;mesh.name='산책 · '+plan.types[kind][0]
-  mesh.visible=false;art.root.add(mesh)
+  const near=new THREE.InstancedMesh(model,art.material('solid'),Math.min(384,list.length))
+  const proxy=distantPlant(kind)
+  const far=proxy?new THREE.InstancedMesh(proxy,art.material('solid'),Math.min(4096,list.length)):undefined
+  for(const mesh of far?[near,far]:[near]){
+   mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage)
+   mesh.frustumCulled=false;mesh.name='산책 · '+plan.types[kind][0]
+   mesh.visible=false;art.root.add(mesh)
+  }
   for(const [, ,x,z,angle,k] of list){
    const idx=cell(x,z)
    if(!cells.has(idx))cells.set(idx,[])
@@ -139,7 +147,10 @@ export function plantTown(g:Garden,neighborhood:(g:Garden,omit:Set<string>)=>voi
    const range=art.range
    if(range===prev&&Math.hypot(px-p.x,pz-p.z)<1.6)return
    px=p.x;pz=p.z;prev=range
-   const distance=Math.min(148,range*18+4),limit=distance*distance
+   const mesh=range>2.76&&far?far:near
+   if(far)far.visible=false
+   near.visible=false
+   const distance=Math.min(318,range*20+3),limit=distance*distance
    let n=0
    for(let i=Math.floor((px-distance)/32);i<=Math.floor((px+distance)/32);i++)
     for(let j=Math.floor((pz-distance)/32);j<=Math.floor((pz+distance)/32);j++){
