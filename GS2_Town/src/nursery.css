@@ -1,0 +1,90 @@
+#s-overlay.nursery-panel{background:#103b36a3;backdrop-filter:blur(7px)}
+.nursery-panel #s-panel{width:min(1060px,95vw);height:min(775px,93dvh);max-height:95dvh;background:#fffdf5;color:#214b3f;--jade:#1b7158;--ink:#245345;--edge:#d8e5d4;font-size:clamp(14px,1.13vw,17px)}
+.nursery-panel #s-panel>header{padding:.8em 1.25em;background:#ecf4e5}
+.nursery-panel #s-panel .s-body{flex:1;padding:0;overflow:hidden}
+#my-nursery{height:100%;display:flex;flex-direction:column;min-height:0;touch-action:pan-y}
+#my-nursery button{display:inline-flex;gap:.4em;justify-content:center;align-items:center;color:var(--ink);background:white;border:1px solid var(--edge);font:inherit;line-height:1.3;border-radius:.85em;padding:.57em .84em;min-height:2.5em;transition:background .14s,border-color .14s;word-break:keep-all}
+#my-nursery button:hover:enabled{border-color:#6fa88a;background:#f1faeb}
+#my-nursery button:is([aria-pressed=true],.np-primary){background:var(--jade);border-color:var(--jade);color:white}
+#my-nursery :is(input,button):focus-visible{outline:3px solid #db8d18;outline-offset:-3px}
+#my-nursery .gs-icon{width:1.2em;height:1.2em}
+#my-nursery [hidden]{display:none!important}
+.np-nav{padding:1em 1.45em .7em;display:flex;gap:.55em;align-items:center;flex-wrap:wrap}
+.np-nav span{margin-left:auto;color:#387261;font-size:.88em;font-weight:700}
+#my-nursery .np-nav button{border-radius:3em;min-width:7.5em}
+.np-content{min-height:0;flex:1;padding:0 1.45em .5em;display:flex;flex-direction:column;gap:.75em}
+#my-nursery footer{display:flex;justify-content:space-between;align-items:center;color:#647865;font-size:.85em;gap:1em;padding:.5em 1.75em .95em}
+#my-nursery footer a{color:#36705d;text-decoration:underline;text-underline-offset:3px}
+.np-title{display:flex;justify-content:space-between;gap:.55em;align-items:center}
+#my-nursery .np-title h3{font-size:1.42em}
+.np-title span{font-size:.75em;color:var(--jade);margin-left:.2em}
+.np-title input{border:1px solid #c7d9cd;border-radius:.85em;background:#fff;padding:.57em .85em;font:inherit;color:var(--ink);width:14em;touch-action:auto;user-select:text}
+.np-filters{display:flex;gap:.32em;flex-wrap:wrap}
+#my-nursery .np-filters button{font-size:.9em;background:#edf2e8;padding:.42em .8em;min-height:2em;border:0}
+#my-nursery .np-filters button[aria-pressed=true]{background:#cfe7af;color:#214f34}
+.np-grid,.np-side{overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#adbf9d transparent}
+.np-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(9.1em,1fr));grid-auto-rows:max-content;gap:.7em;align-content:start;padding:.15em .35em .65em 0;touch-action:pan-y}
+#my-nursery .np-card{position:relative;padding:.3em .42em .75em;display:flex;flex-direction:column;gap:.15em;border-radius:1.15em;background:linear-gradient(#f1f6e9,#fff 80%);justify-content:flex-start;min-height:0}
+.np-card img{flex:none;width:100%;height:8.6em;object-fit:contain;pointer-events:none}
+#my-nursery .np-card b{font-size:1.05em}
+.np-detail{min-height:0;flex:1;display:grid;grid-template-columns:minmax(0,1.6fr) minmax(21.3em,1fr);gap:1.5em}
+.np-stage{position:relative;min-height:0;overflow:hidden;border-radius:1.4em;background:radial-gradient(ellipse at 58% 47%,#fffef4 0%,#faf8e6 40%,#e6eece 76%,#d4e5bd 100%);isolation:isolate}
+.np-stage canvas,.np-still{position:absolute;top:4%;left:0;width:100%;height:80%;touch-action:none;object-fit:contain;cursor:grab}
+.np-stage canvas:active{cursor:grabbing}
+.np-stage .np-still{pointer-events:none}
+.np-tag{position:absolute;top:.9em;left:1em;border-radius:3em;padding:.44em 1em;color:#476a3d;background:#fffef1e8;font-size:.91em;pointer-events:none}
+.np-tools{position:absolute;bottom:2.5em;display:flex;gap:.36em;left:0;right:0;justify-content:center;font-size:.92em}
+#my-nursery .np-tools button{border-radius:2em;min-width:2.5em;padding:.4em .68em;box-shadow:0 2px 5px #47774417}
+#my-nursery .np-tools [data-n="snap"]{background:#ffd98c}
+.np-help{position:absolute;bottom:.78em;text-align:center;width:100%;left:0}
+.np-side{align-self:center;padding:.72em .5em .72em 0;max-height:100%;word-break:keep-all;display:flex;flex-direction:column;gap:.8em}
+.np-side>*{flex:none}
+#my-nursery .np-side>small:first-child{color:#4e8066}
+#my-nursery .np-side h3{font-size:1.95em;line-height:1.08;margin-top:-.25em}
+.np-note{padding:1em;border-radius:1.05em;background:#f2f4e7}
+.np-note b{font-size:1.1em}
+#my-nursery .np-note p{margin:.35em 0 0;font-size:1em}
+.np-steps,.np-row,.np-care,.np-branch{display:flex;gap:.45em}
+#my-nursery .np-steps button{flex:1;padding:.16em .1em .34em;flex-direction:column;gap:.14em;font-size:.82em;min-width:0}
+.np-steps img{width:100%;height:4.5em;object-fit:contain}
+#my-nursery .np-steps button[aria-pressed=true]{background:#e6f4d8;color:#185238;box-shadow:inset 0 0 0 1px var(--jade)}
+#my-nursery .np-steps button:disabled{background:#f1f1eb;color:#748378}
+.np-care,.np-branch{flex-direction:column;gap:.6em}
+.np-care{padding-top:.15em}
+.np-row button{flex:1;font-size:.9em!important;padding-inline:.42em!important}
+.np-empty{flex:1;grid-column:1/-1;display:grid;justify-items:center;align-content:center;gap:1em;text-align:center}
+.np-empty img{width:10em}
+@media(max-width:760px){
+ .np-nav{padding:.65em .6em;gap:.26em}
+ #my-nursery .np-nav button{padding:.5em .2em;min-width:0;flex:1;font-size:.93em}
+ .np-content{padding:0 .7em .35em}
+ #my-nursery .np-title h3{font-size:1.08em}
+ .np-title input{width:39%;font-size:1em}
+ .np-grid{grid-template-columns:repeat(auto-fill,minmax(7em,1fr));gap:.4em}
+ #my-nursery .np-card{font-size:.91em}
+ .np-card img{height:7em}
+ #my-nursery footer{padding:.35em .9em .68em;font-size:.75em}
+ .np-detail{grid-template-columns:1fr 1fr;gap:.8em}
+ .np-tools{font-size:.83em}
+ .np-side{gap:.62em}
+ #my-nursery .np-side h3{font-size:1.5em}
+}
+@media(max-width:570px) and (orientation:portrait){
+ .np-detail{grid-template-columns:1fr;grid-template-rows:minmax(205px,44%) minmax(0,1fr);gap:.35em}
+ .np-side{align-self:stretch;padding: .46em .35em 1em}
+ .np-note{padding:.7em}
+ .np-steps img{height:3em}
+ .np-stage canvas,.np-still{height:78%;top:0}
+ .np-nav .gs-icon{display:none}
+}
+@media(max-height:540px){
+ .nursery-panel #s-panel>header{position:absolute;right:.35em;top:.35em;padding:0;background:none;border:0;z-index:1}
+ .nursery-panel #s-panel{position:relative}
+ .nursery-panel #s-panel h2{display:none}
+ .np-nav{padding:.5em 3.3em .5em .65em}
+ .np-detail{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+ .np-stage canvas,.np-still{top:0;height:74%}
+ .np-tools{bottom:2.2em;font-size:.8em}
+ .np-content{padding:0 .65em}
+ #my-nursery footer{padding-bottom:.4em}
+}

@@ -75,6 +75,12 @@ if kind == '소스와검수':
             include(ROOT / alias)
     for folder in ['src', 'public', 'mapping', 'test', 'school', 'town', 'tools']:
         tree(folder)
+    # 식물 원본은 본게임 빌드에 필요하다. 실행판에는 dist에 담긴 부위와 사진만 들어간다.
+    if (GAME / 'tools/plantAssets.ts').is_file():
+        for folder in ['../plant-lab/src', '../plant-lab/assets']:
+            tree(folder)
+        for file in ['CREDITS.txt', 'tools/shots.json']:
+            include(ROOT / 'plant-lab' / file)
     for file in ['README.md', 'package.json', 'package-lock.json', 'index.html', 'vite.config.ts', 'tsconfig.json']:
         include(GAME / file)
     for file in ['PROGRESS.md','아침에_먼저_보기.md','00_START_HERE.md','GS2_01_GamePlan.md','GS2_02_Codex_Prompt.md','GS2_03_Acceptance.md','05_Final_Plan.md','map/04_Map_Brief.md','map/Unjeong_300m.geojson','map/Unjeong_300m.overpassql','학교기기_확장판_성능측정.html','학교기기_측정결과_모아보기.html']:

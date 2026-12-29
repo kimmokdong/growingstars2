@@ -37,13 +37,14 @@ export function schoolBook(s:Student){
  const c=s.campus!,j=s.me.journal!,task=missions.find(m=>m.id===j.mission)
  const today=j.notes.find(n=>n.day===c.day)
  return `${gardenCard(c)}
+ ${s.persistent&&s.mode==='free'&&s.enabled.life?action('school-plot','학교 텃밭 · 물과 재료 챙기기','leaf','s-major'):''}
  ${level(j)}
  <div class="cp-heading"><strong>오늘의 선택 임무</strong><small>${j.complete?'완료 · 3 XP 획득':'한 가지 활동만 해도 +3 XP'}</small></div>
  <div class="cp-choices">${missions.map(m=>{
    const active=m===task,done=m.tasks.some(k=>j.stamps.includes(k))
    return `<button type="button" data-pick="mission:${m.id}" aria-pressed="${active}" ${j.complete?'disabled':''}>
     <i>${icon(m.icon)}</i><strong>${m.name}</strong>
-    <span>${m.tasks.filter(k=>k!=='lake'||s.persistent&&lakeSpots.some(p=>!closedPlace(s,p))).map(k=>stamps[k]).join(' · ')}</span>
+    <span>${m.tasks.filter(k=>k==='plot'?s.persistent:k!=='lake'||s.persistent&&lakeSpots.some(p=>!closedPlace(s,p))).map(k=>stamps[k]).join(' · ')}</span>
     <b>${active?(j.complete?'임무 완료':'선택 중'):j.complete?'내일 또 만나요':done?'지금 완료 가능':'선택하기'}</b></button>`
  }).join('')}</div>
  <div class="cp-role">${icon('badge')}<span>내 역할　${esc(s.me.role)}</span><b>${s.me.checked?'확인 완료':'선생님 확인 전'}</b></div>

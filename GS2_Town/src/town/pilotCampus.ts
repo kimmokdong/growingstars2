@@ -6,7 +6,7 @@ import {farmBeds} from './pilotSchoolPlan'
 import {bench} from './street'
 import {campusParking} from './pilotParking'
 import {playFort} from './pilotPlayground'
-import {detailPilot} from './map.ts'
+import {detailPilot,starsRoom} from './map.ts'
 import {upperStep} from './pilotSchoolWalls'
 import {retainPlants,synchronous} from './plantingSteps'
 
@@ -75,6 +75,7 @@ function boxGarden(g:Garden,x:number,z:number,kind:number,yaw:number){
  }
  p.floor(x,.603,z,1.056,.459,0x664130,yaw)
  a.shadow(x,z,.91,.521,yaw);a.walk.solid.polygon(corners(x,z,1.211,.615,yaw))
+ if(starsRoom)return
  for(let i=-1;i<=1;i++){
   const [u,v]=offset(x,z,i*.339,.049*Math.cos(x+i),yaw)
   if(kind===0){
@@ -105,7 +106,24 @@ function fenceGarden(g:Garden){
   soil.stripe([b.x,b.z],[e.x,e.z],-.016,1.28,0xc49a6c,.71)
  }
  for(const b of beds)boxGarden(g,b.x,b.z,b.kind,b.yaw)
- for(const b of beds.slice(10,13)){
+ if(starsRoom){
+  for(const [i,b] of beds.entries()){
+   const t=i<10?b.yaw:b.yaw+Math.PI
+   const [u,v]=offset(b.x,b.z,0,.331,t)
+   const [sx,sz]=offset(b.x,b.z,0,.356,t)
+   a.brush(u,v).box(u,.366,v,.53,.29,.041,teal,t)
+   a.sign(String(i+1),sx,.368,sz,i<9?.12:.24,.19,t,milk)
+  }
+  // 울타리에 붙인 선반으로 기존 운동장 통로와 충돌 영역은 그대로 둔다.
+  const u=-36.45,v=49.13,q=a.brush(u,v)
+  for(const s of [-1,1])q.box(u+s*.82,.84,v,.093,1.66,.12,wood)
+  q.box(u,1.56,v,2.05,.51,.11,teal)
+  a.sign('텃밭 재료대',u,1.56,v-.065,1.55,.31,Math.PI,milk)
+  for(const h of [.32,.84]){
+   q.box(u,h,v,1.91,.096,.52,0xe6aa62)
+   for(let i=-1;i<=1;i++)q.box(u+i*.51,h+.19,v,.435,.29,.43,[0xeda758,0x67af85,0xd78558][i+1])
+  }
+ }else for(const b of beds.slice(10,13)){
   const p=a.brush(b.x,b.z),label=['토마토','상추','꽃밭'][b.kind]
   p.box(b.x,.774,b.z-.218,.058,.922,.054,wood)
   p.box(b.x,1.392,b.z-.218,.862,.421,.061,teal)

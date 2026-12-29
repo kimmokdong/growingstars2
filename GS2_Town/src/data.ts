@@ -39,7 +39,7 @@ export interface Base{
  timetable:Schedule[];menu:string;weather:string;count:number
 }
 export interface Public extends Base{seats:Seat[];shares:Exhibit[]}
-export interface Student extends Public{me:Me}
+export interface Student extends Public{me:Me;plots?:Record<string,import('./field/shared/plotPlan').PlotLook>}
 export interface Teacher extends Base{desk:FieldState;seats:string[];pupils:Person[];shares:(Exhibit&{owner:string})[];logs:Entry[];canUndo:boolean;reviews?:Review[]}
 export type State=Public|Student|Teacher
 export const categories:Item[]=['life','explore','quest','battle','fish']

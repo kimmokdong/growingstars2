@@ -3,6 +3,7 @@ import type {Family} from '../shared/discovery.ts'
 import {icon} from '../../icons.ts'
 import {credits} from './meadowSources.ts'
 import {fishCredits} from './fishSources.ts'
+import {crops} from '../shared/crops.ts'
 
 export type Chapter={family:Family;zones:Zone[]}
 export const metric=(mm:number)=>mm>=1000?+(mm/1000).toFixed(3)+' m':mm>=10?+(mm/10).toFixed(2)+' cm':mm+' mm'
@@ -13,7 +14,7 @@ export function scaleFor(mm:number){
  const max=Math.max(length,mm)
  return {item,length,subject:mm/max*100,reference:length/max*100}
 }
-export function journal(panel:HTMLElement,chapters:Chapter[],jump:(zone:Zone,index:number)=>void){
+export function journal(panel:HTMLElement,chapters:Chapter[],jump:(zone:Zone,index:number)=>void,plants?:()=>void){
  const find=<E extends HTMLElement=HTMLElement>(s:string)=>panel.querySelector<E>(s)!
  const sheet=find('.bio-pages'),body=find('.bio-spreads'),detail=find('.bio-detail')
  const menu=find('[data-pick="book"] span'),tabs=find('.bio-tabs')
@@ -48,10 +49,18 @@ export function journal(panel:HTMLElement,chapters:Chapter[],jump:(zone:Zone,ind
   if(!tabs.children.length){
    for(const c of chapters){
    const a=document.createElement('button')
-   a.textContent=c.family+' '+distinct(c.zones.flatMap(z=>z.cards))+'종'
+   a.textContent=plants&&c.family==='식물'?'반응 실험 18종':c.family+' '+distinct(c.zones.flatMap(z=>z.cards))+'종'
    a.setAttribute('aria-pressed',String(chapter===c))
    a.onclick=()=>{search.value='';chapter=c;render();body.scrollTop=0}
    tabs.append(a)
+   }
+   if(plants){
+    const guide=document.createElement('button')
+    guide.textContent='식물 '+crops.length+'종 · 씨앗'
+    guide.dataset.guide='plants'
+    guide.onclick=plants
+    tabs.append(guide)
+    search.placeholder='곤충 · 반응 실험 검색'
    }
    tabs.append(search)
   }
@@ -82,12 +91,13 @@ export function journal(panel:HTMLElement,chapters:Chapter[],jump:(zone:Zone,ind
   }
   if(!body.childElementCount)body.textContent='검색 결과가 없어요. 다른 이름이나 서식지를 입력해 보세요.'
  }
- function count(names:Set<string>){return distinct(total.filter(card=>names.has(card.name)))}
- function sync(own:string[],group:string[]){
+ const main=plants?chapters.filter(c=>c.family==='곤충').flatMap(c=>c.zones.flatMap(z=>z.cards)):total
+ function count(names:Set<string>){return distinct(main.filter(card=>names.has(card.name)))}
+ function sync(own:string[],group:string[],grown:string[]=[],classPlants:string[]=[]){
   chosen.clear();shared.clear()
   own.forEach(k=>chosen.add(k));group.forEach(k=>shared.add(k))
-  menu.textContent='생물도감 '+count(chosen)+'/'+distinct(total)
-  find('.bio-class-count').textContent='우리 반 '+count(shared)+'종 발견'
+  menu.textContent='생물도감 '+(count(chosen)+(plants?grown.length:0))+'/'+(distinct(main)+(plants?crops.length:0))
+  find('.bio-class-count').textContent='우리 반 '+(count(shared)+(plants?classPlants.length:0))+'종 발견'
   if(!sheet.hidden)render()
  }
  function select(zone:Zone,card:BioCard,mm=card.sizeMm){
@@ -166,6 +176,7 @@ export function journal(panel:HTMLElement,chapters:Chapter[],jump:(zone:Zone,ind
    search.value=''
    render();sheet.hidden=false
    const active=find('button[data-species][aria-pressed=true]')
+   if(!active){search.focus();return}
    active.focus({preventScroll:true})
    active.scrollIntoView({block:'nearest'})
   }else detail.hidden=false

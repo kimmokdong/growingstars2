@@ -1,3 +1,4 @@
+import {plotSites,plotApproach,type PlotSite} from './field/shared/plotSites.ts'
 import {discoveries} from './town/playSites'
 import {environmentPilot,brookDeck,fullTown,starsRoom,lakeStops,lakeWalks,reachable,drawMap,landmarks,isSouth,trailEnd,type Landmark,type Point} from './town/map'
 import {quarterView} from './town/compass'
@@ -12,15 +13,15 @@ import {districtAt} from './field/shared/districts'
 import {trailMarks} from './field/shared/outings'
 export type Geometry={walkable:(x:number,z:number,r?:number)=>boolean}
 export type RouteTo=Point&{label:string;key:string;range:number}
-export type Travel=Item|`P${number}`|`arena${number}`|`bus${number}`|`Lake${string}`|`trail-${string}`|'sap'|'water'|'garden'|'entrance'|'shelf'|'board'|'desk'|'lab'|'gym'|'aquarium'|'terrarium'|'exit'|'none'
-const destinations=starsRoom?[...landmarks.map(p=>p.id==='battle'?{...p,name:'새암 북쪽 숲',x:-578,z:-362,stop:'bus1'}:p),...lakeStops,...lakeWalks]:landmarks
+export type Travel=Item|PlotSite|`P${number}`|`arena${number}`|`bus${number}`|`Lake${string}`|`trail-${string}`|'sap'|'water'|'garden'|'entrance'|'shelf'|'board'|'desk'|'lab'|'gym'|'aquarium'|'terrarium'|'exit'|'none'
+const destinations:Landmark[]=starsRoom?[...landmarks.map(p=>p.id==='battle'?{...p,name:'새암 북쪽 숲',x:-578,z:-362,stop:'bus1'}:p),...lakeStops,...lakeWalks]:landmarks
 const trailStops:Landmark[]=starsRoom?[...trailMarks.map(p=>({...p,radius:2.35})),{id:'sap',name:'새암 수액 나무',x:-569,z:-163.65,radius:1.35,stop:'bus1'}]:[]
 const mapMarks=fullTown?[...destinations,brookDeck]:destinations
-export const place=(id:string)=>(destinations.find(p=>p.id===id)??trailStops.find(p=>p.id===id))!
+export const place=(id:string):Landmark=>(destinations.find(p=>p.id===id)??trailStops.find(p=>p.id===id)??plotSites.find(p=>p.id===id))!
 export const stops=destinations.filter(p=>p.id.startsWith('bus')&&(!starsRoom||p.id!=='bus6'))
 const stopDistricts=new Map(stops.map(b=>[b,districtAt(b.x,b.z)]))
 export const badges=landmarks.filter(p=>p.id.startsWith('arena'))
-export const forActivity=(option:string):Item|undefined=>option==='garden'||option==='sap'?'life':option==='water'?'fish':option.startsWith('arena')?'battle':option.startsWith('P')||option.startsWith('trail-')?'explore':
+export const forActivity=(option:string):Item|undefined=>option==='garden'||option==='sap'||plotSites.some(p=>p.id===option)?'life':option==='water'?'fish':option.startsWith('arena')?'battle':option.startsWith('P')||option.startsWith('trail-')?'explore':
  ['life','quest','battle','explore','fish'].includes(option)?option as Item:undefined
 export function nearestBus(p:Point,s?:DistrictState){
  // 바람개비언덕 등에서는 큰길 건너 정류장이 더 가깝게 보이므로 같은 권역의 정류장을 우선한다.
@@ -198,6 +199,11 @@ export class Navigator{
    if(s.mode!=='free'||['shelf','desk','entrance','board','lab','gym','aquarium','terrarium'].includes(action)){
      const door=place('entrance')
      return this.via(p,door,s)??{...door,label:'학교 현관',key:'entrance',range:1.32}
+   }
+   if(action==='farm'||action==='tap'||action==='toolshed'){
+     const mark=place(action)
+     const site=action==='farm'?{...mark,...plotApproach(s.me.id)}:mark
+     return this.via(p,site,s)??{...site,label:site.name,key:action,range:.32}
    }
    if(action==='garden'){
      // 화단과 정원사 사이를 가로지르지 않도록 산책로 쪽에서 멈춘다.

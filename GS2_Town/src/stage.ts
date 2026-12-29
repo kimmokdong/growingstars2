@@ -1,3 +1,4 @@
+import {approachPlot,updatePlots} from './town/schoolPlotArt.ts'
 import {riseAt,gradeX,gradeZ} from './town/terrain.ts'
 import * as T from 'three'
 import {createAvatar,defaultLook,type Action,type Avatar,type Look,type Pose,type Tool} from './avatar'
@@ -347,6 +348,7 @@ export class Stage{
      progress:(amount:number)=>{this.townProgress=Math.round(amount*100)}
    }).then(town=>{
      this.town=town
+     if(this.data)updatePlots(town.root,this.data.plots,this.data.me.id)
      if(town.traffic)town.traffic.sample=()=>({now:this.serverNow(),clock:this.trafficClock()})
      if(this.ground)this.closed.update(this.closed.areas,this.ground,town)
      town.setSeason(this.data?.season??'spring')
@@ -380,6 +382,7 @@ export class Stage{
   if(this.districtKey!==(s.closedDistricts?.join(',')??''))this.refreshGround(s.closedDistricts)
   if(!old||s.epoch!==old.epoch||s.mode!=='free'||s.me.zone!==old.me.zone||s.me.activity||s.me.returnNo!==old.me.returnNo)this.greetings.clear()
   this.data=s
+  if(this.town)updatePlots(this.town.root,s.plots,s.me.id)
   const slots=s.seats.map(p=>crowd&&p.id!==s.me.id?{...p,online:true,seated:true}:p)
   if(this.gallery&&(!old||old.shares.length!==s.shares.length||old.epoch!==s.epoch))this.gallery.update(s.shares)
   if(old?.season!==s.season)this.town?.setSeason(s.season??'spring')
@@ -534,7 +537,10 @@ export class Stage{
    this.puzzle=undefined
   }
   if(this.town)this.town.root.visible=kind==='town'
-  if(old==='town'&&kind!=='town')this.closed.clearDistricts()
+  if(old==='town'&&kind!=='town'){
+   if(this.town)approachPlot(this.town.root)
+   this.closed.clearDistricts()
+  }
   this.changeLight(kind in schoolAreas)
   if(kind==='town'){
     const entry=place(old==='gallery'?'P9':'entrance')
@@ -789,6 +795,7 @@ export class Stage{
     }
     this.illuminate()
     if(this.districtKey&&this.ground)this.closed.approach(h,this.ground,this.town)
+    approachPlot(this.town.root,h)
     this.town.tick(t,h,this.viewDirection)
     this.town.sun?.render(this.renderer,h)
   }

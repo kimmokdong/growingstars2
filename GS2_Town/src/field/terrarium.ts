@@ -143,7 +143,7 @@ export function create(game:Game,field:FieldPlay):FieldModule{
  }
  function site(){
   if(!field.town)return
-  const where=discoverySite(game.hero,game.zone)
+  const where=discoverySite(game.hero,game.zone,game.s.persistent||undefined,game.s.field?.bugs?.habitats)
   if(where&&game.s.enabled[where.water?'fish':'life'])return where
  }
  function use(kind:Habitat=site()?.water?'aquarium':'terrarium'){
@@ -158,7 +158,8 @@ export function create(game:Game,field:FieldPlay):FieldModule{
   fx.play('open')
   void import('./terrarium/observation.ts').then(({observe})=>{
    if(dialog!==panel)return
-   view=observe(panel,kind,{gift,feed,outside,discover:(name,begin)=>field.act('discover',{name,begin})})
+   const plants=game.s.persistent&&kind==='terrarium'?()=>{close();game.ui.flora?.()}:undefined
+   view=observe(panel,kind,{gift,feed,outside,plants,discover:(name,begin)=>field.act('discover',{name,begin})})
    view.update(data,game.s)
    view.draw(link.now())
   }).catch(error=>{

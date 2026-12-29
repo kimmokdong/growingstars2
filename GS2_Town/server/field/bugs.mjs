@@ -3,6 +3,7 @@ import {book as outing} from './outings.mjs'
 import {habitatGroup,habitatName,insectRest,sapTree,plantKey,minuteText} from '../../src/field/shared/outings.ts'
 import {plantSpots,canFocus,wildPlants} from '../../src/field/shared/plantTrail.ts'
 import {discoveryTime} from '../../src/field/shared/discovery.ts'
+import {emptyStudy,plantsById} from '../../src/field/shared/study.ts'
 import {advance,aimAt,capacity,contact,distance,miss,position,recovery,sites,spawn,species,variant} from '../../src/field/shared/bugs.ts'
 
 const kinds={flowers:'butterfly',grass:'hopper',oak:'stag'}
@@ -183,6 +184,11 @@ export function create(ctx){
   if(room.closedDistrict(s)||room.closedDistrict(position(b,s.due)))return fail('열린 구역에서 채집해요.')
   const result=record(p,b,s.due)
   if(result.ok){
+   if(room.persistent){
+    const name=species[b.species].name,found=p.field.discoveries??=[],study=p.field.study??=emptyStudy()
+    if(!found.includes(name))found.push(name)
+    if(!study.field.includes(name))study.field.push(name)
+   }
    bugs.delete(b.id)
    caught.set(b.id,{b,at:s.due})
    const at=s.due+(regional?insectRest(b.habitat,random):20000+pick(20001))
@@ -228,7 +234,7 @@ export function create(ctx){
   }
   const name=wildPlants[spot.kind].name
   const found=p.field.discoveries??=[]
-  if(found.includes(name))return {already:true,name}
+  if(room.persistent?p.field.study?.field.includes(name):found.includes(name))return {already:true,name}
   const key=plantKey(home),until=regional&&outing(p).until[key]
   if(until>now)return fail('이곳의 다음 식물은 '+minuteText(until,now)+'에 관찰할 수 있어요.')
   if(begin===true){
@@ -240,7 +246,16 @@ export function create(ctx){
    return fail('초점이 흐려졌어요. 다시 관찰해요.')
   if(now-shot.at<discoveryTime)return fail('조금만 더 지켜봐요.')
   focusing.delete(p)
-  found.push(name)
+  if(!found.includes(name))found.push(name)
+  if(room.persistent){
+   const study=p.field.study??=emptyStudy()
+   study.field.push(name)
+   const crop=[...plantsById.values()].find(c=>c.name===name)
+   if(crop){
+    if(!study.plants.includes(crop.id))study.plants.push(crop.id)
+    if(!study.seeds.includes(crop.id))study.seeds.push(crop.id)
+   }
+  }
   if(regional){
    outing(p).until[key]=now+insectRest(home,random)
    ctx.earn?.(p,'life')

@@ -36,9 +36,9 @@ export function createViewer(canvas:HTMLCanvasElement,shelf:Shelf,busy:(on:boole
   const quick=turning||touched.size>0||t-moving<120;for(let i=0;i<(quick?4:3);i++)s.step()
   s.frame();if(turning||touched.size||s.count<120)raf=requestAnimationFrame(draw)
  }
- async function show(id:string,n:number,p:number,keep=false){
+ async function show(id:string,n:number,p:number,keep=false,parts=shelf){
   const my=++ticket;busy(true)
-  try{const [r]=await Promise.all([shelf.build(id,n,p),lit]);if(my!==ticket||stopped){release(r);return}
+  try{const [r]=await Promise.all([parts.build(id,n,p),lit]);if(my!==ticket||stopped){release(r);return}
    if(root)release(root);root=r;b=box(r);touched.clear();traps=r.userData.traps??[];canvas.dataset.traps='0/'+traps.length;s.scene.add(r);if(!keep){yaw=0;pitch=.3;zoom=1}canvas.dataset.model=[id,n,p].join('-');if(!canvas.width||s.camera.aspect===1)size();wake()
   }finally{if(my===ticket)busy(false)}
  }

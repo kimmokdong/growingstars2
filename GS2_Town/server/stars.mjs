@@ -10,6 +10,8 @@ import {nextDay} from './campus.mjs'
 import {validDeskStyle} from '../src/field/shared/deskStyle.ts'
 
 import {validDiscoveries} from '../src/field/shared/discovery.ts'
+import {validStudy} from '../src/field/shared/study.ts'
+import {validPlot} from './schoolPlot.mjs'
 
 const schema='gs2-stars-1'
 const hash=text=>createHash('sha256').update(text).digest('hex')
@@ -24,7 +26,7 @@ const check=ok=>{if(!ok)throw Error('학급 기록의 형식이 올바르지 않
 function capture(room,picture){
  const {s}=room
  const pupils=s.pupils.map(p=>{
-  const field=pick(p.field,['bugs','litter','foes','discoveries','outings'])
+  const field=pick(p.field,['bugs','litter','foes','discoveries','outings','study'])
   if(p.field.finder)field.finder=pick(p.field.finder,['found','items','best','recent','misses'])
   const photos=Object.fromEntries(Object.entries(p.photos).map(([id,url])=>[id,picture(url)]))
   return {...pick(p,personal),field,photos}
@@ -71,6 +73,7 @@ function verify(data,room){
   check(Array.isArray(p.bag)&&p.photos&&p.samples&&p.field.bugs.book)
   const {xp,stamps,notes,complete,mission}=p.journal
   if(p.journal.pots!==undefined)check(validPots(p.journal.pots))
+  if(p.journal.plot!==undefined)check(validPlot(p.journal.plot,day))
   check(Number.isSafeInteger(xp)&&xp>=0&&typeof complete==='boolean'&&Array.isArray(stamps)&&Array.isArray(notes))
   check(mission===null||missions.some(m=>m.id===mission))
   check(new Set(stamps).size===stamps.length&&stamps.every(k=>k==='cultivate'||Object.hasOwn(awards,k)))
@@ -86,6 +89,7 @@ function verify(data,room){
    check(validDeskStyle(earned?{...p.decor,plant:'none'}:p.decor,levelOf(xp),cards))
   }
   if(p.field.discoveries!==undefined)check(validDiscoveries(p.field.discoveries))
+  if(p.field.study!==undefined)check(validStudy(p.field.study))
   unique(p.field.bugs.box)
  }
 }
@@ -101,7 +105,7 @@ function restore(room,data){
    p.decor={...p.decor,plant:'none'}
   }
   p.journal.stamps=p.journal.stamps.filter(key=>key!=='cultivate')
-  Object.assign(p.field,pick(row.field,['bugs','litter','foes','finder','discoveries','outings']))
+  Object.assign(p.field,pick(row.field,['bugs','litter','foes','finder','discoveries','outings','study']))
  }
  for(const [name,mod] of Object.entries(room.field.modules))mod.load?.(data.activities[name])
 }

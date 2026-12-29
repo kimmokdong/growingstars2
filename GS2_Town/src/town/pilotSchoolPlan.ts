@@ -7,15 +7,7 @@ export const playView={x:47.94,z:28.95}
 
 // 교사 확인 위치는 남서쪽 울타리의 ㄴ자 구간. 화분의 정확한 간격과 작물 순서는 시범 배치다.
 export const farmView={x:-53.74,z:46.42}
-export function farmBeds(){
- const x=-56.44,z=48.69
- return Array.from({length:24},(_,i)=>{
-  const west=i<10
-  const yaw=west?Math.PI/2-Math.atan2(3.007,102.433):-Math.atan2(1.321,64.565)
-  const u=west?1.064+(9-i)*1.34:(i-10)*1.34
-  return {x:x+u*Math.cos(yaw),z:z-u*Math.sin(yaw),yaw,kind:west?(9-i)%3:(i-10)%3}
- })
-}
+export {farmBeds} from '../field/shared/plotSites.ts'
 
 export function photoPlan(core:MapData,marks:Landmark[]){
  const i=core.pads.findIndex(p=>p.id==='P0'),mark=marks.find(p=>p.id==='P0')

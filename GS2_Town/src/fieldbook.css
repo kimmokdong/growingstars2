@@ -1,4 +1,9 @@
 /* 학생의 도감에서 이미 만난 모형만 크게 꺼낸다. */
+.fb-study{padding:1em;border-radius:1.1em;background:#ecf7ee;display:grid;gap:.6em;line-height:1.5;margin-bottom:1em;word-break:keep-all}
+.fb-study>div,.fb-study h3{display:flex;gap:.5em;align-items:center;flex-wrap:wrap}
+.fb-study b{border-radius:1em;background:white;color:#256353;padding:.3em .7em}
+.fb-study p,.fb-study summary{font-size:.9em}
+.fb-study summary{cursor:pointer;font-weight:700}
 .fb-caption,.fb-caption strong,.a-records .fb-seen i,.fb-controls,.fb-controls button,.fb-index,.fb-index button,.fb-log,.fb-place,.fb-help{display:flex;align-items:center;gap:.42em}
 .fb-caption{justify-content:space-between;flex-wrap:wrap;line-height:1.4;padding:.48em .3em .1em}
 .s-bug-book{display:grid;gap:.7em;margin:.8em 0}

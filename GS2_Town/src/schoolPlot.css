@@ -1,0 +1,59 @@
+#s-overlay.plot-panel{background:#173c39a6;backdrop-filter:blur(5px)}
+#school-plot #my-nursery{height:min(69dvh,640px)}
+#school-plot .sp-field button{z-index:1}
+.plot-panel #s-panel{width:min(880px,95vw);max-height:94dvh;font-size:clamp(14px,1.23vw,18px);color:#244637;background:#fffdf5}
+.plot-panel #s-panel>header{background:#e5f2dd;padding:.85em 1.3em}
+.plot-panel #s-panel .s-body{padding:1em 1.3em}
+#school-plot{display:grid;grid-template-columns:minmax(0,1fr);gap:.95em;line-height:1.42;word-break:keep-all}
+#school-plot button{display:inline-flex;align-items:center;justify-content:center;gap:.42em;color:#29533f;background:#fff;border:1.5px solid #cddfca;border-radius:.85em;font:inherit;line-height:1.25;padding:.58em .85em;min-height:2.55em;transition:background .15s}
+#school-plot button:hover:not(:disabled),#school-plot .own{border-color:#559878;background:#ebf9ed}
+#school-plot button:disabled{opacity:.64}
+#school-plot button:is(.primary,.active),#school-plot button:is(.primary,.active):hover:not(:disabled){background:#23735b;color:white;border-color:#23735b}
+#school-plot button:focus-visible{outline:3px solid #bc670b;outline-offset:2px}
+#school-plot .amber{background:#ffe8b0;border-color:#f2cb75;color:#75481a}
+#school-plot h3{font-size:1.72em;line-height:1.16}
+#school-plot p{font-size:1em}
+.sp-tabs,.sp-foot,.sp-groups,.sp-note{display:flex;gap:.4em;flex-wrap:wrap;align-items:center}
+.sp-tabs span,.sp-foot a{margin-left:auto;font-size:.91em;color:#446653}
+.sp-tabs span{background:#f6f1dc;padding:.53em .8em;border-radius:2em}
+.sp-foot{padding-top:.86em;border-top:1px dashed #c8d7bd;font-size:.9em}
+.sp-foot b{margin-right:.4em}
+.sp-split{display:grid;grid-template-columns:minmax(0,.93fr) minmax(0,1fr);gap:1.35em}
+.sp-field,.sp-tap{display:flex;flex-direction:column;align-items:center;justify-content:center;background:radial-gradient(ellipse at 55% 18%,#fffbe2,#e0f0d2 82%);border-radius:1.3em;min-height:14em;overflow:hidden;padding:.9em}
+.sp-field img{width:100%;height:clamp(12em,36vh,21em);object-fit:contain;filter:drop-shadow(0 .6em .48em #43672d1f)}
+.sp-field b{padding:.4em 1em;background:#ffffffdb;border-radius:1em}
+.sp-start{flex-direction:row}
+.sp-start img{width:50%;margin:-7%;transform:translateY(-6%)}
+.sp-start img:nth-child(2){transform:translateY(9%) scale(1.1);z-index:1}
+.sp-info,.sp-goal,.sp-album article>div{display:flex;flex-direction:column;gap:.54em;justify-content:center}
+.sp-goal,.sp-ok{border-radius:1em;padding:.84em 1em;background:#eaf4ed}
+.sp-goal{gap:.27em}
+.sp-goal span{font-size:.9em;color:#47685e}
+.sp-bar,.sp-tap>div{display:flex;gap:.36em}
+.sp-bar i,.sp-tap i{height:.56em;flex:1;border-radius:.55em;background:#cbded9}
+.sp-tap{gap:1em;padding:2em;background:linear-gradient(153deg,#eef9fa,#d1eef0)}
+.sp-tap i{width:3em;height:4em;border-radius:.45em .45em .95em .95em;border:4px solid white}
+.sp-bar .yes,.sp-tap .yes{background:linear-gradient(135deg,#67c9ce,#238fae)}
+.sp-plan{padding:0;margin:.25em 0}
+.sp-plan li{display:flex;justify-content:space-between;gap:.6em;padding:.47em;font-size:.94em;border-bottom:1px solid #e0e8d5}
+.sp-plan .now,.sp-ok{background:#fff0bb;color:#724918}
+.sp-plan span{text-align:right}
+.sp-info summary{cursor:pointer;color:#226c52;padding:.4em 0}
+.sp-note input{flex:1;min-width:8em;border:1px solid #cbdcc8;border-radius:.8em;padding:.65em;color:#22453d;font:inherit;background:#fff;user-select:text}
+.sp-grid,.sp-items,.sp-album{display:grid;grid-template-columns:repeat(auto-fill,minmax(7.2em,1fr));gap:.6em}
+.sp-items,.sp-album{grid-template-columns:repeat(2,minmax(0,1fr))}
+#school-plot .card,.sp-items button{flex-direction:column;min-width:0}
+#school-plot .card{padding:.66em .25em}
+.sp-grid img,.sp-grid .gs-icon{height:5.1em;width:100%;object-fit:contain}
+.sp-grid .gs-icon{padding:1em;color:#90aa84}
+.sp-album article{display:flex;align-items:center;background:white;padding:.72em;gap:.6em;border-radius:1em;overflow-wrap:anywhere}
+.sp-album img{width:31%;height:7em;object-fit:contain}
+@media(max-width:680px){
+ .plot-panel #s-panel .s-body{padding:.9em}
+ .sp-split,.sp-album{grid-template-columns:minmax(0,1fr);gap:.72em}
+ .sp-field{min-height:8em}
+ .sp-field img{height:9em}
+ .sp-tabs span{margin:0}
+ .sp-foot{font-size:.85em}
+ #school-plot button{padding:.52em .63em}
+}

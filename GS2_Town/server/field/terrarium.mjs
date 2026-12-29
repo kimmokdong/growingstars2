@@ -1,5 +1,7 @@
 import {randomUUID} from 'node:crypto'
 import {discoverySite,discoveryTime,familyOf} from '../../src/field/shared/discovery.ts'
+import {emptyStudy,plantsById} from '../../src/field/shared/study.ts'
+import {count} from '../../src/field/shared/crops.ts'
 import {give,take} from './bugs.mjs'
 import {schoolDay} from '../../src/field/shared/garden.ts'
 import {species} from '../../src/field/shared/bugs.ts'
@@ -107,28 +109,47 @@ export function create(ctx){
   return {seen:mode}
  }
  // 표본은 누구나 볼 수 있으나 수집은 탐사 시작 후 직접 찾아낸 종만 기록한다.
- function discover(p,{name,begin},now){
-  const family=typeof name==='string'&&familyOf(name)
+ function discover(p,{name,begin,crop,stage},now){
+  const plant=plantsById.get(crop)
+  const family=plant?'식물':crop===undefined&&typeof name==='string'&&familyOf(name)
   const q=p.position
-  const site=q?.zone===p.zone&&q.warp===p.warp&&discoverySite(q,p.zone,!!room.persistent||room.lab)
+  const site=q?.zone===p.zone&&q.warp===p.warp&&discoverySite(q,p.zone,!!room.persistent||room.lab,ctx.layout().habitats)
   if(!family||!site||p.sit||p.activity||site.water!==(family==='물고기')||
+    plant&&(!room.s.enabled.life||!room.persistent||stage!==(begin?1:count(plant)))||
+    site.habitat&&ctx.world.ground.closedAt(site.point.x,site.point.z)||
     p.zone==='town'&&(!room.s.enabled[site.water?'fish':'life']||room.closedDistrict(q)||room.closedDistrict(site.point))){
    seeking.delete(p)
    return fail('탐사 장소에서 다시 시작해 주세요.')
   }
-  const found=p.field.discoveries??=[]
-  if(found.includes(name))return {already:true}
+  const found=p.field.discoveries??[]
+  const study=p.field.study??emptyStudy()
+  const outside=p.zone==='town'&&room.persistent
+  const key=plant?'crop:'+plant.id:name
+  if(plant?study.seeds.includes(plant.id):found.includes(name)&&(!outside||study.field.includes(name)))return {already:true}
   if(begin===true){
-   seeking.set(p,{name,at:now,warp:p.warp,point:site.point})
+   if(!plant)p.field.discoveries??=[]
+   seeking.set(p,{name:key,at:now,warp:p.warp,point:site.point,zone:p.zone,habitat:site.habitat})
    return {}
   }
   const last=seeking.get(p)
-  if(last?.name!==name||last.warp!==p.warp||now-last.at>120000||last.point!==site.point)return fail('탐사를 다시 시작해 주세요.')
+  if(last?.name!==key||last.warp!==p.warp||last.zone!==p.zone||now-last.at>120000||
+   last.habitat!==site.habitat||last.point.x!==site.point.x||last.point.z!==site.point.z)return fail('탐사를 다시 시작해 주세요.')
   if(now-last.at<discoveryTime)return fail('조금 더 지켜본 뒤 눌러 보세요.')
   seeking.delete(p)
-  found.push(name)
+  if(plant){
+   if(!study.plants.includes(plant.id))study.plants.push(plant.id)
+   study.seeds.push(plant.id)
+   p.field.study=study
+  }else{
+   if(!found.includes(name))found.push(name)
+   p.field.discoveries=found
+   if(outside){
+    if(!study.field.includes(name))study.field.push(name)
+    p.field.study=study
+   }
+  }
   ctx.changed()
-  return {name}
+  return {name:plant?.name??name}
  }
  function edit({id,name,hidden}){
   const bug=list.find(b=>b.id===id)
@@ -147,7 +168,8 @@ export function create(ctx){
   const visible=list.map(publicFriend)
   return {list:visible,feed,recent:visible.at(-1)??null}
  }
- return {reset,leave,open,mine:p=>({slot:slot(p)?.id,found:p.field.discoveries??[],shared:[...new Set(room.s.pupils.flatMap(a=>a.field.discoveries??[]))]}),desk:()=>({list:list.map(b=>({...b}))}),
+ return {reset,leave,open,mine:p=>({slot:slot(p)?.id,found:p.field.discoveries??[],shared:[...new Set(room.s.pupils.flatMap(a=>a.field.discoveries??[]))],
+  study:p.field.study,sharedPlants:[...new Set(room.s.pupils.flatMap(a=>a.field.study?.plants??[]))]}),desk:()=>({list:list.map(b=>({...b}))}),
   syncDistricts(){
    for(const [p,shot] of seeking)if(p.zone==='town'&&room.closedDistrict(shot.point))seeking.delete(p)
   },

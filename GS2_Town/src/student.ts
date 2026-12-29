@@ -96,6 +96,8 @@ export async function start(){
  let pageId=''
  let shooting:Lens|undefined
  let stopTyping:(()=>void)|undefined
+ let plot:ReturnType<typeof import('./schoolPlot').openPlot>|undefined
+ let nursery:ReturnType<typeof import('./nursery').openNursery>|undefined
  let boarding='',viewing=''
  let draft:{day:string;id:string;text:string;card?:string}|undefined
  let site='',picked='',inField=false
@@ -114,9 +116,11 @@ export async function start(){
   }
  })
  const game=new Game(link,stage,fx,{
+  plot:()=>menu('school-plot'),
   prompt:showPrompt,
   frame:draw,
   clear:dismiss,
+  flora:()=>menu('flora'),
   room:spot=>{
    if(spot.kind==='mirror'){editor('face',false);return}
    if(spot.kind==='desk')selected=spot.index!
@@ -224,6 +228,8 @@ export async function start(){
    })
  }
  function stopPage(){
+   plot?.dispose();plot=undefined
+   nursery?.dispose();nursery=undefined
    stopTyping?.();stopTyping=undefined
    shooting?.dispose();shooting=undefined
    model?.dispose();model=undefined
@@ -309,6 +315,25 @@ export async function start(){
      stopTyping=startTyping(byId('cp-type'),link,()=>menu('campus',true))
     }
     break
+   case 'school-plot':{
+    if(!s.persistent||!s.enabled.life||s.mode!=='free'||game.active||!s.campus||!s.me.journal)return
+    view('학교 텃밭','leaf','<section id="school-plot" aria-label="학교 텃밭">텃밭을 준비하고 있어요…</section>','plot-panel')
+    const target=byId('school-plot')
+    void import('./schoolPlot').then(({openPlot})=>{
+     if(target.isConnected)plot=openPlot(target,link,game.hero,id=>game.choose(id),()=>fx.play('magic'))
+    }).catch(()=>{if(target.isConnected)target.textContent='텃밭을 열지 못했어요. 다시 열어 주세요.'})
+    break
+   }
+   case 'flora':{
+    if(!s.persistent||s.mode!=='free'||game.active||!s.me.journal||!s.campus)return
+    view('식물도감 · 성장과 씨앗','leaf','<section id="my-nursery" aria-label="식물 관찰">식물을 준비하고 있어요…</section>','nursery-panel')
+    const target=byId('my-nursery')
+    game.observing=true
+    void import('./nursery').then(({openNursery})=>{
+     if(target.isConnected)nursery=openNursery(target,link,()=>fx.play('magic'))
+    }).catch(()=>{if(target.isConnected)target.textContent='식물도감을 열지 못했어요. 창을 닫고 다시 열어 주세요.'})
+    break
+   }
    case 'campus':
     if(s.mode==='recall'||game.active||!s.campus||!s.me.journal){toast('활동을 마치고 교실에서 열어 주세요.');return}
     if(s.me.zone!=='class'){toast('오늘의 교실은 교실에서 열 수 있어요.');return}
@@ -645,6 +670,8 @@ export async function start(){
    const i=choices.findIndex(b=>b===document.activeElement)
    if(e.code==='Escape'&&!e.repeat&&screen){
      e.preventDefault()
+     if(screen==='school-plot'&&plot?.back())return
+     if((screen==='flora')&&nursery?.back())return
      if(screen==='specimen'){backbook();return}
      if(screen==='bug'){menu('bag');return}
      if(screen==='decorate'){menu('desk');return}
@@ -870,6 +897,14 @@ export async function start(){
   if(prev&&(s.epoch!==prev.epoch||prev.me.returnNo!==s.me.returnNo||prev.me.zone!==s.me.zone))el('world-text').querySelectorAll('.s-pop').forEach(n=>n.remove())
   if(screen==='field-card'&&prev&&(s.me.zone!==prev.me.zone||s.mode!==prev.mode||s.me.returnNo!==prev.me.returnNo))dismiss()
   game.sync(s,prev)
+  if(screen==='school-plot'){
+   if(s.mode!=='free'||!s.me.online||!s.enabled.life||s.me.activity||prev?.me.zone!==s.me.zone)dismiss()
+   else plot?.sync()
+  }
+  if(screen==='flora'){
+   if(s.mode!=='free'||!s.me.online||s.me.activity||prev&&prev.me.zone!==s.me.zone)dismiss()
+   else nursery?.sync()
+  }
   if(screen==='typing'&&(s.me.zone!=='class'||s.mode!=='free'||!s.me.online))dismiss()
   if(screen==='decorate'&&(s.mode!=='free'||s.seats[selected]?.id!==who||s.layout!==prev?.layout))dismiss()
   if((screen==='notebook'||screen==='campus')&&(s.mode==='recall'||s.me.zone!=='class'))dismiss()
@@ -898,7 +933,7 @@ export async function start(){
   if(prev.me.journal&&s.me.journal&&s.me.journal.xp>prev.me.journal.xp&&prev.me.online&&s.mode!=='recall'){
    const j=s.me.journal
    const text=j.level>prev.me.journal.level?'레벨 상승!  Lv. '+j.level:j.complete&&!prev.me.journal.complete?'오늘의 임무 완료':'성장 기록'
-   toast(text+'  +'+(j.xp-prev.me.journal.xp)+' XP')
+   if(screen!=='school-plot')toast(text+'  +'+(j.xp-prev.me.journal.xp)+' XP')
   }
   if(prev.me.zone==='puzzle'&&s.me.zone!=='puzzle'){
    const record=s.me.field?.puzzle?.record

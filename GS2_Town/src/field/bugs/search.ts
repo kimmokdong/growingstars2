@@ -19,7 +19,7 @@ export function search(game:Game,field:FieldPlay){
  const marks:HTMLElement[]=[]
  let used=0,shot:Shot|undefined,tip='',close=false
  let spots:PlantSpot[]=[]
- const found=():string[]=>game.me.field?.terrarium?.found??[]
+ const found=():string[]=>(game.s.persistent?game.me.field?.terrarium?.study?.field:game.me.field?.terrarium?.found)??[]
  const recorded=(s:PlantSpot)=>found().includes(wildPlants[s.kind].name)
  const nextBloom=(s:PlantSpot):number=>game.me.field?.outings?.until?.[plantKey(s.home)]??0
  function mark(q:Point,height:number,style:string,label='',progress=0){

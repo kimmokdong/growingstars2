@@ -8,6 +8,11 @@ import {at,brookDeck} from '../src/town/map.ts'
 import {position} from '../src/field/shared/bugs.ts'
 import {trails,fishIndex,trailRound,clawMarks,insectRest} from '../src/field/shared/outings.ts'
 import {riverFish} from '../server/session.mjs'
+import {crops,count} from '../src/field/shared/crops.ts'
+import {TERRARIUM} from '../src/field/shared/terrarium.ts'
+import {plotApproach} from '../src/field/shared/plotSites.ts'
+import {speciesCount,discoveryNames} from '../src/field/shared/discovery.ts'
+import {validStudy} from '../src/field/shared/study.ts'
 
 const noon=Date.UTC(2026,11,29,3)
 function setup(t,count=2){
@@ -24,6 +29,68 @@ function setup(t,count=2){
  for(const who of room.s.pupils.slice(0,count))event(who,'join')
  return {room,p,q,act,event,step,move,file,now:()=>time,teach:(type,data)=>room.command('teacher',null,req(type,data),time)}
 }
+test('교실 탐사와 야외 기록은 독립적이고 이전 발견을 지우지 않는다',t=>{
+ const {room,p,step,act,move,file,now}=setup(t)
+ const find=(name,begin)=>act(p,'discover',{name,begin})
+ room.field.move(p,'class',{x:-4.5,z:TERRARIUM.z})
+ assert.ok(find('메뚜기',true).ok);step(1500);assert.ok(find('메뚜기',false).ok)
+ assert.ok(find('메뚜기',true).already)
+ move(p,{x:-591,z:-71})
+ assert.ok(!find('메뚜기',true).already);step(1500)
+ assert.ok(find('메뚜기',false).ok)
+ assert.equal(find('잉어',true).ok,false)
+ move(p,brookDeck)
+ assert.ok(find('잉어',true).ok);step(1500);assert.ok(find('잉어',false).ok)
+ assert.deepEqual(p.field.discoveries,['메뚜기','잉어'])
+ assert.deepEqual(p.field.study.field,p.field.discoveries)
+ assert.equal(speciesCount(['금붕어','붕어','잉어','잉어','메뚜기'],'물고기'),2)
+ assert.equal(speciesCount(discoveryNames.곤충,'곤충'),discoveryNames.곤충.length)
+ room.save()
+ assert.deepEqual(new StarsRoom(file,now()).pupil(p.id).field.study,p.field.study)
+})
+
+test('89종의 성장 관찰은 장소·단계·시간을 검사하고 내 밭에 심을 때만 해당 씨앗을 쓴다',t=>{
+ const {room,p,q,step,act,event,file,now}=setup(t)
+ const find=(crop,stage,begin)=>act(p,'discover',{crop,stage,begin})
+ assert.equal(find('flytrap',1,true).ok,false)
+ const tank={x:-4.5,z:TERRARIUM.z}
+ room.field.move(p,'class',tank)
+ assert.equal(find('없는종',1,true).ok,false)
+ assert.equal(find('flytrap',3,true).ok,false)
+ for(const c of crops){
+  assert.ok(find(c.id,1,true).ok,c.id)
+  assert.equal(find(c.id,count(c),false).ok,false)
+  step(1300)
+  assert.ok(find(c.id,count(c),false).ok,c.id)
+  assert.ok(find(c.id,count(c),false).already)
+ }
+ const own=p.field.study
+ assert.equal(own.seeds.length,89)
+ assert.ok(validStudy(own))
+ assert.ok(!validStudy({...own,seeds:['apple','apple']}))
+ assert.ok(!validStudy({...own,plants:[]}))
+ const friend=room.snapshot('student',q.id).me.field.terrarium
+ assert.equal(friend.sharedPlants.length,89)
+ assert.equal(friend.study?.seeds.length??0,0)
+ const data={action:'sow',crop:'flytrap',owner:p.id,path:0,day:room.s.campus.day,revision:0}
+ const sow=extra=>event(p,'school-plot',{...data,...extra})
+ assert.throws(()=>sow())
+ room.field.move(p,'yard',plotApproach(p.id))
+ assert.throws(()=>sow({owner:q.id}))
+ assert.throws(()=>sow({path:22}))
+ assert.equal(own.seeds.length,89)
+ sow()
+ assert.throws(()=>sow())
+ assert.equal(own.seeds.length,88)
+ assert.equal(p.journal.plot.seeds,1)
+ assert.ok(!own.seeds.includes('flytrap')&&own.plants.includes('flytrap'))
+ assert.deepEqual(room.snapshot('student',q.id).plots[p.id],{crop:'flytrap',stage:1,path:0})
+ room.save()
+ const back=new StarsRoom(file,now()).pupil(p.id)
+ assert.deepEqual(back.field.study,own)
+ assert.deepEqual(back.journal.plot,p.journal.plot)
+})
+
 test('저장 학급의 새암 북쪽 숲은 먼저 공격한 사람만 맞서고 교문에는 적이 없다',t=>{
  const {room,p,q,step,move,act,now}=setup(t)
  const foes=()=>room.field.modules.foes.open().enemies

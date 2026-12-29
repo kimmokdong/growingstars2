@@ -2,6 +2,8 @@
 import {readFileSync,writeFileSync,existsSync} from 'node:fs'
 import {fileURLToPath} from 'node:url'
 import {chromium} from 'playwright'
+import {cropPlan} from '../src/field/shared/plotPlan.ts'
+import {crops} from '../src/field/shared/crops.ts'
 import {missions,stamps,gardenNames,steps} from '../src/field/shared/garden.ts'
 import {districts} from '../src/field/shared/districts.ts'
 import {trails} from '../src/field/shared/outings.ts'
@@ -18,6 +20,22 @@ import {lanes,stripes} from '../src/field/shared/traffic.ts'
 
 // 촬영 경로는 GS2_Town 기준이다. 다른 PC에서는 HTML에 이미 들어 있는 사진을 그대로 유지한다.
 const originals={
+ "plotOutdoor":"evidence/school-plot/outdoor.jpg",
+ "plotLeaf":"evidence/school-plot/my-plant.jpg",
+ "seedCatalog":"output/playwright/wiki-connect/catalog.jpg",
+ "seedStudy":"output/playwright/wiki-connect/trap.jpg",
+ "seedHeld":"output/playwright/wiki-connect/seed.jpg",
+ "seedSow":"output/playwright/wiki-connect/plan.jpg",
+ "guideTabs":"output/playwright/wiki-connect/guide.jpg",
+ "fieldProgress":"output/playwright/wiki-connect/journal.jpg",
+ "plotTap":"output/playwright/wiki-connect/tap.jpg",
+ "plotFriends":"output/playwright/wiki-connect/friends.jpg",
+ "plotModel":"output/playwright/wiki-connect/plant.jpg",
+ "plotAlbum":"output/playwright/wiki-connect/album.jpg",
+ "plotField": "evidence/school-plot/place-farm.jpg",
+ "plotCare": "evidence/school-plot/growth.jpg",
+ "plotTools": "evidence/school-plot/tools.jpg",
+ "plotPlan": "evidence/school-plot/plan.jpg",
  "hub": "output/playwright/wiki-final/hub.jpg",
  "room": "output/playwright/wiki-final/class.jpg",
  "campus": "output/playwright/wiki-final/campus.jpg",
@@ -118,6 +136,14 @@ function plantList({crops:list,groups,count}){
   forks:list.filter(c=>c.paths.length>1).length}
 }
 const next={
+ plotPlans:crops.flatMap(c=>c.paths.map(({name},path)=>{
+  const {interval,steps}=cropPlan(c,path)
+  const days=1+(steps.reduce((n,s)=>n+s.times,0)-1)*interval
+  return [c.name+(name?' · '+name:''),interval===1?'매일':interval+'일 간격',...Array.from({length:4},(_,i)=>{
+   const s=steps[i]
+   return s?s.times+'일'+(s.item?' + '+s.item:''):'—'
+  }),days+'일']
+ })),
  lab:lab?plantList(lab):stats.value.lab,
  bio,catchable:names(Object.values(species)),wild:names(wildPlants),fish:names(fishBook),
  missions:missions.map(m=>[m.name,m.tasks.map(k=>stamps[k]).join(' · ')]),

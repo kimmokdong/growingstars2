@@ -10,6 +10,7 @@ import {screenSide} from './town/compass'
 import {wakeReason} from './field/shared/traffic'
 import {nearestCrossing} from './town/crossings'
 import {Effects,type Controls,type Intent} from './controls'
+import {atPlotSite} from './field/shared/plotSites.ts'
 import {toast,who,activities,items,query,type Item,type Student,type Zone,type FieldAction} from './data'
 import type {Link} from './sync'
 import {sameZone} from './field/shared/people.ts'
@@ -23,8 +24,10 @@ export type Drive=ReturnType<Controls['read']>
 export type Prize={item:Item;point?:string;photo?:string;kind?:0|1;fresh?:boolean;arena?:string;flawless?:boolean;seconds?:number;dodges?:number;retries?:number;fish?:string;length?:number;pool?:number;bait?:number}
 export type Prompt={text:string;icon:string;spot?:SchoolSpot;place?:Landmark;item?:Item;id?:string;module?:FieldModule;point?:Point}
 export type GameUI={
+ plot?:()=>void
  prompt:(p:Prompt|null)=>void
  room:(p:SchoolSpot)=>void
+ flora?:()=>void
  frame:()=>void
  result:(r:Prize)=>void
  
@@ -523,6 +526,10 @@ export class Game{
   const choices:Prompt[]=[]
   const door=place('entrance')
   if(distance(door,h)<1.65)choices.push({text:'현관으로',icon:'door',id:'entrance',point:door})
+  if(this.zone==='yard'&&this.s.mode==='free'&&this.s.persistent&&this.s.enabled.life&&!this.active){
+   const site=atPlotSite(h)
+   if(site&&!closedPlace(this.s,site))return {text:site.name,icon:'leaf',id:'school-plot'}
+  }
   if(this.zone!=='town'||this.s.mode!=='free')return choices[0]??null
   if(this.s.enabled.quest&&distance(courseStart,h)<=1.32)choices.push({text:'첫 발판 밟기',icon:'badge',place:place('quest'),point:courseStart,item:'quest'})
   if(this.s.enabled.battle){
@@ -561,6 +568,7 @@ export class Game{
      return
    }
    if(action!=='interact')return
+   if(p.id==='school-plot'){this.transmit(true);this.ui.plot?.();return}
    if(p.module){p.module.use?.();return}
    if(p.id==='crosswalk'&&this.curb){
      const [x,z]=this.curb.to

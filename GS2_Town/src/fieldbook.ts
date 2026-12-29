@@ -9,6 +9,8 @@ import {icon} from './icons'
 import {bugArt} from './field/bugs/view.ts'
 import {species,type Collection,type Species} from './field/shared/bugs.ts'
 import './fieldbook.css'
+import {discoveryNames,speciesCount} from './field/shared/discovery.ts'
+import {emptyStudy,plantsById,type Study} from './field/shared/study.ts'
 
 type Family='life'|'battle'|'fish'
 type Page={id:string;family:Family;title:string;location:string;route:string;note:string;record:string}
@@ -65,10 +67,24 @@ function insectBook(s:Student){
    '<div>'+marks+'</div><p>'+seen('rest')+'쉬는 모습　'+seen('feed')+'먹이 먹는 모습</p><small>'+info.note+'</small></article>'
  }).join('')+'</div>'
 }
+function fieldStudy(s:Student){
+ if(!s.persistent)return ''
+ const data=s.me.field?.terrarium,study:Study=data?.study??emptyStudy()
+ const insects=speciesCount(data?.found??[],'곤충'),fish=speciesCount(data?.found??[],'물고기')
+ const maxInsects=speciesCount(discoveryNames.곤충,'곤충'),maxFish=speciesCount(discoveryNames.물고기,'물고기')
+ const seeds=study.seeds.map(id=>plantsById.get(id)?.name).join(' · ')
+ const can=s.mode==='free'&&!s.me.activity
+ return `<section class="fb-study"><h3>${icon('leaf')} 생물도감　${insects+fish+study.plants.length} / ${maxInsects+maxFish+plantsById.size}종</h3>
+ <div><b>곤충 ${insects}/${maxInsects}</b><b>물고기 ${fish}/${maxFish}</b><b>식물 ${study.plants.length}/${plantsById.size}</b></div>
+ <p>야외 탐사 기록　곤충 ${speciesCount(study.field,'곤충')}종 · 물고기 ${speciesCount(study.field,'물고기')}종</p>
+ <p>교실 테라리움이나 야외에서 E → 생물도감 → 식물 89종을 열어 보세요. 여러 활동이 겹치면 Tab으로 바꿔요.</p>
+ <details><summary>내 씨앗 ${study.seeds.length}개 · 야외에서 찾은 생물</summary><p>보유 씨앗　${seeds||'성장 모습을 비교하고 씨앗을 받아요.'}</p><p>현장 기록　${study.field.join(' · ')||'아직 없어요.'}</p></details>
+ <div>${action('go:garden','정원 탐사','pin','',can&&s.enabled.life?'':'disabled')+action('go:fish','물속 탐사','fish','',can&&s.enabled.fish?'':'disabled')+action('school-plot','학교 텃밭','leaf','',can&&s.enabled.life?'':'disabled')}</div></section>`
+}
 export function journal(s:Student){
  const all=pages(s)
  const groups:Family[]=['fish','life','battle']
- return `<div class="fb-caption"><strong>${icon('book')} 내 관찰 수첩　${all.filter(p=>p.record).length} / ${all.length}</strong><small>만난 친구는 돌려 보고, 빈칸을 누르면 길을 찾아요.</small></div>`+
+ return fieldStudy(s)+`<div class="fb-caption"><strong>${icon('book')} 내 관찰 수첩　${all.filter(p=>p.record).length} / ${all.length}</strong><small>만난 친구는 돌려 보고, 빈칸을 누르면 길을 찾아요.</small></div>`+
  groups.map(f=>{
   const list=all.filter(p=>p.family===f)
   return `<div class="a-heading"><h3>${icon(symbols[f])} ${group[f]}　${list.filter(p=>p.record).length} / ${list.length}</h3></div>${f==='life'?insectBook(s):''}

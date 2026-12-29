@@ -94,6 +94,7 @@ function release(scene:T.Scene){
 
 type ObservationActions={
  gift:()=>void;feed:(zone:string)=>void;outside:boolean
+ plants?:()=>void
  discover:(name:string,begin:boolean)=>Promise<{ok:boolean;already?:boolean;reason?:string}>
 }
 
@@ -148,7 +149,7 @@ export function observe(panel:HTMLDialogElement,kind:Habitat,actions:Observation
  let choices:Subject[]=[],current:Subject,observed=0
  let tank:Tank,student:Student,shot=false,live=0,started=0,prev=0,w=0,h=0,notice=0
  let version=0,hunting='',canShoot=0,busy=false
- const book=journal(panel,chapters,(zone,index)=>switchZone(zone,index))
+ const book=journal(panel,chapters,(zone,index)=>switchZone(zone,index),actions.plants)
  function nearby(actor:number){
   if(lens.camera.position.z> -4)return actor
   if(life){
@@ -167,7 +168,8 @@ export function observe(panel:HTMLDialogElement,kind:Habitat,actions:Observation
   const caught=book.has(card().name)
   const b=btn('capture')
   b.disabled=caught
-  b.querySelector('span')!.textContent=caught?'발견 완료':hunting?'탐사 중지':'탐사'
+  const field=actions.outside&&student.persistent
+  b.querySelector('span')!.textContent=caught?(field?'현장 기록 완료':'발견 완료'):hunting?'탐사 중지':field?'현장 탐사':'탐사'
  }
  function cancel(){
   version++;hunting='';busy=false
@@ -262,10 +264,11 @@ export function observe(panel:HTMLDialogElement,kind:Habitat,actions:Observation
  let bookKey=''
  function update(next:Tank,s:Student){
   tank=next;student=s
-  const found:string[]=s.me.field?.terrarium?.found??[],shared:string[]=s.me.field?.terrarium?.shared??[]
-  const key=found.join(',')+'|'+shared.join(',')
+  const data=s.me.field?.terrarium
+  const found:string[]=(actions.outside&&s.persistent?data?.study?.field:data?.found)??[],shared:string[]=data?.shared??[]
+  const key=JSON.stringify([found,shared,data?.study?.plants,data?.sharedPlants])
   if(bookKey!==key){
-   bookKey=key;book.sync(found,shared)
+   bookKey=key;book.sync(found,shared,data?.study?.plants,data?.sharedPlants)
    if(current)checkFound()
   }
   if(!currentZone){switchZone(chapters[0].zones[0]);return}
@@ -304,7 +307,7 @@ export function observe(panel:HTMLDialogElement,kind:Habitat,actions:Observation
   busy=false
   if(!result.ok){cancel();say(result.reason??'다시 시도해 주세요.');return}
   if(result.already||!begin){
-   cancel();say(name+' 발견! 생물도감에 기록했어요.');return
+   cancel();say(name+' 발견! '+(actions.outside&&student.persistent?'내 관찰 수첩과 생물도감':'생물도감')+'에 기록했어요.');return
   }
   hunting=name;canShoot=performance.now()+discoveryTime
   panel.dataset.hunting='true'

@@ -1,3 +1,4 @@
+import {seedReward,workPlot} from './schoolPlot.mjs'
 import {randomUUID} from 'node:crypto'
 import {lakeSpots} from '../src/town/lakePlan.ts'
 import {cardLight,cardIds,cardSite} from '../src/field/shared/lakeCards.ts'
@@ -27,7 +28,7 @@ export function campusView({points,day,question}){
 export function personalView(j){
  const {xp,mission,complete,stamps,notes}=j
  const level=levelOf(xp)
- return {xp,level,next:level<10?level*10:0,mission,complete,stamps,tended:stamps.includes('tend'),notes:notes.slice(0,14),walks:j.walks??[],cards:j.cards??[]}
+ return {xp,level,next:level<10?level*10:0,mission,complete,stamps,tended:stamps.includes('tend'),notes:notes.slice(0,14),walks:j.walks??[],cards:j.cards??[],plot:j.plot}
 }
 export function reviews(s){
  return s.pupils.flatMap(p=>p.journal.notes.filter(n=>!n.checked||n.day===s.campus.day)
@@ -52,6 +53,7 @@ export function earn(room,p,stamp){
  const j=p.journal
  if(j.stamps.includes(stamp))return false
  j.stamps.push(stamp)
+ seedReward(room,p,stamp)
  j.xp+=stamp==='role'?3:2
  if(['sort','tend','donate','observe','diary'].includes(stamp))grow(room,1)
  complete(room,p)
@@ -72,6 +74,7 @@ const trim=(x,max)=>typeof x==='string'&&x.length<=max?x.replace(/[\u0000-\u001f
 export function campusStudent(room,p,type,data,need){
  const s=room.s,c=s.campus,j=p.journal
  switch(type){
+  case 'school-plot':return workPlot(room,p,data,need,earn)
   case 'lake-card':
   case 'lake-visit':{
    const keeping=type==='lake-card'

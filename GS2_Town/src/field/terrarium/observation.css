@@ -137,7 +137,7 @@ dialog.s-tank.bio.grove{--ink:#1b3922;--accent:#e4f596;--surface:rgba(21,47,32,.
 .bio .bio-pages>div:first-child{justify-content:space-between}
 .bio .bio-pages>div>strong{font:400 26px Jua,sans-serif;flex:1}
 .bio .bio-class-count{color:var(--accent);font-size:14px}
-.bio .bio-tabs{margin:8px 0}
+.bio .bio-tabs{margin:8px 0;flex-wrap:wrap}
 .bio .bio-spreads{overflow:auto;overscroll-behavior:contain;scrollbar-color:var(--accent) transparent}
 .bio .bio-spreads>div{padding:12px 0;border-top:1px solid #ffffff20;flex-wrap:wrap}
 .bio .bio-spreads>div strong{width:132px;color:var(--accent)}

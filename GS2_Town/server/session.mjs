@@ -1,3 +1,4 @@
+import {publicPlots} from './schoolPlot.mjs'
 import { randomUUID } from 'node:crypto'
 import {Field} from './field/index.mjs'
 import {newCampus,newJournal,nextDay,earn,personalView,campusView,reviews,campusStudent,campusTeacher} from './campus.mjs'
@@ -538,6 +539,6 @@ export class Classroom {
   if(as==='tv')return {...base,seats,shares}
   const p=this.pupil(who)
   const {note,position,field,...me}=p
-  return {...base,seats,shares,me:{...me,journal:personalView(p.journal),field:this.field.snapshot('mine',p),shared:s.shares.filter(x=>x.owner===who).map(x=>x.item),position}}
+  return {...base,seats,shares,plots:this.persistent?publicPlots(s.pupils):undefined,me:{...me,journal:personalView(p.journal),field:this.field.snapshot('mine',p),shared:s.shares.filter(x=>x.owner===who).map(x=>x.item),position}}
  }
 }

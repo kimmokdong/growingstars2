@@ -194,6 +194,7 @@ export function routesHTML(s:Student,target:Travel){
  ${spot('lab','컴퓨터실',icon('keyboard'),s.mode!=='free'||!!s.me.activity)+spot('gym','실내체육관',icon('star'),s.mode!=='free'||!!s.me.activity)}
  ${spot('aquarium','우리 반 수족관',icon('fish'),s.mode!=='free'||!!s.me.activity)+spot('terrarium','우리 반 테라리움',icon('flower'),s.mode!=='free'||!!s.me.activity)}
  ${spot('garden','우리 반 정원',icon('leaf'),!s.enabled.life||s.mode!=='free'||!!s.me.activity)}
+ ${s.persistent?(['farm','tap','toolshed'] as const).map((key,i)=>spot(key,['학교 텃밭','운동장 급수대','텃밭 재료대'][i],icon('leaf'),!s.enabled.life||s.mode!=='free'||!!s.me.activity||!!closedGoal(s,key))).join(''):''}
  ${pathsButton(s)}
  ${starsRoom?spot('sap','새암 수액 나무',icon('leaf'),!s.enabled.life||!!closedGoal(s,'sap')||!!s.me.activity||s.mode!=='free')+spot('water','소리천 어군 찾기',icon('fish'),!s.enabled.fish||!!closedGoal(s,'water')||!!s.me.activity||s.mode!=='free'):''}
  ${categories.map(k=>spot(k,k==='fish'&&fullTown?closedGoal(s,'water')?'한빛 실개천 낚시':'가까운 낚시터':activities[k],picture(k),!s.enabled[k]||s.mode!=='free'||!!s.me.activity||k==='battle'&&!!closedGoal(s,k))).join('')}
