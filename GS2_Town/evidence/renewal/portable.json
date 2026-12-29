@@ -1,21 +1,19 @@
 {
-  "build": "31851d9e0cf1cd",
+  "build": "51dde2ea5129b1",
   "dependencies": false,
-  "requests": 246,
+  "requests": 301,
   "server": {
     "app": "gs2-town",
     "dev": false,
-    "build": "2027.2.3",
-    "port": 50136
+    "build": "2027.3.0",
+    "stars": true,
+    "port": 59378
   },
-  "editor": 626998,
-  "devices": {
-    "성능측정": 3862325,
-    "결과비교": 533083
-  },
+  "editor": 5864126,
   "browser": "159.0.8154.113",
   "checks": [
-    "실행 도구에 독립된 학생·교사·TV 주소 표시",
+    "실행 도구에 저장 학급의 학생·교사·TV 주소 표시",
+    "시연반에 기존 학생·교사·TV 주소 표시",
     "전체 화면 버튼으로 Chrome 전체 화면 진입",
     "학생 없이 교실 TV·교사 도구 동시 구동",
     "등교 전 방송을 학생이 직접 입장하며 수신",

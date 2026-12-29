@@ -43,7 +43,8 @@ export class Preparation {
       this.budget=Math.max(3,Math.min(8,slack-1))
     }else{
       await giveControl()
-      this.budget=active?18:5
+      // 입장 대기 중에는 한 덩어리를 최대 한 프레임(30fps 기준) 내에서 처리한다.
+      this.budget=active?28:5
     }
     this.stamp=performance.now()
     this.slices++
@@ -55,6 +56,8 @@ export class Preparation {
   }
   done(label:string){this.note(1,label)}
   async run(value:number,label:string,parts:Iterable<number|void>){
+    // 모듈 다운로드나 직전 단계의 대기 시간은 이번 구간의 점유 시간에 포함하지 않는다.
+    if(performance.now()-this.stamp>=this.budget)await this.handoff()
     const start=this.value
     this.note(start,label)
     const cost=this.stages[label]??={cpuMs:0,maxMs:0,yields:0}

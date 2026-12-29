@@ -143,7 +143,8 @@ export function createAvatar(input: Look, {lite=false,studio=false}={}): Avatar 
     const bow=sign==='thanks'?greetingBow(p):0
     const carry=!sit&&!sign&&!picture&&!fishing&&(!armed||action==='tool')
     const netHeld=gather||carry&&tool==='net'&&(gait||action==='idle')
-    const scan=carry&&tool==='finder'&&(gait||action==='idle'||action==='tool'||action==='dig')
+    const magnify=carry&&tool==='lens'&&(gait||action==='idle'||action==='tool')
+    const scan=magnify||carry&&tool==='finder'&&(gait||action==='idle'||action==='tool'||action==='dig')
     const hero=action==='attack'||action==='skill'||action==='pierce'||(!!armed||carry&&tool==='weapon')&&!sit&&!gather&&action!=='tool'&&action!=='happy'&&action!=='pick'&&action!=='dig'
     const walk = gait ? smooth(0,.645,move) : 0
     const breath = Math.sin(t*3.42)
@@ -183,7 +184,8 @@ export function createAvatar(input: Look, {lite=false,studio=false}={}): Avatar 
       right=-.89+.08*swing*walk
       elbow=-.68
       raise=-.19
-      toolPitch=.23+.04*breath
+      toolPitch=(magnify?-.31:.23)+.04*breath
+      if(magnify){elbow=-1.13;nod+=.13;lean+=.08}
       toolYaw=-.09
     }
 
@@ -493,11 +495,11 @@ export function createAvatar(input: Look, {lite=false,studio=false}={}): Avatar 
     arms[1].relax?.(fishing?0:hero||gather?.232:rest)
     weapon.scale.setScalar(hero ? 1 : .00001)
     net.scale.setScalar(netHeld ? 1 : .00001)
-    finder.scale.setScalar(scan ? 1 : .00001)
+    finder.scale.setScalar(scan&&!magnify ? 1 : .00001)
     // 미장착 장비는 관절을 유지하되 그리기 범위에서 제외한다.
-    r.draw(netHeld?Infinity:hero?r.weaponEnd:scan?r.finderEnd:r.bodyEnd)
-    tip.position.z=netHeld?.876:scan?.596:action==='tool'?0:.51
-    tip.position.y=scan?-.06:0
+    r.draw(magnify?Infinity:netHeld?r.netEnd:hero?r.weaponEnd:scan?r.finderEnd:r.bodyEnd)
+    tip.position.z=netHeld?.876:magnify?.328:scan?.596:action==='tool'?0:.51
+    tip.position.y=scan&&!magnify?-.06:0
     const wrist=arms[0].hand.quaternion
     wrist.identity()
     aimTool(r,rotation,grip,toolPitch,toolYaw,lookData.weapon===1&&!netHeld&&!scan&&!fishing?.475:0)

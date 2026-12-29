@@ -26,7 +26,7 @@ const extra=[
  ['tv?flat=1','가벼운 TV 좌석도','tv']
 ]
 export function start(){
- document.title='그로잉스타즈 2 · 한빛마을'
+ document.title='그로잉스타즈 2 · 운정'
  const app=document.querySelector('#app')!
  app.className='hub'
  app.innerHTML=`<div class="start-hub">
@@ -40,13 +40,13 @@ export function start(){
    <section class="hub-cover">
     <div class="hub-sky"><i></i><i></i><i></i><i></i><i></i></div>
     <div class="hub-copy">
-     <small>${icon('pin')} 파주 운정초 · 900m 확장판</small>
-     <h2>우리 반과 함께<br><em>한빛마을</em>로 떠나요!</h2>
+     <small>${icon('pin')} 파주 운정초 · 운정 전체 지도</small>
+     <h2>우리 반과 함께<br><em>운정</em>을 탐험해요!</h2>
     </div>
     <img src="/launch/friends.webp" width="1552" height="680" alt="한별과 보라, 통통 지우개와 책장 올빼미">
    </section>
    <div class="launch-links">${roles.map(([key,art,title,intro,note])=>`
-    <a href="/${key}" target="_blank" rel="noopener">
+    <a href="/${key}?room=stars" target="_blank" rel="noopener">
      <div class="hub-card"><h3>${title}</h3><p>${intro}</p></div>
      <img width="500" height="500" alt="" src="/launch/${art}.webp">
      <span>${note}<i>${icon('arrow')}</i></span>
@@ -58,8 +58,9 @@ export function start(){
    </section>
   </main>
   <footer>
-   <p>${icon('home')} 가상 학급 · 이 PC에서만 실행하며 서버를 끄면 초기화돼요.</p>
-   <button id="more">${icon('users')} 친구 접속과 부하 시험 ${icon('arrow')}</button>
+   <p>${icon('home')} 저장 학급 · 이 PC에 자동 저장됩니다. 가상 학생으로 체험하세요.</p>
+   <button id="classmates">${icon('users')} 다른 학생으로 등교 ${icon('arrow')}</button>
+   <button id="more">900m 시연반과 기기 시험 ${icon('arrow')}</button>
   </footer>
   <dialog><header><h2></h2><button aria-label="닫기">${icon('close')}</button></header><article></article></dialog>
  </div>`
@@ -81,12 +82,18 @@ export function start(){
  d.querySelector('button')!.onclick=()=>d.close()
  d.onclick=e=>{if(e.target===d)d.close()}
  app.querySelector<HTMLButtonElement>('#how')!.onclick=()=>show('키보드와 터치',`
-  <div class="hub-keys">${[['WASD · 방향키','걸어가기'],['Shift','천천히 걷기'],['M','지도와 도감'],['Space 꾹','길 따라 걷기'],['E','문과 물건 사용'],['Home','내 자리로'],['1 · 2 · 3','무기 · 잠자리채 · 탐지기'],['J','도구 쓰기'],['K','회피'],['U · I','첫 번째 · 두 번째 비법'],['Tab','다른 대상 고르기'],['B · P','가방 · 학생증'],['G','친구 인사'],['Esc','메뉴와 닫기']].map(([key,label])=>`<span><kbd>${key}</kbd>${label}</span>`).join('')}</div>
+  <div class="hub-keys">${[['WASD · 방향키','걸어가기'],['Shift','천천히 걷기'],['M','지도와 도감'],['Space 꾹','길 따라 걷기'],['E','문과 물건 사용'],['Home','내 자리로'],['1 · 2 · 3 · 4','무기 · 잠자리채 · 탐지기 · 돋보기'],['J','도구 쓰기'],['K','회피'],['U · I','첫 번째 · 두 번째 비법'],['Tab','다른 대상 고르기'],['B · P','가방 · 학생증'],['G','친구 인사'],['Esc','메뉴와 닫기']].map(([key,label])=>`<span><kbd>${key}</kbd>${label}</span>`).join('')}</div>
   <p><b>P → 기념사진</b>에서 내 캐릭터와 풍경을 찍어요. 손 모양 버튼이나 <b>G</b>로 가까운 친구에게 인사해요.</p>
   <p>태블릿은 왼쪽 스틱과 오른쪽 행동 버튼을 함께 써요. ‘길 따라 걷기’를 길게 누르면 안내선을 따라가요.</p>
   <p>화면의 길과 셔틀은 게임용으로 구성했어요. 실제 길 찾기에는 사용하지 마세요.</p>`)
- app.querySelector<HTMLButtonElement>('#more')!.onclick=()=>show('추가 화면 열기',`
-  <p>학생마다 다른 창을 열어 같은 반에서 만나요.</p>
+ app.querySelector<HTMLButtonElement>('#classmates')!.onclick=()=>show('저장 학급 · 학생 선택',`
+  <p>새 창에서 같은 반 친구로 들어와요. 학생 번호마다 책상과 기록이 따로 남아요.</p>
+  <nav class="hub-classmates">${Array.from({length:24},(_,i)=>{const n=String(i+1).padStart(2,'0')
+   return `<a href="/student?room=stars&who=s${n}" target="_blank" rel="noopener">${n}번</a>`
+  }).join('')}</nav>`)
+ app.querySelector<HTMLButtonElement>('#more')!.onclick=()=>show('900m 시연 학급',`
+  <p>아래 시연반은 저장 학급과 분리되며 서버를 끄면 초기화됩니다.</p>
+  <nav class="demo-links">${roles.map(([key,,title])=>`<a href="/${key}" target="_blank" rel="noopener">${title} ${icon('arrow')}</a>`).join('')}</nav>
   <nav>${extra.map(([path,text,i])=>`<a href="/${path}" target="_blank" rel="noopener">${icon(i)}${text}${icon('arrow')}</a>`).join('')}</nav>
   <p>24명 그래픽 시험은 별도 학급에서 캐릭터 24명을 한 화면에 그려요. 기기 24대의 접속 성능은 따로 측정해야 해요.</p>`)
 }

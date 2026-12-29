@@ -83,6 +83,13 @@ test('24명이 탐지기를 들어도 삼각형 증가가 5% 이내이고 도구
    a.pose({...idle,tool:'net',action:'walk',move:1})
    assert.ok(finder.scale.x<.001&&net.scale.x===1)
    assert.ok(a.tip.getWorldPosition(new Vector3()).y>1.5)
+   const netEnd=mesh.geometry.drawRange.count
+   a.pose({...idle,tool:'lens'})
+   const lensEnd=Math.min(mesh.geometry.drawRange.count,mesh.geometry.index.count)
+   assert.ok(lensEnd>netEnd&&net.scale.x<.001&&finder.scale.x<.001)
+   assert.equal(a.tip.position.z,.328)
+   a.pose({...idle,tool:'weapon'})
+   assert.ok(mesh.geometry.drawRange.count<netEnd)
    for(const action of ['dig','pick','pierce']){
     a.pose({...idle,action,phase:.46,tool:'finder'})
     assert.ok(a.tip.getWorldPosition(new Vector3()).toArray().every(Number.isFinite))
@@ -121,6 +128,7 @@ class ElementStub extends EventTarget{
  querySelector(){return new ElementStub()}
  querySelectorAll(){return [new ElementStub(),new ElementStub(),new ElementStub()]}
  append(){}
+ prepend(){}
  insertAdjacentHTML(){}
  remove(){}
 }
@@ -162,7 +170,8 @@ test('키를 계속 누른 채 화면을 바꾸거나 글자를 조합해도 새
  key('KeyP',true)
  key('KeyI')
  key('Digit2')
- assert.deepEqual(actions,['profile','skill2','tool2'])
+ key('Digit4')
+ assert.deepEqual(actions,['profile','skill2','tool2','tool4'])
 })
 
 test('잠자리채와 탐지기의 J 동작은 한 번씩만 실행되고 같은 도구를 다시 고르면 무기로 돌아온다',async t=>{
@@ -175,7 +184,7 @@ test('잠자리채와 탐지기의 J 동작은 한 번씩만 실행되고 같은
   stage:{scene:new Group(),sparks:{burst(){}}},link:{state:s,now:()=>1000,act:async(type,data)=>{sent.push([type,data.tool??data.at]);return {ok:true}}}}
  const field=new FieldPlay(game)
  field.sync(s)
- assert.deepEqual(Object.keys(field.modules),['foes','bugs','litter','finder','terrarium','puzzle','tag'])
+ assert.deepEqual(Object.keys(field.modules),['foes','bugs','outings','litter','finder','terrarium','puzzle','tag','neighborhood'])
  field.intent('tool2',{})
  field.intent('slow',{})
  assert.equal(game.controls.slow,true)
@@ -185,9 +194,13 @@ test('잠자리채와 탐지기의 J 동작은 한 번씩만 실행되고 같은
  assert.equal(field.intent('attack',{}),true)
  field.intent('tool3',{})
  assert.equal(field.tool,'weapon')
+ field.intent('tool4',{})
+ assert.equal(field.equipped,'lens')
+ field.intent('tool4',{})
+ assert.equal(field.tool,'weapon')
  assert.equal(field.intent('attack',{}),false)
  assert.deepEqual(actions,[['gather',.7],['tool',.42]])
  await new Promise(resolve=>setImmediate(resolve))
- assert.deepEqual(sent,[['tool','net'],['swing',1000],['tool','finder'],['tool','weapon']])
+ assert.deepEqual(sent,[['tool','net'],['swing',1000],['tool','finder'],['tool','weapon'],['tool','lens'],['tool','weapon']])
  field.dispose()
 })

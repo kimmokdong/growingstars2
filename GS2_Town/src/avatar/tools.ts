@@ -88,6 +88,23 @@ function detector(t:Tailor) {
   })
 }
 
+function magnifier(t:Tailor){
+  const n=t.low?8:t.studio?18:14,grip=t.studio?6:5
+  t.material=HARD
+  t.link('#154d50',[0,0,-.11],[0,0,.176],.033,.029,grip)
+  t.link('#ffbf45',[0,0,-.09],[0,0,.095],.035,.033,grip)
+  t.material=METAL
+  // 유리에 묻히는 테두리 안쪽은 생략하고 앞·옆·뒷면만 잇는다.
+  // 렌즈와 같은 반 칸 각도에서 시작해 팔각형인 원경에서도 틈이 없다.
+  const rim=[[.149,-.006],[.187,-.014],[.187,.014],[.149,.006]]
+  t.surface((_,v)=>v<.5?'#14665e':v<.9?'#31ad9c':'#ffeeac',n,3,(u,v)=>{
+    const a=tau*(u+.5/n),[r,y]=rim[Math.round(v*3)]
+    return [Math.sin(a)*r,y,.328+Math.cos(a)*r]
+  })
+  t.rows('#9fe8e0',[[-.008,.155,.155,.328],[.008,.155,.155,.328]],t.low?10:n)
+  t.oval('#f6fffe',[-.072,.009,.382],[.052,.005,.019],6,3)
+}
+
 function bugNet(t:Tailor) {
   t.material=CLOTH
   t.link('#a54f30',[0,0,-.113],[0,0,.174],.027,.026)
@@ -126,9 +143,13 @@ export function makeTools(t:Tailor,look:Look,hand:Bone) {
   const weaponEnd=t.indexCount
   const net=t.joint('포충망',grip)
   bugNet(t)
+  const netEnd=t.indexCount
+  // 마지막 장비는 그리기 범위만으로 켜고 끌 수 있다. 손잡이와 따로 움직이는 본이 필요 없다.
+  t.at(grip)
+  magnifier(t)
   const tip=new Object3D()
   tip.name='도구 끝'
   tip.position.z=.51
   grip.add(tip)
-  return {grip,weapon,net,finder,tip,bodyEnd,weaponEnd,finderEnd}
+  return {grip,weapon,net,finder,tip,bodyEnd,weaponEnd,finderEnd,netEnd}
 }

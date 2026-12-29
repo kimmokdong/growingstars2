@@ -1,5 +1,6 @@
 import {delivery} from './pilotRetail'
-import {landscape} from './pilotLandscape'
+import {landscapeParts} from './pilotLandscape'
+import {synchronous} from './plantingSteps'
 import {detailPilot} from './map'
 import {estateEntry} from './pilotEntry'
 import {roadside} from './pilotRoadside'
@@ -9,7 +10,7 @@ import type {Point,Pair} from './map'
 import {shade,sun} from './paint'
 import {bench,lamp} from './street'
 import {parkingBays} from './pilotParking'
-import {campus} from './pilotCampus'
+import {campusParts} from './pilotCampus'
 import {playView,farmView} from './pilotSchoolPlan'
 import {commons,shopRow,patioZ} from './pilotCommons'
 import {at} from './map'
@@ -288,9 +289,10 @@ function schoolNews(g:Garden,x:number,z:number){
  gardenBed(g,x,z+.51,6,2)
 }
 
-function school(g:Garden,omit:Set<string>){
+function* school(g:Garden,omit:Set<string>){
  const a=g.art,p=a.brush(36,3)
- campus(g)
+ yield* campusParts(g)
+ yield
  schoolNews(g,38.765,-.29)
  // 황토 운동장을 남겨 두고 현관 별 무늬에서 교문까지 색이 다른 보행 띠를 잇는다.
  const path:Pair[]=[[30.79,1.58],[35.81,3.984],[50.93,3.984]]
@@ -352,16 +354,23 @@ function school(g:Garden,omit:Set<string>){
  }
 }
 
-export function neighborhood(g:Garden,omit=new Set<string>()){
+export const neighborhood=synchronous(neighborhoodParts)
+export function* neighborhoodParts(g:Garden,omit=new Set<string>()){
  const a=g.art
  parkingBays(a)
+ yield
  court(g,omit)
+ yield
  commons(g)
+ yield
  exercise(g)
+ yield
  shopPatio(g)
  lockers(a,112.927,-63.356)
  recycling(a,128.492,-83.082)
- school(g,omit)
+ yield
+ yield* school(g,omit)
+ yield
  for(const [x,z,n] of [[106.66,-87.68,10],[122.1,-87.68,11],[120.3,-63.04,12],[105.03,-76.94,10],[125.29,-77.24,9],[89.23,-55.01,8]]){
   if(!omit.has('pilot-bed'+x.toString().replace('.','_')))gardenBed(g,x,z,n,n%4)
  }
@@ -378,9 +387,11 @@ export function neighborhood(g:Garden,omit=new Set<string>()){
   }
  }
  if(detailPilot){
+   yield
    estateEntry(g)
+   yield
    roadside(a)
    delivery(a,shopRow,-61.3)
-   landscape(g)
+   yield* landscapeParts(g)
  }
 }

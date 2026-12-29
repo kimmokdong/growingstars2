@@ -11,6 +11,21 @@ const directory = new URL('../' + location, import.meta.url)
 await mkdir(directory, { recursive: true })
 const browser = await chromium.launch({ channel: 'chrome', headless: true })
 const shots = {
+  gym: 'focus=gym',
+  sidelines: 'focus=gym&x=11&z=19.6',
+  underHoop: 'focus=gym&x=0&z=12.6',
+  behindHoop: 'focus=gym&x=0&z=9',
+  stairs: 'focus=gym&x=8&z=-11.75',
+  onstage: 'focus=gym&x=1&z=-19.29',
+  court: 'focus=gym&x=-3&z=2',
+  lab: 'focus=lab',
+  hallwayWing: 'focus=hall&x=.45&z=10.7&span=11.7&az=61',
+  hallClass: 'focus=hall&x=-1.13&z=3.9',
+  hallLab: 'focus=hall&x=-1.03&z=15.9',
+  hallGym: 'focus=hall&x=-1.03&z=32.1',
+  hallLink: 'focus=hall&x=.3&z=24.3',
+  hallPlan: 'focus=hall&x=-22&z=21&span=60&az=0&el=89&empty',
+  corner: 'focus=class&x=-1.8&z=5.78&span=6.8&az=35',
   class: 'focus=class',
   middle: 'focus=class&seat=8',
   desk: 'focus=desk&seat=0',
@@ -77,8 +92,8 @@ try {
     const tv = shots[name].startsWith('focus=tv')
     const gallery = stage === 'catalog'
     const compact = name === 'slim' || shots[name].includes('everyone')
-    const width = gallery ? 1728 : compact ? 876 : tv ? 912 : name === 'low' ? 1024 : 1280
-    const height = gallery ? shots[name].startsWith('focus=catalog') ? 1652 : 611 :
+    const width = name === 'hallPlan' ? 1120 : gallery ? 1728 : compact ? 876 : tv ? 912 : name === 'low' ? 1024 : 1280
+    const height = name === 'hallPlan' ? 1160 : gallery ? shots[name].startsWith('focus=catalog') ? 1652 : 611 :
       compact ? 454 : tv ? 642 : name === 'low' ? 768 : 720
     await page.setViewportSize({ width, height })
     await page.goto(origin + '/school/preview.html?' + shots[name])

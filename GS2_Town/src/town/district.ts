@@ -5,10 +5,12 @@ import {roofDetails,roofing} from './roofscape'
 import {apartmentApproach,apartmentTrim} from './apartments'
 import * as THREE from 'three'
 import {TownArt} from './art'
+import {northView,quarterView} from './compass'
 import {plazaWall} from './pilotStreet'
 import {Wall,storefrontRow} from './buildings'
 import {hypot,inside,segments,type Bounds,type Feature,type Pair,type Point} from './map'
 import {mix,shade,sun} from './paint'
+import {blockStyle,upperFront,windowLife} from './blockStyle'
 
 type Front={a:Pair;b:Pair;feature:Feature;index:number;main:boolean}
 type Chunk={signs?:TownArt['hangingSigns'];faces:Front[];bounds:Bounds;group?:THREE.Group;distance:number}
@@ -25,8 +27,10 @@ function shell(art:TownArt,wall:Front) {
   const w=new Wall(art,a,d),h=b.height,story=h/b.levels
   const apt=b.kind==='apartments',station=b.kind==='train_station'
   const brick=['school','library','church','kindergarten'].includes(b.kind)
-  const accentColor=accent(b)
-  const color=station?0xd0deda:brick?0xf8e8d3:tints[(Math.abs(b.id)+i%3)%tints.length]
+  const style=blockStyle(b)
+  const local=!!art.data.boundary&&(style.home||style.shop)&&!civicFront(b,i)
+  const accentColor=local?style.ink:accent(b)
+  const color=local?style.wall:station?0xd0deda:brick?0xf8e8d3:tints[(Math.abs(b.id)+i%3)%tints.length]
   const tint=brick?0xffdec1:color
   const material=art.brush(w.x,w.z,brick?'masonry':'stonework',52)
   const width=w.width
@@ -41,9 +45,10 @@ function shell(art:TownArt,wall:Front) {
   if(width>2.21&&top>first+.56&&!['warehouse','church'].includes(b.kind)){
     const [x,z]=w.xy(0,.028)
     const over=art.brush(x,z,'windows',55)
-    const c=station?0xafd2e5:apt?sun(color,.43):brick?0xffe7cc:0xe6dfd2
+    const c=station?0xafd2e5:local?sun(color,.27):apt?sun(color,.43):brick?0xffe7cc:0xe6dfd2
     const v=row+(b.levels-1)*.5
     over.panel(x,(first+top)/2,z,width-.29,top-first,w.yaw,c,[[col,row],[col+bay/4,row],[col+bay/4,v],[col,v]])
+    if(local)upperFront(w,b,i,bay,first,top)
   }
   if(width>2){
     w.panel(0,.164,.042,width,.335,shade(color,.22))
@@ -67,16 +72,22 @@ function shell(art:TownArt,wall:Front) {
         if(size<.48)continue
         const y=door?1.22:Math.min(1.61,first*.53),height=door?2.34:Math.min(1.69,first*.53)
         w.glass(u,y,.061,size,height,n+i,station?0x9abedc:0xe8eeea)
+        if(local&&door&&cell>=3.1&&apt){
+          const length=Math.min(4.45,cell-.13)
+          w.box(u,Math.min(2.84,story-.06)-.175,.516,length,.298,1.095,accentColor,shade(accentColor,.34))
+          w.panel(u,Math.min(2.84,story-.06)-.102,1.07,length,.075,ivory)
+        }
       }
     }
   }
 }
 
-/** 24~45m 이내에서만 생성하는 창턱, 문손잡이, 난간, 상가 차양. 충돌은 고정 외곽을 사용한다. */
+/** 카메라에 닿을 때만 만드는 창턱, 문손잡이, 난간, 상가 차양. 충돌은 고정 외곽을 사용한다. */
 function nearFront(art:TownArt,front:Front){
   const {feature:b,index:i}=front
   const w=new Wall(art,front.a,front.b),width=w.width
-  const c=accent(b),h=b.height/b.levels
+  const style=blockStyle(b)
+  const c=art.data.boundary&&(style.home||style.shop)?style.ink:accent(b),h=b.height/b.levels
   if(width<1.36)return
   if(art.data.boundary&&!b.plaza&&civicFront(b,i))return
   if(b.plaza){plazaWall(w,b,i);return}
@@ -89,6 +100,10 @@ function nearFront(art:TownArt,front:Front){
   const slots=Math.max(1,Math.round(width/4.72))
   const cell=width/slots
   const first=Math.min(h*.95,b.height)
+  if(art.data.boundary&&style.home){
+    const bays=Math.max(1,Math.round(width/(b.kind==='apartments'?3.43:3.82)))
+    upperFront(w,b,i,bays,first,b.height-.48,'detail')
+  }
   for(let n=0;n<slots;n++){
     const u=cell*(n+.5)-width/2,door=front.main&&n===Math.floor(slots/2)
     const size=Math.min(3.87,cell-.67)
@@ -120,6 +135,7 @@ function nearFront(art:TownArt,front:Front){
       w.box(u,y+height*.18,.108,size,.054,.084,0x435c67)
       w.box(u,y-height*.5-.051,.121,size+.297,.13,.279,0xb69578)
       w.box(u,y-height*.5+.013,.142,size+.347,.051,.338,ivory)
+      if(art.data.boundary)windowLife(w,b,i,n,u,y-height*.5,size)
       if(b.kind==='apartments'&&i%2===0){
         w.box(u,y-.129,.246,size+.17,.047,.054,0x495d60)
         for(let j=0;j<=10;j++)w.box(u+(j*.1-.5)*size,y-.536,.232,.022,.79,.023,0x4e6b70)
@@ -131,7 +147,7 @@ function nearFront(art:TownArt,front:Front){
 /** 도보 중 가까워지는 입면을 구역별로 캐시한다. 멀어지면 정밀 메시만 회수한다. */
 function nearby(art:TownArt,lots:Chunk[]){
   const active=new Set<Chunk>()
-  let x=Infinity,z=Infinity,range=0
+  let x=Infinity,z=Infinity,range=0,previousSide=0,previousX=0
   const retire=(lot:Chunk)=>{
     if(!lot.group)return
     lot.group.removeFromParent()
@@ -165,7 +181,7 @@ function nearby(art:TownArt,lots:Chunk[]){
   let frame:THREE.Frustum|undefined
   const box=new THREE.Box3()
   let lastAssembly=-1
-  art.animators.push((time,p:Point)=>{
+  art.animators.push((time,p:Point,view)=>{
     if(art.inspection){
       if(frame===art.inspection)return
       frame=art.inspection;warm=[]
@@ -180,22 +196,25 @@ function nearby(art:TownArt,lots:Chunk[]){
       return
     }
     if(frame){frame=undefined;range=0}
-    if(hypot(x-p.x,z-p.z)>2.2||range!==art.range){
+    // 고정 카메라에서는 높이에 상관없이 화면의 양옆에 완전히 벗어난 벽을 건너뛴다.
+    // 돌출 간판·처마 6m와 카메라 추적 지연·다음 갱신까지의 걸음을 여백에 포함한다.
+    const side=art.range<=1&&(view===northView||view===quarterView)
+      ?Math.max(9.02,4.3*innerWidth/Math.max(1,innerHeight)+1.09)+8.5:Infinity
+    if(hypot(x-p.x,z-p.z)>2.2||range!==art.range||side!==previousSide||view.x!==previousX){
+      previousSide=side;previousX=view.x
       x=p.x;z=p.z;range=art.range;warm=[]
       for(const lot of lots){
         const [a,b,c,d]=lot.bounds
         const r=lot.distance=hypot(Math.max(0,a-x,x-c),Math.max(0,b-z,z-d))
-        if(lot.group)lot.group.visible=r<28&&range<2.3
-        if(range>=2.3||r>43)continue
+        if(r>36){retire(lot);continue}
+        const gap=Math.max((a-x)*view.z-(d-z)*view.x,(b-z)*view.x-(c-x)*view.z)-side
+        if(gap>6){retire(lot);continue}
+        if(lot.group)lot.group.visible=r<28&&range<2.3&&gap<=0
+        if(range>=2.3||r>=28||gap>0)continue
         if(r<19.3)assemble(lot)
         else if(!lot.group)warm.push(lot)
       }
       warm.sort((a,b)=>b.distance-a.distance)
-      for(const lot of active)if(lot.distance>92)retire(lot)
-      if(active.size>16){
-        const sorted=Array.from(active).sort((a,b)=>a.distance-b.distance)
-        for(const lot of sorted.slice(16))if(lot.distance>38)retire(lot)
-      }
     }
     if(warm.length&&time-lastAssembly>.047){
       const next=warm.pop()!
@@ -255,7 +274,8 @@ export function* makeDistrict(art:TownArt,features:Feature[]){
         shell(art,front)
         if(detailPilot&&path===contour)publicPlaque(art,b,i,u,v)
         if(art.data.boundary&&path===contour&&civicFront(b,i))civicBuilding(new Wall(art,u,v),b)
-        const key=Math.floor((a[0]+d[0])/96)+'/'+Math.floor((a[1]+d[1])/96)
+        // 양 끝점의 중점을 기준으로 입면을 24m씩 묶는다.
+        const key=Math.floor((a[0]+d[0])/48)+'/'+Math.floor((a[1]+d[1])/48)
         let lot=chunks.get(key)
         if(!lot){lot={faces:[],bounds:[a[0],a[1],a[0],a[1]],distance:Infinity};chunks.set(key,lot)}
         lot.faces.push(front)

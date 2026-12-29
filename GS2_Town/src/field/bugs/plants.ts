@@ -3,6 +3,58 @@ import {Group,Mesh,type BufferGeometry,type Material} from 'three'
 import {Painted,disposeAll,flowers,tau} from '../../activities/art.ts'
 import {distance,sites,type Point,type Segment} from '../shared/bugs.ts'
 import type {Habitat} from '../shared/ground.ts'
+import {wildPlants,type PlantSpot} from '../shared/plantTrail.ts'
+
+// 가까이에서 모양을 구별할 수 있는 야외용 모형. 포기당 한 번만 그린다.
+function specimen(kind:number){
+ const root=new Group(),p=new Painted(),{h,name}=wildPlants[kind]
+ root.name=name
+ const stem=(x:number,z:number,y:number)=>p.rod('#62963a',x,y/2,z,.013,y,0,0,.008)
+ for(let i=0;i<7;i++){
+  const a=i*2.4,low=kind<3
+  p.oval(i%2?'#519049':'#89bb43',Math.cos(a)*.08,low?.055:h*(.16+i*.076),-Math.sin(a)*.08,.128,.022,kind===2?.02:.055,low?.26:.44,a,5)
+ }
+ if(kind===2){
+  for(let i=0;i<4;i++){
+   const x=.078*(i-1.5),y=h-.09+.06*Math.sin(i*2)
+   stem(x,0,y)
+   p.oval(i%2?'#d4bc4e':'#abc13d',x+.023,y,0,.035,.125,.035,-.26,0,6)
+  }
+ }else if(kind===1){
+  for(let i=0;i<3;i++){
+   const x=.104*(i-1),z=.07*Math.cos(i*3),y=h-i*.045
+   stem(x,z,y)
+   for(let j=0;j<3;j++){
+    const a=j*tau/3+i
+    p.oval('#37a057',x+.04*Math.cos(a),y*.55,z-.04*Math.sin(a),.062,.014,.05,.23,a,6)
+   }
+   for(let j=0;j<7;j++)p.oval(j%2?'#fff9eb':'#ffe0dd',x+.04*Math.sin(j*2.4),y+.033*Math.cos(j),z+.04*Math.cos(j*2.4),.038,.041,.038,0,0,5)
+  }
+ }else if(kind===3||kind===4){
+  stem(0,0,h)
+  for(let i=0;i<5;i++){
+   const a=i*2.4,x=.075*Math.sin(a),z=.075*Math.cos(a),y=h-i*.063
+   if(kind===3){
+    p.rod(i%2?'#8169e2':'#6282ed',x,y,z,.022,.096,0,.31,.098)
+    p.oval('#fef1fd',x,y+.045,z+.014,.038,.012,.038)
+   }else for(let j=0;j<4;j++)p.oval(i%2?'#fe4378':'#ff8bad',x+.036*Math.sin(j*1.57),y+.036*Math.cos(j*1.57),z,.038,.045,.035)
+  }
+ }else{
+  stem(0,0,h)
+  const big=kind===5,r=big?.138:.068
+  for(let i=0;i<15;i++){
+   const a=tau*i/15
+   p.oval(i%2?'#ffcf26':'#ffb311',r*Math.cos(a),h+.5*r*Math.sin(a),r*Math.sin(a),r*.67,.026,r*.25,.43*Math.sin(a),-a,5)
+  }
+  p.oval(big?'#734023':'#ffad0e',0,h+.02,0,r*.73,r*.51,r*.73)
+  if(!big){
+   stem(.14,-.08,.48)
+   p.oval('#fffbea',.14,.48,-.08,.085,.085,.085)
+  }
+ }
+ p.build(root)
+ return root
+}
 
 function tuft(i:number){
  const root=new Group(),p=new Painted()
@@ -35,10 +87,13 @@ function oak(r:number){
 }
 
 // 수관은 동네 참나무 모형을 그대로 빌려 쓰므로 계절색과 가림 처리도 같다.
-export function plants(home:Habitat,leafy:()=>{geometry:BufferGeometry;mat:Material}|undefined){
+export function plants(home:Habitat,leafy:()=>{geometry:BufferGeometry;mat:Material}|undefined,spots:PlantSpot[]=[]){
  const root=new Group(),places=sites(home)
  const tree=home.kind==='oak'?oak(home.r):undefined
- const groups=tree?[tree]:places.map((_,i)=>home.kind==='grass'?tuft(i):flowers([{x:0,z:0}]))
+ const groups=tree?[tree]:places.map((_,i)=>{
+  const spot=spots.find(s=>s.home===home.id&&s.index===i)
+  return spot?specimen(spot.kind):home.kind==='grass'?tuft(i):flowers([{x:0,z:0}])
+ })
  for(const [i,group] of groups.entries()){
   const p=places[i]
   group.position.set(tree?home.center[0]:p.x,0,tree?home.center[1]:p.z)

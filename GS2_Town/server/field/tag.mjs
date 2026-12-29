@@ -1,5 +1,6 @@
 import {randomUUID} from 'node:crypto'
 import {insidePoly} from '../../src/field/shared/ground.ts'
+import {districts} from '../../src/field/shared/districts.ts'
 import {TAG,chooseSeekers,tagSpeed,rescueProgress,touchReason,tagWinner} from '../../src/field/shared/tag.ts'
 import {validatePoly,intersects} from './layout.mjs'
 
@@ -11,6 +12,11 @@ const edges=xy=>xy.map((a,i)=>[a,xy[(i+1)%xy.length]])
 function overlaps(xy,other){
  return xy.some(p=>insidePoly(other,...p))||other.some(p=>insidePoly(xy,...p))||
   edges(xy).some(a=>edges(other).some(b=>intersects(...a,...b)))
+}
+// 시작점만 열려 있어도 경기장 일부가 닫힌 권역을 가로지를 수 있다.
+function closedArena(world,arena){
+ const ids=world.layout.closedDistricts
+ if(ids?.length&&arena)return districts.find(d=>ids.includes(d.id)&&overlaps(arena.xy,d.xy))
 }
 
 // 가장 멀리 떨어진 자리부터 골라 술래끼리도 한쪽에 몰리지 않게 한다.
@@ -35,8 +41,9 @@ export function checkArena(world,arena){
  const error=text=>result.errors.push({text})
  if(!arena){error('저장된 놀이터를 골라 주세요.');return result}
  const {xy}=arena
- try{validatePoly(xy)}catch(e){error(e.message);return result}
+ try{validatePoly(xy,world.boundary)}catch(e){error(e.message);return result}
  result.arena=arena
+ if(closedArena(world,arena)){error('닫힌 구역과 겹쳐요.');return result}
  const sides=edges(xy)
  result.area=Math.abs(sides.reduce((sum,[[x,z],[u,v]])=>sum+x*v-u*z,0))/2
  if(result.area<18*TAG.min)error('4명이 뛰려면 72㎡ 이상이 필요해요.')
@@ -172,6 +179,10 @@ export function create(ctx){
   p.field.tool=back.tool
   if(!p.online)return
   let {zone,position}=back
+  if((zone==='town'||zone==='yard')&&room.closedDistrict(position)){
+   room.home(p,'경기 전 자리가 닫혀서 교실로 돌아왔어요.')
+   return
+  }
   if(position&&(zone==='town'||zone==='yard')&&!world.walkable(position.x,position.z,.2)){
    const near=world.nearest(position)
    if(!near){room.home(p,'내 자리로 돌아왔어요.');return}
@@ -196,6 +207,18 @@ export function create(ctx){
   const all=list()
   clear()
   for(const a of all)restore(a)
+ }
+ function syncDistricts(){
+  if(tvResult&&closedArena(world,tvResult.data.arena)){tvResult=undefined;changed()}
+  const area=closedArena(world,game?.arena)
+  if(!area)return
+  // 순서대로 퇴장시키면 마지막 술래가 나가는 순간 승패를 판정한다. 먼저 경기를 지운다.
+  const all=list()
+  clear()
+  for(const {p,back} of all){
+   p.field.tool=back.tool
+   if(p.online)room.home(p,area.name+' 구역이 닫혀서 얼음땡을 정리하고 교실로 돌아왔어요.')
+  }
  }
  function recall(){
   if(!game&&!tvResult)return
@@ -278,6 +301,7 @@ export function create(ctx){
  }
  function tick(now){
   if(tvResult&&now>=tvResult.until){tvResult=undefined;changed()}
+  if(game&&game.revision!==world.revision)syncDistricts()
   if(!game)return
   if(room.s.mode!=='free'){recall();return}
   if(phase()==='result'){
@@ -512,6 +536,8 @@ export function create(ctx){
   }
   return true
  }
- return {open,mine,desk,live,tvLive,inspect,teach,act,tick,leave,reset,position,rejoin,recall,
+ return {open,mine,desk,live,tvLive,inspect,teach,act,tick,leave,reset,position,rejoin,recall,syncDistricts,
+  archive:()=>({history,previous:[...previous]}),
+  load(data){history=data.history;previous=new Set(data.previous)},
   tvOpen:()=>tvResult?.data??open(),has:p=>players.has(p.id)}
 }

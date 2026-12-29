@@ -67,7 +67,13 @@ export class Space {
     for(const b of cell) {
       if(b.polygon){
         if(x>=b.x&&x<=b.u&&z>=b.z&&z<=b.v&&this.interior(b.polygon,x,z)&&!b.holes?.some(h=>this.interior(h,x,z)))return true
-      } else if(squaredToSegment(x,z,b.x,b.z,b.u,b.v)<(b.r+r)**2)return true
+      }else{
+        const pad=Math.abs(b.r+r)
+        // 한 칸 안의 먼 화단과 담장은 선분까지의 거리를 계산할 필요가 없다.
+        if(x+pad<b.x&&x+pad<b.u||x-pad>b.x&&x-pad>b.u||
+           z+pad<b.z&&z+pad<b.v||z-pad>b.z&&z-pad>b.v)continue
+        if(squaredToSegment(x,z,b.x,b.z,b.u,b.v)<pad*pad)return true
+      }
     }
     return false
   }
@@ -172,6 +178,7 @@ export class Walking {
   private run=0
   private links=new Map<number,Point[]>()
   private cached:{from:Point;to:Point;path:Point[]}[]=[]
+  private routeClosed?:(x:number,z:number,r:number)=>unknown
   constructor(data:MapData,defer=false) {
     this.boundary=data.boundary
     if(data.boundary)segments(data.boundary,true,(a,b)=>this.rim.segment(a,b,0))
@@ -244,12 +251,16 @@ export class Walking {
     return !this.solid.blocked(x,z,r,allowLane)
   }
 
+  // 교사가 닫은 구역은 학생의 경로 탐색에만 더한다. 지도 생성과 서버의 walkable은 그대로 둔다.
+  private passable(x:number,z:number,r=.22){
+    return !this.routeClosed?.(x,z,r)&&this.walkable(x,z,r)
+  }
   clear(p:Point,q:Point,r=.3,prefer=false,spacing=.16) {
     const dx=q.x-p.x,dz=q.z-p.z, n=Math.max(1,Math.ceil(Math.hypot(dx,dz)/spacing))
     let off=0
     for(let i=1;i<=n;i++) {
       const x=p.x+dx*i/n,z=p.z+dz*i/n
-      if(!this.walkable(x,z,r))return false
+      if(!this.passable(x,z,r))return false
       if(prefer&&i%3===0&&!this.preferred.contains(x,z,.04)&&++off>4)return false
     }
     return true
@@ -257,20 +268,20 @@ export class Walking {
   /** 직접 이동은 반경 20cm라서 보도 끝의 2cm 구간은 경로 탐색의 시작점이 되지 못한다.
    *  실제로 서 있는 지점에서 출발하고, 첫걸음 전체가 통과 가능한 경우에만 안쪽 길과 잇는다. */
   private rejoin(from:Point,to:Point){
-    if(!this.walkable(from.x,from.z,.2))return
+    if(!this.passable(from.x,from.z,.2))return
     const angle=Math.atan2(to.z-from.z,to.x-from.x)
     for(const step of [.36,.14]){
       for(let i=0;i<16;i++){
         const a=angle+Math.ceil(i/2)*(i%2?1:-1)*Math.PI/8
         const p={x:from.x+step*Math.cos(a),z:from.z+step*Math.sin(a)}
-        if(this.walkable(p.x,p.z,step>.2?.34:.23)&&this.clear(from,p,.2,false,.012))return p
+        if(this.passable(p.x,p.z,step>.2?.34:.23)&&this.clear(from,p,.2,false,.012))return p
       }
     }
   }
 
   private cost(x:number,z:number) {
     if(Math.abs(x)>=R||Math.abs(z)>=R)return 1
-    return this.cells(x,z).weight[local(x,z)] ||= (!this.walkable(x,z,.45)?1:this.preferred.contains(x,z)?2:4)
+    return this.cells(x,z).weight[local(x,z)] ||= (!this.passable(x,z,.45)?1:this.preferred.contains(x,z)?2:4)
   }
   private anchor(p:Point) {
     const x=Math.round(p.x),z=Math.round(p.z)
@@ -370,7 +381,7 @@ export class Walking {
       let best=Infinity,index=-1
       for(let i=0;i<spine.length;i++){
         const d=dist(q,spine[i])
-        if(d<best&&this.walkable(spine[i].x,spine[i].z,.27)){best=d;index=i}
+        if(d<best&&this.passable(spine[i].x,spine[i].z,.27)){best=d;index=i}
       }
       return index
     }
@@ -434,13 +445,19 @@ export class Walking {
     const reverse=seek(to,from)
     return reverse.length?[...reverse.slice(0,-1).reverse(),{x:to.x,z:to.z}]:[]
   }
-  route=(from:Point,to:Point):Point[]=>{
+  route=(from:Point,to:Point,closed?:(x:number,z:number,r:number)=>unknown):Point[]=>{
+    if(this.routeClosed!==closed){
+      this.routeClosed=closed
+      this.cached.length=0
+      this.links.clear()
+      for(const page of this.pages)page?.weight.fill(0)
+    }
     if(!this.boundary&&isSouth(from)!==isSouth(to))return []
-    if(!this.walkable(to.x,to.z))return []
-    if(!this.walkable(from.x,from.z)){
+    if(!this.passable(to.x,to.z))return []
+    if(!this.passable(from.x,from.z)){
       const first=this.rejoin(from,to)
       if(!first)return []
-      const path=this.route(first,to)
+      const path=this.route(first,to,closed)
       return path.length?[first,...path]:[]
     }
     const end={x:to.x,z:to.z}

@@ -1,5 +1,6 @@
 import {creatureNames,type Kind} from './creatures'
 import {place} from './navigation'
+import {reachable} from './town/map'
 export type Expedition={id:string;title:string;grade:string;foes:Kind[];tip:string}
 export const expeditions:Expedition[]=[
  {id:'arena1',title:'통통 뛰는 발자국',grade:'첫걸음',foes:['eraser'],tip:'주황색 원 밖으로 나간 뒤 지우개가 착지하면 다가가요.'},
@@ -9,6 +10,7 @@ export const expeditions:Expedition[]=[
  {id:'arena5',title:'둔치의 두 번째 물결',grade:'연속전',foes:['eraser','ink','clip','ruler'],tip:'지우개와 달팽이 다음엔 집게와 도마뱀이에요. 여럿이 모이면 비법으로 함께 맞혀요.'},
 ]
 export const trip=(site:string)=>expeditions.find(e=>e.id===site)
+export const openTrips=()=>expeditions.filter(e=>reachable(place(e.id)))
 export const villain=(site:string)=>creatureNames[trip(site)?.foes[0]??'eraser']
 export const stopFor=(id:string)=>place(place(id)?.stop??'bus0')
 export const stopNotes:Record<string,string>={
@@ -18,5 +20,7 @@ export const stopNotes:Record<string,string>={
  bus3:'바람개비 · 오름 마당',
  bus4:'체험 낚시 · 연속전',
  bus5:'보행교와 역 앞 엽서',
- bus6:'도서관 · 축구장 · 우두머리'
+ bus6:'도서관 · 축구장 · 우두머리',
+ bus7:'장미정원 · 나비정원 · 소풍장터',
+ bus8:'억새 물결 · 고래 물놀이터'
 }

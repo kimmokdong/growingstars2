@@ -1,0 +1,181 @@
+그로잉스타즈 2 곤충 모형 · 3D model credits
+원본의 크기와 방향을 관찰 화면에 맞추고 눈금, 받침 등 부속물을 제거했습니다.
+일부 메시와 텍스처를 경량화하고 재질을 변환했습니다. 동작과 도감 미리보기는 게임에서 적용합니다.
+Adapted for real-time viewing. Changes include scale, orientation, removal of reference geometry, compression, material conversion, animation and thumbnails.
+Sketchfab 공개 모델의 배포본 · Objaverse 1.0 · https://huggingface.co/datasets/allenai/objaverse
+크기는 도감의 대표 예시이며, 모델 자체가 실측 표본이라는 뜻은 아닙니다.
+
+07215be55dd34f38aefdf1fbe48f6eb9.glb · Anoplophora chinensis
+Digital Archive of Natural History (DiNArDa) (https://sketchfab.com/disc3d)
+https://sketchfab.com/3d-models/anoplophora-chinensis-07215be55dd34f38aefdf1fbe48f6eb9
+CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)
+
+11056cd43a844f8abc67831314dfc762.glb · ハネナガイナゴ ♀ Grasshopper, Oxya japonica
+ffish.asia / floraZia.com (https://sketchfab.com/ffishAsia-and-floraZia)
+https://sketchfab.com/3d-models/grasshopper-oxya-japonica-11056cd43a844f8abc67831314dfc762
+CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)
+
+188f61a191bb4f0b8b8b5e5247e38645.glb · アブラゼミ ♂ Large Brown Cicada, G. nigrofuscata
+ffish.asia / floraZia.com (https://sketchfab.com/ffishAsia-and-floraZia)
+https://sketchfab.com/3d-models/large-brown-cicada-g-nigrofuscata-188f61a191bb4f0b8b8b5e5247e38645
+CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)
+
+19b10fb1cc5d4ef390972b6dbddc6991.glb · マイマイカブリ L Japanese Ground Beetle, D. blaptoides
+ffish.asia / floraZia.com (https://sketchfab.com/ffishAsia-and-floraZia)
+https://sketchfab.com/3d-models/l-japanese-ground-beetle-d-blaptoides-19b10fb1cc5d4ef390972b6dbddc6991
+CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)
+
+20a41658fa284141815977b277a08520.glb · Melitaea britomartis
+Digital Archive of Natural History (DiNArDa) (https://sketchfab.com/disc3d)
+https://sketchfab.com/3d-models/melitaea-britomartis-20a41658fa284141815977b277a08520
+CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)
+
+242c1dd3f30843f9a99832cb1efdccc8.glb · Bee
+pendekar_mouse (https://sketchfab.com/pendekar_mouse)
+https://sketchfab.com/3d-models/bee-242c1dd3f30843f9a99832cb1efdccc8
+CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)
+
+24e49a42c4724ff09dd884cb7db44a57.glb · Sitophilus oryzae
+Digital Archive of Natural History (DiNArDa) (https://sketchfab.com/disc3d)
+https://sketchfab.com/3d-models/sitophilus-oryzae-24e49a42c4724ff09dd884cb7db44a57
+CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)
+
+27c5c17dab7c4143821a7ecc1bfa2def.glb · カブトムシ ♂L Rhinoceros Beetle, T. dichotomus
+ffish.asia / floraZia.com (https://sketchfab.com/ffishAsia-and-floraZia)
+https://sketchfab.com/3d-models/l-rhinoceros-beetle-t-dichotomus-27c5c17dab7c4143821a7ecc1bfa2def
+CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)
+
+3630fcff2ba04d74be1c4194d592c226.glb · ショウリョウバッタ ♀ Longheaded Locust, Acrida cinerea
+ffish.asia / floraZia.com (https://sketchfab.com/ffishAsia-and-floraZia)
+https://sketchfab.com/3d-models/longheaded-locust-acrida-cinerea-3630fcff2ba04d74be1c4194d592c226
+CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)
+
+3f386921374241cea9c088b61eec9700.glb · シオカラトンボ ヤゴ Orthetrum albistylum speciosum
+ffish.asia / floraZia.com (https://sketchfab.com/ffishAsia-and-floraZia)
+https://sketchfab.com/3d-models/orthetrum-albistylum-speciosum-3f386921374241cea9c088b61eec9700
+CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)
+
+4119ac2975e84a659f164b37025c558e.glb · Tiger Swallowtail
+University Libraries at Virginia Tech (https://sketchfab.com/VirginiaTechUnivLibraries)
+https://sketchfab.com/3d-models/tiger-swallowtail-4119ac2975e84a659f164b37025c558e
+CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)
+
+420c247cf177416ba39eee9171919737.glb · モンスズメバチ European Hornet, Vespa crabro
+ffish.asia / floraZia.com (https://sketchfab.com/ffishAsia-and-floraZia)
+https://sketchfab.com/3d-models/european-hornet-vespa-crabro-420c247cf177416ba39eee9171919737
+CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)
+
+42541e2242dc40f9928b714aeb3e434b.glb · タガメ ♂ Giant Water Bug, Kirkaldyia deyrolli
+ffish.asia / floraZia.com (https://sketchfab.com/ffishAsia-and-floraZia)
+https://sketchfab.com/3d-models/giant-water-bug-kirkaldyia-deyrolli-42541e2242dc40f9928b714aeb3e434b
+CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)
+
+64e742a4b5e54943907595ee75ef41a8.glb · アメンボ ♀ Water Strider, Aquarius paludum
+ffish.asia / floraZia.com (https://sketchfab.com/ffishAsia-and-floraZia)
+https://sketchfab.com/3d-models/water-strider-aquarius-paludum-64e742a4b5e54943907595ee75ef41a8
+CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)
+
+6f651650a2594f2e92a9f2b2f208154f.glb · ツクツクボウシ ♂ Tsuku-tsuku-boshi Cicada, M. opalifera
+ffish.asia / floraZia.com (https://sketchfab.com/ffishAsia-and-floraZia)
+https://sketchfab.com/3d-models/tsuku-tsuku-boshi-cicada-m-opalifera-6f651650a2594f2e92a9f2b2f208154f
+CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)
+
+7b2b1df0b54648c98117f7b1a9609249.glb · Polyphylla fullo
+Digital Archive of Natural History (DiNArDa) (https://sketchfab.com/disc3d)
+https://sketchfab.com/3d-models/polyphylla-fullo-7b2b1df0b54648c98117f7b1a9609249
+CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)
+
+83a27b2b104e4f7f8b42c3c8654153db.glb · クマバチ Carpenter Bee, Xylocopa appendiculata
+ffish.asia / floraZia.com (https://sketchfab.com/ffishAsia-and-floraZia)
+https://sketchfab.com/3d-models/carpenter-bee-xylocopa-appendiculata-83a27b2b104e4f7f8b42c3c8654153db
+CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)
+
+83be3dfb337d4acf9ec71dde66619ec4.glb · Anthaxia nitidula
+Digital Archive of Natural History (DiNArDa) (https://sketchfab.com/disc3d)
+https://sketchfab.com/3d-models/anthaxia-nitidula-83be3dfb337d4acf9ec71dde66619ec4
+CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)
+
+92d86ba23a814868b52b9a160603bb39.glb · カナブン Drone Beetle, Rhomborrhina japonica
+ffish.asia / floraZia.com (https://sketchfab.com/ffishAsia-and-floraZia)
+https://sketchfab.com/3d-models/drone-beetle-rhomborrhina-japonica-92d86ba23a814868b52b9a160603bb39
+CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)
+
+942948687b7b45a2a55b6591fa6270d0.glb · Typhaeus typhoeus
+Digital Archive of Natural History (DiNArDa) (https://sketchfab.com/disc3d)
+https://sketchfab.com/3d-models/typhaeus-typhoeus-942948687b7b45a2a55b6591fa6270d0
+CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)
+
+95c3db9bf741487d8ef80f6bfb6683f9.glb · コガタノゲンゴロウ ♂ Diving Beetle, C. t. orientalis
+ffish.asia / floraZia.com (https://sketchfab.com/ffishAsia-and-floraZia)
+https://sketchfab.com/3d-models/diving-beetle-c-t-orientalis-95c3db9bf741487d8ef80f6bfb6683f9
+CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)
+
+9b46e54611c543f3aeeacd2580994c34.glb · Ladybird
+Ginny Sutton (https://sketchfab.com/suttonj94)
+https://sketchfab.com/3d-models/ladybird-9b46e54611c543f3aeeacd2580994c34
+CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)
+
+a2b49d2142c1498cb91566bd0841200b.glb · オニヤンマ ♀ Golden-ringed dragonfly A. sieboldii
+ffish.asia / floraZia.com (https://sketchfab.com/ffishAsia-and-floraZia)
+https://sketchfab.com/3d-models/golden-ringed-dragonfly-a-sieboldii-a2b49d2142c1498cb91566bd0841200b
+CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)
+
+a9bffd4e61f640d0aaec983c408b4c99.glb · クロシデムシ Black Burying Beetles, N. concolor
+ffish.asia / floraZia.com (https://sketchfab.com/ffishAsia-and-floraZia)
+https://sketchfab.com/3d-models/black-burying-beetles-n-concolor-a9bffd4e61f640d0aaec983c408b4c99
+CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)
+
+aa71ef8982204af19a3a1c4ff3e7da2e.glb · タイコウチ Water Scorpion, Laccotrephes japonensis
+ffish.asia / floraZia.com (https://sketchfab.com/ffishAsia-and-floraZia)
+https://sketchfab.com/3d-models/water-scorpion-laccotrephes-japonensis-aa71ef8982204af19a3a1c4ff3e7da2e
+CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)
+
+b13a625c2e3b4b6aa26a27711a0cac39.glb · Cicindela campestris
+Digital Archive of Natural History (DiNArDa) (https://sketchfab.com/disc3d)
+https://sketchfab.com/3d-models/cicindela-campestris-b13a625c2e3b4b6aa26a27711a0cac39
+CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)
+
+c682154a95b449b780819a35750208ba.glb · ミヤマカミキリ ♂L Mountain Oak Longhorned Beetle
+ffish.asia / floraZia.com (https://sketchfab.com/ffishAsia-and-floraZia)
+https://sketchfab.com/3d-models/l-mountain-oak-longhorned-beetle-c682154a95b449b780819a35750208ba
+CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)
+
+d5b278d3353e4aaf9386e4cca6306df7.glb · トゲナナフシ Spined Stick Insects, Neohirasea japonica
+ffish.asia / floraZia.com (https://sketchfab.com/ffishAsia-and-floraZia)
+https://sketchfab.com/3d-models/spined-stick-insects-neohirasea-japonica-d5b278d3353e4aaf9386e4cca6306df7
+CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)
+
+dcd767affcb54b35834fa5297f52f9cb.glb · Polyommatus Icarus (Common blue)
+wattinstitution (https://sketchfab.com/wattinstitution)
+https://sketchfab.com/3d-models/polyommatus-icarus-common-blue-dcd767affcb54b35834fa5297f52f9cb
+CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)
+
+e658ed425b1d489190e3bc4ab9c1c353.glb · Small Butterfly
+FifthElement (https://sketchfab.com/fifthelement)
+https://sketchfab.com/3d-models/small-butterfly-e658ed425b1d489190e3bc4ab9c1c353
+CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)
+
+e6cf4080c85747689483b78f88c0cd7d.glb · Zygaena filipendulae
+Digital Archive of Natural History (DiNArDa) (https://sketchfab.com/disc3d)
+https://sketchfab.com/3d-models/zygaena-filipendulae-e6cf4080c85747689483b78f88c0cd7d
+CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)
+
+e821b05809e54ab18d53b51de529666e.glb · ミヤマクワガタ ♂M Miyama Stag Beetle
+ffish.asia / floraZia.com (https://sketchfab.com/ffishAsia-and-floraZia)
+https://sketchfab.com/3d-models/m-miyama-stag-beetle-e821b05809e54ab18d53b51de529666e
+CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)
+
+eccb69c46a574d97ba0d755ed5a8b9a7.glb · ハラビロカマキリ ♀ Asian Mantis, Hierodula patellifera
+ffish.asia / floraZia.com (https://sketchfab.com/ffishAsia-and-floraZia)
+https://sketchfab.com/3d-models/asian-mantis-hierodula-patellifera-eccb69c46a574d97ba0d755ed5a8b9a7
+CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)
+
+f2d648e6bd944cb6814ae2bef9fe00ef.glb · Rutpela maculata
+Digital Archive of Natural History (DiNArDa) (https://sketchfab.com/disc3d)
+https://sketchfab.com/3d-models/rutpela-maculata-f2d648e6bd944cb6814ae2bef9fe00ef
+CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)
+
+fadf83bbabd24da89fc5043c7f621596.glb · ミズカマキリ Water Stick Insect, Ranatra chinensis
+ffish.asia / floraZia.com (https://sketchfab.com/ffishAsia-and-floraZia)
+https://sketchfab.com/3d-models/water-stick-insect-ranatra-chinensis-fadf83bbabd24da89fc5043c7f621596
+CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)

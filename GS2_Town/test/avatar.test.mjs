@@ -9,6 +9,27 @@ import {avatarAssets} from '../src/avatar/catalog.ts'
 
 const differs=(a,b)=>Object.keys(a).filter(k=>a[k]!==b[k])
 const near=(x,y,eps=1e-5)=>assert.ok(Math.abs(x-y)<=eps,`${x}와 ${y}의 차이가 ${eps}를 넘음`)
+test('돋보기는 손잡이 본을 공유하고 그물·탐지기·빈손으로 바꾸면 그리기 범위에서 빠진다',()=>{
+  for(const mode of [{lite:true},{},{studio:true}]){
+    const a=createAvatar(defaultLook(),mode)
+    const mesh=a.root.children[0],g=mesh.geometry,body=g.drawRange.count
+    const end=tool=>{
+      a.pose({...idle,tool})
+      return Math.min(g.index.count,g.drawRange.count)
+    }
+    const net=end('net')
+    assert.ok(net>body&&net<g.index.count)
+    assert.equal(end('lens'),g.index.count)
+    near(a.tip.position.z,.328)
+    const grip=mesh.skeleton.bones.indexOf(a.root.getObjectByName('도구 손잡이'))
+    for(let i=net;i<g.index.count;i++)assert.equal(g.attributes.skinIndex.getX(g.index.getX(i)),grip)
+    assert.equal(end('net'),net)
+    near(a.tip.position.z,.876)
+    assert.ok(end('finder')<net)
+    assert.equal(end(),body)
+    a.dispose()
+  }
+})
 test('F01 · 직접 고른 항목을 보존하고 첫 선택에서만 기본 조합 제안',()=>{
   const initial=Object.freeze(defaultLook())
   const d=new Draft(initial,true)

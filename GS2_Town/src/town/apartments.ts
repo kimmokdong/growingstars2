@@ -2,6 +2,7 @@ import type {Wall} from './buildings'
 import {detailPilot,type Feature} from './map.ts'
 import {mix,shade,sun} from './paint'
 import complex from './complex.json'
+import {blockStyle} from './blockStyle'
 
 const names:Record<string,string>=complex
 const ivory=0xfff4dc,bronze=0xb78958,brass=0xffd58c,ink=0x254c55
@@ -37,7 +38,8 @@ export function apartmentTrim(w:Wall,b:Feature,index:number){
  const door=opening(cell)
  const jamb=(span-door)*.5
  const {title,tag}=lobbyName(b)
- const color=trims[(Number.parseInt(b.number,10)||Math.abs(b.id))%trims.length]
+ const style=w.art.data.boundary?blockStyle(b):undefined
+ const color=style?.ink??trims[(Number.parseInt(b.number,10)||Math.abs(b.id))%trims.length]
  const stone=mix(ivory,color,.18),frame=shade(color,.39)
  const radius=span*.5
  const localDoor=detailPilot&&!!tag&&span>3.53&&jamb>.74
@@ -83,7 +85,7 @@ export function apartmentTrim(w:Wall,b:Feature,index:number){
  w.shadow(u,.457,radius+.5,1.32)
 
  // 얇은 차양에는 밝은 석재 테두리와 살짝 접힌 금속 지붕을 두어 위에서 재질이 읽히게 한다.
- const front=1.174
+ const front=style?1.174+style.form*.065:1.174
  w.box(u,lintel+.166,front*.5,span+.076,.357,front,color,frame)
  w.box(u,top-.084,front*.5,span+.152,.092,front+.112,ivory,stone)
  w.box(u,top-.015,front*.5,span-.016,.041,front-.054,sun(color,.32))
@@ -93,9 +95,9 @@ export function apartmentTrim(w:Wall,b:Feature,index:number){
  for(let i=0;i<n;i++){
   const left=u+(i-n*.5)*bay+.018,right=left+bay-.036
   const y=top+.014,a=((i+index)%4)*.25+.053
-  panes.quad(w.at(left,y,1.046),w.at(right,y,1.046),w.at(right,y,.189),w.at(left,y,.189),0xcde6e0,
+  panes.quad(w.at(left,y,front-.128),w.at(right,y,front-.128),w.at(right,y,.189),w.at(left,y,.189),style?.form===3?0xffe0a9:0xcde6e0,
    [[a,.731],[a+.161,.731],[a+.161,.972],[a,.972]])
-  if(i>0)w.box(left-.018,top+.029,.62,.042,.042,.886,stone)
+  if(i>0)w.box(left-.018,top+.029,(front+.066)/2,.042,.042,front-.288,stone)
  }
  for(const side of [-1,1]){
   w.box(u+side*(radius-.075),top+.014,front*.5,.045,.044,front-.057,sun(color,.72))
@@ -140,12 +142,12 @@ export function apartmentTrim(w:Wall,b:Feature,index:number){
    w.box(jambEdge,lintel-.182,.757,.141,.029,.263,0xffe890)
   }
   // 유리 고정대 오른쪽에 위에서 읽히는 동 번호를 새긴다.
-  for(const v of [.18,1.064])w.box(u,top+.034,v,span-.303,.046,.058,ivory)
+  for(const v of [.18,front-.11])w.box(u,top+.034,v,span-.303,.046,.058,ivory)
   const number=u+span*.5-.683
   const [nx,nz]=w.xy(number,.641)
   w.box(number,top+.059,.641,.876,.063,.543,frame)
   w.art.brush(nx,nz,'fascia',36).floor(nx,top+.095,nz,.71,.427,brass,w.yaw,w.art.letters.uv(tag.replace(/동$/,'')))
-  for(const side of [-1,1])w.box(u+side*(radius-.158),top+.032,.614,.095,.046,.956,frame)
+  for(const side of [-1,1])w.box(u+side*(radius-.158),top+.032,(front+.054)*.5,.095,.046,front-.218,frame)
   // 매트 바깥 점형 블록과 좁은 배수 틈을 별도로 둔다. 동선의 높이와 충돌은 변하지 않는다.
   for(const step of [-1,0,1]){
    const cx=u+step*.338

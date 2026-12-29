@@ -1,4 +1,7 @@
-import {riseAt} from './terrain.ts'
+import {field,riseAt} from './terrain.ts'
+import {SurfacePlan} from './surfacePlan'
+import {synchronous} from './plantingSteps'
+import {RegionIndex} from './regionIndex'
 import {followTerrain,terrainPatches} from './terrainMesh'
 import * as THREE from 'three'
 import { type MapData, type Point, type Feature } from './map'
@@ -9,16 +12,29 @@ import { Paint, type Packed } from './paint'
 import { paneParts } from './facade'
 import { Letters, makeTexture, repeat, type MaterialKey } from './textures'
 import { FixedShadows } from './shadows'
+import { Sunlight } from './sunlight'
 import { deckHeight } from './railDeck'
 
 type Surface = { batch:Packed; key:MaterialKey; name:string; mat:THREE.Material }
-type Region = { obj?:THREE.Object3D; pending?:Surface; owned?:THREE.BufferGeometry; bounds:THREE.Box3; reach:number }
+type Stream = {create:()=>THREE.Mesh; release?:(mesh:THREE.Mesh)=>void}
+type Region = { obj?:THREE.Object3D; pending?:Surface; owned?:THREE.BufferGeometry; bounds:THREE.Box3; reach:number; stream?:Stream }
 type Draw = { batch:Paint; key:MaterialKey; size:number }
+const project=synchronous(followTerrain)
+
+function plannedSurface(plan:SurfacePlan,key:MaterialKey,name:string,mat:THREE.Material){
+  const build=plan.finish()
+  const terrain=plan.followsGround
+  return ()=>{
+    const raw=build()
+    return surface({batch:terrain?project(raw):raw,key,name,mat})
+  }
+}
 
 function surface({batch,key,name,mat}:Surface){
   const mesh=new THREE.Mesh(batch.build(),mat)
   mesh.name=name
   mesh.matrixAutoUpdate=false
+  mesh.userData.sunCast=Sunlight.casts(key)
   mesh.receiveShadow=true
   if(key==='plantShade'||key==='shade'||key==='leaves')mesh.renderOrder=-1
   return mesh
@@ -26,6 +42,7 @@ function surface({batch,key,name,mat}:Surface){
 
 /** 지면·식생·건물의 공유 재질, 정적 메시 병합과 카메라 가림을 한곳에서 관리한다. */
 export class TownArt {
+  readonly sun?:Sunlight
   readonly root = new THREE.Group()
   private bank?:Letters
   get letters():Letters{return this.parent?this.parent.letters:this.bank??=new Letters()}
@@ -51,17 +68,23 @@ export class TownArt {
   readonly disposeCallbacks:(()=>void)[]=[]
   private areas=new Map<string,Draw>()
   private regions:Region[]=[]
+  private regionIndex=new RegionIndex<Region>();
+  *indexRegions(){
+    if(this.data.boundary&&!this.parent&&!this.sample)yield* this.regionIndex.prepare(this.regions)
+  }
   // 다시 경계 안으로 들어오면 기존 정점 배열로 즉시 복구한다. 공유 모델은 이 캐시에 넣지 않는다.
-  private idleGeometry=new Set<THREE.BufferGeometry>()
+  private idleGeometry=new Set<Region>()
   private materials=new Map<MaterialKey,THREE.Material>()
   private lastX=Infinity
   private lastZ=Infinity
   private lastView?:SightLine
+  private lastAspect=0
   private reach=1
   get range(){return this.reach}
   readonly timings:Record<string,number>={}
   constructor(readonly data:MapData,readonly walk:Walking,readonly sample=false,readonly parent?:TownArt) {
     this.root.name='운정초와 한빛마을'
+    if(data.boundary&&!sample&&!parent)this.sun=new Sunlight(this)
   }
 
   /** 카메라 공간에서 인물보다 가까운 조각만 잘라낸다. 지면·등 뒤 배경까지 사라지지 않는다. */
@@ -130,6 +153,7 @@ export class TownArt {
         this.occluder(mat,key!=='solid')
     }
     mat.name='마을 · '+key
+    this.sun?.bind(mat,key)
     this.materials.set(key,mat)
     if(import.meta.env.DEV)this.timings[key]=performance.now()-start
     return mat
@@ -139,7 +163,11 @@ export class TownArt {
     const id=[key,size,Math.floor(x/size),Math.floor(z/size)].join('/')
     let d=this.areas.get(id)
     if(!d) {
-      d={batch:new Paint(repeat[key]||0,key!=='bare'&&key!=='solid'&&key!=='building'),key,size}
+      // 건물의 고정 그림자는 외곽선으로 이미 계산한다. 충돌·간판 등록은 이 시점에
+      // 끝내고, 실제 건물과 식생 그늘의 세부 정점만 시야에 닿을 때 만든다.
+      const lazy=this.data.boundary&&!this.sample&&!this.parent&&(key==='building'||key==='plantShade')
+      const Brush=lazy?SurfacePlan:Paint
+      d={batch:new Brush(repeat[key]||0,key!=='bare'&&key!=='solid'&&key!=='building'),key,size}
       this.areas.set(id,d)
     }
     if(this.owner||this.architecture)d.batch.lot(this.owner)
@@ -169,6 +197,17 @@ export class TownArt {
     const bounds=new THREE.Box3().setFromObject(obj)
     this.regions.push({obj,bounds,reach})
   }
+  // 일반 지형과 같은 시야 판정으로 구획을 열되, 멀어지면 CPU의 정점 배열도 놓아준다.
+  // 공유 재질은 마을이, 이 구획만 쓰는 텍스처 등은 release가 정리한다.
+  defer(bounds:THREE.Box3,stream:Stream){
+    this.regions.push({bounds,reach:21,stream})
+  }
+  private unload(region:Region){
+    const mesh=region.obj as THREE.Mesh
+    region.stream!.release?.(mesh)
+    mesh.geometry.dispose()
+    region.obj=undefined
+  }
   bake() {
     for(const _ of this.bakeParts()){}
   }
@@ -183,17 +222,17 @@ export class TownArt {
     const whole=!!this.data.boundary&&!this.sample
     const shadows=new FixedShadows(whole)
     if(whole){
-      shadows.buildings(features)
+      yield* shadows.buildings(features)
       for(const [geometry,positions] of this.casters){
-        shadows.instances(geometry,positions)
+        yield* shadows.instances(geometry,positions)
+        this.casters.delete(geometry)
         yield
       }
-      this.casters.clear()
     }
     let casting=0
     let at=0
     for(const [name,{batch,key}] of this.areas){
-      if(++at%12===1||batch.length>5000)yield .965*at/this.areas.size
+      if(++at%8===1||batch.length>4000)yield .965*at/this.areas.size
       if(!batch.length)continue
       if(!this.parent&&!this.sample&&!this.materials.has(key)){
         yield
@@ -203,15 +242,29 @@ export class TownArt {
         if(import.meta.env.DEV)this.timings[key]=performance.now()-start
         yield
       }
+      if(batch instanceof SurfacePlan){
+        const bounds=batch.bounds.expandByScalar(.001)
+        const {min,max}=bounds
+        if(batch.followsGround&&field?.touches(min.x,min.z,max.x,max.z)){
+          min.y+=field.lowest
+          max.y+=field.highest
+        }
+        this.defer(bounds,{create:plannedSurface(batch,key,name,this.material(key))})
+        continue
+      }
       const packed=batch.pack()
       if(!this.sample&&(key==='solid'||key==='building'&&!closedCover)){
-        const t=performance.now()
-        shadows.add(packed,key==='building')
+        let t=performance.now()
+        for(const _ of shadows.add(packed,key==='building')){
+          casting+=performance.now()-t
+          yield
+          t=performance.now()
+        }
         casting+=performance.now()-t
       }
-      const terrain=import.meta.env.DEV&&this.data.boundary&&!this.sample&&!packed.lots
-        ?followTerrain(packed,key==='grass'):packed
-      const parts=import.meta.env.DEV&&terrain!==packed?terrainPatches(terrain):[terrain]
+      const terrain=this.data.boundary&&!this.sample&&!packed.lots
+        ?yield* followTerrain(packed,key==='grass'):packed
+      const parts=terrain!==packed?yield* terrainPatches(terrain):[terrain]
       for(const part of parts){
         const pending={batch:part,key,name,mat:this.material(key)}
         if(this.sample||this.parent||key==='grass'){
@@ -252,49 +305,59 @@ export class TownArt {
     this.cuts?.update(p,this.cover.value,this.root,()=>this.material('roof'),view)
     // 고정 시점은 제자리에서 전환해도 한 번 갱신한다. 편집기의 자유 회전은 기존대로 갱신한다.
     const fixed=view===quarterView||view===northView
-    if(!this.inspection&&(!fixed||this.lastView!==view)||Math.abs(this.lastX-p.x)+Math.abs(this.lastZ-p.z)>.65) {
-      this.lastX=p.x;this.lastZ=p.z;this.lastView=view
-      const half=Math.max(9.02,4.3*window.innerWidth/Math.max(1,window.innerHeight)+1.09)
+    const aspect=window.innerWidth/Math.max(1,window.innerHeight)
+    if(!this.inspection&&(!fixed||this.lastView!==view||aspect!==this.lastAspect)||Math.abs(this.lastX-p.x)+Math.abs(this.lastZ-p.z)>.65) {
+      this.lastX=p.x;this.lastZ=p.z;this.lastView=view;this.lastAspect=aspect
+      const half=Math.max(9.02,4.3*aspect+1.09)
       // 보이지 않는 구역은 등록 정보만 남긴다. 매 프레임 수천 개의 월드 행렬을 갱신하지 않는다.
       const floor=riseAt(p.x,p.z)
-      for(const region of this.regions) {
+      const depth=Math.max(8.34,Math.min(11,7.7/Math.max(.6,aspect)))
+      const narrow=!this.inspection&&this.reach<=1&&(fixed||Math.abs(view.x-.7071)<.001&&Math.abs(view.z-.7071)<.001)
+      for(const region of this.regionIndex.select(this.regions,p.x,p.z,!!this.inspection,this.reach)) {
         const {bounds,reach}=region
         const pad=reach*this.reach
         let active=this.inspection?this.inspection.intersectsBox(bounds):p.x>=bounds.min.x-pad&&p.x<=bounds.max.x+pad&&p.z>=bounds.min.z-pad&&p.z<=bounds.max.z+pad
-        if(active&&this.reach<=1&&(fixed||Math.abs(view.x-.7071)<.001&&Math.abs(view.z-.7071)<.001)){
+        if(active&&narrow){
           const left=(bounds.min.x-p.x)*view.z-(bounds.max.z-p.z)*view.x
           const right=(bounds.max.x-p.x)*view.z-(bounds.min.z-p.z)*view.x
           const far=(bounds.max.x-p.x)*view.x+(bounds.max.z-p.z)*view.z
           const near=(bounds.min.x-p.x)*view.x+(bounds.min.z-p.z)*view.z
-          const depth=Math.max(8.34,Math.min(11,7.7/Math.max(.6,window.innerWidth/window.innerHeight)))
-          active=left<=half&&right>=-half&&far>=-depth+.85*(bounds.min.y-floor)&&near<=Math.min(16.6,depth+.94*(bounds.max.y-floor))
+          // 경계에서 한두 발 왕복할 때 같은 메시를 즉시 버렸다 다시 만들지 않는다.
+          const slack=region.stream&&region.obj?2:0
+          active=left<=half+slack&&right>=-half-slack&&far>=-depth+.85*(bounds.min.y-floor)-slack&&near<=Math.min(16.6,depth+.94*(bounds.max.y-floor))+slack
         }
-        if(active&&region.pending){
+        if(active&&!region.obj&&region.stream)region.obj=region.stream.create()
+        if(active&&!region.obj&&region.pending){
           const mesh=surface(region.pending)
           region.obj=mesh
           region.owned=mesh.geometry
-          region.pending=undefined
         }
         const obj=region.obj
         if(active&&obj&&!obj.parent){
-          if(region.owned)this.idleGeometry.delete(region.owned)
+          if(region.owned)this.idleGeometry.delete(region)
           this.root.add(obj)
         }else if(!active&&obj?.parent===this.root){
           this.root.remove(obj)
-          if(region.owned)this.idleGeometry.add(region.owned)
+          if(region.stream)this.unload(region)
+          else if(region.owned)this.idleGeometry.add(region)
         }
       }
       // 시야 경계에서 자주 왕복하는 구역만 남기고 오래된 GPU 버퍼는 반환한다.
-      for(const geometry of this.idleGeometry){
+      for(const region of this.idleGeometry){
         if(this.idleGeometry.size<=128)break
-        this.idleGeometry.delete(geometry)
-        geometry.dispose()
+        this.idleGeometry.delete(region)
+        region.owned!.dispose()
+        if(region.pending)region.obj=region.owned=undefined
       }
     }
     for(const f of this.animators)f(t,p,view)
   }
   dispose=()=>{
     this.cuts?.dispose()
+    for(const region of this.regions)if(region.stream&&region.obj){
+      region.obj.removeFromParent()
+      this.unload(region)
+    }
     const mats=new Set<THREE.Material>(this.materials.values())
     const geoms=new Set<THREE.BufferGeometry>()
     const collect=(obj:THREE.Object3D)=>{
@@ -317,6 +380,7 @@ export class TownArt {
     for(const f of this.disposeCallbacks)f()
     this.root.clear()
     this.regions.length=0
+    this.regionIndex.clear()
     this.idleGeometry.clear()
     this.lawns.length=0
     this.animators.length=0

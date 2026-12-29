@@ -5,13 +5,16 @@ import type {Game} from '../game'
 import type {FieldModule,FieldPlay} from './index'
 import {createBug} from './bugs/model.ts'
 import {plants} from './bugs/plants.ts'
+import {search} from './bugs/search.ts'
+import type {PlantSpot} from './shared/plantTrail.ts'
 import {bugArt,bugChoices} from './bugs/view.ts'
 import {aimAt,capacity,contact,distance,habits,mouth,position,recovery,species,type Bug,type Segment} from './shared/bugs.ts'
 import type {Habitat} from './shared/ground.ts'
+import {sapTree} from './shared/outings.ts'
 
 type Catch={bug:Bug;previous:number;first:boolean;fresh:boolean;patterns:number}
 function marker(root:Group){
- const arc=1.1,start=Math.PI/2-arc/2
+ const arc=1.1,start=-Math.PI/2-arc/2
  const floor=mesh(root,new CircleGeometry(1.68,32,start,arc),flat('#ffe58a',.19))
  const edge=mesh(root,new RingGeometry(1.65,1.68,32,1,start,arc),flat('#fff6c5',.77))
  const ready=mesh(root,new RingGeometry(1.57,1.68,32,1,start,arc),flat('#ffcc37'))
@@ -23,6 +26,8 @@ export function create(game:Game,field:FieldPlay):FieldModule{
  const {stage,hero,link,fx}=game
  const root=new Group(),fan=new Group()
  const {edge,ready}=marker(fan)
+ const guide=search(game,field)
+ let spots:PlantSpot[]=[]
  const still=typeof matchMedia==='function'&&matchMedia('(prefers-reduced-motion: reduce)').matches
  const models=new Map<string,ReturnType<typeof createBug>>()
  const tips=new Map<string,number>()
@@ -33,6 +38,7 @@ export function create(game:Game,field:FieldPlay):FieldModule{
  stage.scene.add(root)
  root.add(fan)
  function clear(){
+  guide.clear()
   root.visible=false
   list=[]
   for(const model of models.values())model.dispose()
@@ -85,10 +91,13 @@ export function create(game:Game,field:FieldPlay):FieldModule{
   inspect,
   sync(s,old){
    const next=s.field?.bugs?.habitats??[]
-   if(JSON.stringify(homes)!==JSON.stringify(next)){
+   const patches=s.field?.bugs?.plants??[]
+   if(JSON.stringify(homes)!==JSON.stringify(next)||JSON.stringify(spots)!==JSON.stringify(patches)){
     for(const p of plantsInView)p.dispose()
     homes=next
-    plantsInView=homes.map(h=>plants(h,()=>stage.town?.oak))
+    spots=patches
+    guide.setSpots(spots)
+    plantsInView=homes.map(h=>plants(h,()=>stage.town?.oak,spots))
     for(const p of plantsInView)root.add(p.root)
    }
    const last=s.me.field?.bugs?.last
@@ -101,24 +110,28 @@ export function create(game:Game,field:FieldPlay):FieldModule{
   },
   live(data){list=data??[]},
   intent(a){
+   if(field.town&&field.tool==='lens'&&a==='attack'){void guide.focus();return true}
    if(!field.town||field.tool!=='net'||a!=='attack')return false
    send()
    return true
   },
   note(){
-   if(!field.town||field.tool==='finder'||!game.s.enabled.life||!homes.some(h=>Math.hypot(hero.x-h.center[0],hero.z-h.center[1])<h.r+3))return
-   if(field.tool!=='net')return '잠자리채를 들어요. 숫자 2나 채 버튼을 눌러요.'
-   if(game.me.field?.bugs?.box.length>=capacity)return '곤충통이 가득 찼어요. 가방에서 친구를 놓아줘요.'
-   if(ready.visible)return '지금이에요! J나 휘두르기 버튼을 눌러요.'
-   const b=list.find(b=>distance(position(b,link.now()),hero)<3)
-   if(b?.species==='hopper')return '메뚜기가 바라보는 쪽에서 기다려요.'
-   if(b?.species==='stag')return '살금살금 걸어서 같은 쪽에서 잡아요.'
-   return '다음 꽃 옆에서 기다려요. 꽃이 살짝 흔들려요.'
+   if(!field.town||field.tool==='finder'||!game.s.enabled.life)return
+   if(field.tool==='weapon'){
+    if(homes.some(h=>sapTree(h.id)&&Math.hypot(hero.x-h.center[0],hero.z-h.center[1])<5))return '2 잠자리채를 들고 나무 옆에서 E로 수액 젤을 놓아요.'
+    if(homes.some(h=>Math.hypot(hero.x-h.center[0],hero.z-h.center[1])<h.r+3))return '2 잠자리채로 곤충을, 4 돋보기로 식물을 찾아요.'
+    return
+   }
+   if(field.tool==='net'&&game.me.field?.bugs?.box.length>=capacity)return '곤충통이 가득 찼어요. 가방에서 친구를 놓아줘요.'
+   return guide.note()
   },
   frame(){
    root.visible=game.zone==='town'&&stage.active==='town'
-   if(!root.visible)return
    const now=link.now()
+   const net=field.town&&field.tool==='net'&&game.s.enabled.life
+   const aim=net?aimAt(list,hero,now+contact):undefined
+   guide.frame(list,now,aim)
+   if(!root.visible)return
    for(const p of plantsInView)p.frame(hero,list,now,still)
    for(const [id,model] of models)if(!list.some(b=>b.id===id)){
     model.dispose();models.delete(id)
@@ -133,15 +146,16 @@ export function create(game:Game,field:FieldPlay):FieldModule{
     }
     model.root.visible=distance(hero,p)<20
     if(!model.root.visible)continue
+    model.root.scale.setScalar(model.scale*(net?2:1))
     model.root.position.set(p.x,p.h+riseAt(p.x,p.z),p.z)
     model.root.rotation.set(b.tree?-Math.PI/2:0,p.yaw,0,'YXZ')
     model.pose({t:now/1000,mode:p.mode,phase:p.phase})
    }
-   fan.visible=field.town&&field.tool==='net'&&game.s.enabled.life
+   fan.visible=net
    if(fan.visible){
     fan.position.set(hero.x,.063+riseAt(hero.x,hero.z),hero.z)
     fan.rotation.y=hero.yaw
-    ready.visible=!!aimAt(list,hero,now+contact)
+    ready.visible=!!aim
     edge.visible=!ready.visible
    }else ready.visible=false
    if(now<hold&&hero.action==='gather')hero.elapsed=.2
@@ -155,6 +169,6 @@ export function create(game:Game,field:FieldPlay):FieldModule{
    show.root.position.set(0,.075,.876)
   },
   clear,
-  dispose(){clear();disposeAll(root)}
+  dispose(){clear();guide.dispose();for(const p of plantsInView)p.dispose();disposeAll(root)}
  }
 }

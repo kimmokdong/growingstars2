@@ -1,6 +1,6 @@
 import { type Group } from 'three'
 import { art, panel, Parts, sign, tau, text, type Brush } from './craft.ts'
-import { BOARD, CUBBIES, DOORS, HALL, HALL_BENCH, HALL_SHOES, MIRROR, PODIUM, ROOM, SHELF,
+import { BOARD, CUBBIES, DOORS, EXTRA_BENCHES, HALL, HALL_BAYS, HALL_END, HALL_BENCH, HALL_SHOES, MIRROR, PODIUM, ROOM, SHELF,
   type Box, type SchoolZone } from './layout.ts'
 
 export function seed(value: number) {
@@ -22,7 +22,7 @@ export function glow(ctx: Brush, x: number, y: number, w: number, h: number, col
   ctx.restore()
 }
 
-function windowLight(ctx: Brush, x: number, z: number, span: number, reach: number, side: number) {
+export function windowLight(ctx: Brush, x: number, z: number, span: number, reach: number, side: number) {
   ctx.save()
   ctx.translate(x, z)
   ctx.transform(side, -.46, 0, 1, 0, 0)
@@ -44,8 +44,8 @@ function floorContacts(ctx: Brush, room: boolean, distant: boolean) {
   const area = room ? ROOM : HALL
   ctx.save()
   ctx.translate(area.w / 2 - area.x, area.d / 2 - area.z)
-  const furniture: Box[] = room ? distant ? [CUBBIES, PODIUM] : [SHELF, CUBBIES, PODIUM, MIRROR]
-    : distant ? [HALL_BENCH] : [HALL_BENCH, HALL_SHOES]
+  const furniture: Box[] = room ? [SHELF, CUBBIES, PODIUM, MIRROR]
+    : distant ? [HALL_BENCH] : [HALL_BENCH, ...EXTRA_BENCHES, HALL_SHOES]
   for (const { x, z, w, d } of furniture) {
     const across = w > d
     const length = Math.max(w, d), half = Math.min(w, d) / 2
@@ -58,13 +58,13 @@ function floorContacts(ctx: Brush, room: boolean, distant: boolean) {
     }
   }
   const pots = room ? [[-5.12, -1.59], [-5.126, .69], [4.72, -5.33]] :
-    [[-1.61, -6.75], [2.09, -6.71], [2.14, -2.91]]
-  for (const [x, z] of distant ? pots.slice(-1) : pots) {
+    [[-1.61, -6.75], [2.09, -6.71], [3.04, -2.91], [3,15.9], [3,25.6], [3,HALL_END-.6]]
+  for (const [x, z] of distant && !room ? [pots[2]] : pots) {
     glow(ctx, x, z, .511, .438, '#6e442c87')
     glow(ctx, x, z, .306, .301, '#57301fd2')
   }
   for (const z of DOORS) for (const sign of [-1, 1]) {
-    glow(ctx, room ? 5.365 : -1.955, z + .813 * sign, .412, .329, '#64412780')
+    glow(ctx, room ? 7.365 : -1.955, z + .813 * sign, .412, .329, '#64412780')
   }
   ctx.restore()
 }
@@ -126,7 +126,7 @@ export function floor(root: Group, zone: SchoolZone, distant = false) {
   p.box(0x9f7457, [x, -.095, z], [w + .24, .175, d + .24])
   p.box(0xeec69c, [x, -.031, z], [w + .26, .035, d + .26])
   p.mesh(root, '실내 마루 받침', false)
-  const width = distant ? (room ? 768 : 320) : (room ? 1536 : 640), height = distant ? 768 : 1536
+  const width = distant ? (room ? 768 : 320) : (room ? 1536 : 640), height = distant ? 768 : room ? 1536 : 2560
   const map = art(width, height, ctx => {
     const rng = seed(2427), grainRng = seed(52821)
     ctx.scale(width / w, height / d)
@@ -149,9 +149,10 @@ export function floor(root: Group, zone: SchoolZone, distant = false) {
     }
     if (room) {
       for (let i = 0; i < 3; i++) windowLight(ctx, .15, 1.13 + i * 2.41, 2.27, 4.75, 1)
+      windowLight(ctx,.15,11.5,2.3,5,1)
       glow(ctx, .12, 4.7, 6.8, 7.6, '#fff2ac42')
     } else {
-      for (let i = 0; i < 4; i++) windowLight(ctx, w, 1.42 + 3.11 * i, 2.87, 3.53, -1)
+      for (let i = 0; i < HALL_BAYS; i++) windowLight(ctx, w, .3 + d / HALL_BAYS * i, 3.11, 4.05, -1)
       ctx.fillStyle = '#9cada2'
       for (const u of [.13, w - .24]) ctx.fillRect(u, 0, .11, d)
       ctx.fillStyle = '#d49b53'

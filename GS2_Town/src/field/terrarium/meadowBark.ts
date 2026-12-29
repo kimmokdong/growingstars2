@@ -1,0 +1,41 @@
+import type {MeadowCard} from './meadowTypes.ts'
+
+// 표본의 학명을 따르고 크기는 각 종의 성충 범위에서 택했다.
+// 가루털풍뎅이와 모래밭털풍뎅이는 생김새와 서식지를 따서 붙인 관찰용 별칭이다.
+export const barkCards:MeadowCard[]=[
+ {id:'ff-95c3db9b',name:'애물방개',latin:'Cybister tripunctatus orientalis',sizeMm:26,measure:'수컷 몸길이',
+  habitat:'물풀이 있는 연못과 논',
+  fact:'딱지날개 가장자리에 노란 테가 둘러져 있어요. 물방개보다 몸집이 작고 애벌레 때부터 작은 동물을 사냥해요.',
+  source:'https://genebank.rda.go.kr/PB/jw/insectView.bo?page=1&species_id=ZO1CR0048&use_kind=04',
+  example:false,kind:'beetle',move:'swim',pace:1.58,beat:0,action:'먹이 쫓기',active:'방향을 바꿔 물속의 작은 동물을 뒤쫓는 중'},
+ {id:'ff-19b10fb1',name:'곤봉딱정벌레',latin:'Damaster blaptoides',sizeMm:40,measure:'몸길이',
+  habitat:'일본의 숲 바닥과 축축한 풀밭',
+  fact:'달팽이 껍데기 안으로 길쭉한 머리를 넣어 먹이를 먹어요. 뒷날개가 퇴화해서 날지 못하고 땅을 걸어 다녀요.',
+  source:'https://www.takao599museum.jp/treasures/selected/2991/?lang=en',
+  example:false,kind:'beetle',move:'prowl',pace:1.39,beat:0,action:'달팽이 찾기',active:'긴 머리를 낮춰 낙엽 사이를 살피는 중'},
+ {id:'ff-c682154a',name:'하늘소',latin:'Massicus raddei',sizeMm:52,measure:'수컷 더듬이 제외 몸길이',
+  habitat:'참나무가 많은 활엽수 숲',
+  fact:'수컷의 더듬이는 몸길이의 두 배 가까이 자라요. 애벌레는 살아 있는 나무 속을 파고들어 나무를 먹어요.',
+  source:'https://genebank.rda.go.kr/PB/jw/insectView.bo?page=2&species_id=ZO1BL0087&use_kind=05',
+  example:false,kind:'beetle',move:'climb',pace:.93,beat:0,action:'긴 더듬이 펼치기',active:'더듬이로 앞을 살피며 나무줄기를 오르는 중'},
+ {id:'ff-92d86ba2',name:'풍이',latin:'Rhomborrhina japonica',sizeMm:28,measure:'몸길이',
+  habitat:'낮에 햇볕이 드는 야산과 과수원',
+  fact:'딱지날개를 닫은 채 옆의 홈으로 뒷날개를 꺼내 날아요. 달콤한 나무 진이나 잘 익은 과일에 모여요.',
+  source:'https://www.nibr.go.kr/aiibook/access/ecatalogt.jsp?Dir=1484&callmode=admin&catimage=&eclang=ko&start=270&um=s',
+  example:false,kind:'beetle',move:'sip',pace:1.05,beat:0,action:'단물 맛보기',active:'달콤한 냄새를 따라가 입을 대는 중'},
+ {id:'ff-a9bffd4e',name:'검정송장벌레',latin:'Nicrophorus concolor',sizeMm:34,measure:'몸길이',
+  habitat:'산속에서 작은 동물이 죽은 자리',
+  fact:'더듬이 끝 세 마디가 노랗고 도톰해요. 밤에 죽은 동물을 찾아 그 아래에 알을 낳아요.',
+  source:'https://www.nibr.go.kr/aiibook/access/ecatalogt.jsp?Dir=1484&callmode=admin&catimage=&eclang=ko&start=370&um=s',
+  example:false,kind:'beetle',move:'dig',pace:1.12,beat:0,action:'흙 밑 살피기',active:'더듬이로 냄새를 맡으며 흙을 헤치는 중'},
+ {id:'ff-fadf83bb',name:'게아재비',latin:'Ranatra chinensis',sizeMm:43,measure:'호흡관 제외 몸길이',
+  habitat:'물풀이 우거진 연못과 하천',
+  fact:'가는 막대처럼 생긴 몸 끝에 숨을 쉬는 긴 관이 달려 있어요. 작은 물고기나 올챙이가 다가오면 앞다리로 낚아채요.',
+  source:'https://www.cgr.mlit.go.jp/ootagawa/Bio/aquatic/index116.htm',
+  example:false,kind:'bug',move:'submerge',pace:.27,beat:0,action:'물풀 사이에 숨기',active:'긴 몸을 가만히 세우고 먹이를 기다리는 중'},
+ {id:'ff-aa71ef89',name:'장구애비',latin:'Laccotrephes japonensis',sizeMm:37,measure:'호흡관 제외 몸길이',
+  habitat:'연못 바닥의 물풀과 가라앉은 낙엽 사이',
+  fact:'납작한 몸을 물속 낙엽에 숨겨요. 먹이가 지나가면 접어 둔 앞다리를 뻗어 붙잡아요.',
+  source:'https://www.nibr.go.kr/aiibook/access/ecatalogt.jsp?Dir=1484&callmode=admin&catimage=&eclang=ko&start=166&um=s',
+  example:false,kind:'bug',move:'submerge',pace:.34,beat:0,action:'낙엽 속에서 기다리기',active:'몸을 바닥에 붙이고 앞다리를 모으는 중'}
+]

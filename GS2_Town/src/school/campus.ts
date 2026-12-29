@@ -1,6 +1,6 @@
 import { Color, DoubleSide, InstancedMesh, Matrix4, Mesh, MeshLambertMaterial, MeshStandardMaterial, type Group } from 'three'
 import { art, group, panel, Parts, release, tau, type Brush, type V } from './craft.ts'
-import { HALL, ROOM, type SchoolZone } from './layout.ts'
+import { HALL, HALL_END, ROOM, WING_OFFSET, schoolAreas, type SchoolZone } from './layout.ts'
 import { glow, seed } from './surfaces.ts'
 import { recolorTree, type Season } from '../town/seasons.ts'
 import { roundTrees } from '../town/roundTrees.ts'
@@ -62,7 +62,7 @@ function hedge(root: Group, beds: Bush[]) {
 
 // 마을의 8m 잔디 무늬와 간격을 맞추고, 계절을 바꿀 때도 같은 잎을 쓴다.
 let tuftTile: HTMLCanvasElement | undefined
-function grassDetail(ctx:Brush) {
+function grassDetail(ctx:Brush,size:number) {
   if(!tuftTile){
     tuftTile=document.createElement('canvas')
     tuftTile.width=tuftTile.height=320
@@ -93,7 +93,7 @@ function grassDetail(ctx:Brush) {
   }
   ctx.save()
   ctx.globalAlpha=.716
-  for(let j=-16;j<16;j+=8)for(let i=-16;i<16;i+=8)ctx.drawImage(tuftTile,i,j,8,8)
+  for(let j=-16;j<size-16;j+=8)for(let i=20-size;i<20;i+=8)ctx.drawImage(tuftTile,i,j,8,8)
   ctx.restore()
 }
 
@@ -264,11 +264,15 @@ async function treeLine(root: Group, trees: number[][], room: boolean, state: Ga
 }
 
 export function campus(root: Group, zone: SchoolZone, redraw?: () => void) {
-  const p = new Parts(), room = zone === 'class', area = room ? ROOM : HALL
-  const trees = room ? [
+  const p = new Parts(), room = zone === 'class', lab = zone === 'lab', area = schoolAreas[zone]
+  const trees = lab ? [[-9.68,-5,1.05],[-9.48,1.12,1.16],[-9.4,5.47,.88],[-4.25,-9.48,1.18],[1.23,-9.35,1.12],[6.77,-9.31,.94],[10.5,-4,.95]] : room ? [
     [-8.193, -.7, 1.251], [-7.749, 3.04, .883], [-7.95, -5.1, .978],
     [-4.63, -8.5, 1.125], [.85, -8.658, 1.211], [6.175, -8.277, 1.034],
-  ] : [[-5.432, -6.861, .965], [-8.74, -7.078, 1.311], [-6.941, 8.69, .934]]
+    [-7.91, 7.25, 1.03],
+  ] : [[-5.432, -6.861, .965], [-8.74, -7.078, 1.311], [8.33, 10.52, 1.15], [7.94, 15.8, .97], [8.3,21.4,1.11],
+    [8,26.77,.86], [8.64,32.35,1.12], [1.9,HALL_END+3.4,.94], [8.18,HALL_END+4.5,1.08]]
+  const size = zone === 'hall' ? 72 : 40
+  const resolution = zone === 'hall' ? 24 : 32
   const state: GardenState = { season: 'spring', active: true, trees: [] }
   const beds: Bush[] = []
   const paint = (ctx: Brush) => {
@@ -276,24 +280,24 @@ export function campus(root: Group, zone: SchoolZone, redraw?: () => void) {
     const colors = lawn[state.season]
     ctx.save()
     ctx.setTransform(1, 0, 0, 1, 0, 0)
-    ctx.scale(40, 40)
-    ctx.translate(16, 16)
+    ctx.scale(resolution, resolution)
+    ctx.translate(size - 20, 16)
     ctx.fillStyle = colors[0]
-    ctx.fillRect(-16, -16, 32, 32)
-    for (let i = 0; i < 121; i++) {
-      glow(ctx, random() * 32 - 16, random() * 32 - 16, 1 + random() * 3, 1 + random() * 2,
+    ctx.fillRect(20 - size, -16, size, size)
+    for (let i = 0; i < 180; i++) {
+      glow(ctx, random() * size + 20 - size, random() * size - 16, 1 + random() * 3, 1 + random() * 2,
         i % 2 ? colors[1] : colors[2])
     }
-    grassDetail(ctx)
+    grassDetail(ctx,size)
     ctx.save()
-    ctx.translate(room ? -14.37 : 3.793, room ? 7.458 : -11.598)
-    path(ctx, room ? 27.86 : 1.859, room ? 1.677 : 25.212, '#ead9b8', !room)
+    ctx.translate(lab ? -20 : room ? -14.37 : 4.693, lab ? 7.19 : room ? 10.458 : -11.598)
+    path(ctx, lab ? 40 : room ? 27.86 : 1.859, lab ? 3.31 : room ? 1.677 : size - 8, '#ead9b8', !room&&!lab)
     ctx.restore()
     trees.forEach(([x,z,s],i)=>shade(ctx,x,z,s,i))
     for(const {x,z,scale:s} of beds) glow(ctx,x+.04*s,z-.07*s,.738*s,.604*s,'#3a573b5e')
-    for (let i = 0; i < 2; i++) {
-      const dx = i ? room ? 7.75 : -7.5 : area.x, dz = i ? room ? -.5 : 0 : area.z
+    for (let i = 0; i < (lab ? 1 : 2); i++) {
       const extension = i ? room ? HALL : ROOM : area
+      const dx = extension.x + (i ? (room ? WING_OFFSET : -WING_OFFSET) : 0), dz = extension.z
       for (let j = -7; j <= 7; j++) {
         const x = dx + j * extension.w / 14, z = dz + j * extension.d / 14
         for (const side of [-1, 1]) {
@@ -306,24 +310,34 @@ export function campus(root: Group, zone: SchoolZone, redraw?: () => void) {
   }
   const rng = seed(19887)
   const ready = treeLine(root, trees, room, state, redraw)
-  if (room) {
-    for (let i = 0; i < 23; i++) {
-      const u = -.541 * i + 5.95
+  if (lab) {
+    for(let i=0;i<27;i++){
+      const z=-7.27+i*.534
+      for(const s of [-1,1])leaves(p,beds,s*(7.64+rng()*.23),z,.66+rng()*.48,rng,i%4)
+      leaves(p,beds,z,-7.68,.79+rng()*.434,rng,i%4)
+      leaves(p,beds,z,11.23,.58+rng()*.318,rng,i%4)
+    }
+    p.box(0xa3b6ba,[0,-.085,7.075],[14,.16,.369],'metal')
+    p.box(0xc8b690,[0,-.287,7.409],[14,.209,.317],'plaster')
+  } else if (room) {
+    for (let i = 0; i < 27; i++) {
+      const u = -.541 * i + 7.95
       leaves(p, beds, -6.227 - rng() * .381, u, .66 + rng() * .536, rng, i % 4)
       leaves(p, beds, u + .192, -6.511 - rng() * .597, .71 + rng() * .593, rng, (i + 2) % 4)
-      leaves(p, beds, u + .116, 6.364 + rng() * .374, .66 + rng() * .299, rng, (i + 1) % 4)
+      leaves(p, beds, u + .116, 9.364 + rng() * .374, .66 + rng() * .299, rng, (i + 1) % 4)
     }
-    p.box(0xc8b690, [.013, -.376, 7.117], [11.83, .172, .127])
+    p.box(0xc8b690, [1, -.376, 10.117], [13.83, .172, .127])
   } else {
     football(root, p)
-    for (let i = 0; i < 22; i++) {
-      leaves(p, beds, 3.153 + rng() * .216, 6.458 - i * .63, .764 + rng() * .429, rng, (i + 1) % 4)
-      leaves(p, beds, 6.284 + rng() * .47, 6.288 - i * .618, .76 + rng() * .529, rng, i % 4)
+    for(let i=0;i<9;i++)leaves(p,beds,3.6-i*.586,HALL_END+.78+rng()*.215,.72+rng()*.339,rng,i%4)
+    for (let i = 0; i < Math.ceil(HALL.d / .62); i++) {
+      leaves(p, beds, 4.053 + rng() * .216, HALL_END - .142 - i * .63, .764 + rng() * .429, rng, (i + 1) % 4)
+      leaves(p, beds, 7.184 + rng() * .47, HALL_END - .312 - i * .618, .76 + rng() * .529, rng, i % 4)
     }
-    p.box(0xcdba8d, [3.641, -.381, -.518], [.128, .174, 13.79])
+    p.box(0xcdba8d, [4.541, -.381, HALL.z], [.128, .174, HALL.d])
   }
-  const map = art(1280, 1280, paint)
-  const garden = panel(root, '창밖 잔디와 산책로', [0, ground, 0], [32, 32], map, [-Math.PI / 2, 0, 0], true)
+  const map = art(size * resolution, size * resolution, paint)
+  const garden = panel(root, '창밖 잔디와 산책로', [20 - size / 2, ground, size / 2 - 16], [size, size], map, [-Math.PI / 2, 0, 0], true)
   p.mesh(root, '현관과 창가의 학교 화단', false)
   const bushes = hedge(root, beds)
   // 정원 외부의 주황색 라바콘과 축구장 기구에는 녹색 잎 필터가 적용되지 않는다.

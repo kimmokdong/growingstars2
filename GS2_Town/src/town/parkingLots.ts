@@ -1,7 +1,8 @@
 import {InstancedMesh,Matrix4,DynamicDrawUsage} from 'three'
 import {Paint,offset,shade} from './paint'
 import {drawVehicle} from './pilotParking'
-import {parkingPlan,estateBays,estateLots,type Bay} from './parkingPlan.ts'
+import {parkingPlanParts,estateBays,estateLots,type Bay} from './parkingPlan.ts'
+import {synchronous} from './plantingSteps'
 import {riseAt} from './terrain.ts'
 import type {TownArt} from './art'
 import type {MapData} from './map'
@@ -15,9 +16,10 @@ const models=[
 const ivory=0xfff7dd
 
 // 자유 카메라와 고정 그림자는 같은 정밀 차체를 쓴다. 걷기 모드에서만 원경을 단순화한다.
-function vehicles(art:TownArt,bays:Bay[]){
+function* vehicles(art:TownArt,bays:Bay[]){
  const byModel=models.map(()=>[] as {x:number;z:number;matrix:Matrix4}[])
  for(const [i,{x,z,yaw,model,lot}] of bays.entries()){
+  if((i&63)===0)yield
   if(model<0)continue
   const turn=yaw+(i%5===1?Math.PI:0)+Math.sin(i*3.16)*.022
   const [a,b]=offset(x,z,Math.sin(i*4.67)*.056,.116+.046*Math.cos(i*2.28),yaw)
@@ -33,7 +35,9 @@ function vehicles(art:TownArt,bays:Bay[]){
    art.shelters.push({x:a,z:b,rx:Math.abs(dx)+r+.21,rz:Math.abs(dz)+r+.11,top:1.9})
   }
  }
- const pairs=models.map(([body,tint],i)=>{
+ const pairs:{near:InstancedMesh;far:InstancedMesh;cars:typeof byModel[number]}[]=[]
+ for(const [i,[body,tint]] of models.entries()){
+  yield
   const full=new Paint(),simple=new Paint()
   drawVehicle(full,0,0,[body,tint,0])
   const small=body==='compact',tall=body==='van'||body==='suv'||body==='truck'
@@ -51,8 +55,8 @@ function vehicles(art:TownArt,bays:Bay[]){
    m.visible=false;m.frustumCulled=false;art.root.add(m)
    return m
   }
-  return {near:mesh(full),far:mesh(simple),cars:byModel[i]}
- })
+  pairs.push({near:mesh(full),far:mesh(simple),cars:byModel[i]})
+ }
  let x=Infinity,z=Infinity,range=0,frame:typeof art.inspection
  art.animators.push((_,p)=>{
   if(art.inspection?frame===art.inspection:!frame&&range===art.range&&Math.abs(x-p.x)+Math.abs(z-p.z)<2)return
@@ -78,8 +82,9 @@ function vehicles(art:TownArt,bays:Bay[]){
  })
 }
 
-export function parkingLots(art:TownArt,data:MapData){
- const publicBays=parkingPlan(data,art.walk.preferred)
+export const parkingLots=synchronous(parkingLotParts)
+export function* parkingLotParts(art:TownArt,data:MapData){
+ const publicBays=yield* parkingPlanParts(data,art.walk.preferred)
  const estate=estateBays().concat(extraBays)
  for(const {x,z,w,d,play} of estateLots){
   if(play)continue
@@ -95,7 +100,9 @@ export function parkingLots(art:TownArt,data:MapData){
   }
  }
  const bays=publicBays.concat(estate)
+ let index=0
  for(const {x,z,yaw,lot} of bays){
+  if((index++&31)===0)yield
   const p=art.brush(x,z,'bare',44)
   const stripe=(u:number,v:number,w:number,d:number)=>{
    const [a,b]=offset(x,z,u,v,yaw)
@@ -111,7 +118,7 @@ export function parkingLots(art:TownArt,data:MapData){
    }
   }
  }
- vehicles(art,bays)
+ yield* vehicles(art,bays)
  const count=(a:Bay[])=>({spaces:a.length,cars:a.filter(b=>b.model>=0).length})
  art.root.userData.parking={public:count(publicBays),estates:count(estate)}
  return estateLots

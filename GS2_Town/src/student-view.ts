@@ -1,12 +1,14 @@
-import {fullTown} from './town/map'
+import {fullTown,starsRoom} from './town/map'
 import {choicesForDesk,fromDesk,pieceInfo,workCaption} from './artworks'
 import {icon,picture} from './icons'
 import {className,esc,items,names,activities,labels,zones,categories,clock,type Student,type Item} from './data'
 import {cards,type Look} from './avatar/options'
-import {place,observationNotes,explorePlaces,type Travel} from './navigation'
+import {place,observationNotes,explorePlaces,closedGoal,type Travel} from './navigation'
 import type {Prize} from './game'
 import {action} from './student-action.ts'
 import {souvenirs,type Book} from './field/shared/finder.ts'
+import {deskSummary} from './deskEditor.ts'
+import './deskEditor.css'
 export function introHTML(s:Student){
  return `<div class="s-title-shade"></div>
  <section id="s-cover">
@@ -17,16 +19,16 @@ export function introHTML(s:Student){
     <button data-pick="first" class="s-major">${icon('student')} 처음 등교 ${icon('arrow')}</button>
     <button data-pick="continue">${icon('play')} ${s.me.field?.tag?.joined?'경기로 돌아가기':'체험 이어하기'}</button>
    </div>
-   <small>가상 학급 · ${s.me.name}</small>
+   <small>${s.persistent?'저장 학급':'가상 학급'} · ${s.me.name}</small>
   </div>
   <div class="s-caption">${icon('star')}<span>오늘의 나, 내일의 우리</span></div>
  </section>`
 }
 export const hotkey=(key:string)=>`<kbd>${key}</kbd>`
 export {action}
-export const hudHTML=()=>`
+export const hudHTML=(s:Student)=>`
  <div id="s-top-left">
-  <button id="s-profile" data-action="profile" aria-label="학생증 열기 P" title="학생증 P"><span id="s-portrait"></span><span class="s-id"><span><strong id="s-name"></strong><i>Lv. 1</i></span><span class="s-life"><i id="s-health"></i><b id="s-hp">100 / 100</b></span></span></button>
+  <button id="s-profile" data-action="profile" aria-label="학생증 열기 P" title="학생증 P"><span id="s-portrait"></span><span class="s-id"><span><strong id="s-name"></strong><i id="s-level">Lv. ${s.me.journal?.level??1}</i></span><span class="s-life"><i id="s-health"></i><b id="s-hp">100 / 100</b></span></span></button>
   <div class="s-loc"><span id="s-zone"></span><span id="s-time"></span></div>
   <button id="s-receipt" type="button" aria-live="polite" title="방금 얻은 기록 보기 R" hidden></button>
  </div>
@@ -72,13 +74,13 @@ export function menuHTML(sound:boolean,active:boolean,canGreet:boolean){
  </div>${canGreet?action('greet','친구에게 인사하기　G','wave'):''}${active?action('cancel','활동 그만하기','close','s-warn'):''}${action('close','계속하기','play','s-major')}`
 }
 export function controlsHTML(){
- return `<div class="s-guide">${[['WASD · 방향키','화면 방향으로 이동'],['Shift','천천히 걷기'],['Space','누르는 동안 길 따라 걷기'],['E','상호작용 · 채집 · 도구 사용'],['M','길 찾기 · 목적지 변경'],['1 · 2 · 3','무기 · 잠자리채 · 보물 탐지기'],['J','손에 든 도구 쓰기'],['K · U · I','회피 · 첫 번째 비법 · 두 번째 비법'],['Tab','다른 대상 고르기'],['R','기록이나 카드 자세히 보기'],['B · P','가방 · 학생증'],['G','친구에게 인사하기'],['Home','내 자리로'],['Esc','메뉴 · 뒤로']].map(([k,msg])=>`<div>${hotkey(k)}<span>${msg}</span></div>`).join('')}</div><p>태블릿은 왼쪽 스틱으로 움직이며 오른쪽 버튼을 눌러요. 같은 도구를 한 번 더 고르면 무기로 돌아와요. 잠자리채를 들고 살금살금 걸어 봐요. 활동 장소를 벗어나면 다시 산책할 수 있어요.</p>${action('close','확인','check','s-major')}`
+ return `<div class="s-guide">${[['WASD · 방향키','화면 방향으로 이동'],['Shift','천천히 걷기'],['Space','누르는 동안 길 따라 걷기'],['E','상호작용 · 채집 · 도구 사용'],['M','길 찾기 · 목적지 변경'],['1 · 2 · 3 · 4','무기 · 잠자리채 · 보물 탐지기 · 돋보기'],['J','손에 든 도구 쓰기'],['K · U · I','회피 · 첫 번째 비법 · 두 번째 비법'],['Tab','다른 대상 고르기'],['R','기록이나 카드 자세히 보기'],['B · P','가방 · 학생증'],['G','친구에게 인사하기'],['Home','내 자리로'],['Esc','메뉴 · 뒤로']].map(([k,msg])=>`<div>${hotkey(k)}<span>${msg}</span></div>`).join('')}</div><p>태블릿은 왼쪽 스틱으로 움직이며 오른쪽 버튼을 눌러요. 같은 도구를 한 번 더 고르면 무기로 돌아와요. 잠자리채를 들고 살금살금 걸어 봐요. 활동 장소를 벗어나면 다시 산책할 수 있어요.</p>${action('close','확인','check','s-major')}`
 }
 export function roleHTML(s:Student){
- return `<div class="s-role"><div>오늘의 역할 <em>예시</em> <i>${s.me.checked?'확인 완료':'확인 전'}</i></div><strong>${esc(s.me.role)}</strong></div>`
+ return `<div class="s-role"><div>오늘의 역할 ${s.persistent?'':'<em>예시</em>'} <i>${s.me.checked?'확인 완료':'확인 전'}</i></div><strong>${esc(s.me.role)}</strong></div>`
 }
 export function boardHTML(s:Student){
- return `<div class="s-board">${esc(s.board)}</div>${roleHTML(s)}<div class="s-open">${categories.map(k=>`<div class="${s.enabled[k]?'':'locked'}">${picture(k)}${labels[k]}<small>${s.enabled[k]?'열림':'닫힘'}</small></div>`).join('')}</div>${action('map','길 찾기','map','s-major')}`
+ return `<div class="s-board">${esc(s.board)}</div>${roleHTML(s)}${action('campus','오늘의 교실','book','s-major')}<div class="s-open">${categories.map(k=>`<div class="${s.enabled[k]?'':'locked'}">${picture(k)}${labels[k]}<small>${s.enabled[k]?'열림':'닫힘'}</small></div>`).join('')}</div>${action('map','길 찾기','map')}`
 }
 export function treasures(book?:Book){
  const items=book?.items??{}
@@ -95,8 +97,9 @@ export function treasures(book?:Book){
   ${action('close','닫기','check','s-major')}`
 }
 export function profileHTML(s:Student,url:string){
- return `<div class="s-card-id"><div class="s-photo">${url?`<img alt="" src="${url}">`:''}</div><div><p>${className} · 가상 학생</p><h3>${s.me.name}</h3><span>내 자리 ${s.seats.findIndex(p=>p.id===s.me.id)+1}번　·　${zones[s.me.zone]}</span></div></div>
+ return `<div class="s-card-id"><div class="s-photo">${url?`<img alt="" src="${url}">`:''}</div><div><p>${className} · Lv. ${s.me.journal?.level??1}</p><h3>${s.me.name}</h3><span>내 자리 ${s.seats.findIndex(p=>p.id===s.me.id)+1}번　·　${zones[s.me.zone]}</span></div></div>
  ${roleHTML(s)}
+  ${action('campus','오늘의 교실','book','s-major')}
  <div class="s-grid">${action('journal','관찰 수첩','book')+action('treasures','보물 기록','star')}</div>
  ${action('souvenir','기념사진','camera','',s.me.activity||s.mode!=='free'?'disabled':'')}
  <div class="s-grid">${action('album','탐험 기록 '+Object.keys(s.me.photos).length+'/'+explorePlaces.length,'album')+action('face','외모 바꾸기','student','',''+(s.me.activity?'disabled':''))}</div>
@@ -125,12 +128,15 @@ export function deskHTML(s:Student,index:number){
  const person=s.seats[index],own=person.id===s.me.id
  const k=person.display as Item|null
  const detail=k&&categories.includes(k)?pieceInfo(fromDesk(k,own?s.me.featured:person.detail,person.photo,own?s.me.exhibitPoint:null)):null
- const name=detail?.name??(k?names[k]:'비어 있는 자리')
- if(!own)return `<div class="s-current">${detail?.art??icon('desk')}<div><small>${person.name}의 책상</small><h3>${name}</h3></div></div><p>친구가 소중히 모은 물건을 구경해요.</p>${action('close','그만 보기','back','s-major')}`
+ const name=detail?.name??(k?names[k]:'아직 기념품이 없어요')
+ const summary=deskSummary(person.id,own?s.me.decor:person.decor)
+ if(!own)return `<div class="s-current">${detail?.art??icon('desk')}<div><small>${person.name}의 책상</small><h3>${name}</h3></div></div>${summary}<p>친구가 소중히 모은 물건을 구경해요.</p>${action('close','그만 보기','back','s-major')}`
  const shared=!!k&&s.me.shared.includes(k)
   return `<div class="s-current" ${k?'data-desk-focus tabindex="0" autofocus role="status"':''}>${detail?.art??icon('desk')}<div><small>${k&&detail?.name!==names[k]?names[k]:'내 책상에 올린 기념품'}</small><h3>${name}</h3></div></div>
  ${k?`<div class="s-desk-actions">${action('share',shared?'반에 공유했어요':'반에 공유',shared?'check':'star','s-major',shared?'disabled':'')+action('take','회수','bag')}</div><p class="s-privacy">${shared?'처음 공유한 작품은 책상을 바꿔도 반 전시에 남아요.':'이 작품 한 점만 반 전시와 TV에 공유해요. 기록과 점수는 나만 봐요.'}</p>`:''}
- ${s.me.bag.length?`<h3>${k?'바꿔 놓기':'책상에 올리기'}</h3><div class="s-display">${s.me.bag.map(id=>choicesForDesk(s.me,id)).join('')}</div>`:'<p>동네에서 발견한 기념품을 여기에 놓을 수 있어요. 반에 공유하면 뒤쪽 전시대에도 올라가요.</p>'}
+  ${summary}
+  <div class="s-grid ds-links">${action('decorate','책상 꾸미기','pencil','',s.mode==='free'?'':'disabled title="자유 활동 시간에 꾸밀 수 있어요."')+action('campus','오늘의 교실','book')}</div>
+  ${s.me.bag.length?`<h3>${k?'바꿔 놓기':'책상에 올리기'}</h3><div class="s-display">${s.me.bag.map(id=>choicesForDesk(s.me,id)).join('')}</div>`:'<p>동네에서 발견한 기념품을 여기에 놓을 수 있어요. 반에 공유하면 뒤쪽 전시대에도 올라가요.</p>'}
  <div class="s-grid">${action('sit',s.me.sit?'일어나기':'앉기','desk')+action('close','그만 보기','back')}</div>`
 }
 export function exhibitHTML(s:Student){
@@ -139,10 +145,10 @@ export function exhibitHTML(s:Student){
 }
 const tips:Record<Item,string>={
  fish:(fullTown?'가까운 한빛 실개천이나 소리천':'소리천')+' 체험 데크에서 찌를 던져요. 입질이 오면 낚싯대를 들고, 물고기가 쉴 때 줄을 감아 보세요. 물고기는 관찰 후 놓아줘요.',
- life:'숫자 2로 잠자리채를 들어요. 살금살금 다가가서 선이 굵어지면 J로 휘둘러요.',
+ life:'2 잠자리채로 곤충을 찾아 살금살금 다가가 J로 잡아요. 4 돋보기로 식물 앞에 멈춰 J를 누르면 도감에 기록해요.',
  explore:'교문 밖 산책길에서 지도에 없는 놀이터를 찾아요. 가까이 가면 풍경을 찍을 수 있어요.',
  quest:'잔디 마당의 별 발판을 밟고 E를 눌러요. 접이식 자를 펼치고 얼룩을 지운 뒤 신호에 맞춰 불을 켜요.',
- battle:'숲 가장자리에서 J로 두 번 베어요. 예고를 보고 K로 피해요. U는 별빛 소용돌이, I는 연필 로켓이에요.'
+ battle:(starsRoom?'새암 북쪽 숲':'숲 가장자리')+'에서 J로 두 번 베어요. 예고를 보고 K로 피해요. U는 별빛 소용돌이, I는 연필 로켓이에요.'
 }
 export function infoHTML(s:Student,k:Item,begin=false){
  const has=s.me.bag.includes(k)
@@ -182,11 +188,15 @@ export function routesHTML(s:Student,target:Travel){
  const spot=(id:string,label:string,i:string,disabled=false)=>`<button data-pick="go:${id}" aria-pressed="${target===id}" ${disabled?'disabled':''}>${i}<span>${label}</span>${disabled?icon('lock'):target===id?icon('check'):icon('arrow')}</button>`
  return `<div class="s-atlas">
  <div><canvas id="s-map" width="760" height="760" aria-label="게임용 운정초 동네 지도"></canvas>
- <p>북쪽 ↑　·　발견한 풍경이 지도에 남아요.</p>
+ <p>북쪽 ↑　·　${s.closedDistricts?.length?'회색 빗금은 닫힌 구역이에요.':'발견한 풍경이 지도에 남아요.'}</p>
  <small>© OpenStreetMap contributors · ODbL<br>게임용 재구성 · 실제 길 안내에 쓰지 마세요.</small></div>
  <div class="s-dest"><h3>어디로 갈까요?</h3>
+ ${spot('lab','컴퓨터실',icon('keyboard'),s.mode!=='free'||!!s.me.activity)+spot('gym','실내체육관',icon('star'),s.mode!=='free'||!!s.me.activity)}
+ ${spot('aquarium','우리 반 수족관',icon('fish'),s.mode!=='free'||!!s.me.activity)+spot('terrarium','우리 반 테라리움',icon('flower'),s.mode!=='free'||!!s.me.activity)}
+ ${spot('garden','우리 반 정원',icon('leaf'),!s.enabled.life||s.mode!=='free'||!!s.me.activity)}
  ${pathsButton(s)}
- ${categories.map(k=>spot(k,k==='fish'&&fullTown?'가까운 낚시터':activities[k],picture(k),!s.enabled[k]||s.mode!=='free'||!!s.me.activity)).join('')}
+ ${starsRoom?spot('sap','새암 수액 나무',icon('leaf'),!s.enabled.life||!!closedGoal(s,'sap')||!!s.me.activity||s.mode!=='free')+spot('water','소리천 어군 찾기',icon('fish'),!s.enabled.fish||!!closedGoal(s,'water')||!!s.me.activity||s.mode!=='free'):''}
+ ${categories.map(k=>spot(k,k==='fish'&&fullTown?closedGoal(s,'water')?'한빛 실개천 낚시':'가까운 낚시터':activities[k],picture(k),!s.enabled[k]||s.mode!=='free'||!!s.me.activity||k==='battle'&&!!closedGoal(s,k))).join('')}
  ${spot('desk','내 책상',icon('desk'),!!s.me.activity)+spot('shelf','전시대 · 전시관',icon('album'),!!s.me.activity)+spot('board','오늘의 칠판',icon('board'),!!s.me.activity)}
  ${action('go:none','안내 끄기','close','',s.me.activity?'disabled':'')}</div></div>`
 }

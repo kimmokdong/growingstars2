@@ -2,6 +2,8 @@
 type Input={west:number;north:number;columns:number;rows:number;step:number;samples:number[][]}
 export class HeightField{
  readonly step:number
+ readonly highest:number
+ readonly lowest:number
  private values:Float32Array
  private prefix:Uint32Array
  private data:Input
@@ -11,7 +13,12 @@ export class HeightField{
    this.step=step
    this.values=new Float32Array(rows*columns)
    this.prefix=new Uint32Array(rows*columns)
-   for(const [i,cm] of samples)this.values[i]=cm*.01
+   let low=0,high=0
+   for(const [i,cm] of samples){
+     this.values[i]=cm*.01
+     low=Math.min(low,this.values[i]);high=Math.max(high,this.values[i])
+   }
+   this.lowest=low;this.highest=high
    for(let z=1;z<rows;z++)for(let x=1;x<columns;x++){
      const i=z*columns+x
      this.prefix[i]=(this.values[i]>0?1:0)+this.prefix[i-1]+this.prefix[i-columns]-this.prefix[i-columns-1]

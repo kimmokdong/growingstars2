@@ -80,42 +80,93 @@ export class Packed {
   }
 }
 
+// 한 구획의 위치·정점색·법선·UV·삼각형을 최종 정밀도로 바로 쓴다.
+// 넓은 지면도 작은 표지판도 같은 방식을 쓰되, 비어 있는 구획은 버퍼를 만들지 않는다.
+function attributes(count:number,indices:number,textured:boolean){
+  const Index=count>65535?Uint32Array:Uint16Array
+  const indexAt=count*(textured?20:12),colorAt=indexAt+Index.BYTES_PER_ELEMENT*indices
+  const data=new ArrayBuffer(colorAt+count*9)
+  return {
+    positions:new Float32Array(data,0,count*3),
+    uv:textured?new Float32Array(data,count*12,count*2):undefined,
+    index:new Index(data,indexAt,indices),
+    colors:new Uint16Array(data,colorAt,count*3),
+    normals:new Int8Array(data,colorAt+count*6,count*3)
+  }
+}
+const empty=attributes(0,0,false)
+export class VertexBatch{
+  data=empty
+  count=0
+  length=0
+  constructor(readonly textured=false){}
+  reserve(vertices:number,indices:number){
+    const data=this.data,n=this.count+vertices,m=this.length+indices
+    if(3*n>data.positions.length||m>data.index.length){
+      const size=Math.max(16,n,Math.ceil(data.positions.length*.5))
+      this.resize(size,Math.max(m,Math.ceil(size*1.5),Math.ceil(data.index.length*1.5)))
+    }
+    return this.data
+  }
+  private resize(n:number,m:number){
+    const next=attributes(n,m,this.textured),old=this.data,end=this.count*3
+    if(end){
+      next.positions.set(old.positions.subarray(0,end))
+      next.normals.set(old.normals.subarray(0,end))
+      next.colors.set(old.colors.subarray(0,end))
+      if(old.uv)next.uv!.set(old.uv.subarray(0,this.count*2))
+      next.index.set(old.index.subarray(0,this.length))
+    }
+    this.data=next
+  }
+  pack(lots?:Uint16Array){
+    if(this.data.positions.length!==this.count*3||this.data.index.length!==this.length||
+      this.textured&&!this.data.uv)this.resize(this.count,this.length)
+    const {positions,normals,colors,uv,index}=this.data
+    this.data=empty
+    this.count=this.length=0
+    return new Packed(positions,normals,colors,uv,index,lots)
+  }
+}
+
 /** 같은 표면을 한 구역의 정점 버퍼 하나로 묶는다. 좌표는 모두 미터 단위다. */
 export class Paint {
-  private pos:number[]=[]
+  private vertices:VertexBatch
   private tags:number[]=[]
   // 같은 표면으로 합친 뒤에도 건물별로 가림을 전환한다. 정점당 2바이트만 추가한다.
   lot(value:number){
-    const at=this.pos.length/3
+    const at=this.vertices.count
     if((this.tags.at(-1)??0)!==value)this.tags.push(at,value)
   }
-  private colors:number[]=[]
-  private normals:number[]=[]
-  private tex:number[]=[]
-  private index:number[]=[]
-  constructor(public readonly repeat=0,public readonly textured=false){}
+  constructor(public readonly repeat=0,public readonly textured=false){
+    this.vertices=new VertexBatch(textured)
+  }
   face(v:V[],color:number,uv?:UV[],tone?:number[]) {
     const a=v[0],b=v[1],c=v[2]
     const ux=b[0]-a[0],uy=b[1]-a[1],uz=b[2]-a[2],vx=c[0]-a[0],vy=c[1]-a[1],vz=c[2]-a[2]
     const nx=uy*vz-uz*vy,ny=uz*vx-ux*vz,nz=ux*vy-uy*vx
     const inverse=1/(hypot(nx,ny,nz)||1)
-    const k=this.pos.length/3
+    const buf=this.vertices,k=buf.count
+    const {positions,normals,colors,uv:tex,index}=buf.reserve(v.length,v.length===4?6:3)
     const x=Math.round(nx*inverse*127),y=Math.round(ny*inverse*127),z=Math.round(nz*inverse*127)
     const tint=rgb(color)
     for(let i=0;i<v.length;i++) {
-      const p=v[i]
-      this.pos.push(p[0],p[1],p[2])
-      this.normals.push(x,y,z)
+      const p=v[i],j=(k+i)*3
+      positions[j]=p[0];positions[j+1]=p[1];positions[j+2]=p[2]
+      normals[j]=x;normals[j+1]=y;normals[j+2]=z
       const a=tone?rgb(tone[i]):tint
-      this.colors.push(a[0],a[1],a[2])
-      if(this.textured){
-        if(uv)this.tex.push(uv[i][0],uv[i][1])
-        else if(this.repeat)this.tex.push(p[0]/this.repeat,-p[2]/this.repeat)
-        else this.tex.push(...UVS[i])
+      colors[j]=a[0];colors[j+1]=a[1];colors[j+2]=a[2]
+      if(tex){
+        const u=(k+i)*2
+        if(!uv&&this.repeat){tex[u]=p[0]/this.repeat;tex[u+1]=-p[2]/this.repeat}
+        else{const t=(uv??UVS)[i];tex[u]=t[0];tex[u+1]=t[1]}
       }
     }
-    this.index.push(k,k+1,k+2)
-    if(v.length===4)this.index.push(k,k+2,k+3)
+    buf.count+=v.length
+    index[buf.length++]=k;index[buf.length++]=k+1;index[buf.length++]=k+2
+    if(v.length===4){
+      index[buf.length++]=k;index[buf.length++]=k+2;index[buf.length++]=k+3
+    }
   }
   quad(a:V,b:V,c:V,d:V,col:number,uv?:UV[],tone?:number[]){
     this.face([a,b,c,d],col,uv,tone)
@@ -215,16 +266,12 @@ export class Paint {
   pack(){
     let lots:Uint16Array|undefined
     if(this.tags.length){
-      lots=new Uint16Array(this.pos.length/3)
+      lots=new Uint16Array(this.vertices.count)
       for(let i=0;i<this.tags.length;i+=2)lots.fill(this.tags[i+1],this.tags[i],this.tags[i+2])
       this.tags=[]
     }
-    const packed=new Packed(new Float32Array(this.pos),new Int8Array(this.normals),new Uint16Array(this.colors),
-      this.textured?new Float32Array(this.tex):undefined,
-      this.pos.length/3>65535?new Uint32Array(this.index):new Uint16Array(this.index),lots)
-    this.pos.length=this.colors.length=this.normals.length=this.tex.length=this.index.length=0
-    return packed
+    return this.vertices.pack(lots)
   }
   build(){return this.pack().build()}
-  get length(){return this.index.length}
+  get length(){return this.vertices.length}
 }

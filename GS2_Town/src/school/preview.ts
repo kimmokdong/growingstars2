@@ -1,16 +1,17 @@
 // npm run dev의 /school/preview.html에서만 연다. 시연 학급에는 연결하지 않는다.
 import '@fontsource/jua/korean-400.css'
 import {
-  Color, DirectionalLight, HemisphereLight, OrthographicCamera, PCFShadowMap, Scene, WebGLRenderer,
+  Color, DirectionalLight, HemisphereLight, OrthographicCamera, PerspectiveCamera, PCFShadowMap, Scene, WebGLRenderer,
 } from 'three'
 import { createAvatar, defaultLook, type Avatar } from '../avatar/index.ts'
 import { createSchool, createTVClass, seatsFor, type Layout, type SchoolData } from './index.ts'
-import { displayPoint, SHELF } from './layout.ts'
+import { displayPoint, SHELF, stageHeight } from './layout.ts'
+import { frameGym } from './gymnasium.ts'
 
 const args = new URLSearchParams(location.search)
 const canvas = document.querySelector('canvas')!
 const focus = args.get('focus') || 'class'
-const zone = ['hall', 'yard', 'return'].includes(focus) ? 'hall' : 'class'
+const zone = focus==='gym'||focus==='lab'?focus:['hall', 'yard', 'return'].includes(focus) ? 'hall' : 'class'
 const layout = (args.get('layout') || 'pairs') as Layout
 const plan = seatsFor(layout)
 const mine = Math.min(23, Math.max(0, Number(args.get('seat') || '0')))
@@ -76,10 +77,11 @@ if (focus === 'catalog' || focus === 'seating' || focus === 'hands') {
   renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.5))
   renderer.setSize(innerWidth, innerHeight, false)
   const light = new DirectionalLight(0xfff0cf, 1.82)
-  light.position.set(-4.75, 14, 6.9)
+  light.position.set(-4.75, 14, 6.9).multiplyScalar(zone === 'gym' ? 2.2 : zone === 'hall' ? 3.1 : 1.4)
   light.castShadow = true
   light.shadow.mapSize.set(1536, 1536)
-  Object.assign(light.shadow.camera, { left: -8, right: 8, top: 8, bottom: -8, near: 1, far: 35 })
+  const radius = zone === 'gym' ? 26 : zone === 'hall' ? 37 : 11.5
+  Object.assign(light.shadow.camera, { left: -radius, right: radius, top: radius, bottom: -radius, near: 1, far: 100 })
   light.shadow.normalBias = .015
   light.shadow.bias = -.00045
   renderer.shadowMap.enabled = !args.has('low')
@@ -95,7 +97,8 @@ if (focus === 'catalog' || focus === 'seating' || focus === 'hands') {
   let pos = { ...(sitting ? seat.chair : seat.stand) }
   let yaw = sitting ? seat.yaw : .7
   if (focus === 'board') { pos = { x: -.56, z: -4.55 }; yaw = Math.PI }
-  if (focus === 'door') pos = { x: 4.952, z: -3.72 }
+  if (focus === 'door') pos = { x: 6.83, z: -3.72 }
+  if (zone==='gym'||zone==='lab'){ pos={...school.spots[0].spawn!};yaw=Math.PI }
   if (focus === 'mirror') { pos = { x: -4.146, z: -4.865 }; yaw = Math.PI }
   if (focus === 'shelf') { pos = { x: -4.47, z: 3.95 }; yaw = -Math.PI / 2 }
   if (focus === 'hall') { pos = { x: 0, z: -.7 }; yaw = -.69 }
@@ -108,7 +111,7 @@ if (focus === 'catalog' || focus === 'seating' || focus === 'hands') {
     if ((i !== mine && (zone !== 'class' || !s.seated)) || args.has('empty')) return
     const a = createAvatar({ ...defaultLook(i), skin: 1 }, { lite: i !== mine })
     const v = i === mine ? pos : plan[i].chair
-    a.root.position.set(v.x, 0, v.z)
+    a.root.position.set(v.x, zone==='gym'?stageHeight(v.x,v.z):0, v.z)
     a.root.rotation.y = i === mine ? yaw : plan[i].yaw
     a.pose({ action: s.seated ? 'sit' : 'idle', phase: .53, time: .271 + i * .211, move: 0, combo: 0 })
     scene.add(a.root)
@@ -119,7 +122,9 @@ if (focus === 'catalog' || focus === 'seating' || focus === 'hands') {
   const camera = new OrthographicCamera(-9, 9, 7, -7, .1, 80)
   const target = { ...pos, y: .77 }
   let span = 8.5, az = 45, el = 48
-  if (focus === 'full') { span = 13.92; az = 27; Object.assign(target, { x: 0, z: 0, y: .96 }) }
+  if (zone === 'hall') { span = 10.6; target.x = pos.x * .84 - 1.2; target.y = .85 }
+  if (focus === 'full') { span = 16.85; az = 27; Object.assign(target, { x: 1, z: 1.5, y: .96 }) }
+  if (focus === 'lab') { span=16.85; az=24; Object.assign(target,{x:0,z:0,y:1}) }
   if (focus === 'desk') { span = 1.125; el = 51; az = 23; Object.assign(target, point) }
   if (focus === 'seat') { span = 2.16; el = 32; az = seat.yaw / Math.PI * 180 - 64 }
   if (focus === 'shelf') { span = 3.79; el = 27; az = 52; Object.assign(target, { x: SHELF.x, z: SHELF.z, y: 1.16 }) }
@@ -133,7 +138,9 @@ if (focus === 'catalog' || focus === 'seating' || focus === 'hands') {
   camera.position.set(target.x + 28 * Math.sin(az * r) * Math.cos(el * r), target.y + 28 * Math.sin(el * r), target.z + 28 * Math.cos(az * r) * Math.cos(el * r))
   camera.lookAt(target.x, target.y, target.z)
   camera.updateProjectionMatrix()
-  renderer.render(scene, camera)
+  const lens=zone==='gym'?new PerspectiveCamera(53,1,.1,88):camera
+  if(lens instanceof PerspectiveCamera)frameGym(lens,pos.x,pos.z,innerWidth/innerHeight)
+  renderer.render(scene, lens)
   const stats = () => ({
     avatars: avatars.length, ...renderer.info.render, ...renderer.info.memory, walk: school.walkable(pos.x, pos.z),
   })
@@ -144,7 +151,7 @@ if (focus === 'catalog' || focus === 'seating' || focus === 'hands') {
     let t = await begin()
     for (let i = 0; i < 40; i++) {
       const start = performance.now()
-      renderer.render(scene, camera)
+      renderer.render(scene, lens)
       const time = performance.now() - start
       const next = await begin()
       if (i >= 8) {
@@ -171,10 +178,10 @@ if (focus === 'catalog' || focus === 'seating' || focus === 'hands') {
       const sample = { ...snapshot, board: '시연 안내 ' + i, layout: (['groups','single','pairs','u'] as const)[i % 4] }
       if (i % 2) sample.seats.reverse()
       school.update(sample)
-      renderer.render(scene, camera)
+      renderer.render(scene, lens)
     }
     school.update(data)
-    renderer.render(scene, camera)
+    renderer.render(scene, lens)
     return stats()
   } })
   window.addEventListener('pagehide', () => {

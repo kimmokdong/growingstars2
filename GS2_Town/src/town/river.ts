@@ -1,19 +1,51 @@
 import * as THREE from 'three'
 import type {TownArt} from './art'
-import {banks,brookDeck,detailPilot,fullTown,WATER_LEVEL, hypot, random, segments, type Feature, type Pair} from './map'
+import {banks,brookDeck,detailPilot,fullTown,WATER_LEVEL, hypot, random, segments, squaredToSegment,type Feature, type Pair} from './map'
 import {Paint, corners, point, shade, sun, type V} from './paint'
 import {lakeLevel} from './waterBridges'
 
-
+// 외곽과 섬에서 5m 안쪽만 거리를 기록한다. 호수 중앙은 같은 값으로 채운다.
+function shoreline(lakes:Feature[]){
+ const rings=lakes.flatMap(f=>[f.xy,...(f.holes??[])])
+ if(!rings.length)return
+ let west=Infinity,east=-Infinity,north=Infinity,south=-Infinity
+ for(const ring of rings)for(const [x,z] of ring){
+  west=Math.min(west,x);east=Math.max(east,x)
+  north=Math.min(north,z);south=Math.max(south,z)
+ }
+ const step=Math.max(.42,(east-west)/4092,(south-north)/4092)
+ west-=step;north-=step
+ const w=Math.ceil((east-west)/step)+2,h=Math.ceil((south-north)/step)+2
+ const data=new Uint8Array(w*h).fill(255)
+ for(const ring of rings)segments(ring,true,([ax,az],[bx,bz])=>{
+  const left=Math.max(0,Math.floor((Math.min(ax,bx)-west-5)/step))
+  const right=Math.min(w-1,Math.ceil((Math.max(ax,bx)-west+5)/step))
+  const top=Math.max(0,Math.floor((Math.min(az,bz)-north-5)/step))
+  const bottom=Math.min(h-1,Math.ceil((Math.max(az,bz)-north+5)/step))
+  for(let j=top;j<=bottom;j++)for(let i=left;i<=right;i++){
+   const d=squaredToSegment(west+i*step,north+j*step,ax,az,bx,bz)
+   if(d<25)data[i+j*w]=Math.min(data[i+j*w],Math.round(Math.sqrt(d)*51))
+  }
+ })
+ const tex=new THREE.DataTexture(data,w,h,THREE.RedFormat)
+ tex.magFilter=tex.minFilter=THREE.LinearFilter
+ tex.needsUpdate=true
+ return {tex,box:new THREE.Vector4(west-step/2,north-step/2,1/(step*w),1/(step*h))}
+}
 
 /** 두 수계는 지면을 실제로 잘라 내고 그 아래에 수면과 수변 사면을 둔다. */
 export function makeWater(art:TownArt,features:Feature[]) {
   const holes:Pair[][]=[]
   const streams=features.filter(f=>f.layer==='water')
+  const lakes=features.filter(f=>f.layer==='lake')
+  const shore=art.sun&&shoreline(lakes)
+  if(shore)art.disposeCallbacks.push(()=>shore.tex.dispose())
   const clock={value:0}
+  const rain={value:0}
   const water=new THREE.ShaderMaterial({
     side:THREE.DoubleSide,
-    uniforms:{clock,deep:{value:new THREE.Color(0x409fb5)},edge:{value:new THREE.Color(0x79cbb8)},sun:{value:new THREE.Color(0xe2fff7)}},
+    uniforms:{clock,rain,coast:{value:shore?.tex??null},bounds:{value:shore?.box??null},
+      deep:{value:new THREE.Color(0x409fb5)},edge:{value:new THREE.Color(0x79cbb8)},sun:{value:new THREE.Color(0xe2fff7)}},
     vertexShader:[
       'varying vec2 flow;',
       'varying float bank;',
@@ -26,8 +58,10 @@ export function makeWater(art:TownArt,features:Feature[]) {
     fragmentShader:[
       'varying vec2 flow;',
       'varying float bank;',
-      'uniform float clock;',
+      'uniform float clock,rain;',
       'uniform vec3 deep,edge,sun;',
+      'uniform sampler2D coast;',
+      'uniform vec4 bounds;',
       'float hash(vec2 p){',
       'vec3 q=fract(p.xyx*vec3(.1031,.103,.0973));',
       'q+=dot(q,q.yzx+33.33);',
@@ -41,6 +75,9 @@ export function makeWater(art:TownArt,features:Feature[]) {
       'void main(){',
       'vec2 p=flow;',
       'float side=abs(bank*2.-1.);',
+      ...(shore?[
+       'if(bank<0.)side=1.-texture2D(coast,(p-bounds.xy)*bounds.zw).r;'
+      ]:[]),
       'float tide=noise(p*.83+vec2(.018,-.13)*clock);',
       'vec2 uv=vec2(p.x-p.y,p.x+p.y);',
       'float rip=noise(uv*vec2(2.,9.2)+vec2(.41,-.39)*clock+tide*.71);',
@@ -50,9 +87,27 @@ export function makeWater(art:TownArt,features:Feature[]) {
       'vec3 color=mix(deep,edge,bankLight*.91);',
       'color*=.9+.19*tide+(.17*rip-.05)*fade;',
       'color=mix(color,sun,fade*(smoothstep(.78,.93,rip)*.39+smoothstep(.82,.95,streak)*.51));',
+      'if(rain>.5 && fade>.02){',
+      ' vec2 grid=p*1.4;',
+      ' float phase=fract(clock*1.6+hash(floor(grid))*7.);',
+      ' float circle=abs(length(fract(grid)-.5)-phase*.44);',
+      ' color=mix(color,sun,.45*fade*(1.-smoothstep(.01,.052,circle))*(1.-phase));',
+      '}',
       'float shore=smoothstep(.937,.986,side+.025*rip-.025*tide);',
       'color=mix(color,vec3(.099,.315,.25),shore*.43);',
       'color=mix(color,sun,.52*fade*(1.-smoothstep(.003,.013,abs(side-.956-.027*rip))));',
+      ...(shore?[
+       'if(bank<0. && side>.49){',
+       ' float shallows=side+.048*(rip-.5)+.09*(tide-.5);',
+       ' float grit=noise(p*10.+vec2(.94*rip,0.));',
+       ' float margin=smoothstep(.65,.987,shallows+.07*grit);',
+       ' vec3 silt=edge*vec3(1.65,.86,.4)*(.47+.53*grit);',
+       ' color=mix(color,silt,margin*.79);',
+       ' color*=1.-.34*smoothstep(.85,1.,shallows);',
+       ' float wave=abs(shallows-.828-.025*sin(clock*.9+tide*5.));',
+       ' color=mix(color,sun,fade*.36*(1.-smoothstep(.0,.019,wave))*smoothstep(.33,.78,grit));',
+       '}'
+      ]:[]),
       ...(detailPilot?[
         // 한빛 실개천의 흐름과 비스듬한 햇빛. 기존 수면 하나에만 반영한다.
         'if(p.y < -130. && p.y > -260. && p.x > -425. && p.x < 510.){',
@@ -88,18 +143,31 @@ export function makeWater(art:TownArt,features:Feature[]) {
     art.add(m)
   }
   // 호수의 섬을 제외해 산책로가 물에 덮이지 않게 한다. 보행교는 수면보다 높다.
-  for(const lake of features.filter(f=>f.layer==='lake')){
+  for(const lake of lakes){
     const surface=new Paint(0,true)
     surface.poly(lake.xy,lakeLevel,0xffffff,lake.holes)
     const geometry=surface.build()
     const uv=geometry.getAttribute('uv')
-    for(let j=0;j<uv.count;j++)uv.setX(j,.5)
+    for(let j=0;j<uv.count;j++)uv.setX(j,shore?-1:.5)
     const mesh=new THREE.Mesh(geometry,water)
     mesh.name=lake.name||'운정호수공원 수면'
     art.add(mesh)
   }
-  const reduced=detailPilot?matchMedia('(prefers-reduced-motion: reduce)'):null
-  art.animators.push(t=>{clock.value=reduced?.matches?0:t%9000})
+  const reduced=detailPilot||art.sun?matchMedia('(prefers-reduced-motion: reduce)'):null
+  let last:import('./daylight').Sky|undefined
+  const tint=new THREE.Color()
+  art.animators.push(t=>{
+    clock.value=reduced?.matches?0:t%9000
+    const sky=art.sun?.sky
+    if(!sky)return
+    rain.value=sky.rain&&!reduced?.matches?1:0
+    if(last===sky)return
+    last=sky
+    const u=water.uniforms
+    u.deep.value.setHex(0x409fb5).lerp(tint.setHex(0x648ba1),sky.mist).lerp(tint.setHex(0x19385c),sky.dark)
+    u.edge.value.setHex(0x79cbb8).lerp(tint.setHex(0xd2bd87),sky.amber*.42).lerp(tint.setHex(0x315d76),sky.dark)
+    u.sun.value.setHex(0xe2fff7).lerp(tint.setHex(0xffc376),sky.amber).lerp(tint.setHex(0x84bfe8),sky.dark)
+  })
   // 원본 하천 중심선이 지도 바깥으로 이어지므로 대지 끝도 더 멀리 둔다.
   art.brush(0,0,'grass',900).poly(corners(0,0,4610,4610),-.047,0xb0d18c,holes)
 }

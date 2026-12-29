@@ -17,6 +17,13 @@
 }
 .river-gauge nav button{flex:1;white-space:nowrap;color:#ecfffa;background:#376669;min-width:4.55em;padding:.64em .64em}
 .river-gauge nav button[aria-pressed=true]{background:#ffe28c;color:#59401d}
+.river-baits{display:flex;align-items:center;gap:.34em;padding-top:.46em;border-top:1px solid #93dace55}
+.river-baits span{color:#a2efe2;padding-right:.18em}
+.river-baits button{flex:1;display:flex;justify-content:center;align-items:center;gap:.3em;padding:.46em .3em;min-height:3em;white-space:nowrap;color:#eefff6;background:#306768}
+.river-baits button[aria-pressed=true]{background:#b1f2ce;color:#164e40;box-shadow:inset 0 -3px #71c8a8}
+.river-baits kbd{background:#194c4d;color:#e8fff7;font-size:.83em}
+@media(pointer:coarse),(max-width:850px){.river-baits kbd{display:none}}
+@media(min-aspect-ratio:11/10){.student[data-long-notice=true] .river-baits kbd{display:none}}
 .river-gauges>div{display:grid;grid-template-columns:3.28em auto 3em}
 .river-gauges>div+div{margin-top:.3em}
 .river-gauges>div>div{height:.72em;background:#082b2d96;overflow:hidden;border-radius:.39em}

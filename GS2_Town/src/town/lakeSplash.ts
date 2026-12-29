@@ -1,12 +1,14 @@
 import {Mesh} from 'three'
 import type {Garden} from './foliage'
+import {synchronous} from './plantingSteps'
 import {TAU,random,type Pair} from './map'
 import {Paint,type V} from './paint'
 import {riseAt} from './terrain'
 
 // 서쪽 호숫길에서 고래의 입과 얕은 물길 사이로 들어온다. 바닥의 물색은
 // 발목 높이 물놀이터의 미끄럼 방지 포장으로, 호수와 달리 걸어서 지날 수 있다.
-export function lakeSplash(g:Garden){
+export const lakeSplash=synchronous(lakeSplashParts)
+export function* lakeSplashParts(g:Garden){
  const a=g.art,x=851,z=-1414,rng=random(50193)
  const p=a.brush(x,z,'solid',48),floor=a.brush(x,z,'tile',48)
  const sea=0x2786b8,deep=0x205477,foam=0xf6ffea,ice=0xb6f4e9,sky=0x80dceb
@@ -50,6 +52,7 @@ export function lakeSplash(g:Garden){
   if(i%3===0)floor.disk(x+stream(v)+.91,.002,z+v,.39,.22,foam,9)
  }
  for(const [u,v,r] of [[-8,2,2.7],[8,3,2.6],[-11,-6,2],[11,-7,2],[-1,27,4.5],[3,25,1.9]]){
+  yield
   for(let i=0;i<3;i++)arc(u,v,r+i*.45,r*.58+i*.36,.16+i*.3,2.9+i*.22,.004,.136,ice)
  }
 
@@ -137,6 +140,7 @@ export function lakeSplash(g:Garden){
  for(const s of [-1,1])spray(s*13,-1,3.66,.02,7,1.69,s)
  spray(-1,27,2.46,.02,8,1.96,3)
  for(const [j,v] of [14,17.7,21.4].entries()){
+  yield
   const u=stream(v),c=[peach,gold,sea][j]
   const q=(i:number)=>pt(u+3.32*Math.cos(i*Math.PI/18),3.87*Math.sin(i*Math.PI/18),v)
   for(let i=0;i<18;i++){
@@ -174,6 +178,7 @@ export function lakeSplash(g:Garden){
  a.sign('고래 물놀이터',x-22,1.75,z+8.61,5.16,.75)
  block(-24.72,8.47,-19.28,8.47,.19)
  for(const [j,[u,v]] of [[-21,-9],[-19,2],[-17,19],[23,-6],[22,6],[18,21]].entries()){
+  yield
   const c=[peach,0x309f96,gold][j%3]
   const edge=(i:number)=>pt(u+3.62*Math.cos(i*TAU/14),3.16,v+3.62*Math.sin(i*TAU/14))
   for(let i=0;i<14;i++){
@@ -194,6 +199,7 @@ export function lakeSplash(g:Garden){
  }
  // 끊긴 해안 화단 사이로 출입구와 산책 동선을 열고, 가지와 꽃에 잎 카드를 쓴다.
  for(const [j,[lo,hi]] of [[-.43,.41],[.59,1.09],[1.86,2.48],[3.15,3.58],[4.14,5.14],[5.39,5.76]].entries()){
+  yield
   arc(1,0,29.46,43.39,lo,hi,-.032,2.77,0x75a94c)
   for(let i=0;i<28;i++){
    const t=lo+(hi-lo)*(i+.5)/28,u=x+1+(29.45+rng()*1.41-.63)*Math.cos(t),v=z+(43.36+rng()*1.8-.9)*Math.sin(t)

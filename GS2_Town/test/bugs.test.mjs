@@ -92,6 +92,36 @@ function setup(){
  return {room,a,b,live,act,move,aim,target}
 }
 
+test('돋보기는 실제 식물 앞에 멈춰 관찰해야 하고 이동이나 도구 교체로 초점이 풀린다',()=>{
+ const {room,a,b,act,move}=setup()
+ const s=()=>room.snapshot('student',a.id)
+ const plants=s().field.bugs.plants
+ assert.equal(new Set(plants.map(p=>p.kind)).size,6)
+ let n=0
+ const tool=t=>act(a,'tool'+ ++n,{tool:t},1000,'tool')
+ const observe=(begin,at=1000,spot=plants[0])=>act(a,'shot'+ ++n,{home:spot.home,index:spot.index,begin},at,'focus-plant')
+ move(a,{...plants[0],yaw:0})
+ assert.ok(!observe(true).ok)
+ assert.ok(tool('lens').ok)
+ assert.ok(!observe(true,1000,plants.at(-1)).ok)
+ assert.ok(!observe(true,1000,{home:'flowers',index:99}).ok)
+ assert.ok(observe(true).ok)
+ assert.ok(!observe(false,2100).ok)
+ tool('weapon');tool('lens')
+ assert.ok(!observe(false,2500).ok)
+ assert.ok(observe(true,3000).ok)
+ move(a,{...plants[0],yaw:0},3200,true)
+ move(a,{...plants[0],yaw:0},3600)
+ assert.ok(!observe(false,4500).ok)
+ assert.ok(observe(true,5000).ok)
+ const result=observe(false,6200)
+ assert.ok(result.ok&&!result.already)
+ assert.equal(observe(false,6600).already,true)
+ assert.deepEqual(s().me.field.terrarium.found,[result.name])
+ assert.deepEqual(room.snapshot('student',b.id).me.field.terrarium.shared,[result.name])
+ assert.equal(s().field.terrarium.list.length,0)
+})
+
 test('서버와 학생은 같은 구간을 계산하고 구간이 그대로면 다시 보내지 않는다',()=>{
  const {room,a,live}=setup()
  const previous=new Map()

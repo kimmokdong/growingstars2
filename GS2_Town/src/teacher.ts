@@ -1,4 +1,5 @@
 import './teacher.css'
+import {gardenCard,reviewList} from './campus'
 import {mountField} from './teacher-field'
 import {pieceInfo,workCaption} from './artworks'
 import {Link} from './sync'
@@ -6,7 +7,7 @@ import {byId,esc,toast,clock,dateText,pad,left,lessonLabel,room,className,progra
 import {icon,picture} from './icons'
 
 const title = (i:string,text:string)=>icon(i)+'<span>'+text+'</span>'
-const keys:Record<string,string>={presence:'등교와 접속',area:'구역 이동',return:'교실 복귀',notice:'안내와 방송',role:'개인 역할',desk:'책상 전시·착석',share:'반 공유',seats:'좌석',mode:'운영 모드',style:'외모',...labels}
+const keys:Record<string,string>={presence:'등교와 접속',area:'구역 이동',return:'교실 복귀',notice:'안내와 방송',role:'개인 역할',campus:'하루 기록·성장',desk:'책상 전시·착석',share:'반 공유',seats:'좌석',mode:'운영 모드',style:'외모',...labels}
 const input=(name:string,value:string,len:number,placeholder='')=>`<input name="${name}" value="${esc(value)}" maxlength="${len}" placeholder="${placeholder}" autocomplete="off" required>`
 const options=(list:[string,string][],value:string)=>list.map(([k,v])=>`<option value="${k}" ${k===value?'selected':''}>${v}</option>`).join('')
 const tag=(p:Person)=>p.online?p.simulation?'모의':p.activity?labels[p.activity.item]+' 중':p.sit?'착석':zones[p.zone]:'비접속'
@@ -34,6 +35,7 @@ export async function start(){
     <div id="t-open" class="t-row"></div>
    </div>
    <div class="t-row">
+    <button class="t-plain" data-do="campus">${title('book','하루 기록')}<b id="t-unread"></b></button>
     <button class="t-plain" data-do="board">${title('pencil','칠판 안내')}</button>
     <button class="t-plain" data-do="tv">${title('tv','TV 편성')}</button>
     <button class="t-square" data-do="settings" aria-label="시연 설정" title="시연 설정">${icon('settings')}</button>
@@ -60,7 +62,7 @@ export async function start(){
     <div id="t-feed" tabindex="0" role="region" aria-label="최근 활동"></div>
    </section>
   </main>
-  <footer><div>${icon('shield')}가상 학급 · 이 PC에서만 운영<span>역할과 일정은 예시입니다.</span></div><div><button data-do="schedule">시간표 수정</button><a href="${tvUrl}" target="_blank" rel="noopener">TV 새 창 ${icon('arrow')}</a><button data-do="reset">시연 초기화</button></div></footer>
+  <footer><div>${icon('shield')}${link.state.persistent?'저장 학급 · 이 PC에 자동 저장':'가상 학급 · 이 PC에서만 운영'}<span>역할과 일정은 예시입니다.</span></div><div><button data-do="schedule">시간표 수정</button><a href="${tvUrl}" target="_blank" rel="noopener">TV 새 창 ${icon('arrow')}</a>${link.state.persistent?'':'<button data-do="reset">시연 초기화</button>'}</div></footer>
  </div>
  <dialog id="t-dialog" aria-labelledby="t-title"></dialog>`
  const dialog=byId<HTMLDialogElement>('t-dialog')
@@ -127,7 +129,7 @@ export async function start(){
   if(old&&s.epoch!==old.epoch){
     swapping=false;chosen=[];close()
     select('student').value=select('kind').value=''
-    toast('이 가상 학급의 시연을 초기화했습니다.')
+    toast(s.persistent?'저장 학급에 다시 연결했습니다.':'이 가상 학급의 시연을 초기화했습니다.')
   }
   if(swapping&&old&&(old.layout!==s.layout||old.seats.join()!==s.seats.join())){
     swapping=false;chosen=[];if(modalName==='exchange')close()
@@ -135,6 +137,15 @@ export async function start(){
   const active=document.activeElement as HTMLElement|null
   const focus=active?.dataset.do, v=active?.dataset.val
   status();seats();logs()
+  const count=s.reviews?.filter(n=>!n.checked).length??0
+  el('unread').textContent=count?String(count):''
+  if(modalName==='campus'&&JSON.stringify(s.reviews)!==JSON.stringify(old?.reviews)){
+   const target=el('notes')
+   const picked=[...target.querySelectorAll<HTMLInputElement>('input[name=review]:checked')].map(n=>n.value)
+   const reply=target.querySelector<HTMLInputElement>('[name=reply]')
+   if(!picked.length&&!reply?.value&&document.activeElement!==reply)showNotes()
+   else target.querySelector('[data-do=refresh-notes]')!.textContent='새 기록 확인'
+  }
   if(focus&&!active?.isConnected)app.querySelector<HTMLButtonElement>('[data-do="'+focus+'"]'+(v?'[data-val="'+v+'"]':''))?.focus({preventScroll:true})
  }
  link.watch(render)
@@ -187,10 +198,21 @@ export async function start(){
    <p>화면을 선택하면 즉시 반영됩니다. 수업·복귀 안내와 방송은 항상 우선합니다.</p>
    <button type="button" data-do="schedule" class="t-btn">시간표와 생활 안내 수정</button>`,undefined,true)
  }
+ function showNotes(){
+  const s=link.state
+  show('campus','book','우리 반 하루 기록',`${gardenCard(s.campus!)}
+   <div class="cp-heading"><span>${esc(s.campus!.question)}</span><button type="button" data-do="question" class="t-btn">질문 변경</button></div>
+   <section id="t-notes">${reviewList(s)}</section>`,s.reviews?.some(n=>!n.checked)?'선택한 기록 확인':undefined,true)
+  const all=dialog.querySelector<HTMLInputElement>('#cp-all')
+  if(all)all.onchange=()=>dialog.querySelectorAll<HTMLInputElement>('[name=review]').forEach((box,i)=>box.checked=all.checked&&i<24)
+ }
  const perform=async(action:string,v:string)=>{
   const s=link.state
   switch(action){
    case 'close':return close()
+   case 'campus':case 'refresh-notes':return showNotes()
+   case 'question':
+    return show('question','pencil','오늘의 질문',`<input type="hidden" name="day" value="${s.campus!.day}"><label>학생의 하루 기록에 표시할 질문 ${input('question',s.campus!.question,96)}</label><p>이미 제출한 기록은 원래 질문을 유지합니다. 다음 날에는 기본 질문으로 돌아옵니다.</p>`,'질문 적용')
    case 'field':
     show('field','map','동네 활동','<div id="t-field"></div>',undefined,true)
     unmountField=mountField(el('field'),link)
@@ -220,7 +242,7 @@ export async function start(){
    case 'settings':return show('settings','settings','시연 설정',`<h3>교실 창밖과 동네의 계절</h3>
     <div class="t-tabs" aria-label="동네 계절">${Object.entries(seasons).map(([k,v])=>`<button type="button" data-do="season" data-val="${k}" aria-pressed="${s.season===k}">${v}</button>`).join('')}</div>
     <p>계절을 고르면 모두의 화면에 바로 적용돼요. 촬영한 엽서는 그대로 남아요.</p>
-    <p>${room==='class24'?'접속 부하 측정용 학급입니다.':'가상 24명 중 직접 조작하는 학생이 등교하면 모의 친구 4명도 교실에 나타납니다.'} 새로고침해도 서버가 실행 중이면 그대로 이어집니다.</p><button type="button" class="t-btn" data-do="schedule">시간표와 생활 안내</button><button type="button" class="t-btn" data-do="reset">시연 초기화</button>`)
+    <p>${s.persistent?'24명이 각자 등교하는 저장 학급입니다. 활동 결과는 이 PC에서 계속 이어집니다.':room==='class24'?'접속 부하 측정용 학급입니다.':'가상 24명 중 직접 조작하는 학생이 등교하면 모의 친구 4명도 교실에 나타납니다. 서버를 끄면 초기화됩니다.'}</p><button type="button" class="t-btn" data-do="schedule">시간표와 생활 안내</button>${s.persistent?'':'<button type="button" class="t-btn" data-do="reset">시연 초기화</button>'}`)
    case 'reset':return show('reset','revert','시연을 처음부터 시작할까요?','<p>현재 가상 학급에 연결된 세 화면이 초기화됩니다. 만든 외모와 활동, 전시, 좌석, 메모도 지워집니다.</p><label class="t-check"><input type="checkbox" name="ok" required>이 학급의 시연 기록을 지우겠습니다.</label>','시연 초기화')
   }
  }
@@ -238,6 +260,8 @@ export async function start(){
    const field=(k:string)=>String(fd.get(k)??'').trim()
    const send=async()=>{
     switch(key){
+     case 'question':return link.send('question',{day:field('day'),question:field('question')})
+     case 'campus':return link.send('review',{ids:fd.getAll('review'),reply:field('reply')})
      case 'free':return link.send('free',{minutes:+field('minutes')})
      case 'lesson':return link.send('lesson')
      case 'reset':return link.send('reset',{confirm:fd.has('ok')})
@@ -255,7 +279,11 @@ export async function start(){
    }
    const ok=await send()
    if(modalName!==key)return
-   if(ok){close();toast(key==='broadcast'?'학생과 TV에 방송을 보냈습니다.':'변경 사항을 적용했습니다.')}
+   if(ok){
+    if(key==='question')showNotes()
+    else close()
+    toast(key==='broadcast'?'학생과 TV에 방송을 보냈습니다.':key==='campus'?'선택한 학생에게 확인을 보냈습니다.':'변경 사항을 적용했습니다.')
+   }
    else{submit.disabled=false;const err=byId('toast').textContent
     if(err){dialog.querySelector('.t-warning')?.remove();submit.parentElement?.insertAdjacentHTML('beforebegin','<p class="t-warning">'+esc(err)+'</p>')}}
  }

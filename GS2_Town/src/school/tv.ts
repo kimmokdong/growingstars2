@@ -1,7 +1,8 @@
 import {
   Color, DirectionalLight, HemisphereLight, OrthographicCamera, PCFShadowMap, Scene, WebGLRenderer,
 } from 'three'
-import type { Avatar } from '../avatar/index.ts'
+import { createAvatar } from '../avatar/model.ts'
+import { defaultLook, type Avatar } from '../avatar/options.ts'
 import { seatsFor, type SchoolData } from './layout.ts'
 import { createSchool } from './model.ts'
 
@@ -10,7 +11,7 @@ import { createSchool } from './model.ts'
 export function tvData(data: SchoolData): SchoolData {
   const publicRoom = data.me === ''
   return {
-    me: '', layout: data.layout, board: data.board, season: data.season,
+    me: '', layout: data.layout, board: data.board, season: data.season, gardenStage: data.gardenStage,
     seats: data.seats.map(({ id, name, online, seated, display, photo, detail }) => ({
       id, name, online, seated,
       display: publicRoom ? display : null, ...(publicRoom && detail ? { detail } : {}),
@@ -29,7 +30,7 @@ export function createTVClass(canvas: HTMLCanvasElement, data: SchoolData) {
   light.position.set(-4.75, 14, 6.9)
   light.castShadow = true
   light.shadow.mapSize.set(1024, 1024)
-  Object.assign(light.shadow.camera, { left: -8, right: 8, top: 8, bottom: -8, near: 1, far: 35 })
+  Object.assign(light.shadow.camera, { left: -11.5, right: 11.5, top: 11.5, bottom: -11.5, near: 1, far: 35 })
   light.shadow.normalBias = .015
   light.shadow.bias = -.00045
   renderer.shadowMap.enabled = true
@@ -40,7 +41,9 @@ export function createTVClass(canvas: HTMLCanvasElement, data: SchoolData) {
   const camera = new OrthographicCamera(-9, 9, 7, -7, .1, 75)
   const az = .39, el = .845
   camera.position.set(24 * Math.sin(az) * Math.cos(el), 1.19 + 24 * Math.sin(el), 24 * Math.cos(az) * Math.cos(el))
-  camera.lookAt(0, 1.19, 0)
+  camera.position.x += 1
+  camera.position.z += 1.5
+  camera.lookAt(1, 1.19, 1.5)
   let frame = 0, disposed = false
   let oldWidth = 0, oldHeight = 0
   function render() {
@@ -48,7 +51,7 @@ export function createTVClass(canvas: HTMLCanvasElement, data: SchoolData) {
     if (disposed || canvas.clientWidth < 1 || canvas.clientHeight < 1) return
     const w = canvas.clientWidth, h = canvas.clientHeight
     if (w !== oldWidth || h !== oldHeight) {
-      const aspect = w / h, half = .5 * Math.max(13.96, 15.32 / aspect)
+      const aspect = w / h, half = .5 * Math.max(16.45, 18.3 / aspect)
       Object.assign(camera, { left: -half * aspect, right: half * aspect, top: half, bottom: -half })
       camera.updateProjectionMatrix()
       renderer.setPixelRatio(Math.min(1.5, window.devicePixelRatio, 1920 / w, 1080 / h))
@@ -65,9 +68,7 @@ export function createTVClass(canvas: HTMLCanvasElement, data: SchoolData) {
   const school = createSchool('class', initial, invalidate)
   scene.add(school.root)
   const actors = new Map<string, Avatar>()
-  let pending = 0
-  async function arrange(next: SchoolData) {
-    const at = ++pending
+  function arrange(next: SchoolData) {
     const sitting = next.seats.filter(s => s.online && s.seated)
     for (const [id, model] of actors) if (!sitting.some(s => s.id === id)) {
       model.root.removeFromParent()
@@ -76,15 +77,13 @@ export function createTVClass(canvas: HTMLCanvasElement, data: SchoolData) {
     }
     if (sitting.length === 0) return
     // TV 서버는 개인 외모를 싣지 않는다. 번호별로 정한 공개용 기본 모델을 재사용한다.
-    const api = await import('../avatar/index.ts').catch(() => null)
-    if (!api || disposed || at !== pending) return
     const plan = seatsFor(next.layout)
     next.seats.forEach(({ id, online, seated }, i) => {
       if (!online || !seated || !plan[i]) return
       let student = actors.get(id)
       if (!student) {
         const n = Number(id.match(/\d+$/)?.[0] || i + 1) - 1
-        student = api.createAvatar({ ...api.defaultLook(n), skin: 1 }, { lite: true })
+        student = createAvatar({ ...defaultLook(n), skin: 1 }, { lite: true })
         actors.set(id, student)
         student.root.traverse(mesh => { mesh.castShadow = false })
         scene.add(student.root)
@@ -96,7 +95,8 @@ export function createTVClass(canvas: HTMLCanvasElement, data: SchoolData) {
     })
     invalidate()
   }
-  const ready = Promise.all([school.ready, arrange(initial)])
+  arrange(initial)
+  const ready = school.ready
   const size = new ResizeObserver(invalidate)
   size.observe(canvas)
   const restore = () => { renderer.shadowMap.needsUpdate = true; invalidate() }
@@ -108,7 +108,7 @@ export function createTVClass(canvas: HTMLCanvasElement, data: SchoolData) {
       if (disposed) return
       const safe = tvData(next)
       if (!school.update(safe)) return
-      void arrange(safe)
+      arrange(safe)
       restore()
     },
     dispose() {

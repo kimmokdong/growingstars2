@@ -1,6 +1,15 @@
 import { randomUUID } from 'node:crypto'
 import {Field} from './field/index.mjs'
+import {newCampus,newJournal,nextDay,earn,personalView,campusView,reviews,campusStudent,campusTeacher} from './campus.mjs'
+import {levelOf} from '../src/field/shared/garden.ts'
+import {validDeskStyle} from '../src/field/shared/deskStyle.ts'
+import {beginTyping,validTypingFinish} from '../src/field/shared/typing.ts'
 import {people,motions,sameZone} from '../src/field/shared/people.ts'
+import {closedDistrict,districts} from '../src/field/shared/districts.ts'
+import {makeGround} from '../src/field/shared/ground.ts'
+import {at,brookDeck,dist} from '../src/town/map.ts'
+import {book as outing} from './field/outings.mjs'
+import {arenaRest,deckKey,minutes,minuteText,fishIndex} from '../src/field/shared/outings.ts'
 
 export const activities=['life','explore','quest','battle','fish']
 export const arenas=['arena1','arena2','arena3','arena4','arena5']
@@ -8,11 +17,12 @@ export const views=Array.from({length:11},(_,i)=>'P'+(i+1))
 export const riverFish=['silver','sunny','loach','koi']
 const names=['한별','보라','하늘','새봄','은하','솔빛','해든','새나','누리','아라','다온','이든','나래','가람','소율','나린','다솔','이안','나온','지호','여름','유주','라온','시우']
 const roles=['창가 식물 돌봄','학급문고 정리','오늘의 날짜','칠판 지우기','환기 도우미','분리수거','학습 준비물','학급 소식 안내']
-const zones=['class','hall','yard','town','gallery']
+const indoorParent={hall:'class',lab:'hall',gym:'hall',yard:'hall',town:'yard'}
+const zones=['class',...Object.keys(indoorParent),'gallery']
 const seasons={spring:'봄',summer:'여름',autumn:'가을',winter:'겨울'}
 const activityName={life:'곤충 관찰',explore:'동네 탐험',quest:'도구 모험',battle:'방해꾼 전투',fish:'소리천 낚시'}
 const itemName={life:'나비 장식',explore:'동네 엽서',quest:'완주 배지',battle:'방해꾼 모형',fish:'물결 유리병'}
-const locationName={class:'우리 교실',hall:'복도·현관',yard:'운동장',town:'동네',gallery:'반 전시관'}
+const locationName={class:'우리 교실',hall:'복도·현관',lab:'컴퓨터실',gym:'실내체육관',yard:'운동장',town:'동네',gallery:'반 전시관'}
 export {people}
 const avatarCounts={type:2,face:6,eyes:6,brows:5,nose:4,mouth:5,hair:16,skin:6,hairColor:8,eyeColor:6,top:12,bottom:4,shoes:4,bag:5,weapon:3,topColor:8,bagColor:8,bottomColor:8,shoesColor:8}
 const choices=(v,list)=>{if(!list.includes(v))throw new ActionError('선택할 수 없는 값이에요.');return v}
@@ -49,24 +59,33 @@ function initial(now,lab=false){
  const pupils=names.map((name,i)=>({
   id:'s'+String(i+1).padStart(2,'0'),name,simulation:!lab&&i>=1&&i<5,
   joined:false,online:false,look:null,zone:'class',sit:false,activity:null,
-  field:{tool:'weapon'},warp:0,
+  field:{tool:'weapon'},warp:0,journal:newJournal(),
   role:roles[i%roles.length],checked:false,note:'',bag:[],photos:{},battleLog:{},catchBook:{},display:lab||i===0||i>=5&&i<12?null:['plant','books','star',null][i%4],
   samples:{life:[],fish:[],battle:[]},featured:null,galleryFrom:null,exhibitPoint:null,at:now,position:null,returnNo:0,latest:'접속 전'
  }))
  return {
-  epoch:randomUUID(),rev:0,season:'spring',at:now,mode:'free',until:0,returnAt:0,board:'오늘 발견한 작은 이야기를 교실 뒤 전시대에 모아 보세요.',
+  epoch:randomUUID(),rev:0,season:'spring',at:now,mode:'free',until:0,returnAt:0,campus:newCampus(now),board:'오늘 발견한 작은 이야기를 교실 뒤 전시대에 모아 보세요.',
   broadcast:null,program:'auto',layout:'pairs',timetable:schedule(),seats:pupils.map(p=>p.id),
   enabled:Object.fromEntries(activities.map(k=>[k,true])),pupils,shares:[],logs:[],previousLayout:null,
   menu:'현미밥 · 미역국 · 닭갈비 · 배추김치 · 귤',weather:'맑음 · 낮 18℃',
  }
 }
 const owns=(p,item)=>p.bag.includes(item)
+// 두 낚시터의 도감 ID는 모두 water다. 시작할 때 서버가 본 데크를 끝까지 사용한다.
+const decks=new WeakMap()
+const activitySite=run=>decks.get(run)??at(run.site)
+function allowSite(room,p,point){
+ if(!room.persistent)return
+ need(point?.stop!=='bus6','운정 지도 안의 활동 지점을 골라 주세요.')
+ need(!room.closedDistrict(p.position)&&!room.closedDistrict(point),'닫힌 구역에서는 활동할 수 없어요.')
+}
 import {trafficRoad} from '../src/field/shared/traffic.ts'
 export class Classroom {
  constructor(now=Date.now(),lab=false,world,options){
   this.now=now
   this.lab=lab;this.s=initial(now,lab);this.events=new Map();this.greetings=new Map();this.seq=0;this.beforeRecall=null
   this.field=new Field(this,world,options)
+  this.districtAccess=this.field.world.layout.closedDistricts??[]
  }
  accepts(id){return this.lab?this.s.pupils.some(p=>p.id===id):people.includes(id)}
  pupil(id){
@@ -101,10 +120,31 @@ export class Classroom {
   p.zone='class';p.activity=null;p.sit=false;p.position=null;p.galleryFrom=null;p.returnNo++;p.warp++
   this.log(p,reason,'return')
  }
+ closedDistrict(point){
+  if(this.persistent&&point)return closedDistrict(this.field.world.layout.closedDistricts,point.x,point.z)
+ }
+ syncDistricts(){
+  const next=this.field.world.layout.closedDistricts??[]
+  const changed=districts.filter(d=>this.districtAccess.includes(d.id)!==next.includes(d.id))
+  this.districtAccess=next
+  if(!changed.length)return
+  // 먼 권역의 설정 변경으로 학교 앞에서 조준한 곤충이나 전투의 공격 예고를 초기화하지 않는다.
+  const {closedAt:affected}=makeGround({areas:[],habitats:[],bins:[],closedDistricts:changed.map(d=>d.id)})
+  // 특수 장면 안에 있거나 잠깐 접속을 끊은 학생도 원래 자리와 활동 장소를 확인한다.
+  for(const mod of this.field.list)mod.syncDistricts?.(affected)
+  for(const p of this.s.pupils){
+   if(!p.online||!p.activity||p.activity.site==='paths')continue
+   const area=this.closedDistrict(activitySite(p.activity))
+   if(area)this.home(p,area.name+' 구역이 닫혀서 교실로 돌아왔어요.')
+  }
+ }
  recall(){
   const s=this.s
   if(s.mode==='recall')return false
-  for(const p of s.pupils)this.field.modules.terrarium.leave(p)
+  for(const p of s.pupils){
+   this.field.modules.terrarium.leave(p)
+   delete p.field.typing
+  }
   this.beforeRecall={mode:s.mode,until:s.until>this.now?s.until:0}
   s.mode='recall';s.returnAt=this.now+10000;s.until=0
   this.field.modules.tag.recall()
@@ -120,10 +160,9 @@ export class Classroom {
  }
  tick(now=Date.now(),advance=true){
   this.now=now
-  let changed=true
-  if(this.s.mode==='recall'&&now>=this.s.returnAt)this.lesson()
-  else if(this.s.mode==='free'&&this.s.until>0&&now>=this.s.until)this.recall()
-  else changed=false
+  let changed=nextDay(this.s,now)
+  if(this.s.mode==='recall'&&now>=this.s.returnAt){this.lesson();changed=true}
+  else if(this.s.mode==='free'&&this.s.until>0&&now>=this.s.until){this.recall();changed=true}
   if(!advance)this.field.syncLayout()
   const dirty=advance?this.field.tick(now):this.field.flush()
   if(!dirty&&!changed)return false
@@ -179,6 +218,7 @@ export class Classroom {
     const checked=d.checked===true
     if(p.role===role&&p.checked===checked)return false
     p.role=role;p.checked=checked
+    if(checked)earn(this,p,'role')
     this.log(p,checked?'역할 완료 확인':'역할 배정','role',role);break
    }
    case 'memo':this.pupil(d.student).note=clean(d.text,220,true);break
@@ -248,7 +288,7 @@ export class Classroom {
    }
    default:{
     try{
-     const result=this.field.teach(type,d,this.now)
+     const result=campusTeacher(this,type,d,need)??this.field.teach(type,d,this.now)
      if(result!==undefined)return result
     }catch(e){throw Object.assign(new ActionError(e.message),{at:e.at})}
     throw new ActionError('지원하지 않는 운영 요청이에요.')
@@ -273,6 +313,28 @@ export class Classroom {
   need(p.online,'먼저 등교해 주세요.')
   need(!this.field.modules.tag.has(p)||type==='home','경기를 마치고 이용해 주세요.')
   switch(type){
+   case 'typing-start':case 'typing-finish':{
+    need(s.mode==='free'&&p.zone==='class'&&!p.activity,'자유 활동 때 교실에서 편지를 써 주세요.')
+    if(type==='typing-start'){
+     const run=beginTyping(d.letter,id,this.now)
+     need(run,'편지를 다시 골라 주세요.')
+     p.field.typing=run
+    }else{
+     need(validTypingFinish(p.field.typing,d,this.now),'문장을 확인하고 편지를 다시 써 주세요.')
+     delete p.field.typing
+     earn(this,p,'typing')
+     this.log(p,'별빛 타자 · 편지 완성','campus')
+    }
+    break
+   }
+   case 'decorate':{
+    need(s.mode==='free'&&p.zone==='class'&&!p.activity,'자유 활동 때 교실에서 꾸며 주세요.')
+    need(validDeskStyle(d.decor,levelOf(p.journal.xp),p.journal.cards),'아직 사용할 수 없는 장식이에요.')
+    const {mat,plant,charm}=d.decor
+    if(p.decor?.mat===mat&&p.decor.plant===plant&&p.decor.charm===charm)return false
+    p.decor={mat,plant,charm}
+    this.log(p,'책상 꾸미기','desk');break
+   }
    case 'look':
     need(!p.activity,'활동을 마친 후 갈아입을 수 있어요.')
     p.look=appearance(d.look);this.log(p,'외모와 착장 변경','style');break
@@ -283,14 +345,15 @@ export class Classroom {
     need(!p.activity,'진행 중인 활동을 마쳐 주세요.')
     if(zone==='gallery'){
      need(s.mode==='free'&&(p.zone==='class'||p.zone==='town'&&p.photos.P9),'교실 전시대 또는 도서관 엽서에서 입장해 주세요.')
+     if(p.zone==='town')allowSite(this,p,at('P9'))
      p.galleryFrom=p.zone
     }else if(p.zone==='gallery'){
      need(zone===p.galleryFrom&&(s.mode==='free'||zone==='class'),'들어온 문을 이용하거나 내 자리로 돌아가세요.')
      p.galleryFrom=null
     }else{
-     const diff=zones.indexOf(zone)-zones.indexOf(p.zone)
-     need(Math.abs(diff)===1,'문이나 교문으로 이동해 주세요.')
-     need(s.mode==='free'||diff<0,'지금은 교실로 돌아갈 시간이에요.')
+     const returning=indoorParent[p.zone]===zone
+     need(returning||indoorParent[zone]===p.zone,'문이나 교문으로 이동해 주세요.')
+     need(s.mode==='free'||returning,'지금은 교실로 돌아갈 시간이에요.')
     }
     this.field.leave(p,'zone')
     p.zone=zone;p.sit=false;p.position=null;this.log(p,locationName[zone]+' 이동','area')
@@ -312,7 +375,25 @@ export class Classroom {
     const site=item==='battle'?choices(d.site,arenas)
       :item==='fish'?choices(d.site??'water',['water'])
       :item==='explore'&&d.site?choices(d.site,views):item
+    const point=item==='fish'&&p.position&&dist(p.position,brookDeck)<=brookDeck.radius+.45?brookDeck:at(site)
+    allowSite(this,p,point)
+    let shoal
+    if(this.field.world.boundary&&(item==='fish'||item==='battle')){
+     need(site!=='battle','새암 북쪽 숲에서 방해꾼에게 직접 도전해요.')
+     const key=item==='fish'?deckKey(point):site
+     const {until,shoals}=outing(p)
+     need(p.position?.warp===p.warp&&dist(p.position,point)<=point.radius+.75,'목적지에 조금 더 가까이 가요.')
+     if(until[key]>this.now)throw new ActionError((item==='fish'?'어군이 이동했어요. ':'무리가 흩어졌어요. ')+minuteText(until[key],this.now)+'에 돌아와요.')
+     if(item==='fish'){
+      const brook=key==='brook'
+      // 학생들이 동시에 도착해도 모두 똑같은 첫 물고기와 미끼를 만나지 않게 한다.
+      const index=s.pupils.indexOf(p)
+      shoal=shoals[key]??={brook,pool:brook?(index+1)%3:(index+3)%4,bait:(Math.floor(index/4)+(brook?1:2))%3}
+     }
+    }
     p.activity={item,id,site,started:this.now}
+    if(shoal)p.activity.shoal=shoal
+    if(item==='fish')decks.set(p.activity,point)
     this.log(p,activityName[item]+' 시작',item);break
    }
    case 'cancel':
@@ -324,9 +405,11 @@ export class Classroom {
      this.log(p,activityName[item]+' 정리',item);p.activity=null;return true
     }
     need(s.mode!=='lesson'&&s.enabled[item]&&(s.mode!=='recall'||this.now<s.returnAt),'활동 시간이 끝났어요.')
+    allowSite(this,p,activitySite(p.activity))
     if(item==='explore'){
       const target=choices(d.point,views)
       need(p.activity.site==='explore'||p.activity.site===target,'촬영 위치를 다시 확인해 주세요.')
+      allowSite(this,p,at(target))
       p.photos[target]=photo(d.photo)
       if(!p.exhibitPoint||p.display!=='explore')p.exhibitPoint=target
     }
@@ -337,14 +420,25 @@ export class Classroom {
       need(typeof d.flawless==='boolean'&&[d.dodges,d.retries].every(n=>Number.isSafeInteger(n)&&n>=0&&n<100000),'전투 기록을 다시 확인해 주세요.')
       const old=p.battleLog[site],seconds=Math.max(.1,Math.round(d.seconds*10)/10)
       p.battleLog[site]={wins:(old?.wins??0)+1,fastest:Math.min(old?.fastest??Infinity,seconds),clean:!!old?.clean||d.flawless,dodges:(old?.dodges??0)+d.dodges}
+      if(this.field.world.boundary&&arenaRest[site])outing(p).until[site]=this.now+minutes(...arenaRest[site],this.field.ctx.random)
     }else if(item==='fish'){
       const kind=choices(d.fish,riverFish),len=d.length,old=p.catchBook[kind]
       need(Number.isSafeInteger(len)&&len>=5&&len<=120,'물고기 길이를 다시 확인해 주세요.')
+      const shoal=p.activity.shoal
+      if(shoal){
+       const {pool,bait}=d
+       need([0,1,2,3].includes(pool)&&[0,1,2].includes(bait)&&riverFish[fishIndex(shoal,pool,bait)]===kind,'낚시 포인트와 미끼를 확인해 주세요.')
+       const {until,shoals}=outing(p),key=deckKey(activitySite(p.activity))
+       const count=shoal.brook?3:4,random=this.field.ctx.random
+       until[key]=this.now+(shoal.brook?minutes(5,8,random):minutes(3,5,random))
+       shoals[key]={brook:shoal.brook,pool:(shoal.pool+1+Math.floor(random()*(count-1)))%count,bait:Math.floor(random()*3)}
+      }
       p.catchBook[kind]={count:(old?.count??0)+1,best:Math.max(old?.best??0,len)}
     }
     const choice=item==='fish'?d.fish:item==='battle'?site:null
     if(choice!==null&&!p.samples[item].includes(choice))p.samples[item].push(choice)
     if(!owns(p,item))p.bag.push(item)
+    earn(this,p,item)
     p.completedRun=d.run;p.activity=null;this.log(p,activityName[item]+' 완료',item,itemName[item]);break
    }
    case 'display':{
@@ -368,9 +462,14 @@ export class Classroom {
      :item==='life'?(['0','1'].includes(p.featured)?{kind:Number(p.featured)}:{variant:p.featured})
      :item==='fish'?{fish:p.featured}:item==='battle'?{arena:p.featured}:{}
     s.shares.push({owner:p.id,item,ts:this.now,...sample})
+    earn(this,p,'share')
     this.log(p,'반 전시에 공유','share',itemName[item]);break
    }
-   default:throw new ActionError('지원하지 않는 학생 요청이에요.')
+   default:{
+    const changed=campusStudent(this,p,type,d,need)
+    if(changed!==undefined)return changed
+    throw new ActionError('지원하지 않는 학생 요청이에요.')
+   }
   }
   return true
  }
@@ -414,13 +513,15 @@ export class Classroom {
  snapshot(as,who){
   const s=this.s,online=s.pupils.filter(p=>p.online)
   const base={
+   persistent:!!this.persistent,campus:campusView(s.campus),
+   ...(this.field.world.layout.closedDistricts&&{closedDistricts:this.field.world.layout.closedDistricts}),
    layoutRev:this.field.world.revision,field:this.field.snapshot('open',undefined,as),
    season:s.season,epoch:s.epoch,rev:s.rev,serverTime:Date.now(),mode:s.mode,until:s.until,returnAt:s.returnAt,layout:s.layout,
    board:s.board,broadcast:s.broadcast,program:s.program,enabled:s.enabled,timetable:s.timetable,menu:s.menu,weather:s.weather,
    count:online.length,doing:Object.fromEntries(activities.map(k=>[k,online.filter(p=>p.activity?.item===k).length]))
   }
   if(as==='teacher'){
-   return {...base,desk:this.field.snapshot('desk'),shares:s.shares,pupils:s.pupils.map(({field,position,photos,battleLog,catchBook,samples,featured,galleryFrom,completedRun,...rest})=>({...rest,found:Object.keys(photos)})),
+   return {...base,reviews:reviews(s),desk:this.field.snapshot('desk'),shares:s.shares,pupils:s.pupils.map(({journal,decor,field,position,photos,battleLog,catchBook,samples,featured,galleryFrom,completedRun,...rest})=>({...rest,found:Object.keys(photos)})),
     logs:s.logs,seats:s.seats,canUndo:!!s.previousLayout}
   }
   const shares=s.shares.map(({owner,...exhibit})=>exhibit)
@@ -431,12 +532,12 @@ export class Classroom {
     const pub=s.shares.find(x=>x.owner===p.id&&x.item===p.display)
      return {id,name:p.name,online:p.online,seated:p.online&&p.sit,display:pub?.item??(p.simulation||!this.accepts(id)?p.display:null),photo:pub?.photo,detail:pub?.variant??pub?.fish??pub?.arena??(pub?.kind===undefined?undefined:String(pub.kind))}
    }
-   return {id,name:p.name,online:p.online,display:p.display,detail:p.featured??undefined,photo:p.display==='explore'?p.photos[p.exhibitPoint]:undefined,
+   return {id,name:p.name,online:p.online,decor:p.decor,display:p.display,detail:p.featured??undefined,photo:p.display==='explore'?p.photos[p.exhibitPoint]:undefined,
     seated:p.sit,simulation:p.simulation,zone:p.zone,look:p.look}
   })
   if(as==='tv')return {...base,seats,shares}
   const p=this.pupil(who)
   const {note,position,field,...me}=p
-  return {...base,seats,shares,me:{...me,field:this.field.snapshot('mine',p),shared:s.shares.filter(x=>x.owner===who).map(x=>x.item),position}}
+  return {...base,seats,shares,me:{...me,journal:personalView(p.journal),field:this.field.snapshot('mine',p),shared:s.shares.filter(x=>x.owner===who).map(x=>x.item),position}}
  }
 }

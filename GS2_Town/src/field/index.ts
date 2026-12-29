@@ -14,6 +14,8 @@ import * as finder from './finder.ts'
 import * as terrarium from './terrarium.ts'
 import * as puzzle from './puzzle.ts'
 import * as tag from './tag.ts'
+import * as neighborhood from './neighborhood.ts'
+import * as outings from './outings.ts'
 
 export type {FieldPrompt,FieldCard}
 export interface FieldModule{
@@ -24,7 +26,7 @@ export interface FieldModule{
  frame?(dt:number):void
  tick?(dt:number,drive:Drive):void
  prompt?():FieldPrompt|null
- use?():void
+ use?(habitat?:'terrarium'|'aquarium'):void
  intent?(a:Intent,drive:Drive):boolean
  speed?():number|undefined
  lock?():boolean
@@ -34,13 +36,13 @@ export interface FieldModule{
  dispose?():void
 }
 
-const registry={foes,bugs,litter,finder,terrarium,puzzle,tag}
+const registry={foes,bugs,outings,litter,finder,terrarium,puzzle,tag,neighborhood}
 type ModuleName=keyof typeof registry
 
 export class FieldPlay{
  readonly hud=new FieldHUD()
  readonly targets=new Targets()
- readonly modules:Record<ModuleName,FieldModule> & {puzzle:ReturnType<typeof puzzle.create>;tag:ReturnType<typeof tag.create>}
+ readonly modules:Record<ModuleName,FieldModule> & {puzzle:ReturnType<typeof puzzle.create>;tag:ReturnType<typeof tag.create>;neighborhood:ReturnType<typeof neighborhood.create>}
  private order:FieldModule[]
  private saving=Promise.resolve()
  private pending=0
@@ -66,9 +68,9 @@ export class FieldPlay{
   return this.game.active==='battle'?'weapon':this.town?this.tool:undefined
  }
  act(type:string,data:Record<string,unknown>){
-  if(type==='swing'&&this.pending){
+  if((type==='swing'||type==='focus-plant'||type==='tree-lure'||type==='track-clip')&&this.pending){
    const epoch=this.game.s.epoch
-   return this.saving.then(()=>epoch===this.game.s.epoch?request(this.game.link,type,data):{ok:false,reason:'다시 휘둘러 봐요.'})
+   return this.saving.then(()=>epoch===this.game.s.epoch?request(this.game.link,type,data):{ok:false,reason:'도구를 다시 사용해 봐요.'})
   }
   return request(this.game.link,type,data)
  }
@@ -133,7 +135,7 @@ export class FieldPlay{
   const g=this.game
   if(this.modules.tag.active())return this.modules.tag.intent(a)
   if(this.town){
-   if(a==='tool1'||a==='tool2'||a==='tool3'){
+   if(a==='tool1'||a==='tool2'||a==='tool3'||a==='tool4'){
     this.select(tools[Number(a.slice(4))-1])
     return true
    }

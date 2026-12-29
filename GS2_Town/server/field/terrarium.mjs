@@ -1,25 +1,30 @@
 import {randomUUID} from 'node:crypto'
-import {take} from './bugs.mjs'
+import {discoverySite,discoveryTime,familyOf} from '../../src/field/shared/discovery.ts'
+import {give,take} from './bugs.mjs'
+import {schoolDay} from '../../src/field/shared/garden.ts'
 import {species} from '../../src/field/shared/bugs.ts'
 import {cooldown,food,hiddenName,nameError,names,nearTank,observeTime,pose,scene} from '../../src/field/shared/terrarium.ts'
 
 const fail=reason=>({ok:false,reason})
 const missing='곤충통에 없는 친구예요.'
-const publicFriend=b=>b.hidden?{...b,name:hiddenName}:{...b}
+const publicFriend=({owner,caughtAt,...b})=>b.hidden?{...b,name:hiddenName}:b
+const dailyLimit='오늘은 이미 기증했어요. 내일 내 자리를 바꿀 수 있어요.'
 
 export function create(ctx){
  const {room}=ctx
  const list=[]
- const waiting=new Map(),watching=new Map()
+ const waiting=new Map(),watching=new Map(),seeking=new Map()
  let feed=null
  function reset(){
   waiting.clear()
+  seeking.clear()
   watching.clear()
   list.length=0
   feed=null
  }
  function leave(p){
   waiting.delete(p)
+  seeking.delete(p)
   watching.delete(p)
  }
  function near(p){
@@ -29,15 +34,21 @@ export function create(ctx){
  function ready(p){
   return !p.activity&&['class','hall','town','yard','gallery'].includes(p.zone)
  }
+ // 이전 저장 파일은 기증자 이름만 가지고 있다. 동명이인은 임의로 연결하지 않는다.
+ function slot(p){
+  return list.findLast(b=>b.owner?b.owner===p.id:b.giver===p.name&&room.s.pupils.filter(q=>q.name===p.name).length===1)
+ }
  function prepare(p,{id,name,auto},now){
   waiting.delete(p)
   if(!ready(p))return fail('활동을 마친 뒤 기증해요.')
   if(typeof id!=='string'||!p.field.bugs?.box.some(b=>b.id===id))return fail(missing)
+  const previous=slot(p)
+  if(previous&&schoolDay(previous.at)===schoolDay(now))return fail(dailyLimit)
   if(auto===true)name=names[Math.floor(ctx.random()*names.length)]
   const reason=nameError(name)
   if(reason)return fail(reason)
   const token=randomUUID()
-  waiting.set(p,{id,name:name.trim(),token,at:now})
+  waiting.set(p,{id,name:name.trim(),token,at:now,previous:previous?.id})
   return {token,name:name.trim()}
  }
  function donate(p,{id,token},now){
@@ -45,13 +56,23 @@ export function create(ctx){
   if(!draft||draft.id!==id||draft.token!==token||now-draft.at>15000||!ready(p))return fail('기증을 다시 확인해 주세요.')
   waiting.delete(p)
   if(list.some(b=>b.id===id))return fail(missing)
+  const previous=slot(p)
+  if(previous&&schoolDay(previous.at)===schoolDay(now))return fail(dailyLimit)
+  if(previous?.id!==draft.previous)return fail('내 자리를 다시 확인해 주세요.')
   const bug=take(p,id)
   if(!bug)return fail(missing)
+  if(previous){
+   // 먼저 새 곤충을 꺼내서 곤충통이 가득 차 있어도 교환할 자리를 확보한다.
+   const old={id:previous.id,species:previous.species,mm:previous.mm,pattern:previous.pattern,
+    habit:previous.habit,place:species[previous.species].place,at:previous.caughtAt??previous.at}
+   if(!give(p,old)){give(p,bug);return fail('곤충통을 확인하고 다시 기증해요.')}
+   list.splice(list.indexOf(previous),1)
+  }
   const {species:kind,mm,pattern,habit}=bug
-  list.push({id,species:kind,mm,pattern,habit,name:draft.name,giver:p.name,at:now})
+  list.push({id,species:kind,mm,pattern,habit,name:draft.name,giver:p.name,at:now,owner:p.id,caughtAt:bug.at})
   ctx.log(p,species[kind].name+' 기증','life')
   ctx.changed()
-  return {id}
+  return {id,replaced:!!previous}
  }
  function offer(p,{zone},now){
   if(!near(p))return fail('유리장 가까이에서 먹이를 놓아요.')
@@ -85,6 +106,30 @@ export function create(ctx){
   ctx.changed()
   return {seen:mode}
  }
+ // 표본은 누구나 볼 수 있으나 수집은 탐사 시작 후 직접 찾아낸 종만 기록한다.
+ function discover(p,{name,begin},now){
+  const family=typeof name==='string'&&familyOf(name)
+  const q=p.position
+  const site=q?.zone===p.zone&&q.warp===p.warp&&discoverySite(q,p.zone,!!room.persistent||room.lab)
+  if(!family||!site||p.sit||p.activity||site.water!==(family==='물고기')||
+    p.zone==='town'&&(!room.s.enabled[site.water?'fish':'life']||room.closedDistrict(q)||room.closedDistrict(site.point))){
+   seeking.delete(p)
+   return fail('탐사 장소에서 다시 시작해 주세요.')
+  }
+  const found=p.field.discoveries??=[]
+  if(found.includes(name))return {already:true}
+  if(begin===true){
+   seeking.set(p,{name,at:now,warp:p.warp,point:site.point})
+   return {}
+  }
+  const last=seeking.get(p)
+  if(last?.name!==name||last.warp!==p.warp||now-last.at>120000||last.point!==site.point)return fail('탐사를 다시 시작해 주세요.')
+  if(now-last.at<discoveryTime)return fail('조금 더 지켜본 뒤 눌러 보세요.')
+  seeking.delete(p)
+  found.push(name)
+  ctx.changed()
+  return {name}
+ }
  function edit({id,name,hidden}){
   const bug=list.find(b=>b.id===id)
   if(!bug)throw Error('기증한 곤충을 다시 골라 주세요.')
@@ -102,7 +147,12 @@ export function create(ctx){
   const visible=list.map(publicFriend)
   return {list:visible,feed,recent:visible.at(-1)??null}
  }
- return {reset,leave,open,desk:()=>({list:list.map(b=>({...b}))}),
-  act:{'donate-preview':prepare,donate,'terrarium-feed':offer,'terrarium-observe':observe},
+ return {reset,leave,open,mine:p=>({slot:slot(p)?.id,found:p.field.discoveries??[],shared:[...new Set(room.s.pupils.flatMap(a=>a.field.discoveries??[]))]}),desk:()=>({list:list.map(b=>({...b}))}),
+  syncDistricts(){
+   for(const [p,shot] of seeking)if(p.zone==='town'&&room.closedDistrict(shot.point))seeking.delete(p)
+  },
+  archive:()=>list,
+  load(rows){for(const bug of rows)list.push(bug)},
+  act:{'discover':discover,'donate-preview':prepare,donate,'terrarium-feed':offer,'terrarium-observe':observe},
   teach:{'terrarium-name':edit}}
 }

@@ -3,6 +3,7 @@ import {Paint,type V} from './paint'
 import {random,TAU,type Pair} from './map'
 import {riseAt} from './terrain'
 import type {Garden} from './foliage'
+import {synchronous} from './plantingSteps'
 
 const cream=0xfff4d6,red=0xe75540,gold=0xffb633,ink=0x264759,sea=0x248e91,wood=0xa3603e
 const fabric=[red,gold,sea,0x4d87d4,0xf986a7,0x9162b6]
@@ -119,7 +120,8 @@ function kite(g:Garden,i:number,x:number,z:number,h:number,k:number){
  a.walk.solid.dot(x-dx,z+dz,.13)
 }
 
-export function lakeWind(g:Garden){
+export const lakeWind=synchronous(lakeWindParts)
+export function* lakeWindParts(g:Garden){
  const a=g.art,rng=random(32662),p=a.brush(-391,-1175,'solid',64)
  const tile=a.brush(-391,-1175,'brick',64)
  const trail=(path:Pair[],w:number)=>{
@@ -136,6 +138,7 @@ export function lakeWind(g:Garden){
  tile.disk(-404,-.026,-1174,8.6,8.6,0xd9af83,40)
  tile.disk(-404,-.023,-1174,7.8,7.8,0xf5deac,40)
  mill(g)
+ yield
  for(const [i,[x,z,h,s]] of [[-383,-1193,14,1.44],[-358,-1190,19,1.38],[-353,-1181,12,1.19],[-372,-1180,10,1.1],[-346,-1159,16,1.47],[-383,-1157,13,1.2],[-367,-1159,9,1.08],[-423,-1186,11,1.04]].entries())kite(g,i,x,z,h,s)
  // 윷놀이판과 둥근 말, 모서리를 둥글게 다듬은 대형 윷가락
  const cx=-375,cz=-1183
@@ -160,6 +163,7 @@ export function lakeWind(g:Garden){
  // 언덕 사면의 꽃밭은 폭과 곡률을 바꾸고 풍차 앞과 연을 잡는 마당은 비운다.
  const green=a.brush(-391,-1175,'grass',64)
  for(let j=0;j<11;j++){
+  yield
   const t=j*.578+.19,rx=j%2?52:46,rz=j%2?39:34
   for(let i=0;i<31;i++){
    const u=t+(i-15)*.019,r=Math.sin(i*.105),v=1+.045*Math.sin(i*.31)

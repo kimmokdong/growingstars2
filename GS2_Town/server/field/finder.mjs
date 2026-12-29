@@ -134,6 +134,7 @@ export function create(ctx){
  }
 
  return {
+  syncDistricts:refresh,
   tick(now){
    refresh()
    for(const p of room.s.pupils)if(p.online&&!p.simulation)sample(p,now)

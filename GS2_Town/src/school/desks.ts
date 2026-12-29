@@ -4,13 +4,14 @@ import {
   type Texture,
 } from 'three'
 import { art, group, Parts, release, text } from './craft.ts'
-import { CHAIR, DESK, displayPoint, local, type SchoolData, type Seat, type Visitor } from './layout.ts'
+import { CHAIR, DESK, WING_OFFSET, displayPoint, local, seatsFor, type Layout, type SchoolData, type Seat, type Visitor } from './layout.ts'
 import { souvenir } from './objects.ts'
 import { glow, seed } from './surfaces.ts'
 import { keepInView } from './visibility.ts'
+import { deskTheme } from './deskLooks.ts'
+import { deskOptions, initialDeskStyle, sameDeskStyle, type DeskStyle } from '../field/shared/deskStyle.ts'
 
 const ink = 0x4b6966, silver = 0x9aa6a2, foot = 0x514c49
-const stationery = [0x469a94, 0xf08963, 0xe4ad42, 0x8997d6, 0x82ad5a, 0x729abf]
 
 export type SchoolFinish = 'maple' | 'lagoon' | 'walnut'
 
@@ -140,16 +141,35 @@ export function notebook() {
   return b.geometry()
 }
 
-function furniture(parent: Group, name: string, geometry: BufferGeometry, focus: Vector3, casts = true, map: Texture | null = null) {
+function furniture(parent: Group, name: string, geometry: BufferGeometry, focus: Vector3 | null, casts = true, map: Texture | null = null) {
   const material = new MeshLambertMaterial({ vertexColors: true, map })
   const out = new InstancedMesh(geometry, material, 24)
-  keepInView(out, focus)
+  if (focus) keepInView(out, focus)
   out.name = name
   out.castShadow = casts
   out.receiveShadow = true
-  out.frustumCulled = false
+  out.frustumCulled = !focus
   parent.add(out)
   return out
+}
+
+// 복도에서는 교실과 같은 가구와 배치를 사용하되 이름표와 개인 전시는 만들지 않는다.
+export function distantDesks(root: Group, layout: Layout) {
+  const row = group(root, '문 너머 책상', [-WING_OFFSET, -.011, 0])
+  const desks = furniture(row, '개인 책상', desk(), null, true, grain())
+  const chairs = furniture(row, '개인 의자', chair(), null, true)
+  const books = furniture(row, '펼친 공책', notebook(), null, false)
+  const mat = new Matrix4(), kit = new Parts()
+  for (const [i, seat] of seatsFor(layout).entries()) {
+    const c = local(seat, 0, -CHAIR.pulled)
+    mat.makeRotationY(seat.yaw)
+    desks.setMatrixAt(i, mat.setPosition(seat.x, 0, seat.z))
+    books.setMatrixAt(i, mat.setPosition(seat.x, .004, seat.z))
+    chairs.setMatrixAt(i, mat.setPosition(c.x, 0, c.z))
+    pencilCase(kit, seat, [0xf68c68, 0x418485, 0xe1a44e, 0x859bcc, 0xa1c45b][i % 5])
+  }
+  kit.mesh(row, '필통', false)
+  return row
 }
 
 export function labels(parent: Group, seats: Seat[], data: SchoolData, p: Parts) {
@@ -233,11 +253,7 @@ function personal(parent: Group, seats: Seat[], data: SchoolData, redraw?: () =>
   seats.forEach((seat, i) => {
     const person = data.seats[i]
     if (!person) return
-    const id = Number(person.id.slice(-2)) || i
     const pos = displayPoint(seat)
-    const mine = person.id === data.me
-    deskMat(kit, pos.x, pos.z, mine ? 0xffce44 : stationery[id % stationery.length])
-    pencilCase(kit, seat, stationery[(id + 3) % stationery.length])
     if (person.display) {
       const obj = souvenir(person.display, person.photo, 0, person.detail)
       obj.name = person.id + ' · ' + obj.name
@@ -252,7 +268,15 @@ function personal(parent: Group, seats: Seat[], data: SchoolData, redraw?: () =>
     }
   })
   labels(parent, seats, data, kit)
-  kit.mesh(parent, '개인 매트와 필통', false)
+  kit.mesh(parent, '이름표와 출석 표시', false)
+}
+
+function stationery(p: Parts, seat: Seat, style: DeskStyle) {
+  const colors = deskOptions.mat[style.mat]
+  const point = displayPoint(seat)
+  deskTheme(p, seat, style)
+  deskMat(p, point.x, point.z, colors.edge)
+  pencilCase(p, seat, colors.accent)
 }
 
 export function setupDesks(parent: Group, occupied: boolean[], focus: Vector3, redraw?: () => void) {
@@ -275,6 +299,36 @@ export function setupDesks(parent: Group, occupied: boolean[], focus: Vector3, r
   const chairSize = new Matrix4().makeScale(.693, 1, .834), deskSize = new Matrix4().makeScale(1.27, 1, .875)
   let decor: Group | undefined
   let seats: Seat[] = [], data: SchoolData
+  // 미리보기를 바꿔도 다른 23석과 이름표·사진 텍스처는 다시 만들지 않는다.
+  let own: Mesh | undefined, classmates: Mesh | undefined, draft: DeskStyle | undefined
+  function paintMine() {
+    if (own) { release(own); own = undefined }
+    const i = data.seats.findIndex(s => s.id === data.me)
+    if (i < 0) return
+    const parts = new Parts()
+    stationery(parts, seats[i], draft ?? data.seats[i].decor ?? initialDeskStyle(data.me))
+    own = parts.mesh(root, '내 책상 꾸미기', false)
+    keepInView(own, focus)
+  }
+  function preview(style?: DeskStyle) {
+    if (sameDeskStyle(style, draft)) return
+    draft = style
+    paintMine()
+  }
+  function styles(plan: Seat[], next: SchoolData) {
+    data = next
+    seats = plan
+    paintMine()
+    if (classmates) release(classmates)
+    const parts = new Parts()
+    seats.forEach((seat, i) => {
+      const student = data.seats[i]
+      if (!student || student.id === data.me) return
+      stationery(parts, seat, student.decor ?? initialDeskStyle(student.id))
+    })
+    classmates = parts.mesh(root, '개인 매트와 필통', false)
+    keepInView(classmates, focus)
+  }
   const mat = new Matrix4(), temp = new Color()
   const marker = new Mesh(new RingGeometry(.335, .362, 48), new MeshBasicMaterial({
     color: 0x10c39a, transparent: true, opacity: .95, depthWrite: false,
@@ -326,7 +380,7 @@ export function setupDesks(parent: Group, occupied: boolean[], focus: Vector3, r
       mat.makeRotationY(p.yaw).setPosition(p.x, 0, p.z)
       desks.setMatrixAt(i, mat)
       desks.setColorAt(i, temp.setHex(i === mine ? 0xfff6ce : 0xffffff))
-      books.setMatrixAt(i, mat)
+      books.setMatrixAt(i, mat.setPosition(p.x, .004, p.z))
       contact.setMatrixAt(i, mat.multiply(deskSize).setPosition(p.x, .003, p.z))
     }
     desks.instanceMatrix.needsUpdate = books.instanceMatrix.needsUpdate = true
@@ -343,5 +397,5 @@ export function setupDesks(parent: Group, occupied: boolean[], focus: Vector3, r
       marker.scale.setScalar(.965 + Math.sin(age * 5) * .085)
     }
   }
-  return { update, tick }
+  return { update, tick, styles, preview }
 }

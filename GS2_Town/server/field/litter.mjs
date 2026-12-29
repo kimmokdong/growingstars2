@@ -1,5 +1,5 @@
 import {insidePoly} from '../../src/field/shared/ground.ts'
-import {sidewalks,nearTraffic} from '../world.mjs'
+import {sidewalks as defaultPaths,nearTraffic as defaultTraffic} from '../world.mjs'
 import {at,dist,segments} from '../../src/town/map.ts'
 import {bins,litter,capacity,pickRange,binRange,goalSize} from '../../src/field/shared/litter.ts'
 
@@ -19,6 +19,7 @@ function region(area,{x,z}){
 
 // 편집기에서 자리를 제외해도 다른 자리의 번호가 바뀌지 않아요.
 export function candidates(world){
+ const {sidewalks=defaultPaths,nearTraffic=defaultTraffic}=world
  const {areas,litter:edits}=world.layout
  const skip=new Set(edits.off)
  const groups=new Map()
@@ -169,7 +170,17 @@ export function create(ctx){
   return {count:items.length,...summary()}
  }
  return {
-  reset,act:{'litter-pick':pick,'litter-sort':sort},
+  archive:()=>({total,last,serial,cleaned:[...cleaned]}),
+  load(data){
+   // 가방 속 물건은 그대로 두고 새 물건에는 이어지는 번호를 준다.
+   total=data.total;last=data.last;serial=data.serial
+   revision=undefined
+   visible.clear()
+   groups.clear()
+   for(const [id,until] of data.cleaned)if(until>ctx.now())cleaned.set(id,until)
+   refresh(ctx.now())
+  },
+  reset,syncDistricts:()=>refresh(ctx.now()),act:{'litter-pick':pick,'litter-sort':sort},
   tick(now){
    refresh(now)
    for(const [id,until] of cleaned)if(now>=until)cleaned.delete(id)

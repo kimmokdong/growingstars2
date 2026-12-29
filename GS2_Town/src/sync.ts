@@ -62,7 +62,7 @@ export class Link<T extends State>{
     })
     stream.addEventListener('occupied',()=>this.onOccupied?.(false))
     stream.addEventListener('greet',e=>this.onGesture?.(JSON.parse((e as MessageEvent).data)))
-    if(room==='traffic'||room==='test')stream.addEventListener('traffic',e=>{
+    if(room==='traffic'||room==='test'||room==='stars')stream.addEventListener('traffic',e=>{
       const {now,...clock}=JSON.parse((e as MessageEvent).data)
       this.drift=now-Date.now()
       this.traffic=clock
@@ -125,7 +125,10 @@ export class Link<T extends State>{
  private receive(next:T){
   const old=this.state
   if(old&&old.epoch===next.epoch&&old.rev>=next.rev)return
-  if(old?.epoch!==next.epoch)this.fieldLive=undefined
+  if(old?.epoch!==next.epoch){
+   this.fieldLive=undefined
+   this.layoutRequest=undefined
+  }
   this.drift=next.serverTime-Date.now()
   this.state=next;this.resolve(next)
   for(const fn of this.handlers)try{fn(next,old)}catch(err){console.error(err)}

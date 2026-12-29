@@ -8,6 +8,7 @@ import {campusParking} from './pilotParking'
 import {playFort} from './pilotPlayground'
 import {detailPilot} from './map.ts'
 import {upperStep} from './pilotSchoolWalls'
+import {retainPlants,synchronous} from './plantingSteps'
 
 const iron=0x315563,cream=0xfff5d8,milk=0xf9eedc,brass=0xf6ba53,wood=0xb26f42,teal=0x257c76
 const tau=Math.PI*2
@@ -211,24 +212,31 @@ function schoolTrim(a:TownArt){
  }
 }
 
-export function campus(g:Garden){
+export const campus=synchronous(campusParts)
+export function* campusParts(g:Garden){
  const a=g.art
  // 조경 난수 순서나 다른 지역은 유지하고, 새 포장 위로 비집고 올라온 지피식물만 걷어낸다.
  for(const key of ['grass','ferns'] as const){
   const seeds=g.plants.get(key)
-  if(seeds)g.plants.set(key,seeds.filter(({x,z})=>{
+  if(seeds)yield* retainPlants(seeds,({x,z})=>{
    const north=z-.0244*(x+49)
    return !(x>-51&&x<50&&north>-47.24&&north<(x<-16?-32.31:-28.01))&&
     !(x>-52&&x<-15.22&&z>-1.6&&z<17.72)&&
     !(x>-54.65&&x<-51.35&&z>34.32&&z<43.2)&&
     !(x>-54&&x<-37.71&&Math.abs(z-42-(x+54)*2/51)<1.71)
-  }))
+  })
  }
+ yield
  campusParking(a)
+ yield
  schoolTrim(a)
+ yield
  playFort(a)
+ yield
  fenceGarden(g)
+ yield
  courtyard(g)
+ yield
  canopy(a,17.31,.441,8)
  canopy(a,8.276,6.333,4,true)
  canopy(a,8.276,16.49,6,true)

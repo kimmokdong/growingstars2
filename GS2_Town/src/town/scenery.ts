@@ -2,7 +2,7 @@ import {riseAt} from './terrain.ts'
 import * as THREE from 'three'
 import type {TownArt} from './art'
 import {Wall} from './buildings'
-import {TAU,landmarks,segments,type Pair} from './map'
+import {TAU,landmarks,segments,starsRoom,lakeStops,type Pair} from './map'
 import {Paint,corners,mix,offset,point,ring,shade,sun,type V} from './paint'
 import {bench,lamp} from './street'
 
@@ -14,6 +14,24 @@ export function frame(art:TownArt,x:number,z:number,yaw:number,w:number) {
 
 /** 정차 표시는 이 지점에서 보이는 가상 승강장이다. 실도로의 실제 정류장 표지와 형태를 구별한다. */
 export function stops(art:TownArt){
+  if(starsRoom)for(const stop of lakeStops){
+    // 호수공원 산책길 위에는 벽과 기둥을 세우지 않고 탑승 위치를 색으로 표시한다.
+    const {x,z}=stop,p=art.brush(x,z)
+    p.disk(x,.028,z,1.58,1.58,0xe5bc68,40)
+    p.disk(x,.036,z,1.47,1.47,0xfffae2,40)
+    p.disk(x,.044,z,1.32,1.32,0x287d78,40)
+    p.floor(x,.052,z,1.24,1.39,ivory)
+    p.floor(x,.057,z-.14,1.07,.59,0x24525a)
+    p.floor(x,.06,z-.55,.53,.09,0xf4ba47)
+    for(const side of [-1,1]){
+      p.disk(x+side*.39,.057,z+.41,.105,.105,gold,14)
+      p.floor(x+side*.38,.052,z+.75,.2,.2,0x274c51)
+    }
+    p.box(x,1.58,z-1.45,2.41,.49,.116,0x1e615c)
+    p.box(x,1.85,z-1.45,2.45,.064,.143,0xfac153)
+    art.sign(stop.id==='bus7'?'호수공원 셔틀':'호수 동쪽 셔틀',x,1.58,z-1.38,1.92,.264,0,ivory)
+    for(const side of [-1,1])p.rod([x,1.12,z-1.45],[x+side*.21,1.36,z-1.45],.045,0xffca58,7)
+  }
   const colors=[0x318c78,0x6e9044,0xb6644f,0x6185b3,0x328999,0x3b6da0,0xc87935]
   for(const stop of landmarks.filter(l=>l.id.startsWith('bus'))){
     const seq=Number(stop.id.slice(3)),c=colors[seq]

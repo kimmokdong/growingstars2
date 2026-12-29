@@ -18,6 +18,12 @@
 #s-panel .a-guide small,.a-regions small{display:block;line-height:1.4}
 .a-regions>section{display:flex;flex-direction:column;gap:.53em}
 .a-stops{display:grid;gap:.37em}
+.a-guide .with-lake #s-map{width:min(100%,39dvh)}
+.a-lake{border-top:1px solid #d9e6d7;padding-top:.5em;margin-top:.5em;text-align:left}
+.a-lake h3,.a-lake button{display:flex;align-items:center;gap:.42em}
+.a-lake>div{display:grid;grid-template-columns:repeat(auto-fit,minmax(8.35em,1fr));gap:.4em;margin-top:.35em}
+.a-lake button{padding:.48em .62em;background:#e2f3ee;border:1px solid #abd8ce;color:#135849;justify-content:space-between;font-size:.95em;white-space:nowrap}
+.a-lake button[aria-pressed=true],.a-lake button:enabled:hover{color:#774614;background:#ffedbb;border-color:#ebc270}
 .a-stops button,.a-hunts button,.a-sights article,.a-records button{border:1px solid #dce4cc;border-radius:1.01em;background:#f4f7ec;text-align:left;min-width:0;overflow:hidden}
 .a-stops button{padding:.38em .78em;gap:.74em}
 .a-stops button>i{background:#286956;color:#fffaea;border-radius:50%;display:grid;place-items:center;width:1.79em;height:1.79em;font:900 1em 'Nunito Variable';flex:none}
@@ -72,6 +78,7 @@
  .a-hunts button,.a-records button{padding:.43em .54em}.a-cast,.a-hunts button>svg:first-child{height:4.72em;width:4.72em}
 }
 @media(max-aspect-ratio:1/1){
+ .a-regions.with-lake>section{grid-row:1}
  .a-guide .s-atlas,.a-regions{grid-template-columns:1fr}.a-guide #s-map{width:min(100%,34dvh)}
  .a-guide .s-dest>button{height:3.05em}
  .a-stops,.a-sights{grid-template-columns:1fr 1fr}.a-stops button{gap:.49em}

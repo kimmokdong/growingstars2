@@ -1,0 +1,43 @@
+.ds-summary{display:flex;align-items:center;flex-wrap:wrap;gap:.32em .8em;margin:-.16em 0;color:#436350}
+.ds-summary span{display:flex;align-items:center;gap:.18em;font-size:.95em}
+.ds-summary svg{width:1.85em;height:1.85em}
+.s-desk-panel #s-panel .ds-links button{padding:.55em .32em;gap:.34em}
+.s-desk-panel #s-panel .ds-links button:first-child:enabled{background:#ffe8ad;border-color:#f4d493;box-shadow:0 .16em #e6bd7e;color:#704829}
+.s-decor-panel #s-panel>header{background:#dff2df}
+.s-decor-panel .s-body{gap:.82em;padding:1.06em 1.28em 1.16em;scroll-padding-block:.55em 4.5em}
+.ds-note{display:flex;align-items:center;gap:.65em;color:#486b5e;font-size:.95em}
+.ds-note strong{font:900 .94em 'Nunito Variable',sans-serif;color:#fffdf2;background:#39775d;padding:.22em .66em;border-radius:2em;white-space:nowrap}
+.ds-row{display:grid;gap:.38em}
+.s-decor-panel #s-panel .ds-row h3{font-size:1.12em}
+.ds-row>div{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.52em}
+.ds-row button{position:relative;display:grid;align-content:center;justify-items:center;gap:.12em;min-height:5.12em;padding:.47em 0;background:#fffdf7;border:2px solid #e4dfcf;box-shadow:0 .14em #e4dfcf;border-radius:1em}
+.ds-row button:not(:disabled):hover{border-color:#8ab29b}
+.ds-row button[aria-pressed=true]{background:#e3f5e8;border-color:#327c60;box-shadow:0 .14em #327c60;color:#185440}
+.ds-row button>svg{width:3.2em;max-width:94%;height:3.2em;filter:drop-shadow(0 .14em .08em #6448251e)}
+.ds-row button>span{line-height:1.2;font-size:.95em}
+.ds-row button:disabled{opacity:1;background:#f1efe7;color:#6d6960;box-shadow:none}
+.ds-row button:disabled>svg{opacity:.64}
+.ds-row button i,.ds-row button b{position:absolute;z-index:1;right:-.2em;top:-.28em;display:grid;place-items:center;border-radius:1em;color:#fff;pointer-events:none}
+.ds-row button i{width:1.36em;height:1.36em;background:#287355}
+.ds-row button i svg{width:1em;height:1em;stroke-width:3}
+.ds-row button b{padding:.13em .48em;font:bold .79em 'Nunito Variable',sans-serif;background:#6c665e}
+.ds-actions{position:sticky;bottom:-1.16em;display:grid;grid-template-columns:1fr 1.2fr;gap:.65em;padding:.68em 0 1.16em;margin:-.3em 0 -1.16em;background:#fffdf3;box-shadow:0 -.5em .45em -.28em #fffdf3;z-index:2}
+.ds-actions button.s-choice{padding:.48em .35em}
+@media(max-height:650px),(max-aspect-ratio:1/1){
+  .s-decor-panel .s-body{gap:.55em;padding:.8em 1em 1.16em}
+  .ds-row button{padding:.2em 0;min-height:max(44px,4.2em)}
+  .ds-row button>svg{height:2.52em;width:2.52em}
+}
+@media(max-aspect-ratio:1/1){
+  #s-overlay.s-decor-panel #s-panel{max-height:49dvh;max-width:31em}
+}
+@media(max-height:430px) and (orientation:landscape){
+  #s-overlay.s-decor-panel{padding-right:2vw}
+  #s-overlay.s-decor-panel #s-panel{width:43vw;max-height:94dvh}
+  .s-decor-panel #s-panel>header{padding:.38em .9em}
+  .ds-row{grid-template-columns:3.5em 1fr;align-items:center}
+  .s-decor-panel #s-panel .ds-row h3{font-size:1em}
+  .ds-row button>svg{height:2em;width:2em}
+  .ds-row button>span{font-size:.88em}
+  .ds-actions{padding-top:.4em}
+}

@@ -1,0 +1,12 @@
+.outing-quiz{box-sizing:border-box;width:min(92vw,26em);max-height:88dvh;border:0;border-radius:1.5em;padding:1.4em;background:#fffdf1;color:#204f42;font:1.05rem/1.45 Jua,sans-serif;box-shadow:0 16px 54px #123d3740;word-break:keep-all}
+.outing-quiz::backdrop{background:#183d4266;backdrop-filter:blur(3px)}
+.outing-quiz h2{font-size:1.32em;margin:.35em 0 .7em}
+.outing-quiz small,.outing-quiz summary{color:#337c6e}
+.outing-quiz summary{cursor:pointer;padding:.2em 0}
+.outing-quiz details[open] summary{margin-bottom:.65em}
+.outing-quiz details p{margin:.45em 0;padding-left:.65em;border-left:3px solid #b9dcca;font-size:.95em}
+.outing-quiz button{display:block;width:100%;min-height:44px;border:1px solid #bbdcca;border-radius:.85em;background:#e4f4e8;color:inherit;font:inherit;margin-top:.55em;cursor:pointer}
+.outing-quiz button:last-child{background:transparent;border-color:transparent;font-size:.9em}
+.outing-quiz button:is(:focus-visible,:hover){background:#ffebb5;border-color:#b8752c}
+.a-lake button span{white-space:normal;text-align:left;word-break:keep-all}
+.a-lake button span small{display:block}

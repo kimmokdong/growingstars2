@@ -2,7 +2,15 @@ import {fishingDeck,fullTown} from './town/map'
 import {screenSide} from './town/compass'
 import {directory,labelCard,library} from './gallery-view'
 import './student.css'
+import './field/neighborhood.css'
+import './classTyping.css'
+import {startTyping} from './classTyping'
+import {schoolBook,notebook} from './campus'
+import {lakeAlbum,cardScene,cardPicker} from './lakeBook'
+import {cardIds,cardSite,subjects} from './field/shared/lakeCards'
+import {deskEditorHTML,changeDeskStyle} from './deskEditor'
 import './field/hud.css'
+import './field/outings.css'
 import './field/terrarium/style.css'
 import './field/litter.css'
 import {guideToBin} from './field/litter'
@@ -32,7 +40,7 @@ import {Fishing} from './river'
 import './activities/play.css'
 import {icon,picture} from './icons'
 import {openEditor,portrait,type Look} from './avatar'
-import {mapView,place,outside,nearestBus,observationNotes,type Travel} from './navigation'
+import {mapView,place,outside,nearestBus,observationNotes,closedGoal,type Travel} from './navigation'
 import {distance} from './activities/life'
 import {getData} from './town/map'
 import {byId,esc,toast,left,items,activities,labels,zones,className,who,type Student,type Item} from './data'
@@ -52,13 +60,14 @@ export async function start(){
  const data=await link.ready
  app.innerHTML=`<canvas id="s-world" tabindex="-1" aria-label="3D 학교와 동네"></canvas>
  <section id="s-title">${introHTML(data)}</section>
- <section id="s-hud" hidden>${hudHTML()}</section>
+  <section id="s-hud" hidden>${hudHTML(data)}</section>
  <div id="s-overlay" hidden><section role="dialog" aria-modal="true" aria-labelledby="s-panel-title" id="s-panel"></section></div>
  <div id="s-editor" hidden></div>
  <div id="s-messages"><div id="s-broadcast" hidden aria-live="polite"></div><div id="s-recall" hidden aria-live="assertive"></div></div>`
  const el=<T extends HTMLElement=HTMLElement>(id:string)=>byId<T>('s-'+id)
  const canvas=el<HTMLCanvasElement>('world'),hud=el('hud'),front=el('title'),overlay=el('overlay'),panel=el('panel'),studio=el('editor')
  const stage=new Stage(canvas,data),fx=new Effects()
+ el('receipt').insertAdjacentHTML('beforebegin',`<button id="s-campus" data-pick="campus">${icon('book')}오늘의 교실</button>`)
  // 짧은 복귀 안내와 긴 방송의 높이를 따로 재서 진행 표시를 바로 아래로 보낸다.
  const notices=el('messages')
  const measureNotices=()=>{
@@ -86,7 +95,24 @@ export async function start(){
  let model:SpecimenView|undefined
  let pageId=''
  let shooting:Lens|undefined
+ let stopTyping:(()=>void)|undefined
  let boarding='',viewing=''
+ let draft:{day:string;id:string;text:string;card?:string}|undefined
+ let site='',picked='',inField=false
+ function noteDraft(s:Student){
+  const day=s.campus!.day,note=s.me.journal!.notes.find(n=>n.day===day)
+  if(!draft||draft.day!==day||draft.id!==(note?.id??'')){
+   draft={day,id:note?.id??'',text:note?.text??'',card:note?.card}
+  }
+  return draft
+ }
+ panel.addEventListener('input',e=>{
+  const area=e.target
+  if(area instanceof HTMLTextAreaElement&&area.id==='cp-text'){
+   noteDraft(state()).text=area.value
+   byId('cp-count').textContent=area.value.length+' / 180'
+  }
+ })
  const game=new Game(link,stage,fx,{
   prompt:showPrompt,
   frame:draw,
@@ -99,6 +125,11 @@ export async function start(){
   result:showReceipt,
 
   shuttle:from=>{boarding=from;menu('ride')},
+  lake:id=>{
+    game.field.hud.clear()
+    site=id;inField=true;picked=''
+    menu('lake-view')
+  },
   see:id=>{viewing=id;menu(id==='library'?'library':'view')},
   sound:float
  })
@@ -193,6 +224,7 @@ export async function start(){
    })
  }
  function stopPage(){
+   stopTyping?.();stopTyping=undefined
    shooting?.dispose();shooting=undefined
    model?.dispose();model=undefined
    game.observing=false
@@ -238,6 +270,7 @@ export async function start(){
  }
  function display(key:string,heading:string,i:string,body:string,variant='',keep=false){
   const old=screen,active=document.activeElement as HTMLElement|null
+  if(old!==key&&(isAtlas(key)||key==='ride'||key.startsWith('lake-')||['campus','typing','notebook'].includes(key)))byId('toast').hidden=true
   stopPage()
   if(!old)focusBack=active
   const pick=keep?active?.dataset.pick:''
@@ -246,7 +279,8 @@ export async function start(){
   if(!keep&&old&&old!==key&&['result','desk','first'].includes(old))stack=[]
   game.paused=true;input.clear();screen=key
   overlay.hidden=false;overlay.className=variant
-  stage.deskFocus=key==='desk'?selected:-1
+  if(key!=='decorate')stage.previewDesk(undefined)
+  stage.deskFocus=key==='desk'||key==='decorate'?selected:-1
   stage.galleryFocus=key==='view'?stage.gallery?.spots.find(p=>p.id===viewing):undefined
   panel.innerHTML=`<header><h2 id="s-panel-title">${icon(i)}${heading}</h2><button class="s-cross" aria-label="닫기" data-pick="close">${icon('close')}</button></header><div class="s-body">${body}</div>`
   const preferred=pick?panel.querySelector<HTMLButtonElement>('[data-pick="'+pick+'"]:not(:disabled)'):null
@@ -269,6 +303,38 @@ export async function start(){
    }
    case 'help':view('조작 방법','keyboard',controlsHTML());break
    case 'board':view('오늘의 칠판','board',boardHTML(s));break
+   case 'typing':
+    if(s.me.zone==='class'&&s.mode==='free'&&!game.active){
+     view('별빛 타자','keyboard','<section id="cp-type"></section>','cp-panel')
+     stopTyping=startTyping(byId('cp-type'),link,()=>menu('campus',true))
+    }
+    break
+   case 'campus':
+    if(s.mode==='recall'||game.active||!s.campus||!s.me.journal){toast('활동을 마치고 교실에서 열어 주세요.');return}
+    if(s.me.zone!=='class'){toast('오늘의 교실은 교실에서 열 수 있어요.');return}
+    view('오늘의 교실','book',schoolBook(s),'cp-panel');break
+   case 'notebook':{
+    if(!s.me.journal||!s.campus||s.me.zone!=='class'||s.mode==='recall')return
+    const current=s.me.journal.notes.find(n=>n.day===s.campus!.day)
+    const page=draft?.day===s.campus.day&&draft.id===(current?.id??'')?draft:undefined
+    view('하루 기록','pencil',notebook(s,page?.text,page?.card),'cp-panel')
+    break
+   }
+   case 'lake-select':
+    if(s.me.zone==='class'&&s.persistent&&s.me.journal?.cards?.length)view('그림엽서 고르기','pencil',cardPicker(s),'lk-panel')
+    break
+   case 'lake-album':
+    if(s.persistent&&s.me.journal&&s.mode!=='recall'&&!game.active){
+     inField=false
+     view('호수공원 엽서첩','album',lakeAlbum(s),'lk-panel')
+    }
+    break
+   case 'lake-view':
+    if(s.persistent&&s.me.journal&&subjects.some(id=>id===site)){
+     view(inField?'그림엽서 만들기':'호수공원 엽서첩','album',cardScene(s,link.now(),site,picked,inField),'lk-panel')
+    }
+    break
+   case 'decorate':view('책상 꾸미기','desk',deskEditorHTML(s,stage.deskDraft),'s-desk-panel s-decor-panel');break
    case 'desk':view(selected===currentDesk()?'내 책상':s.seats[selected].name+'의 자리','desk',deskHTML(s,selected),'s-desk-panel');break
    case 'shelf':view('우리 반 전시','star',exhibitHTML(s));break
    case 'library':view('도서관 앞','album',library(s));break
@@ -282,7 +348,8 @@ export async function start(){
     const pieces:Piece[]=s.me.field?.litter?.bag??[]
     const clean=pieces.length?'<h3>주운 쓰레기 '+pieces.length+'/'+capacity+'</h3><div class="s-clean-bag">'+pieces.map(p=>picture('litter-'+p.kind)).join('')+'</div>':''
     const route=pieces.length&&game.field.town?action('litter-route','분리함으로 가요','walk'):''
-    view('내 가방','bag',bagTools(game.field.tool,!!game.active||s.mode!=='free',action)+clean+route+boxHTML(s.me.field?.bugs)+action('treasures','보물 기록','star')+drawerHTML(s,stage.currentLook!))
+    const album=s.persistent&&s.mode!=='recall'&&!game.active?action('lake-album','호수공원 엽서첩','album'):''
+    view('내 가방','bag',bagTools(game.field.tool,!!game.active||s.mode!=='free',action)+clean+route+boxHTML(s.me.field?.bugs)+album+action('treasures','보물 기록','star')+drawerHTML(s,stage.currentLook!))
     break
    }
    case 'treasures':view('보물 기록','star',treasures(s.me.field?.finder));break
@@ -360,6 +427,75 @@ export async function start(){
   if(game.busy)return
   if(cmd!=='close'&&cmd!=='tool')fx.play('tap')
   switch(cmd){
+   case 'decorate':
+    if(s.mode==='free'&&screen==='desk'&&selected===currentDesk())menu('decorate')
+    return
+   case 'decor':
+    if(screen!=='decorate')return
+    if(a==='back'){menu('desk');return}
+    if(a==='save'){
+     if(stage.deskDraft&&await link.send('decorate',{decor:stage.deskDraft})&&screen==='decorate'){
+      menu('desk');fx.play('catch');toast('내 책상을 꾸몄어요.')
+     }
+    }else{stage.previewDesk(changeDeskStyle(s,stage.deskDraft,a,b));menu('decorate',true)}
+    return
+   case 'mission':
+    if(screen==='campus'&&await link.send('mission',{mission:a,day:s.campus?.day})&&screen==='campus')menu('campus',true)
+    return
+   case 'lake-open':
+    if(screen==='lake-album'&&subjects.some(id=>id===a)){
+     site=a;inField=false
+     picked=s.me.journal?.cards?.find(c=>cardSite(c.id)===site)?.id??''
+     menu('lake-view')
+    }
+    return
+   case 'lake-zoom':{
+    const toggle=button('lake-zoom')
+    if(screen!=='lake-view'||!toggle)return
+    const zoom=overlay.classList.toggle('lk-wide')
+    toggle.setAttribute('aria-pressed',String(zoom))
+    toggle.querySelector('span')!.textContent=zoom?'돌아가기':'그림만 보기'
+    toggle.focus({preventScroll:true})
+    panel.querySelector('.s-body')!.scrollTop=0
+    return
+   }
+   case 'lake-next':case 'lake-find':
+    if(screen!=='lake-view'||!cardIds.includes(a)||cardSite(a)!==site)return
+    if(!inField&&!s.me.journal?.cards?.some(c=>c.id===a))return
+    picked=a;menu('lake-view',true)
+    return
+   case 'lake-save':
+    if(screen!=='lake-view'||!inField||!picked||picked!==a||!game.field.town)return
+    if(await link.send('lake-card',{card:picked})&&screen==='lake-view'&&inField&&picked===a){
+     if(!state().me.journal?.cards?.some(c=>c.id===a))return
+     fx.play('catch')
+     display('lake-view','그림엽서 만들기','album',cardScene(state(),link.now(),site,picked,true,true),'lk-panel',true)
+    }
+    return
+   case 'lake-replay':
+    if(screen==='lake-view'&&inField){
+     dismiss();game.field.modules.neighborhood.replay(site)
+    }
+    return
+   case 'lake-write':case 'lake-attach':case 'lake-remove':{
+    if(!s.persistent||s.me.zone!=='class'||s.mode==='recall'||!s.me.journal||!s.campus)return
+    if(s.me.journal.notes.some(n=>n.day===s.campus?.day&&n.checked))return
+    if(cmd!=='lake-remove'&&!s.me.journal.cards?.some(c=>c.id===a))return
+    noteDraft(s).card=cmd==='lake-remove'?undefined:a
+    menu('notebook',true)
+    panel.querySelector<HTMLTextAreaElement>('#cp-text')?.focus()
+    return
+   }
+   case 'submit-note':{
+    const area=byId<HTMLTextAreaElement>('cp-text')
+    if(screen!=='notebook'||!area)return
+    const {day,question,id}=area.dataset
+    if(await link.send('diary',{text:area.value,day,question,id:id||null,card:noteDraft(s).card??null})){
+     draft=undefined
+     if(screen==='notebook'){menu('campus',true);toast('선생님께 하루 기록을 보냈어요.')}
+    }
+    return
+   }
    case 'tag-join':case 'tag-pass':case 'tag-watch':case 'tag-leave':
     if(screen)dismiss()
     return game.field.modules.tag.command(cmd)
@@ -463,8 +599,11 @@ export async function start(){
  window.addEventListener('keyup',e=>{if(e.code==='KeyR')game.field.modules.puzzle.key(false)})
  window.addEventListener('blur',()=>game.field.modules.puzzle.key(false))
  window.addEventListener('keydown',e=>{
+   if(screen==='notebook'&&e.target instanceof HTMLTextAreaElement&&e.code==='Escape'&&!e.isComposing&&!e.repeat){
+    e.preventDefault();menu('campus',true);return
+   }
    if(game.editor||e.defaultPrevented||e.altKey||e.metaKey||e.ctrlKey||input.typing(e))return
-   if(screen==='bag'&&/^Digit[123]$/.test(e.code)){
+   if(screen==='bag'&&/^Digit[1234]$/.test(e.code)){
     e.preventDefault()
     if(!e.repeat&&!processing)void click('tool:'+tools[Number(e.code.slice(-1))-1])
     return
@@ -501,13 +640,18 @@ export async function start(){
     return
    }
    const root=screen?panel:front
-   const choices=Array.from(root.querySelectorAll<HTMLElement>('button:not(:disabled),[data-desk-focus],canvas[data-specimen],canvas[data-shot-view][tabindex="0"]')).filter(node=>node.getClientRects().length>0)
+   const choices=Array.from(root.querySelectorAll<HTMLElement>('button:not(:disabled),textarea,input,summary,[data-desk-focus],canvas[data-specimen],canvas[data-shot-view][tabindex="0"]')).filter(node=>node.getClientRects().length>0)
    if(!choices.length)return
    const i=choices.findIndex(b=>b===document.activeElement)
    if(e.code==='Escape'&&!e.repeat&&screen){
      e.preventDefault()
      if(screen==='specimen'){backbook();return}
      if(screen==='bug'){menu('bag');return}
+     if(screen==='decorate'){menu('desk');return}
+     if(screen==='lake-view'&&overlay.classList.contains('lk-wide')){void click('lake-zoom');return}
+     if(screen==='lake-select'){menu('notebook',true);return}
+     if(screen==='lake-view'&&!inField){menu('lake-album',true);return}
+     if(screen==='notebook'||screen==='typing'){menu('campus',true);return}
      const prior=stack.pop()
      if(prior&&(isAtlas(prior)||['menu','bag','album','profile'].includes(prior)))menu(prior,true)
      else dismiss()
@@ -538,7 +682,7 @@ export async function start(){
  }
  function updateZoneLabel(){
   const s=state()
-  const district=s.me.zone==='town'&&stage.active==='town'?nearestBus(game.hero):undefined
+  const district=s.me.zone==='town'&&stage.active==='town'?nearestBus(game.hero,s):undefined
   const {x,z}=game.hero
   const garden=fullTown&&z< -1010?(Math.hypot(x-380,z+1173)<10?'호수공원 장미원':
     Math.hypot(x-370,z+1186)<14?'연꽃 쉼터':Math.hypot(x-316,z+1146)<12?'꽃시계 광장':
@@ -552,6 +696,8 @@ export async function start(){
   const s=state()
   hud.dataset.mode=s.mode;hud.dataset.phase=game.active??'roam'
   el('name').textContent=s.me.name
+  el('level').textContent='Lv. '+(s.me.journal?.level??1)
+  el('campus').hidden=s.me.zone!=='class'||!!game.active||s.mode==='recall'
   el('crowd').hidden=!crowd
   updateZoneLabel()
   el('minimap').hidden=!outside(s.me.zone)||game.active==='fish'
@@ -695,6 +841,13 @@ export async function start(){
     if(distance(site,h)>6.65&&!game.sending)note='조금 더 걸어가면 활동을 마치고 산책을 이어가요.'
   }
   note=game.field.note()??note
+  if(game.zone==='town'&&nav.option.startsWith('Lake')&&dest?.key===nav.option&&s.enabled.explore&&!game.active&&!game.roadTip){
+   note=place(nav.option).hint??note
+  }
+  if(game.zone==='town'&&nav.option==='garden'&&!game.active&&game.field.tool==='weapon'&&distance(h,place('life'))<4){
+   note=s.me.journal?.tended?'오늘은 물을 줬어요. 내일 다시 와 보세요.':'정원사 봄이에게 말을 걸고 꽃밭에 물을 줘요.'
+  }
+  if(stage.outlook&&s.mode==='free'&&s.enabled.explore)note=stage.outlook.question
   if(game.progress)note=game.progress+'　'+stage.townProgress+'%'
   if(game.retrying)note='기록이 도착하지 않았어요. 연결 후 E나 행동 버튼으로 다시 보내세요.'
   if(!mark)el('spotmark').hidden=true
@@ -712,9 +865,19 @@ export async function start(){
   }
  }
  function receive(s:Student,prev?:Student){
+  const changedDistricts=(s.closedDistricts?.join(',')??'')!==(prev?.closedDistricts?.join(',')??'')
+  if(changedDistricts)updateMap=0
   if(prev&&(s.epoch!==prev.epoch||prev.me.returnNo!==s.me.returnNo||prev.me.zone!==s.me.zone))el('world-text').querySelectorAll('.s-pop').forEach(n=>n.remove())
   if(screen==='field-card'&&prev&&(s.me.zone!==prev.me.zone||s.mode!==prev.mode||s.me.returnNo!==prev.me.returnNo))dismiss()
   game.sync(s,prev)
+  if(screen==='typing'&&(s.me.zone!=='class'||s.mode!=='free'||!s.me.online))dismiss()
+  if(screen==='decorate'&&(s.mode!=='free'||s.seats[selected]?.id!==who||s.layout!==prev?.layout))dismiss()
+  if((screen==='notebook'||screen==='campus')&&(s.mode==='recall'||s.me.zone!=='class'))dismiss()
+  if(screen.startsWith('lake-')&&(s.mode==='recall'||!!s.me.activity||
+     screen==='lake-select'&&s.me.zone!=='class'||
+     screen==='lake-view'&&inField&&(s.mode!=='free'||s.me.zone!=='town'||!s.enabled.explore||closedGoal(s,site))))dismiss()
+  if(changedDistricts&&(screen==='lake-album'||screen==='lake-view'&&!inField))menu(screen,true)
+  if(screen==='lake-select'&&prev&&(s.campus?.day!==prev.campus?.day||s.me.journal?.notes[0]?.checked!==prev.me.journal?.notes[0]?.checked))menu('notebook',true)
   if(!game.playing&&!game.editor&&prev?.me.field?.tag?.joined!==s.me.field?.tag?.joined)front.innerHTML=introHTML(s)
   if(screen==='menu'&&prev&&(prev.me.zone==='tag'||s.me.zone==='tag')&&prev.me.zone!==s.me.zone)dismiss()
   if(screen==='occupied'&&prev?.me.online&&!s.me.online){
@@ -723,12 +886,20 @@ export async function start(){
   if(prev&&s.epoch!==prev.epoch){
     hideReceipt();pendingJoin=undefined
     editing?.dispose();editing=undefined;game.editor=false
-    dismiss();showTitle();toast('선생님이 시연을 처음부터 시작했어요.')
+    draft=undefined
+    dismiss();showTitle();toast(s.persistent?'저장된 학급에 다시 연결했어요.':'선생님이 시연을 처음부터 시작했어요.')
   }
   if(s.me.online&&game.playing)updateFace()
   if(prev&&s.broadcast&&s.broadcast.at!==prev.broadcast?.at)fx.play('alert')
   status()
   if(!prev||!game.playing)return
+  if(screen==='campus'&&(changedDistricts||s.mode!==prev.mode||s.enabled.life!==prev.enabled.life||s.me.checked!==prev.me.checked||s.me.role!==prev.me.role||s.me.journal?.xp!==prev.me.journal?.xp||s.campus?.points!==prev.campus?.points||s.campus?.day!==prev.campus?.day))menu('campus',true)
+  if(screen==='notebook'&&(s.campus?.day!==prev.campus?.day||s.campus?.question!==prev.campus?.question||s.me.journal?.notes[0]?.checked!==prev.me.journal?.notes[0]?.checked))menu('notebook',true)
+  if(prev.me.journal&&s.me.journal&&s.me.journal.xp>prev.me.journal.xp&&prev.me.online&&s.mode!=='recall'){
+   const j=s.me.journal
+   const text=j.level>prev.me.journal.level?'레벨 상승!  Lv. '+j.level:j.complete&&!prev.me.journal.complete?'오늘의 임무 완료':'성장 기록'
+   toast(text+'  +'+(j.xp-prev.me.journal.xp)+' XP')
+  }
   if(prev.me.zone==='puzzle'&&s.me.zone!=='puzzle'){
    const record=s.me.field?.puzzle?.record
    if(record&&record.run===prev.me.activity?.id&&s.me.completedRun===record.run){
@@ -747,12 +918,12 @@ export async function start(){
   if(screen==='bug'&&s.mode!=='free')dismiss()
   if(screen==='specimen'){
     if(s.mode!=='free')dismiss()
-    else if(prev&&Object.keys(s.enabled).some(k=>prev.enabled[k as Item]!==s.enabled[k as Item]))inspect(pageId)
+    else if(changedDistricts||Object.keys(s.enabled).some(k=>prev.enabled[k as Item]!==s.enabled[k as Item]))inspect(pageId)
   }
-  if(screen==='ride'&&s.mode!=='free')dismiss()
+  if(screen==='ride'&&(s.mode!=='free'||closedGoal(s,boarding)))dismiss()
    if(isAtlas(screen)||['profile','board','desk','shelf','view','library','ride','bag','treasures'].includes(screen))menu(screen,true)
  }
  showTitle();link.watch(receive);setInterval(updateClock,230)
- window.addEventListener('pagehide',e=>{if(!e.persisted)game.field.dispose()})
+ window.addEventListener('pagehide',e=>{if(!e.persisted){game.field.dispose()}})
  game.loop()
 }

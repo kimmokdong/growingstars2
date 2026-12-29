@@ -31,7 +31,7 @@ function sample():Student {
 }
 async function mount() {
   const hud=byId('s-hud'), canvas=byId<HTMLCanvasElement>('s-world'), panel=byId('s-panel'), overlay=byId('s-overlay')
-  hud.innerHTML=hudHTML()
+  hud.innerHTML=hudHTML(sample())
   hud.dataset.phase='battle'
   hud.dataset.mode='free'
   byId('s-top-right').innerHTML=sites.map((id,i)=>'<button class="trial-select" data-site="'+i+'" title="'+place(id).name+'">'+(i+1)+'</button>').join('')

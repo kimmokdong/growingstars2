@@ -39,3 +39,22 @@ export const lakeTrail=[
  ['envLakeSplash','고래 물놀이터','물길을 따라가며 고래 꼬리를 찾아보세요.'],
  ['envLakeFair','주말 소풍장터','가게마다 다른 천막과 진열대를 둘러보세요.']
 ] as const
+
+// 관찰 가능한 지점만 안내한다. 학생의 도착 판정과 산책 수첩, 서버가 같은 좌표를 쓴다.
+const questions:Record<typeof lakeTrail[number][0],string>={
+ envLakeMill:'연꼬리와 풍차를 보고 어느 쪽에서 바람이 불어올지 짐작해 볼까요?',
+ envLakeButterfly:'나비의 양쪽 날개를 포개면 어떤 꽃무늬가 겹칠까요?',
+ envLakeRose:'장미 아치 너머로 분수를 보면 물줄기가 어떤 모양으로 보이나요?',
+ envLakeHeron:'억새와 두루미가 나란히 서 있어요. 멀리서도 두루미를 알아볼 수 있는 특징은 뭘까요?',
+ envLakeSplash:'고래 꼬리와 물방울을 찾아보세요. 고래가 어느 쪽으로 헤엄쳐 갈까요?',
+ envLakeFair:'나도 가게를 연다면 어떤 색 천막 아래 무엇을 진열하고 싶나요?',
+}
+export const lakeSpots=lakeTrail.map(([key,name,hint])=>{
+ const [,x,z,aimX,aimZ,width]=lakeViews[key]
+ const stop=key==='envLakeHeron'||key==='envLakeSplash'?'bus8':'bus7'
+ // 고래 꼬리는 관찰 지점보다 북쪽으로 약 36m, 지면에서 11m 위에 있다.
+ const view=key==='envLakeSplash'
+  ?{x:aimX,z:-1426,width:84,question:questions[key]}
+  :{x:aimX,z:aimZ,width:Math.min(39,width),question:questions[key]}
+ return {id:key.slice(3),name,hint,x,z,stop,radius:2.15,question:questions[key],view}
+})

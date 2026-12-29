@@ -42,6 +42,8 @@ Thumbs.db
 /GS2_QuarterView_Lab/그로잉스타즈2.html
 /GS2_Demo01/evidence/
 /GS2_Town/evidence/
+# 위키에 내장된 검수 사진과 로컬 대조용 임시 화면
+/GS2_Town/output/playwright/wiki*/
 # 최초 검수에 쓰인 사진·영상·측정기와 건널목 입력은 선별해 Git에 등록한다.
 # 이후의 시험 실행본과 개인 지도 수정본은 자동으로 추가하지 않는다.
 /GS2_Town/mapping/facades-preview.json

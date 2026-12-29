@@ -23,6 +23,11 @@ try{
  assert.equal(health.app,'gs2-town')
  assert.equal(health.build,'2027.3.0')
  assert.equal(health.port,Number(new URL(url).port))
+  assert.equal(health.stars,true)
+  const saved=await fetch(url+'/api/state?room=stars&as=student&who=s24')
+  assert.equal(saved.status,200)
+  const state=await saved.json()
+  assert.ok(state.persistent&&state.me.id==='s24'&&state.me.journal.level===1&&state.campus.points===0)
  report.server=health
  for(const f of release.files){
    const r=await fetch(url+'/'+f.name)

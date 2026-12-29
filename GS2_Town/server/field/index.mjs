@@ -1,5 +1,7 @@
 import {world} from '../world.mjs'
+import {earn,fieldSuccess} from '../campus.mjs'
 import {tools,sameZone} from '../../src/field/shared/people.ts'
+import {districts,districtAt} from '../../src/field/shared/districts.ts'
 import * as foes from './foes.mjs'
 import * as bugs from './bugs.mjs'
 import * as litter from './litter.mjs'
@@ -7,8 +9,9 @@ import * as finder from './finder.mjs'
 import * as terrarium from './terrarium.mjs'
 import * as puzzle from './puzzle.mjs'
 import * as tag from './tag.mjs'
+import * as outings from './outings.mjs'
 
-const systems={foes,bugs,litter,finder,terrarium,puzzle,tag}
+const systems={foes,bugs,litter,finder,terrarium,puzzle,tag,outings}
 const fail=reason=>({ok:false,reason})
 const day=now=>new Date(now+9*3600000).toISOString().slice(0,10)
 const handler=(list,kind,type)=>list.find(m=>Object.hasOwn(m[kind]??{},type))?.[kind][type]
@@ -24,6 +27,7 @@ export class Field{
   this.ctx={
    room,world:terrain,layout:()=>terrain.layout,now:()=>room.now,
    changed:()=>{this.dirty=true},log:(...args)=>room.log(...args),
+   earn:(p,stamp)=>{if(earn(room,p,stamp))this.dirty=true},
    day:options.day??(()=>day(room.now)),random:options.random??Math.random
   }
   this.modules=Object.fromEntries(Object.entries(systems).map(([key,mod])=>[key,mod.create(this.ctx)]))
@@ -36,6 +40,7 @@ export class Field{
   this.lastTick=this.room.now
  }
  leave(p,why){
+  delete p.field.typing
   for(const mod of this.list)mod.leave?.(p,why)
  }
  move(p,zone,position){
@@ -52,11 +57,16 @@ export class Field{
   if(this.revision===this.world.revision)return
   this.revision=this.world.revision
   this.dirty=true
+  if(this.room.persistent)this.room.syncDistricts()
   for(const p of this.room.s.pupils){
    if(!p.online||!p.position||!sameZone(p.zone,'town')&&p.zone!=='tag')continue
    const {x,z,yaw}=p.position
    if(!this.world.ground.blocked(x,z,.2))continue
    const area=this.world.ground.closedAt(x,z,.2)
+    if(area&&this.world.ground.districts.includes(area)){
+    this.room.home(p,area.name+' 구역이 닫혀 교실로 돌아왔어요.')
+    continue
+   }
    const reason=area?area.name+' 구역이 닫혀서 가까운 길로 옮겼어요.':'새 물건이 놓여서 가까운 길로 옮겼어요.'
    const warp=p.warp
    this.leave(p,'close')
@@ -86,6 +96,15 @@ export class Field{
   return changed
  }
  teach(type,data,now){
+  if(type==='district-access'){
+   if(!this.room.persistent)throw Error('운정 지도에서만 구역을 설정할 수 있어요.')
+   const next=this.world.setAccess(data.closed,data.revision)
+   if(!next)return false
+   this.syncLayout()
+   const names=districts.filter(d=>next.closedDistricts.includes(d.id)).map(d=>d.name)
+   this.room.log(null,names.length?'월드 구역 설정 · 닫힘 '+names.join(', '):'월드 구역을 모두 열었어요.','area')
+   return true
+  }
   if(type==='field-layout'){
    this.world.update(data.patch)
    this.syncLayout()
@@ -106,12 +125,14 @@ export class Field{
   let result
   if(!p.online)result=fail('먼저 등교해 주세요.')
   else if(this.room.s.mode!=='free')result=fail('자유 활동 시간에 할 수 있어요.')
+  else if(this.room.persistent&&p.position&&(sameZone(p.zone,'town')||p.zone==='tag')&&this.room.closedDistrict(p.position))result=fail('닫힌 구역에서는 활동할 수 없어요.')
   else if(typeof type!=='string'||!data||typeof data!=='object'||Array.isArray(data))result=fail('요청 내용을 확인해 주세요.')
   else if(this.modules.tag.has(p)&&!type.startsWith('tag-'))result=fail('경기를 마치고 이용해 주세요.')
   else if(type==='tool'){
    if(!tools.includes(data.tool))result=fail('도구를 다시 골라 주세요.')
    else{
     if(p.field.tool!==data.tool){
+     this.modules.bugs.toolChanged(p)
      p.field.tool=data.tool
      if(p.position)p.position={...p.position,tool:data.tool,act:undefined}
      this.dirty=true
@@ -121,6 +142,7 @@ export class Field{
   }else{
    const act=handler(this.list,'act',type)
    result=act?{ok:true,...act(p,data,now)}:fail('지금은 할 수 없는 활동이에요.')
+   if(fieldSuccess(this.room,p,type,result))this.dirty=true
   }
   result=structuredClone(result)
   this.results.set(key,result)
@@ -137,12 +159,17 @@ export class Field{
  live(as,who,now,previous){
   if(as==='teacher'){
    const counts=Object.fromEntries(this.world.layout.areas.map(a=>[a.id,0]))
+   const byDistrict=this.room.persistent?Object.fromEntries(districts.map(d=>[d.id,0])):undefined
    for(const p of this.room.s.pupils){
     if(!p.online||!p.position||!sameZone(p.zone,'town')&&p.zone!=='tag')continue
     const area=this.world.ground.areaAt(p.position)
-    if(area)counts[area.id]++
+    if(area&&!this.world.ground.districts.includes(area))counts[area.id]++
+    if(byDistrict){
+     const d=districtAt(p.position.x,p.position.z)
+     if(d)byDistrict[d.id]++
+    }
    }
-   const areas={revision:this.world.revision,counts}
+   const areas={revision:this.world.revision,counts,...(byDistrict&&{districts:byDistrict})}
    const next=JSON.stringify(areas)
    if(previous.get('areas')===next)return
    previous.set('areas',next)

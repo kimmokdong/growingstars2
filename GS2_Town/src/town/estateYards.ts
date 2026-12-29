@@ -5,12 +5,14 @@ import {charger,swings,wisteria} from './pilotCommons'
 import {parked} from './pilotParking'
 import {bikePort} from './bikePort'
 import {lamp} from './street'
+import {retainPlants,synchronous} from './plantingSteps'
 
 type Lot=[kind:string,x:number,z:number,w:number,d:number]
 export type Estate={town:string,n:number,lots:Lot[],links:number[][]}
 
 // 각 마당은 원본 건물과 분리된 게임 시설이다. 보행 판정, 그림자, 실루엣은 8단지와 같은 경로로 등록한다.
-export function estateYards(g:Garden,estates:Estate[]){
+export const estateYards=synchronous(estateYardParts)
+export function* estateYardParts(g:Garden,estates:Estate[]){
  const a=g.art,prior=a.architecture
  const plots=estates.flatMap(e=>e.lots)
  const byCell=new Map<number,Lot[]>()
@@ -22,13 +24,17 @@ export function estateYards(g:Garden,estates:Estate[]){
    byCell.get(k)!.push(lot)
   }
  }
- for(const [kind,seeds] of g.plants)g.plants.set(kind,seeds.filter(q=>
-  !byCell.get(Math.floor(q.x/16)+512*Math.floor(q.z/16))?.some(([,x,z,w,d])=>Math.abs(x-q.x)<w&&Math.abs(z-q.z)<d)))
+ for(const seeds of g.plants.values())yield* retainPlants(seeds,q=>{
+  const lots=byCell.get(Math.floor(q.x/16)+512*Math.floor(q.z/16))
+  if(lots)for(const [,x,z,w,d] of lots)if(Math.abs(x-q.x)<w&&Math.abs(z-q.z)<d)return false
+  return true
+ })
  a.architecture=true
  try{
   for(const {town,n,lots} of estates){
    const theme=[0x2a8677,0xb2694d,0x437e9d,0x74689c][n%4]
    for(const [kind,x,z,w,d] of lots){
+    yield
     const p=a.brush(x,z,'building',38)
     const ground=a.brush(x,z,'tile',44)
     const seed=Math.abs(x*17+z*13)

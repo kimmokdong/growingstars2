@@ -1,11 +1,15 @@
 @echo off
 chcp 65001 >nul
-title Growing Stars 2 - Town 900m
+title Growing Stars 2 - Unjeong
 cd /d "%~dp0GS2_Town"
 if not exist "server\main.mjs" goto :missing
 where node >nul 2>nul
 if errorlevel 1 goto :runtime
-if not exist "dist\index.html" (
+set "GS2_BUILD="
+if not exist "dist\index.html" set "GS2_BUILD=1"
+if not exist "dist\map\unjeong.json" set "GS2_BUILD=1"
+if not exist "dist\map\unjeong-solids.json" set "GS2_BUILD=1"
+if defined GS2_BUILD (
   echo 첫 실행에 필요한 파일을 준비합니다.
   call npm run build
   if errorlevel 1 goto :error

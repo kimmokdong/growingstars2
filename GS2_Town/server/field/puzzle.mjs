@@ -9,8 +9,17 @@ export function create({room,world,log}){
   const run=runs.get(p.id)
   return run&&p.zone==='puzzle'&&p.activity?.site==='paths'&&p.activity.id===run.id?run:null
  }
+ const closed=run=>run&&(run.zone==='town'||run.zone==='yard')&&room.closedDistrict(run.position)
+ function syncDistricts(){
+  for(const [id,run] of returning)if(closed(run))returning.delete(id)
+  for(const [id,run] of runs){
+   const area=closed(run)
+   if(area)room.home(room.pupil(id),area.name+' 구역이 닫혀서 모험을 정리하고 교실로 돌아왔어요.')
+  }
+ }
  function restore(p,run){
   runs.delete(p.id)
+  if(closed(run))return room.home(p,'출발한 구역이 닫혀서 교실로 돌아왔어요.')
   let {zone,position}=run
   if(position&&(zone==='town'||zone==='yard')&&!world.walkable(position.x,position.z,.2)){
    position=world.nearest(position)
@@ -31,6 +40,13 @@ export function create({room,world,log}){
   const run=runs.get(p.id)??returning.get(p.id)
   if(!run)return false
   returning.delete(p.id)
+  if(room.s.mode!=='free'){
+   runs.delete(p.id)
+   // 5.5초 접속 유예 중이면 여전히 모험 안에 있다. 복귀가 취소돼도 빈 모험에 남기지 않는다.
+   if(p.zone!=='puzzle')return false
+   room.field.move(p,'class',null)
+   return true
+  }
   restore(p,run)
   return true
  }
@@ -39,6 +55,7 @@ export function create({room,world,log}){
   if(p.activity||runs.has(p.id))return fail('먼저 지금 활동을 마쳐요.')
   if(data.last!==undefined&&typeof data.last!=='boolean')return fail('시작할 구간을 다시 골라요.')
   if(!['class','hall','town','yard'].includes(p.zone))return fail('교실이나 동네에서 시작해요.')
+  if(closed(p))return fail('열린 구역에서 모험을 시작해요.')
   const previous=records.get(p.id)
   const last=data.last===true
   if(last&&(!previous||data.run!==previous.run))return fail('완주 기록을 다시 확인해 주세요.')
@@ -52,7 +69,7 @@ export function create({room,world,log}){
  }
  function finish(p,data,now){
   const run=current(p)
-  if(!run||data.run!==run.id||!room.s.enabled.quest)return fail('지금 모험의 기록을 확인해 주세요.')
+  if(!run||data.run!==run.id||!room.s.enabled.quest||closed(run))return fail('지금 모험의 기록을 확인해 주세요.')
   const {seconds,retries,tools,route}=data
   const elapsed=(now-run.started)/1000
   if(!Number.isFinite(seconds)||seconds<(run.last?1.5:5)||seconds>elapsed+.75||elapsed-seconds>10)
@@ -82,12 +99,14 @@ export function create({room,world,log}){
   return {}
  }
  return {
+  archive:()=>[...records],
+  load(rows){for(const [id,record] of rows)records.set(id,record)},
   act:{'puzzle-start':start,'puzzle-finish':finish,'puzzle-leave':quit},
   mine(p){
    const run=current(p)
    return {last:run?.last,record:records.get(p.id)}
   },
-  leave,reopen,
+  leave,reopen,syncDistricts,
   reset(){runs.clear();records.clear();returning.clear()}
  }
 }

@@ -1,7 +1,10 @@
 import {existsSync,readFileSync} from 'node:fs'
 import {Walking} from '../src/town/walk.ts'
 import {TOWN_RADIUS as R,squaredToSegment} from '../src/town/map.ts'
+import {applyPilot} from '../src/town/mapPatch.ts'
+import {expandArea} from '../src/town/pilotDistrict.ts'
 import {makeGround} from '../src/field/shared/ground.ts'
+import {districts,closedDistrict} from '../src/field/shared/districts.ts'
 import {loadLayout} from './field/layout.mjs'
 
 const root=new URL('../',import.meta.url)
@@ -13,11 +16,40 @@ const terrain=new Walking(data)
 const solids=read('solids')
 for(const b of solids)terrain.solid.add(b)
 
-export const sidewalks=[
- ...data.trails,
- ...data.features.filter(f=>f.layer==='path'&&!f.restricted&&!f.crossing&&!f.bridge&&f.kind!=='cycleway')
+const pathsFor=map=>[
+ ...map.trails,
+ ...map.features.filter(f=>f.layer==='path'&&!f.restricted&&!f.crossing&&!f.bridge&&f.kind!=='cycleway')
 ]
-export const nearTraffic=(x,z)=>terrain.solid.road.contains(x,z,2.5)||terrain.solid.crossing.contains(x,z,3)
+const nearLanes=surface=>(x,z)=>surface.solid.road.contains(x,z,2.5)||surface.solid.crossing.contains(x,z,3)
+export const sidewalks=pathsFor(data)
+export const nearTraffic=nearLanes(terrain)
+
+function addProps(surface,props,extended){
+ for(const {x,z,u,v,r,polygon} of props){
+  if(![x,z,u,v,r].every(Number.isFinite)||Math.hypot(x-u,z-v)>=(extended?180:30)||r<0||r>=(extended?15:6))
+   throw Error('조경 자료의 위치와 크기를 확인해 주세요.')
+  if(!polygon)surface.solid.segment([x,z],[u,v],r)
+  else if(Array.isArray(polygon)&&(extended?polygon.length>=3&&polygon.length<=128:polygon.length===4)&&polygon.every(([a,b])=>a>=x&&a<=u&&b>=z&&b<=v))
+   surface.solid.polygon(polygon,r)
+  else throw Error('시설물 윤곽을 확인해 주세요.')
+ }
+}
+
+// 운정 지형은 서버에 설치된 파일만 사용한다. 개인 위치나 교사 배치는 이 캐시에 넣지 않는다.
+let district
+export function createStarsWorld(file){
+ if(!district){
+  const {area,packet}=read('unjeong'),props=read('unjeong-solids')
+  if(!packet?.full||!Array.isArray(props)||!props.length)throw Error('운정 지도와 조경 자료를 확인해 주세요.')
+  const map={...data}
+  applyPilot(map,packet)
+  expandArea(map,area)
+  const surface=new Walking(map)
+  addProps(surface,props,true)
+  district={surface,map,sidewalks:pathsFor(map),nearTraffic:nearLanes(surface)}
+ }
+ return createWorld(file,false,district)
+}
 
 function nearest(p,valid,closed){
  if(valid(p.x,p.z))return p
@@ -48,19 +80,20 @@ function nearest(p,valid,closed){
 const road=(x,z)=>terrain.solid.road.contains(x,z,.2)&&!terrain.solid.crossing.contains(x,z,-.2)
 const inYard=terrain.inYard
 
-export function createWorld(file,pilot=false){
- let surface=terrain
- const store=loadLayout({walkable:terrain.walkable,nearest},file)
+export function createWorld(file,pilot=false,expanded){
+ let surface=expanded?.surface??terrain,map=expanded?.map??data
+ const traffic=pilot||!!expanded
+ const store=loadLayout({walkable:surface.walkable,nearest,boundary:map.boundary},file)
  let ground=makeGround(store.layout),revision=0
  const walkable=(x,z,r=.22)=>surface.walkable(x,z,r)&&!ground.blocked(x,z,r)
  // 지형은 한 번만 만들고 편집 시 길찾기 결과와 격자만 새로 계산한다.
  const paths=()=>{
-  const walk=new Walking(data,true)
+  const walk=new Walking(map,true)
   Object.assign(walk,{solid:surface.solid,preferred:surface.preferred,walkable})
   return walk
  }
  let walk=paths()
- const span=pilot?2048:R,side=span*2+1
+ const span=traffic?2048:R,side=span*2+1
  const key=(x,z)=>x+span+(z+span)*side
  const grid=new Uint8Array(side**2)
  const edges=new Uint8Array(grid.length)
@@ -85,7 +118,7 @@ export function createWorld(file,pilot=false){
    const top=Math.floor(Math.min(...zs))-60,bottom=Math.ceil(Math.max(...zs))+60
    if(right-left>300||bottom-top>300)continue
    for(let z=top;z<=bottom;z++)for(let x=left;x<=right;x++){
-    if(x*x+z*z>=R*R||cell(x,z)!==1)continue
+    if(Math.abs(x)>=span||Math.abs(z)>=span||cell(x,z)!==1)continue
     for(const k of [0,1,4,5])canStep(x,z,k)
    }
   }
@@ -102,6 +135,7 @@ export function createWorld(file,pilot=false){
  }
  function refresh(before,after){
   const obstacles=layout=>[
+   ...districts.filter(d=>layout.closedDistricts?.includes(d.id)),
    ...layout.areas.filter(a=>!a.open),...layout.habitats.filter(h=>h.kind==='oak'),...layout.bins
   ]
   const old=obstacles(before),next=obstacles(after)
@@ -112,46 +146,51 @@ export function createWorld(file,pilot=false){
   for(const v of dirty){
    const xy=v.xy??[v.center],pad=2+(v.r??0)
    const xs=xy.map(p=>p[0]),zs=xy.map(p=>p[1])
-   const left=Math.max(-R,Math.floor(Math.min(...xs)-pad)),right=Math.min(R,Math.ceil(Math.max(...xs)+pad))
-   const top=Math.max(-R,Math.floor(Math.min(...zs)-pad)),bottom=Math.min(R,Math.ceil(Math.max(...zs)+pad))
+   const left=Math.max(-span,Math.floor(Math.min(...xs)-pad)),right=Math.min(span,Math.ceil(Math.max(...xs)+pad))
+   const top=Math.max(-span,Math.floor(Math.min(...zs)-pad)),bottom=Math.min(span,Math.ceil(Math.max(...zs)+pad))
    for(let z=top;z<=bottom;z++){
     grid.fill(0,key(left,z),key(right,z)+1)
     edges.fill(0,key(left,z),key(right,z)+1)
    }
   }
  }
- function update(patch){
-  const before=store.layout,value=store.update(patch)
+ function applyChange(change){
+  const before=store.layout,value=change()
+  if(value===before)return false
   ground=makeGround(value)
   refresh(before,value)
   revision++
   return value
+ }
+ const update=patch=>applyChange(()=>store.update(patch))
+ function setAccess(closed,expected){
+  if(!expanded)throw Error('운정 지도에서만 구역을 설정할 수 있어요.')
+  if(expected!==revision)throw Error('다른 창에서 지도를 변경했어요. 최신 설정을 확인하고 다시 적용해 주세요.')
+  return applyChange(()=>store.setAccess(closed))
  }
  const reach=(target,limit)=>distances(target,limit,walkable,clear,canStep)
  // 로컬 검수 학급의 메모리에만 적용한다. 차도·기타 시설물·활동 설정은 유지한다.
  function preview(packet,props,applyPilot){
   const extended=packet?.full===true
   const within=b=>extended?Math.abs(b.x)<2500&&Math.abs(b.z)<2500:b.x>=70&&b.x<=195&&b.z>=-150&&b.z<=-44
-  if(!Array.isArray(props)||props.length>(extended?24500:500)||!props.every(b=>within(b)&&
-     [b.x,b.z,b.u,b.v,b.r].every(Number.isFinite)&&Math.hypot(b.x-b.u,b.z-b.v)<(extended?180:30)&&b.r>=0&&b.r<(extended?15:6)))
+  if(!Array.isArray(props)||props.length>(extended?24500:500)||!props.every(within))
     throw Error('시범 구역 조경 자료 오류')
   const next={...data}
   applyPilot(next,packet)
   const fresh=new Walking(next)
   for(const b of solids)if(!extended&&!within(b))fresh.solid.add(b)
-  for(const {x,z,u,v,r,polygon} of props){
-   if(!polygon)fresh.solid.segment([x,z],[u,v],r)
-   else if(Array.isArray(polygon)&&(extended?polygon.length>=3&&polygon.length<=128:polygon.length===4)&&polygon.every(([a,b])=>a>=x&&a<=u&&b>=z&&b<=v))
-    fresh.solid.polygon(polygon,r)
-   else throw Error('검수용 시설물 윤곽 오류')
-  }
-  surface=fresh
+  addProps(fresh,props,extended)
+  surface=fresh;map=next
   walk=paths();grid.fill(0);edges.fill(0)
  }
- return {walkable,clear,near,route:(a,b)=>walk.route(a,b),road:pilot?(x,z)=>surface.solid.road.contains(x,z,.2)&&!surface.solid.crossing.contains(x,z,-.2):road,inYard,reach,update,prepare,
-  ...(pilot?{preview,curb:p=>nearest(p,(x,z)=>walkable(x,z,.32)&&!surface.solid.road.contains(x,z,.42)),onRoad:(x,z)=>surface.solid.road.contains(x,z,.2),
+ return {walkable,clear,near,route:(a,b)=>walk.route(a,b),road:traffic?(x,z)=>surface.solid.road.contains(x,z,.2)&&!surface.solid.crossing.contains(x,z,-.2):road,inYard:surface.inYard,reach,update,prepare,
+  boundary:expanded?.map.boundary,sidewalks:expanded?.sidewalks??sidewalks,nearTraffic:expanded?.nearTraffic??nearTraffic,
+  ...(pilot?{preview}:{}),
+  ...(traffic?{curb:p=>nearest(p,(x,z)=>walkable(x,z,.32)&&!surface.solid.road.contains(x,z,.42)),onRoad:(x,z)=>surface.solid.road.contains(x,z,.2),
      trafficStep:(x,z)=>surface.walkable(x,z,.18,true)&&!ground.blocked(x,z,.18)}:{}),
-  nearest:p=>nearest(p,walkable,ground.closedAt(p.x,p.z)),get ground(){return ground},base:store.base,get layout(){return store.layout},get revision(){return revision}}
+  // 닫힌 대권역 한가운데서 25cm 단위로 순회하지 않는다. 호출자는 교실로 복귀시킨다.
+  nearest:p=>closedDistrict(store.layout.closedDistricts,p.x,p.z)?undefined:nearest(p,walkable,ground.closedAt(p.x,p.z)),
+  setAccess,get ground(){return ground},base:store.base,get layout(){return store.layout},get revision(){return revision}}
 }
 
 const dx=[1,0,-1,0,1,-1,-1,1],dz=[0,1,0,-1,1,1,-1,-1]

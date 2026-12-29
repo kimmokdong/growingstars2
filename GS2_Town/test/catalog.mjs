@@ -5,7 +5,8 @@ import {harness} from './driver.mjs'
 
 const emit=process.argv.includes('--emit')
 const h=await harness('catalog')
-const dest='public/catalog',seen=[],missing=[],clean=[],byHash=new Map(),dupes=[]
+const dest=emit&&process.argv.includes('--stage')?'evidence/catalog-stage':'public/catalog'
+const seen=[],missing=[],clean=[],byHash=new Map(),dupes=[]
 const checksum=(bin)=>createHash('sha256').update(bin).digest('hex')
 try{
   if(emit)await mkdir(dest,{recursive:true})

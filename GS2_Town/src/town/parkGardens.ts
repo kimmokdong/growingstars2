@@ -5,11 +5,12 @@ import {Paint, offset, ring, type V} from './paint'
 import {random, TAU, type Pair} from './map'
 import {riseAt} from './terrain'
 import {boulder} from './rockGarden.ts'
-import {lakeWind} from './lakeWind'
-import {lakeFair} from './lakeFair'
-import {lakeSplash} from './lakeSplash'
-import {lakeGardens} from './lakeGardens'
+import {lakeWindParts} from './lakeWind'
+import {lakeFairParts} from './lakeFair'
+import {lakeSplashParts} from './lakeSplash'
+import {lakeGardenParts} from './lakeGardens'
 import {gardenPlots} from './gardenPlots'
+import {synchronous} from './plantingSteps'
 
 // 시범 지도 전용 시설. 바닥, 시설, 간판은 일반 보행과 자유 카메라가 같은 메시를 본다.
 const cream=0xfff1cf,wood=0xba7345,ink=0x224853,jade=0x318d83,gold=0xffb32c,red=0xe96450
@@ -24,10 +25,11 @@ const uses:Record<Site,Theme>={
 }
 
 // 지도에 그려진 길과 단지·공원 생성기가 덧붙인 산책로 모두를 찾는다.
-function joinTrail(a:TownArt,origin:Pair,skip:number,range:number,width:number,rim=0){
+function* joinTrail(a:TownArt,origin:Pair,skip:number,range:number,width:number,rim=0){
  const [x,z]=origin
  let target:Pair|undefined
  for(let d=skip;d<=range&&!target;d+=.7){
+  yield
   const steps=Math.ceil(TAU*d/1.45)
   for(let i=0;i<steps;i++){
    const t=i*TAU/steps,dx=Math.cos(t),dz=Math.sin(t),u=x+d*dx,v=z+d*dz
@@ -49,11 +51,15 @@ function joinTrail(a:TownArt,origin:Pair,skip:number,range:number,width:number,r
  return target
 }
 
-export function parkGardens(g:Garden){
+export const parkGardens=synchronous(parkGardenParts)
+export function* parkGardenParts(g:Garden){
  const a=g.art
- a.root.userData.parkDoors=a.parkDoors.map(({at,width})=>({at,link:joinTrail(a,at,.55,58,width)}))
+ const doors=[]
+ for(const {at,width} of a.parkDoors)doors.push({at,link:yield* joinTrail(a,at,.55,58,width)})
+ a.root.userData.parkDoors=doors
  const sites=Object.keys(gardenPlots) as Site[]
  for(const key of sites){
+  yield
   const [name,x,z,r]=gardenPlots[key]
   // 동쪽 억새원은 아래에서 세 산책로를 잇는 하나의 넓은 구역으로 조성한다.
   if(key==='envTourReeds')continue
@@ -73,14 +79,14 @@ export function parkGardens(g:Garden){
   const field=['wind','reed','hill','bloom'].includes(kind)
   const origin=kind==='moon'?at(0,8.2):kind==='farm'?at(0,10.5):field?at(-.87*r,0):at(0,0)
   const circle=kind==='picnic'||kind==='pine'||kind==='book'
-  const target=joinTrail(a,origin,circle?r*.78:1,65,1.94,circle?r*.76:0)
+  const target=yield* joinTrail(a,origin,circle?r*.78:1,65,1.94,circle?r*.76:0)
   const path=(s:number,w:number,color:number,start=0,end=TAU)=>{
    for(let j=0;j<48;j++){
     const q=(i:number):Pair=>at(s*Math.cos(start+(end-start)*i/48),s*Math.sin(start+(end-start)*i/48))
     base.stripe(q(j),q(j+1),-.019,w,color,.027)
    }
   }
-  if(kind==='wind')lakeWind(g)
+  if(kind==='wind')yield* lakeWindParts(g)
   const wild=(row:number,flowers:number[],reeds=false)=>{
    const y=(u:number)=>r*row+Math.sin(u*.27+row*2)*r*.1
    for(let i=0;i<29;i++){
@@ -330,6 +336,7 @@ export function parkGardens(g:Garden){
   const damp=kind==='stream'||kind==='marsh'
   const arcs=shade?5:field?2:3
   for(let i=0;i<arcs;i++){
+   yield
    const start=TAU*(i+.18+rng()*.25)/arcs
    const tint=shade?0x648951:damp?0x779c62:i%2?0x80a355:0x96b955
    const spread=shade?6:3+Math.floor(rng()*6)
@@ -355,9 +362,12 @@ export function parkGardens(g:Garden){
   a.root.userData.gardens??={}
   a.root.userData.gardens[key]={name,x,z,link:target}
  }
- lakeFair(g)
- lakeSplash(g)
- lakeGardens(g)
+ yield
+ yield* lakeFairParts(g)
+ yield
+ yield* lakeSplashParts(g)
+ yield
+ yield* lakeGardenParts(g)
  const [name,x,z]=gardenPlots.envTourReeds
  a.root.userData.gardens.envTourReeds={name,x,z,link:a.root.userData.lakeGardens.silver.walks[0][0]}
 }

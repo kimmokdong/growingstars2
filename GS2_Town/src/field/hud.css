@@ -1,4 +1,20 @@
 .s-action-area{display:grid;justify-items:end;gap:.8em}
+.s-nature{position:absolute;inset:0;overflow:hidden;pointer-events:none}
+.s-nature>div{position:absolute;top:0;left:0;--size:clamp(38px,7.7vh,78px);--halo:#96ffb8;width:var(--size);height:var(--size);translate:-50% -50%}
+.s-nature .bug{--halo:#ffde75;--size:clamp(54px,11.6vh,105px)}
+.s-nature .known{--halo:#e6fff2;opacity:.72}
+.s-nature .landing{--halo:#b1f5ff;--size:clamp(27px,4.5vh,48px)}
+.s-nature .landing::before{scale:1 .66;background:#8bebeb4d}
+.s-nature .ready,.s-nature .focus{--halo:#fff4aa;--size:clamp(50px,10vh,102px)}
+.s-nature>div::before{content:'';position:absolute;inset:0;border:2px dashed var(--halo);border-radius:50%;box-shadow:0 0 0 1px #21564599,0 0 12px var(--halo),inset 0 0 9px var(--halo)}
+.s-nature :is(.ready,.focus)::before{border:3px solid var(--halo)}
+.s-nature .focus::before{background:conic-gradient(#4dffca var(--arc),#10382a88 0);mask:radial-gradient(closest-side,transparent 82%,black 85%)}
+.s-nature>div:not([data-name=""])::after{content:attr(data-name);position:absolute;bottom:calc(100% + 5px);left:50%;transform:translateX(-50%);padding:.28em .68em;color:#163e32;background:var(--halo);border:2px solid white;border-radius:2em;white-space:nowrap;box-shadow:var(--lift)}
+@media(max-width:600px){
+ .s-tool-bag{flex-wrap:wrap}
+ .s-tool-bag button{flex-basis:43%}
+ #s-tools{gap:.2em}
+}
 #s-tools,#s-field-actions,.s-tool-bag{display:flex;gap:.48em;align-items:center}
 #s-tools{background:#194e40eb;box-shadow:var(--lift);padding:.45em;border-radius:1.16em}
 #s-tools button,#s-field-actions button,#s-next,.s-tool-bag button{display:flex;justify-content:center;align-items:center;min-width:48px;min-height:48px;background:var(--glass);gap:.4em;box-shadow:var(--lift)}
@@ -20,6 +36,7 @@
 #s-field-card div{display:grid;min-width:0;gap:.15em}
 #s-field-card b,#s-field-card small{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #s-field-card small{color:#436c56}
+#s-field-card[data-plant=true] small{white-space:pre-line;line-height:1.4}
 #s-field-card.folded small,#s-field-card.folded+.s-bug-actions{display:none}
 #s-field-card:has(+.s-bug-actions){max-width:min(29em,43vw)}
 #s-field-card:has(+.s-bug-actions) :is(b,small){white-space:pre-line;line-height:1.45}

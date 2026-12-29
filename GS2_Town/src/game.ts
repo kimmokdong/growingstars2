@@ -1,9 +1,11 @@
 import {Stage,crowd,sceneKey} from './stage'
-import {Navigator,indoorRoute,nearestSpot,place,explorePlaces,badges,stops,forActivity,type Travel} from './navigation'
+import {Navigator,indoorRoute,nearestSpot,place,explorePlaces,badges,stops,forActivity,closedGoal,type Travel} from './navigation'
+import {closedPlace} from './districtGuide'
 import {distance,heading} from './activities/life'
 import {Roaming} from './roaming'
 import {CourseField,courseStart} from './activities/course-field'
 import {fishingDeck} from './town/map'
+import {deckKey} from './field/shared/outings.ts'
 import {screenSide} from './town/compass'
 import {wakeReason} from './field/shared/traffic'
 import {nearestCrossing} from './town/crossings'
@@ -18,7 +20,7 @@ import {FieldPlay,type FieldModule} from './field'
 import {started} from './field/motion'
 const fieldZones=new Set<string>(['tag','puzzle'])
 export type Drive=ReturnType<Controls['read']>
-export type Prize={item:Item;point?:string;photo?:string;kind?:0|1;fresh?:boolean;arena?:string;flawless?:boolean;seconds?:number;dodges?:number;retries?:number;fish?:string;length?:number}
+export type Prize={item:Item;point?:string;photo?:string;kind?:0|1;fresh?:boolean;arena?:string;flawless?:boolean;seconds?:number;dodges?:number;retries?:number;fish?:string;length?:number;pool?:number;bait?:number}
 export type Prompt={text:string;icon:string;spot?:SchoolSpot;place?:Landmark;item?:Item;id?:string;module?:FieldModule;point?:Point}
 export type GameUI={
  prompt:(p:Prompt|null)=>void
@@ -27,6 +29,7 @@ export type GameUI={
  result:(r:Prize)=>void
  
  shuttle:(from:string)=>void
+ lake?:(site:string)=>void
  see?:(id:string)=>void
  clear:()=>void
  sound:(s:string,x:number,y:number,z:number,color?:string)=>void
@@ -56,6 +59,7 @@ export class Game{
  private curbUntil=0
  private curbCheck=0
  private crossingPoint?:Point
+ private routeCheck?:Stage['routeClosed']
  private leaving=false
  get roadTip(){
    const traffic=this.stage.town?.traffic
@@ -90,6 +94,7 @@ export class Game{
  private tooFar=0
  private visibilityWake=0
  private lastFrame=0
+ private loadingFrame=0
  private lastHud=0
  private isWalking=false
  private lookTimer=0
@@ -150,7 +155,7 @@ export class Game{
    tag:this.field.modules.tag.inspect(),
    transfers:this.stage.transfers,townProgress:this.stage.townProgress,retrying:this.retrying,season:this.s.season,station:this.galleryGoal,lens:this.stage.galleryFocus?.id,feature:this.me.featured,origin:this.me.galleryFrom,
    greetings:[...this.stage.greetings].map(([id,g])=>({id,kind:g.kind,answer:g.answer})),
-    field:{courseStart,foes:this.field.modules.foes.inspect?.(),finder:this.field.modules.finder.inspect?.(),roaming:this.roaming.data,crossing:this.crossingPoint,road:this.roadTip,anchor:!!this.stage.frameAnchor,
+    field:{courseStart,neighborhood:this.field.modules.neighborhood.inspect?.(),foes:this.field.modules.foes.inspect?.(),finder:this.field.modules.finder.inspect?.(),roaming:this.roaming.data,crossing:this.crossingPoint,road:this.roadTip,anchor:!!this.stage.frameAnchor,
      litter:{visible:this.s.field?.litter?.visible??[],bag:this.me.field?.litter?.bag??[],total:this.s.field?.litter?.total??0}},
     hero:{x:h.x,z:h.z,yaw:h.yaw,action:h.action,phase:h.phase,move:h.move,speed:h.speed,hp:h.hp,step:h.step,combo:h.combo,armed:h.armed,sit:this.me.sit},
    peers:[...this.stage.peers].map(([id,q])=>({id,x:q.avatar.root.position.x,z:q.avatar.root.position.z,yaw:q.avatar.root.rotation.y})),
@@ -196,11 +201,17 @@ export class Game{
  sync(s:Student,old?:Student){
   this.field.sync(s,old)
   const fresh=!!old&&s.epoch!==old.epoch
-  if(old&&s.layoutRev!==undefined&&old.layoutRev!==s.layoutRev)this.stage.loadGround(this.link.fieldLayout())
+  if(old&&s.layoutRev!==undefined&&(fresh||old.layoutRev!==s.layoutRev))this.stage.loadGround(this.link.fieldLayout())
   if(fresh){this.stopPlaying(s);return}
   const seatChange=this.stage.sync(s)
   if(!this.playing||!old)return
   const landed=old.me.returnNo!==s.me.returnNo
+  if((old.closedDistricts?.join(',')??'')!==(s.closedDistricts?.join(',')??'')){
+    const closed=this.nav.districtsChanged(s)
+    this.clearCrossing()
+    this.prompt=null
+    if(closed&&!landed)this.say(closed.name+' 구역이 닫혀 길 안내를 멈췄어요.')
+  }
   const warped=old.me.warp!==s.me.warp
   const moved=sceneKey(old.me.zone)!==sceneKey(s.me.zone)||warped&&s.me.zone!==old.me.zone
   // 새로 들어온 친구가 정지 중인 학생을 임시 위치에서 보는 시간을 줄인다.
@@ -252,6 +263,7 @@ export class Game{
      }else this.stage.enter(s.me.zone,this.portal)
      this.fx.play('open')
      if(this.nav.option==='entrance'&&s.me.zone==='class')this.nav.set('desk')
+     if(s.me.zone==='gym'||s.me.zone==='lab')this.nav.set('none')
      this.portal=s.me.zone==='hall'?2:0
     }else if(this.zone==='class'&&!warped){
      this.announce('새 자리 · '+(this.stage.at+1)+'번')
@@ -266,7 +278,7 @@ export class Game{
       this.followRemote()
       this.sentAt=0
     }
-    if((warped||landed)&&s.me.latest.includes('옮겼어요')&&(s.me.latest!==old.me.latest||s.layoutRev!==old.layoutRev))toast(s.me.latest)
+    if((warped||landed)&&(s.me.latest.includes('옮겼어요')||s.me.latest.includes('구역이 닫혀'))&&(s.me.latest!==old.me.latest||s.layoutRev!==old.layoutRev))toast(s.me.latest)
     this.prompt=null
   }
   if(old.mode!==s.mode){
@@ -306,6 +318,10 @@ export class Game{
   this.busy=true
   if(item!=='battle')this.controls.clear()
   try{
+   if(this.s.persistent&&(item==='fish'||item==='battle')){
+    const {x,z,yaw}=this.hero
+    await this.link.position({x,z,yaw,zone:'town',move:false,tool:this.field.tool})
+   }
    if(!await this.link.send('start',{item,site:point})||this.active!==item||point&&point!==this.me.activity?.site)return
    if(this.paused)this.ui.clear()
    if(item==='battle'&&this.trial)this.trial.key(first??'attack',drive)
@@ -325,7 +341,7 @@ export class Game{
    this.finishing=true;this.retry=undefined
    const fresh=!this.me.bag.includes(prize.item)
    const {item,photo,point,arena,seconds,flawless,retries,dodges,fish,length}=prize
-   const recorded=item==='explore'?{point,photo}:item==='fish'?{fish,length}:arena?{arena,seconds,flawless,dodges,retries}:{}
+   const recorded=item==='explore'?{point,photo}:item==='fish'?{fish,length,pool:prize.pool,bait:prize.bait}:arena?{arena,seconds,flawless,dodges,retries}:{}
    // 응답보다 먼저 상태가 도착할 수 있다. 같은 활동을 다시 보내도 기록은 1건이다.
    for(const delay of [0,350,1000]){
     if(delay)await new Promise(resolve=>setTimeout(resolve,delay))
@@ -365,7 +381,7 @@ export class Game{
  }
  async portalTo(zone:Zone,index=0){
    if(this.busy||this.active)return
-   if(this.s.mode!=='free'&&(zone==='gallery'||zone==='yard'&&this.zone==='hall'||zone==='hall'&&this.zone==='class')){
+   if(this.s.mode!=='free'&&(zone==='gallery'||zone==='gym'||zone==='lab'||zone==='yard'&&this.zone==='hall'||zone==='hall'&&this.zone==='class')){
     toast('지금은 교실에서 수업을 준비해요.');return
    }
    this.controls.clear();this.busy=true
@@ -396,6 +412,8 @@ export class Game{
  say(msg:string){toast(msg,1700)}
  float(msg:string,p:Point=this.hero,color='#fff6a0',y=1.64){this.ui.sound(msg,p.x,y,p.z,color)}
  choose(target:Travel){
+  const closed=closedGoal(this.s,target)
+  if(closed){this.say(closed.name+' 구역은 지금 닫혀 있어요.');return}
   this.clearCrossing()
   if(this.zone==='gallery'){
     this.galleryGoal=this.stage.gallery?.spots.some(p=>p.id===target)?target:'exit'
@@ -409,6 +427,7 @@ export class Game{
  ride(from:string,id:string){
    const here=stops.find(p=>p.id===from),there=stops.find(p=>p.id===id)
    if(!here||!there||here===there||this.busy||this.active||this.s.mode!=='free'||this.zone!=='town'||distance(here,this.hero)>here.radius)return
+   if(closedPlace(this.s,here)||closedPlace(this.s,there)){toast('지금은 닫힌 정류장이에요.');return}
    if(!this.stage.can(there.x,there.z)){toast('도착할 정류장을 다시 확인해 주세요.');return}
    const route=this.nav.busTo?.id===id?this.nav.option:'none'
    this.ui.clear();this.controls.clear();this.nav.set(route)
@@ -422,12 +441,17 @@ export class Game{
  private clearCrossing(){
    this.curb=undefined;this.crossingPoint=undefined;this.curbUntil=0;this.curbCheck=0
  }
+ private openCrossing(near:ReturnType<typeof nearestCrossing>){
+   const closed=this.stage.routeClosed
+   if(!near||!closed)return near
+   if(!closed(...near.from,.2)&&!closed(...near.to,.2))return near
+ }
  private curbHint(start:Point,dx:number,dz:number,dt:number){
    const town=this.stage.town,t=this.stage.time
    if(!town||this.active||this.zone!=='town'||this.s.mode!=='free'||this.crossingPoint||t<this.curbCheck)return
    this.curbCheck=t+.16
    if(!town.roadAt(start.x+dx*(.48+dt),start.z+dz*(.48+dt)))return
-   const near=nearestCrossing(start.x,start.z,town.crossings)
+   const near=this.openCrossing(nearestCrossing(start.x,start.z,town.crossings))
    if(!near)return
    this.curb=near;this.curbUntil=t+3.6
  }
@@ -445,15 +469,24 @@ export class Game{
   if(fieldZones.has(this.zone)){this.nav.reset();return}
   const st=this.stage
   if(st.active==='town'&&st.town){
+   if(this.routeCheck!==st.routeClosed){
+     const bin=this.nav.target?.key==='litter'?this.nav.target:null
+     this.nav.reset();this.routeCheck=st.routeClosed
+     this.nav.target=bin
+   }
    if(this.crossingPoint&&distance(this.hero,this.crossingPoint)<.46){
      this.clearCrossing();this.nav.reset();this.fx.play('arrive')
    }
    const bin=this.nav.target?.key==='litter'?this.nav.target:null
    const d=this.crossingPoint?{...this.crossingPoint,label:'횡단보도 건너기',key:'cross',range:.4}:bin??this.nav.outdoor(this.hero,this.s,st.town)
    if(d?.key==='quest')Object.assign(d,courseStart,{range:.43})
-   this.nav.update(st.time,this.hero,d,st.town.route)
+   this.nav.update(st.time,this.hero,d,(a,b)=>st.town!.route(a,b,st.routeClosed))
    if(this.crossingPoint&&!this.nav.path.length){
      this.clearCrossing();this.nav.reset();this.say('길이 막혀 있어요. 보도 안쪽에서 다시 안내를 받아요.')
+   }else if(st.routeClosed&&d&&!this.nav.path.length&&distance(this.hero,d)>d.range){
+     const walk=this.nav.onFoot
+     this.nav.set(walk?this.nav.option:'none')
+     this.say(walk?'걸어서 이어지는 길이 없어요. 셔틀로 안내할게요.':'지금은 열린 길이 없어요. 지도에서 다른 목적지를 골라요.')
    }
   }else if(st.gallery){
    const spot=st.gallery.spots.find(p=>p.id===this.galleryGoal)
@@ -482,9 +515,9 @@ export class Game{
     const spot=this.me.sit||besideMe?st.school?.spots.find(p=>p.kind==='desk'&&p.index===st.at):nearestSpot(st.school?.spots??[],h,h.yaw,st.at)
     if(!spot)return null
     const text=spot.kind==='desk'&&spot.index===st.at?'내 책상':spot.label
-    return {spot,text,icon:({desk:'desk',shelf:'album',mirror:'student',door:'door',yard:'sun',board:'board',terrarium:'flower'})[spot.kind]}
+    return {spot,text,icon:({desk:'desk',shelf:'album',mirror:'student',door:'door',yard:'sun',board:'board',terrarium:'flower',aquarium:'fish'})[spot.kind]}
   }
-  const photo=explorePlaces.find(q=>distance(q,h)<=q.radius)
+  const photo=explorePlaces.find(q=>distance(q,h)<=q.radius&&!closedPlace(this.s,q))
   if(this.trial)return this.trial.action?{text:this.trial.action,icon:this.active==='fish'?'fish':'star',item:this.active}:null
   if(this.active==='explore')return photo?{text:'풍경 기록',icon:'camera',place:photo,item:'explore'}:null
   const choices:Prompt[]=[]
@@ -493,13 +526,14 @@ export class Game{
   if(this.zone!=='town'||this.s.mode!=='free')return choices[0]??null
   if(this.s.enabled.quest&&distance(courseStart,h)<=1.32)choices.push({text:'첫 발판 밟기',icon:'badge',place:place('quest'),point:courseStart,item:'quest'})
   if(this.s.enabled.battle){
-    const arena=badges.find(p=>distance(h,p)<5.85)
+    const arena=badges.find(p=>distance(h,p)<5.85&&!closedPlace(this.s,p))
     if(arena&&this.roaming.near(h,6))choices.push({text:'방해꾼 전투',icon:'shield',place:arena,item:'battle'})
   }
-  const bus=stops.find(p=>distance(h,p)<=p.radius)
+  const bus=stops.find(p=>distance(h,p)<=p.radius&&!closedPlace(this.s,p))
   if(bus)choices.push({text:'셔틀 타기',icon:'bus',place:bus,id:'bus'})
   const deck=fishingDeck(h,place('water'))
-  if(deck&&distance(h,deck)<=deck.radius&&this.s.enabled.fish)choices.push({text:deck.name==='한빛 실개천'?'실개천 낚시':'낚시하기',icon:'fish',place:deck,item:'fish'})
+  if(deck&&distance(h,deck)<=deck.radius&&this.s.enabled.fish&&!closedPlace(this.s,deck)&&
+   !(this.me.field?.outings?.until?.[deckKey(deck)]>this.link.now()))choices.push({text:deck.name==='한빛 실개천'?'실개천 낚시':'낚시하기',icon:'fish',place:deck,item:'fish'})
   if(this.curb&&this.curbUntil>st.time&&!this.crossingPoint){
    const [x,z]=this.curb.from
    choices.push({text:'횡단보도 안내',id:'crosswalk',icon:'walk',point:{x,z}})
@@ -534,8 +568,8 @@ export class Game{
    }
    const o=p.spot
    if(o){
-    if(o.kind==='terrarium'){this.field.modules.terrarium.use?.();return}
-    if(o.kind==='door'){void this.portalTo(this.zone==='class'?'hall':'class',o.index);return}
+    if(o.kind==='terrarium'||o.kind==='aquarium'){this.field.modules.terrarium.use?.(o.kind);return}
+    if(o.kind==='door'&&o.to){void this.portalTo(o.to,o.index);return}
     if(o.kind==='yard'){void this.portalTo('yard');return}
     this.ui.room(o);return
    }
@@ -562,7 +596,7 @@ export class Game{
   const locked=this.field.lock()||this.trial?.lock||this.finishing||this.lookTimer>0
   if(!input.follow)this.trafficFollow=false
   if(input.follow&&!this.trafficFollow&&!moving&&!locked&&this.outdoors&&this.stage.town?.traffic&&!this.active&&!this.nav.path.length){
-   const near=nearestCrossing(h.x,h.z,this.stage.town.crossings)
+   const near=this.openCrossing(nearestCrossing(h.x,h.z,this.stage.town.crossings))
    if(near&&near.distance<2&&this.stage.town.traffic.tip(h.x,h.z)){
     this.trafficFollow=true
     this.crossingPoint={x:near.to[0],z:near.to[1]};this.nav.reset()
@@ -612,6 +646,11 @@ export class Game{
    requestAnimationFrame(this.loop)
    const now=performance.now()
    if(document.hidden||this.stage.forceStop){this.lastFrame=0;return}
+   // 현관에서 입장을 기다릴 때만 배경 그리기를 줄인다. 수업 중 미리 준비할 때는 입력을 계속 처리한다.
+   if(this.busy&&this.progress&&!this.stage.town&&!this.stage.needsFrame){
+    if(now-this.loadingFrame<96)return
+    this.loadingFrame=now
+   }else this.loadingFrame=0
    const dt=this.lastFrame?Math.min(.071,(now-this.lastFrame)*.001):1/60
    this.lastFrame=now
    if(import.meta.env.DEV&&this.flightFrame?.(dt))return
@@ -660,7 +699,7 @@ export class Game{
       }
       if(!fieldZones.has(this.zone)){
        this.courseField.tick(stage,this.s)
-       this.roaming.tick(stage,this.s)
+       this.roaming.tick(stage,this.s,this.link.now())
       }
      }
      this.transmit()

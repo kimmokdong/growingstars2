@@ -76,6 +76,33 @@ test('말뚝과 줄, 팻말은 세 묶음으로 그리며 구역을 열면 모�
  assert.equal(town.root.children.length,0)
 })
 
+test('긴 권역 경계는 접근한 구간만 만들고 멀어지거나 다시 열면 해제한다',t=>{
+ const ctx={fillRect(){},beginPath(){},arc(){},fill(){},fillText(){}}
+ globalThis.document={createElement:()=>({getContext:()=>ctx})}
+ t.after(()=>{delete globalThis.document})
+ const paths=new ClosedPaths(),layout={areas:[],habitats:[],bins:[],closedDistricts:['south']}
+ const g=makeGround(layout),root=new Group()
+ let checks=0
+ const town={root,walkable:()=>{checks++;return true}}
+ paths.update([],g,town)
+ paths.approach({x:0,z:-500},g,town)
+ assert.equal(checks,0)
+ const near={x:0,z:96}
+ paths.approach(near,g,town)
+ assert.ok(checks>0&&checks<700)
+ assert.equal(root.children.length,1)
+ const models=root.children[0].children
+ assert.equal(models.length,3)
+ assert.ok(models[0].count<90)
+ paths.approach({x:2,z:94},g,town)
+ assert.equal(root.children[0].children,models)
+ paths.approach({x:0,z:0},g,town)
+ assert.equal(root.children.length,0)
+ paths.approach(near,g,town)
+ paths.update([],makeGround({...layout,closedDistricts:[]}),town)
+ assert.equal(root.children.length,0)
+})
+
 test('지도 빗금은 보이는 닫힌 구역의 경계 안에만 그린다',()=>{
  const calls=[]
  const c={canvas:{width:100}}

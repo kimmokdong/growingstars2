@@ -8,6 +8,7 @@ import { type TownArt } from './art'
 import { hypot, inside, segments, type Feature, type Pair } from './map'
 import { corners, mix, offset, Paint, point, shade, sun, type V } from './paint'
 import {detailPilot} from './map.ts'
+import {blockStyle,upperFront,windowLife} from './blockStyle'
 import {easternWing,entranceRunner,upperStep} from './pilotSchoolWalls'
 
 const cream=0xffedd2, ivory=0xfff6e6, clay=0xcd6854, sky=0x7ac3cb, teal=0x347274
@@ -266,8 +267,9 @@ function apartments(art:TownArt,b:Feature,w:Wall,index:number,num:number) {
   const h=b.height,step=h/b.levels
   const first=step*.88
   const hi=num>=800
-  const accent=hi?[0x608b99,0x6b8972,0x667790,0xaaa177][num%4]:accents[(num+1)%accents.length]
-  const paint=hi?[0xe4ebdf,0xecf0e4,0xd5e1e6][num%3]:palettes[(num+2)%palettes.length]
+  const style=art.data.boundary?blockStyle(b):undefined
+  const accent=style?style.ink:hi?[0x608b99,0x6b8972,0x667790,0xaaa177][num%4]:accents[(num+1)%accents.length]
+  const paint=style?style.wall:hi?[0xe4ebdf,0xecf0e4,0xd5e1e6][num%3]:palettes[(num+2)%palettes.length]
   const wide=w.width>7.1
   const side=!wide&&w.width>4
   const stories=b.levels
@@ -289,6 +291,7 @@ function apartments(art:TownArt,b:Feature,w:Wall,index:number,num:number) {
     for(let j=1;j<count;j++){
       w.box(-w.width/2+j*length,h/2,.085,.14,h-.21,.155,ivory)
     }
+    if(style)upperFront(w,b,index,count,first+.304,h-.38,'core')
     if(wide||side) {
       const n=Math.max(1,Math.round(w.width/4.45))
       for(let j=0;j<n;j++){
@@ -297,7 +300,10 @@ function apartments(art:TownArt,b:Feature,w:Wall,index:number,num:number) {
         if(j===0&&wide&&(index%2===1||b.surveyed&&w.width>10)){
           apartmentTrim(w,b,index)
           if(b.surveyed)art.shopPaving.segment(w.xy(u,.1),w.xy(u,5.2),2.45)
-        } else if(size>1.5)w.window(u,1.44,Math.min(size,2.9),1.39,3,j+num)
+        } else if(size>1.5){
+          w.window(u,1.44,Math.min(size,2.9),1.39,3,j+num)
+          if(style)windowLife(w,b,index,j,u,.745,Math.min(size,2.9))
+        }
       }
     }
   } else if(w.width>1.6) {
@@ -541,7 +547,8 @@ export function* buildingParts(art:TownArt,selection?:number[]) {
     const num=parseInt(b.number,10)||0
     const [x,z]=points[0]
     const p=art.brush(x,z,'solid',40)
-    const color=b.kind==='apartments'?palettes[num%palettes.length]:b.kind==='school'?0xffe4be:0xe8d8c0
+    const style=art.data.boundary?blockStyle(b):undefined
+    const color=style&&(style.home||style.shop)?style.wall:b.kind==='apartments'?palettes[num%palettes.length]:b.kind==='school'?0xffe4be:0xe8d8c0
     const bottom=b.base*b.height/b.levels
     // 실제 벽체는 각 변의 방향에 맞는 석재·벽돌 패턴으로 만든다.
     if(bottom)p.poly(points,bottom,stone)
@@ -563,6 +570,7 @@ export function* buildingParts(art:TownArt,selection?:number[]) {
         civicBuilding(w,b)
         if(!b.plaza)continue
       }
+      if(style?.shop)upperFront(w,b,i,0,b.height/b.levels,b.height-.49,'core')
       if(b.kind==='apartments')apartments(art,b,w,i,num)
       else if(b.kind==='school')school(art,b,w,i)
       else if(b.plaza?.sides&&!b.frontage?.faces.some(f=>f.edge===i))shop(art,b,w,i)

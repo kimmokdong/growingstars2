@@ -4,6 +4,7 @@ import type {Intent} from '../controls'
 import type {Student} from '../data'
 import type {Pair,Point} from '../town/map'
 import {insidePoly} from './shared/ground.ts'
+import {tracked,minuteText} from './shared/outings.ts'
 import {along,baseDamage,distance,fraction,heading,point,position,reach,rocketLength,strikes,timing,turn,type Foe,type Live,type Move,type Reward} from './shared/foes.ts'
 import type {scene} from './foes/scene'
 
@@ -155,7 +156,7 @@ export function create(g:Game,field:FieldPlay):FieldModule{
   const initial=s.field?.foes
   if(initial){
    xy=initial.xy
-   if(!enemies.length)enemies=initial.enemies
+   if(!enemies.length)enemies=initial.trackClip&&!tracked(s.me.field?.outings)?initial.enemies.filter((e:Foe)=>e.kind!=='clip'):initial.enemies
   }
   if(old&&s.me.warp!==old.me.warp&&down){
    h.hp=100
@@ -300,10 +301,10 @@ export function create(g:Game,field:FieldPlay):FieldModule{
    if(!checked&&h.phase>=timing.hit){checked=true;strike('pierce')}
   }
  }
- // 다른 도구를 든 채 숲에 들어서면 무기를 들려 준다. 안에서 다시 바꾸는 것은 자유다.
+ // 연습 지도에서만 무기를 자동 장착한다. 운정에서는 산책·채집을 이어 간다.
  function ready(){
   const now=enabled()&&inside()
-  if(now&&!entered&&field.tool!=='weapon'){
+  if(!g.s.persistent&&now&&!entered&&field.tool!=='weapon'){
    if(h.live||g.busy)return
    field.select('weapon')
    g.say('전투터예요! 학용품 무기를 들었어요.')
@@ -350,9 +351,17 @@ export function create(g:Game,field:FieldPlay):FieldModule{
  })
  if(g.s.field?.foes)sync(g.s)
  if(g.link.fieldLive?.foes)receive(g.link.fieldLive.foes,g.link.fieldLive.t)
+ function forestTip(){
+  if(!g.s.persistent||!armed()||!inside()||combat())return
+  const book=g.me.field?.outings
+  if(g.s.field?.foes?.trackClip&&!tracked(book))return 'J로 구깃이 사냥 · 남쪽 숲 가장자리에서 집게 자국 두 곳을 찾아요. '+(book?.tracks?.length??0)+'/2'
+  const clip=enemies.find(e=>e.kind==='clip')
+  if(clip?.ready&&clip.ready>now())return '클립 대장이 숲으로 돌아오기까지 '+minuteText(clip.ready,now())
+  return enemies.some(e=>e.hp)?'먼저 공격한 상대만 맞서요 · J 공격 · K 회피':'숲이 조용해요. 새암 숲터에서 수액 나무를 찾아봐요.'
+ }
  return {sync,live:receive,inspect,frame,tick,intent,
   lock:()=>!!down||!!stop||enabled()&&h.live&&['attack','skill','pierce','dodge','hurt'].includes(h.action),
-  note:()=>down?'잠깐 쉬어요':enabled()&&until>now()?cue:undefined,
+  note:()=>down?'잠깐 쉬어요':enabled()&&until>now()?cue:forestTip(),
   after:avatar=>{if(enabled())art?.draw(enemies,now(),boost>now()&&armed(),avatar)},
   clear,dispose(){disposed=true;art?.dispose()}
  }

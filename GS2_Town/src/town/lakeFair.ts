@@ -1,4 +1,5 @@
 import type {Garden} from './foliage'
+import {synchronous} from './plantingSteps'
 import {offset, type V} from './paint'
 import {TAU,type Pair} from './map'
 
@@ -7,7 +8,8 @@ const ivory=0xfff2d7,teal=0x288c88,navy=0x25455b,honey=0xffb835,coral=0xe86151,
 const flags=[coral,honey,teal,pink,blue,ivory]
 
 // 유비파크 주말장. 두 진입로를 관통하는 중앙 통로와 무대 앞은 비운다.
-export function lakeFair(g:Garden){
+export const lakeFair=synchronous(lakeFairParts)
+export function* lakeFairParts(g:Garden){
  // 장터 뒤편에는 무대 높이를 넘는 나무와 낮은 수국을 교대로 배치한다.
  for(let j=0;j<=22;j++){
   const t=Math.PI*(1.07+j*.038),u=128+31*Math.cos(t),v=-1684+20*Math.sin(t)
@@ -50,6 +52,7 @@ export function lakeFair(g:Garden){
   ['과일청',6.8,-8.5,-.16,pink],['바람개비',11.9,-7.2,-.32,blue],['빵집',17,-4.6,-.43,lilac]
  ] as const
  for(const [i,[name,u,v,yaw,color]] of stalls.entries()){
+  yield
   const {xy,q,box,sign,bar}=shop(u,v,yaw)
   a.shadow(...at(u,v),2.3,1.65,yaw)
   const peak=q(0,3.95,0)
@@ -171,6 +174,7 @@ export function lakeFair(g:Garden){
  }
  // 식탁마다 다른 줄무늬 파라솔과 두 잔의 음료.
  for(const [x,z,c] of [[-13,5,teal],[-8,9,honey],[-3,6,pink],[3,6,blue],[8,9,coral],[13,5,lilac]]){
+  yield
   const t=shop(x,z,x*.048)
   t.box(0,.79,0,2.49,.12,1.07,oak)
   for(const s of [-1,1]){

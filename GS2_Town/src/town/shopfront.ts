@@ -1,5 +1,6 @@
 import type { Wall } from './buildings'
 import { mix, shade, sun } from './paint'
+import {shopCanopy} from './shopCanopy'
 
 const ivory=0xfff3d5, paper=0xfffff2, brass=0xf4bc65, ink=0x334a50, honey=0xe8a06a
 const jade=0x438474, red=0xe77261, green=0x95b960, blue=0x6aacbf, lilac=0xb697c4
@@ -319,6 +320,13 @@ function wares(w:Wall,type:string,x:number,y:number,s:number,i:number){
       }
       break
     case 'nail':
+      // 반복되는 두 줄 병 사이에 대표 색상과 작은 병 두 개를 한 단으로 놓는다.
+      if(i%3===1){
+        r.case(0,.078,.94,.128,0xf4ceb6)
+        new Relief(w,x,y+s*.446,.21,s*.616).nail(i%2?0xc74766:0x9b6bbf)
+        for(const d of [-1,1])new Relief(w,x+s*d*.354,y+s*.251,.219,s*.219).nail(d<0?0xef9e7f:0x79b6b1)
+        break
+      }
       for(let shelf=0;shelf<2;shelf++){
         const level=.08+shelf*.43
         r.case(0,level,.98,.066,0xf9dcbc)
@@ -665,46 +673,7 @@ function showWindow(w:Wall,x:number,width:number,top:number,type:string,variant:
 }
 
 
-// 천을 벽에서 처마 끝까지 휘게 하고, 앞자락은 각 폭마다 둥글게 떨어뜨린다.
-function shadeRoof(w:Wall,x:number,y:number,width:number,tint:number,style:number,variant:number,detail:boolean,featured:boolean){
-  const curved=style===1&&detail,solid=style===3
-  // 창의 대표 작품을 48° 고도에서 볼 수 있게 낮은 차양의 돌출폭을 제한한다.
-  const height=solid?.065:Math.min(featured?.184:curved?.375:.274,Math.max(.119,y-2.161))
-  const reach=featured?Math.max(.194,Math.min(.42,(y-1.92)*.54)):Math.min(solid?.476:curved?.693:.638,Math.max(.371,y-1.74))
-  const strips=solid?1:!detail?7:2*Math.max(2,Math.round(width/(variant%2?.871:.682)))+1
-  const step=width/strips,steps=curved?4:1
-  const point=(u:number,t:number)=>w.at(u,y-height*(curved?1-Math.cos(t*1.463):t),.204+reach*(curved?Math.sin(t*1.463):t))
-  const front=.204+reach*(curved?.994:1),lip=y-height*(curved?.892:1)
-  for(let j=0;j<strips;j++){
-    const a=x-width*.5+j*step,b=a+step
-    const c=j%2?(style===2?sun(tint,.36):ivory):tint
-    for(let k=0;k<steps;k++){
-      const p=k/steps,q=(k+1)/steps
-      w.p.quad(point(a,q),point(b,q),point(b,p),point(a,p),c,undefined,
-        [shade(c,q*.075),c,sun(c,.057),shade(c,.037)])
-    }
-    const face=shade(c,.094)
-    if(detail&&(style===1||style===0)){
-      const h=Math.min(.109,step*.29)
-      for(let k=0;k<4;k++){
-        const hem=(n:number)=>w.at(a+step*n/4,lip-.074-h*Math.sin(n*Math.PI/4),front)
-        w.p.quad(hem(k),hem(k+1),w.at(a+step*(k+1)/4,lip,front),w.at(a+step*k/4,lip,front),face)
-      }
-    }else{
-      w.panel(a+step/2,lip-.064,front,step,.129,face)
-      w.panel(a+step/2,lip-.112,front+.004,step,.027,style===2?ivory:brass)
-    }
-  }
-  for(const t of [-1,1]){
-    const u=x+t*width/2
-    for(let j=0;j<steps;j++)
-      w.p.tri(point(u,j/steps),point(u,(j+1)/steps),w.at(u,lip-.085,.206),shade(tint,.35))
-    w.p.tri(point(u,1),w.at(u,lip-.086,front),w.at(u,lip-.085,.206),shade(tint,.35))
-  }
-  if(detail)w.box(x,lip-.031,front-.047,width-.018,.073,.085,shade(tint,.268))
-}
-
-function entry(w:Wall,x:number,b:number,top:number,frame:number,variant:number,toward:number){
+function entry(w:Wall,x:number,b:number,top:number,frame:number,variant:number,toward:number,type:string){
   const h=top>2.61?2.375:top,c=shade(frame,.2)
   const pull=x+toward*(b*.5-.143)
   w.box(x,h/2,.154,b,h,.085,frame,c)
@@ -735,7 +704,17 @@ function entry(w:Wall,x:number,b:number,top:number,frame:number,variant:number,t
     tag.rect(0,.052,.486,.041,paper,3)
     tag.rect(0,-.058,.301,.031,ivory,3)
   }
-  w.mat(x,.559,b+.077,.495,mix(frame,ink,.38),.015)
+  const mat=type==='salon'?0x34585a:type==='nail'?0xad6572:mix(frame,ink,.38)
+  w.mat(x,.559,b+.077,.495,mat,.015)
+  // 얇은 문턱의 금속띠와 좌우 테두리는 기존 매트 안에 둔다.
+  if(type==='salon'||type==='nail'||type==='book'||type==='cafe'){
+    const trim=type==='nail'?ivory:brass
+    for(const dir of [-1,1]){
+      const [a,z]=w.xy(x+dir*(b*.5-.046),.559)
+      w.p.floor(a,.024,z,.021,.444,trim,w.yaw)
+    }
+    w.panel(x,.057,.315,b-.032,.022,trim)
+  }
 }
 
 export function fascia(w:Wall,x:number,b:number,y:number,h:number,name:string,type:string,tint:number,detail:boolean){
@@ -811,7 +790,7 @@ export function storefront(w:Wall, u:number, width:number, height:number, label:
   w.box(u,top/2,.1,width-.041,top,.039,0x815837,0x4a4642)
   if(detailed){
     showWindow(w,windowAt,size,top,type,k,frame)
-    entry(w,door,leaf,top,frame,k,-side)
+    entry(w,door,leaf,top,frame,k,-side,type)
     if(type==='unmanned'){
       w.panel(door,1.947,.308,leaf-.084,.326,0x13536b)
       w.text('무인마트',door,1.949,.316,leaf-.215,.244,ivory)
@@ -858,7 +837,7 @@ export function storefront(w:Wall, u:number, width:number, height:number, label:
     for(const x of [u-width/2+.114,divider,u+width/2-.114])w.panel(x,top/2,.17,.135,top,ivory)
   }
   fascia(w,u,width,top+.037+h/2,h,label,type,ground,detailed)
-  const full=profile===2||profile===3||width<3.95
-  shadeRoof(w,full?u:windowAt,top-.024,full?width-.12:size+.137,awning,profile,k,detailed,featureWindow(type))
+  const full=profile===2||profile===3||type==='salon'||width<3.95
+  shopCanopy(w,full?u:windowAt,top-.024,full?width-.12:size+.137,type,awning,profile,k,detailed,featureWindow(type))
   w.shadow(u,.247,width*.67,.883)
 }

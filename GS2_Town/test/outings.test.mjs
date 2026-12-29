@@ -1,0 +1,265 @@
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import {mkdtempSync,rmSync} from 'node:fs'
+import {tmpdir} from 'node:os'
+import {join} from 'node:path'
+import {StarsRoom} from '../server/stars.mjs'
+import {at,brookDeck} from '../src/town/map.ts'
+import {position} from '../src/field/shared/bugs.ts'
+import {trails,fishIndex,trailRound,clawMarks,insectRest} from '../src/field/shared/outings.ts'
+import {riverFish} from '../server/session.mjs'
+
+const noon=Date.UTC(2026,11,29,3)
+function setup(t,count=2){
+ const path=mkdtempSync(join(tmpdir(),'gs2-outing-'))
+ t.after(()=>rmSync(path,{recursive:true,force:true}))
+ const file=join(path,'room.json'),room=new StarsRoom(file,noon)
+ let n=0,time=noon
+ const req=(type,data)=>({type,data,id:'outing-'+ ++n,epoch:room.s.epoch})
+ const [p,q]=room.s.pupils
+ const event=(who,type,data)=>room.command('student',who.id,req(type,data),time)
+ const act=(who,type,data)=>room.fieldAct(who.id,req(type,data),time)
+ const move=(who,point)=>room.field.move(who,'town',point)
+ const step=ms=>{time+=ms;room.tick(time)}
+ for(const who of room.s.pupils.slice(0,count))event(who,'join')
+ return {room,p,q,act,event,step,move,file,now:()=>time,teach:(type,data)=>room.command('teacher',null,req(type,data),time)}
+}
+test('저장 학급의 새암 북쪽 숲은 먼저 공격한 사람만 맞서고 교문에는 적이 없다',t=>{
+ const {room,p,q,step,move,act,now}=setup(t)
+ const foes=()=>room.field.modules.foes.open().enemies
+ const list=foes()
+ assert.equal(list.length,4)
+ assert.ok(list.every(e=>e.x< -550&&e.z< -350))
+ const enemy=list[0]
+ move(p,enemy);move(q,enemy);step(50)
+ assert.ok(foes().every(e=>!e.target))
+ for(let i=0;i<7;i++){
+  const f=foes()[0]
+  if(!f.hp)break
+  move(p,f)
+  assert.ok(act(p,'hit',{move:'attack',foes:[f.id],yaw:0}).ok)
+  step(510)
+  assert.ok(foes().every(e=>!e.target||e.target===p.id))
+ }
+ const defeated=foes()[0]
+ assert.equal(defeated.hp,0)
+ assert.ok(defeated.ready-now()>178000&&defeated.ready-now()<=300000)
+ assert.equal(p.field.foes.drops.star,1)
+ move(p,at('gate'));move(q,at('gate'))
+ step(120000);assert.equal(foes()[0].hp,0)
+ step(181000);assert.ok(foes()[0].hp>0)
+})
+
+test('잠자리채와 수액 젤로 사슴벌레를 유인한다. 포획 직후에는 친구 차례가 남고 방사·재접속으로 시간을 줄이지 못한다',t=>{
+ const {room,p,q,act,move,step,now,file}=setup(t)
+ const bugs=room.field.modules.bugs
+ const {plants}=bugs.open()
+ assert.equal(new Set(plants.map(s=>s.kind)).size,6)
+ assert.equal(plants.filter(s=>s.x>0).length,4)
+ const here={x:-569,z:-163.6}
+ move(p,here)
+ assert.equal(act(p,'tree-lure',{home:'sap'}).ok,false)
+ act(p,'tool',{tool:'net'});step(20)
+ assert.equal(bugs.live(p).some(b=>b.tree),false)
+ assert.equal(act(p,'tree-lure',{home:'sap'}).ok,true)
+ const b=bugs.live(p).find(b=>b.tree)
+ assert.ok(b)
+ const pos=position(b,now()+200),yaw=pos.yaw+Math.PI
+ const aim={x:pos.x-1.1*Math.sin(yaw),z:pos.z-1.1*Math.cos(yaw),yaw,at:now()}
+ move(p,aim)
+ assert.ok(act(p,'swing',aim).ok)
+ step(210)
+ const caught=p.field.bugs.box[0]
+ assert.equal(caught.species,'stag')
+ assert.match(caught.place,/새암/)
+ assert.ok(act(p,'release',{id:caught.id}).ok)
+ const end=p.field.outings.until.trees
+ assert.ok(end-now()>=239900&&end-now()<=360000)
+ assert.equal(act(p,'tree-lure',{home:'sap'}).ok,false)
+ move(q,here);act(q,'tool',{tool:'net'})
+ assert.ok(act(q,'tree-lure',{home:'sap'}).ok)
+ step(200)
+ assert.ok(bugs.live(q).some(b=>b.tree))
+ assert.ok(!bugs.live(p).some(b=>b.tree))
+ room.save()
+ const reloaded=new StarsRoom(file,now()+500)
+ assert.equal(reloaded.pupil(p.id).field.outings.until.trees,end)
+ step(end-now()+10)
+ assert.ok(act(p,'tree-lure',{home:'sap'}).ok)
+})
+
+test('실개천·소리천 어군은 따로 이동한다. 미끼와 물결에 맞는 어종만 저장하고 취소는 소모하지 않는다',t=>{
+ const {room,p,q,event,move,step,now}=setup(t)
+ const fish=who=>event(who,'start',{item:'fish',site:'water'})
+ move(p,at('water'));fish(p)
+ const a=p.activity.shoal
+ event(p,'cancel',{run:p.activity.id});fish(p)
+ assert.deepEqual(p.activity.shoal,a)
+ const data={run:p.activity.id,fish:'koi',pool:a.pool,bait:a.bait,length:47}
+ assert.throws(()=>event(p,'finish',{...data,bait:(a.bait+1)%3}))
+ event(p,'finish',data)
+ const wait=p.field.outings.until.river-now()
+ assert.ok(wait>=180000&&wait<=300000)
+ assert.throws(()=>fish(p))
+ move(q,at('water'));fish(q)
+ move(p,brookDeck);fish(p)
+ const b=p.activity.shoal
+ assert.equal(b.brook,true)
+ assert.notEqual(riverFish[fishIndex(b,3,2)],'koi')
+ event(p,'cancel',{run:p.activity.id})
+ step(wait+10);move(p,at('water'));fish(p)
+ assert.notEqual(p.activity.shoal.pool,a.pool)
+ assert.equal(room.snapshot('student',p.id).me.catchBook.koi.count,1)
+})
+
+test('흔적 다섯 코스의 접근성·순서·풀이·기념품과 다음 날 단서 교체를 검사한다',t=>{
+ const {room,p,q,move,act,step,file,now}=setup(t)
+ const read=(s,answer)=>act(p,'trail-read',{site:s.id,answer})
+ for(const trail of trails){
+  const first=trail.steps[0],last=trail.steps.at(-1)
+  move(p,last)
+  assert.equal(read(last,trail.answer).ok,false)
+  assert.equal(read(first).ok,false)
+  let prev=at(first.stop)
+  for(const s of trail.steps){
+   const path=room.field.world.route(prev,s)
+   assert.ok(path.length&&Math.hypot(path.at(-1).x-s.x,path.at(-1).z-s.z)<.3,s.id)
+   move(p,s)
+   if(s===last)assert.equal(read(s,(trail.answer+1)%3).ok,false)
+   const result=read(s,trail.answer)
+   assert.equal(result.ok,true,s.id)
+   assert.equal(result.done,s===last)
+   prev=s
+  }
+  move(p,first);assert.equal(read(first).ok,false)
+ }
+ assert.equal(p.journal.xp,2)
+ assert.deepEqual(room.snapshot('student',q.id).me.field.outings.trails,{})
+ room.save()
+ const reload=new StarsRoom(file,now()+500)
+ assert.equal(reload.pupil(p.id).field.outings.trails.light.round,1)
+ step(86400000)
+ for(const t of trails){
+  const other=trailRound(t,1)
+  assert.notEqual(other.steps[0].clue,t.steps[0].clue)
+  for(const s of other.steps){
+   move(p,s)
+   if(s===other.steps.at(-1))assert.equal(read(s,t.answer).ok,false)
+   assert.ok(read(s,other.answer).ok)
+  }
+  assert.equal(p.field.outings.trails[t.id].round,2)
+ }
+})
+
+test('새암 클립 대장은 각자 두 자국을 찾은 뒤 도전하고 승리하면 다시 추적한다',t=>{
+ const {room,p,q,move,act,step,now}=setup(t)
+ const foes=room.field.modules.foes
+ const clip=()=>foes.open().enemies.find(e=>e.kind==='clip')
+ const hit=()=>act(p,'hit',{move:'attack',foes:['clip'],yaw:0})
+ move(p,clip())
+ assert.equal(hit().ok,false)
+ assert.equal(foes.live(p).enemies.length,3)
+ const track=m=>act(p,'track-clip',{site:m.id})
+ assert.equal(track(clawMarks[0]).ok,false)
+ for(const mark of clawMarks){
+  move(p,mark)
+  assert.ok(track(mark).ok)
+  assert.ok(track(mark).ok)
+ }
+ assert.equal(foes.live(p).enemies.length,4)
+ assert.equal(foes.live(q).enemies.length,3)
+ for(let i=0;i<32&&clip().hp;i++){
+  move(p,clip())
+  assert.ok(hit().ok)
+  step(460)
+ }
+ assert.equal(clip().hp,0)
+ assert.equal(foes.live(p).enemies.length,3)
+ assert.equal(p.field.foes.drops.clip,1)
+ assert.ok(clip().ready-now()>=299000&&clip().ready-now()<=480000)
+})
+test('식물 첫 발견은 학교와 공원별로 쉬고 재관찰·친구·곤충 탐색은 이어진다',t=>{
+ const {room,p,q,move,act,step,now}=setup(t)
+ const {plants}=room.field.modules.bugs.open()
+ const [one,two]=plants.filter(s=>s.x>0)
+ const park=plants.find(s=>s.x<0)
+ const shoot=(who,spot,begin=true)=>act(who,'focus-plant',{...spot,begin})
+ for(const who of [p,q]){move(who,one);act(who,'tool',{tool:'lens'})}
+ assert.ok(shoot(p,one).ok)
+ step(1300)
+ assert.ok(shoot(p,one,false).ok)
+ assert.equal(shoot(p,one).already,true)
+ assert.ok(shoot(q,one).ok)
+ const until=p.field.outings.until
+ assert.ok(until['plant-school']-now()>=480000&&until['plant-school']-now()<=720000)
+ assert.equal(until.school,undefined)
+ move(p,two)
+ assert.equal(shoot(p,two).ok,false)
+ move(p,park)
+ assert.ok(shoot(p,park).ok)
+ step(1300)
+ assert.ok(shoot(p,park,false).ok)
+ assert.equal(p.journal.xp,2)
+ step(until['plant-school']-now()+1)
+ move(p,two)
+ assert.ok(shoot(p,two).ok)
+})
+
+test('새암 숲터와 소리천 둔치에서 승리 뒤 2~4분 동안 자리 이동이나 재입장으로 재도전할 수 없다',t=>{
+ const {p,q,event,move,now,step}=setup(t)
+ for(const site of ['arena2','arena5']){
+  const start=who=>event(who,'start',{item:'battle',site})
+  assert.throws(()=>start(p))
+  move(p,at(site));start(p)
+  event(p,'finish',{run:p.activity.id,arena:site,seconds:52,flawless:false,dodges:1,retries:0})
+  const delay=p.field.outings.until[site]-now()
+  assert.ok(delay>=120000&&delay<=240000)
+  move(p,at(site));assert.throws(()=>start(p))
+  move(q,at(site));start(q)
+  event(q,'cancel',{run:q.activity.id})
+  step(delay);start(p);event(p,'cancel',{run:p.activity.id})
+ }
+})
+
+test('20분 내내 즉시 성공해도 서식지별 개인 포획 기회가 계획 범위에 머문다',()=>{
+ function chances(home,roll){
+  let n=0
+  for(let ms=0;ms<1200000;ms+=insectRest(home,()=>roll))n++
+  return n
+ }
+ for(const [id,slow,fast] of [['flowers',2,3],['grass',2,3],['poem',3,4],['leaf',3,4],['sap',4,5],['bark',4,5]]){
+  assert.equal(chances(id,1),slow)
+  assert.equal(chances(id,0),fast)
+ }
+})
+
+for(const count of [1,6,24])test(count+'명이 같은 장소를 방문해도 산책길 비전투·나무 유인·개인 어군이 유지된다',t=>{
+ const {room,move,act,event,step}=setup(t,count)
+ const group=room.s.pupils.slice(0,count)
+ const {foes,bugs}=room.field.modules
+ for(const p of group)move(p,at('gate'))
+ step(1000)
+ assert.ok(foes.open().enemies.every(e=>!e.target))
+ for(const p of group){
+  move(p,{x:-569,z:-163.6})
+  act(p,'tool',{tool:'net'})
+  assert.ok(act(p,'tree-lure',{home:'sap'}).ok)
+ }
+ step(200)
+ for(const p of group){
+  const near=bugs.live(p).filter(b=>b.tree)
+  assert.ok(near.length>=1&&near.length<=4)
+  assert.ok(foes.live(p).enemies.every(e=>!e.target))
+ }
+ const groups=new Set()
+ for(const p of group){
+  move(p,at('water'))
+  event(p,'start',{site:'water',item:'fish'})
+  const {pool,bait}=p.activity.shoal
+  groups.add(pool+'-'+bait)
+  event(p,'finish',{run:p.activity.id,pool,bait,fish:riverFish[pool],length:14})
+  assert.equal(p.catchBook[riverFish[pool]].count,1)
+  assert.throws(()=>event(p,'start',{site:'water',item:'fish'}))
+ }
+ assert.equal(groups.size,Math.min(count,12))
+})

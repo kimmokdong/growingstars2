@@ -2,7 +2,7 @@ import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { Box3, Matrix4, Vector3 } from 'three'
 import { createSchool, displayPoint, seatsFor, souvenir } from '../src/school/index.ts'
-import { activitySpots, CHAIR, collision, DESK, local } from '../src/school/layout.ts'
+import { activitySpots, CHAIR, collision, DESK, local, stageHeight, STAGE, HALL, ROOM, schoolAreas, specialDoors, DOORS } from '../src/school/layout.ts'
 import { tvData } from '../src/school/tv.ts'
 import { release } from '../src/school/craft.ts'
 import { schoolAssets } from '../src/school/catalog.ts'
@@ -20,9 +20,9 @@ const fixture = layout => ({
 })
 
 // 5cm 간격, 가로세로 네 방향으로만 실제 충돌 함수를 통과할 수 있는 경로를 찾는다.
-function reachable(walkable, start, radius = .22) {
-  const unit = 20, side = 321, mid = (side - 1) / 2
-  const key = ({ x, z }) => (Math.round(z * unit) + mid) * side + Math.round(x * unit) + mid
+function reachable(walkable, start, radius = .22, centerZ = 0) {
+  const unit = 20, side = 861, mid = (side - 1) / 2
+  const key = ({ x, z }) => (Math.round((z - centerZ) * unit) + mid) * side + Math.round(x * unit) + mid
   const visited = new Uint8Array(side * side), queue = new Uint32Array(side * side)
   let head = 0, end = 1
   assert.ok(walkable(start.x, start.z, radius))
@@ -34,7 +34,7 @@ function reachable(walkable, start, radius = .22) {
     for (const d of deltas) {
       const p = q + d
       if (visited[p]) continue
-      const x = (p % side - mid) / unit, z = (Math.floor(p / side) - mid) / unit
+      const x = (p % side - mid) / unit, z = (Math.floor(p / side) - mid) / unit + centerZ
       if (walkable(x, z, radius)) {
         visited[p] = 1
         queue[end++] = p
@@ -46,7 +46,7 @@ function reachable(walkable, start, radius = .22) {
     interact: target => {
       for (let i = 0; i < end; i++) {
         const p = queue[i]
-        const x = (p % side - mid) / unit, z = (Math.floor(p / side) - mid) / unit
+        const x = (p % side - mid) / unit, z = (Math.floor(p / side) - mid) / unit + centerZ
         if (Math.hypot(target.x - x, target.z - z) < target.range * .8) return true
       }
       return false
@@ -93,8 +93,8 @@ for (const layout of layouts) {
 
 test('현관과 교실 앞뒤 문은 모두 연결되고 시작점이 통로에 있다', () => {
   const hall = createSchool('hall', fixture('pairs'))
-  assert.deepEqual(hall.spots.map(s => s.kind), ['door', 'door', 'yard'])
-  const network = reachable(hall.walkable, hall.spots[0].spawn)
+  assert.deepEqual(hall.spots.map(s => s.to ?? s.kind), ['class', 'class', 'yard', 'lab', 'gym'])
+  const network = reachable(hall.walkable, hall.spots[0].spawn, .22, HALL.z)
   for (const s of hall.spots) {
     assert.ok(network.point(s.spawn))
     assert.ok(network.interact(s))
@@ -104,6 +104,72 @@ test('현관과 교실 앞뒤 문은 모두 연결되고 시작점이 통로에 
   assert.equal(hall.walkable(Number.NaN, 0), false)
   hall.dispose()
   assert.equal(hall.root.children.length, 0)
+})
+
+test('복도에서 보이는 세 방은 실제 크기이며 모든 문이 같은 지점에서 맞닿는다', () => {
+  const hall = createSchool('hall', fixture('pairs'))
+  hall.root.updateMatrixWorld(true)
+  const wall = HALL.x - HALL.w / 2
+  const classroom = hall.root.getObjectByName('문 너머 우리 반')
+  const checkFloor = (name, area) => {
+    const plane = hall.root.getObjectByName(name)
+    const size = plane.geometry.parameters
+    close(size.width, area.w)
+    close(size.height, area.d)
+    for (const scale of plane.getWorldScale(new Vector3()).toArray()) close(scale, 1)
+    return new Box3().setFromObject(plane)
+  }
+  const floor = checkFloor('햇살 드는 참나무 마루', ROOM)
+  close(floor.max.x, wall)
+  let end = floor.max.z
+  for (const z of DOORS) {
+    const point = classroom.localToWorld(new Vector3(ROOM.x + ROOM.w / 2, 0, z))
+    close(point.x, wall)
+    close(point.z, z)
+  }
+  for (const door of specialDoors) {
+    const room = hall.root.getObjectByName('문 너머 ' + door.label)
+    const floor = checkFloor(door.to === 'lab' ? '컴퓨터실 이중 바닥' : '단풍나무 마루 · 농구와 배드민턴 코트', schoolAreas[door.to])
+    assert.ok(floor.min.z > end)
+    end = floor.max.z
+    close(floor.max.x, wall)
+    const point = room.localToWorld(new Vector3(door.exitX, 0, door.exitZ))
+    close(point.x, wall)
+    close(point.z, hall.spots.find(s => s.to === door.to).z)
+  }
+  assert.equal(hall.root.getObjectByName('개인 책상').count, 24)
+  assert.equal(hall.root.getObjectByName('개인 의자').count, 24)
+  assert.equal(hall.root.getObjectByName('학생용 컴퓨터 24대').count, 24)
+  const rim = name => hall.root.getObjectByName(name).getWorldPosition(new Vector3())
+  close(rim('무대 쪽 골대').distanceTo(rim('입구 쪽 골대')), 28)
+  hall.dispose()
+})
+
+for (const zone of ['lab','gym']) test(zone + ' 출입구와 실내 통로 및 설비 충돌', () => {
+  const room = createSchool(zone, fixture('pairs'))
+  const exit = room.spots[0]
+  assert.equal(exit.to, 'hall')
+  const walk = reachable(room.walkable,exit.spawn)
+  if (zone === 'lab') {
+    assert.equal(room.root.getObjectByName('학생용 컴퓨터 24대').count,24)
+    assert.equal(room.root.getObjectByName('컴퓨터실 회전의자 24개').count,24)
+    for (const z of [-3.38,-1.03,1.32,3.67]) for (const x of [-4.56,-3.08,-1.6,1.6,3.08,4.56]) {
+      assert.ok(walk.point({x,z:z+1.52}))
+      assert.ok(!room.walkable(x,z) && !room.walkable(x,z+.76))
+    }
+  } else {
+    for (const x of [-8,0,8]) for (const z of [-13,1,15]) assert.ok(walk.point({x,z}))
+    for (const [x,z] of [[0,17.6],[0,-15.4],[4,STAGE.front],[-11,0],[12,-10]]) assert.ok(!room.walkable(x,z))
+    for (const x of [-11,11]) for (let i=0;i<6;i++) {
+      const z=STAGE.front-(i+.5)*STAGE.tread
+      assert.ok(walk.point({x,z}))
+      close(stageHeight(x,z),(i+1)*STAGE.height/6)
+    }
+    assert.ok(walk.point({x:0,z:-18}))
+    close(stageHeight(0,-18),STAGE.height)
+  }
+  room.dispose()
+  assert.equal(room.root.children.length,0)
 })
 
 test('자리 교환, 착석과 이탈, 개인 전시, 공동 선반의 변경을 독립적으로 반영한다', () => {

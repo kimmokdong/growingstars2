@@ -3,6 +3,7 @@ import {redPine} from './redPine.ts'
 import {PlantPaint,plantMaterial} from './plantCards.ts'
 import {breeze} from './pilotWind'
 import {canopyShade} from './groundShade'
+import {synchronous} from './plantingSteps'
 import * as THREE from 'three'
 import type {TownArt} from './art'
 import type {Garden} from './foliage'
@@ -79,10 +80,11 @@ function gardenWalk(a:TownArt){
  }
 }
 
-function paving(g:Garden){
+function* paving(g:Garden){
  const a=g.art,edge=gravel.bind(null,g)
  // 815동 주변. 단지 안길, 현관 접근로와 둥근 모자이크에 경계석을 가로지르지 않는다.
  for(const x of [99,132])for(const side of [-1,1]){
+   yield
    if(x===99&&side===1)continue // 상가 앞은 입구에서 테라스로 평평하게 연결한다.
    const u=x-side*(x===99?1.32:1.28)
    edge(a,[u,-93.31],[u,-81.91],side)
@@ -93,20 +95,26 @@ function paving(g:Garden){
    }else edge(a,[u,-77.75],[u,-62.87],side)
  }
  for(const [x,u] of [[101.02,105.26],[107.36,110.63],[112.65,114.97],[116.16,127.34]]){
+   yield
    edge(a,[x,-59.44],[u,-59.44],1)
  }
  for(const [x,u] of [[101.05,104.06],[108.56,111.66],[114.22,117.61],[120.35,129.92]]){
+   yield
    edge(a,[x,-62.16],[u,-62.16],-1)
  }
+ yield
  for(const [x,u] of [[103.16,110.15],[112.46,117.98],[119.43,126.11]])edge(a,[x,-81.21],[u,-81.21],-1)
  for(const [x,u] of [[101.12,107.25],[108.86,126.58],[127.83,129.99]])edge(a,[x,-78.49],[u,-78.49],1)
  edge(a,[103.98,-49.49],[136.29,-49.49],1,'clay')
  // 학교 안에서는 운동장 황토와 구별되는 보행 띠, 서편 교사동 산책길과 텃밭 진입부를 잇는다.
  for(const d of [-1,1]){
+   yield
    edge(a,[37.38,3.984+d*1.164],[49.38,3.984+d*1.164],d,'sand')
    edge(a,[-50.97,42.119+d*1.696],[-3.02,44+d*1.696],d,'clay')
+   yield
    edge(a,[-51.91-d*1.693,1.5],[-52.89-d*1.693,39.94],d,'clay')
  }
+ yield
  edge(a,[6.32,2.6],[6.32,42.21],-1,'sand')
  // 단지 안길 북쪽 경계석은 현관 입구와 이어지는 보행로 앞에서 끊는다.
  gardenWalk(a)
@@ -167,9 +175,10 @@ function bed(g:Garden,x:number,z:number,w:number,d:number,yaw:number,seed:number
  }
 }
 
-export function landscape(g:Garden){
+export const landscape=synchronous(landscapeParts)
+export function* landscapeParts(g:Garden){
  const a=g.art
- paving(g)
+ yield* paving(g)
  // 여유가 있는 가장자리 위주. 북측 입구 두 시설 사이에만 키 큰 나무를 모아 심는다.
  const gardens=[
    // x, z, 화단 반폭·반깊이, 회전, 소나무 높이. 0은 관목만 심는다.
@@ -187,6 +196,7 @@ export function landscape(g:Garden){
  const pines:Pair[]=[],mat=plantMaterial(a)
  breeze(a,[{mat}],true)
  for(const [i,[x,z,w,d,yaw,h]] of gardens.entries()){
+   yield
    if(h&&g.allowed(x,z,.92,.935)&&!a.shopPaving.contains(x,z,.44)){
      pine(g,x,z,h,i*2.391,mat)
      pines.push([x,z])

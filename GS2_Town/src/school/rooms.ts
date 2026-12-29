@@ -1,11 +1,15 @@
 import { type Group, type Vector3 } from 'three'
 import { art, group, panel, Parts, sign, text, type V } from './craft.ts'
 import { campus } from './campus.ts'
-import { BOARD, CUBBIES, DOORS, HALL, HALL_BENCH, HALL_SHOES, MIRROR, PODIUM, ROOM, SHELF, seatsFor, local, type Layout, type SchoolZone } from './layout.ts'
+import { BOARD, CUBBIES, DOORS, HALL, HALL_BENCH, HALL_SHOES, MIRROR, PODIUM, ROOM, SHELF, type SchoolZone } from './layout.ts'
 import { plant } from './objects.ts'
 import { floor, timetable } from './surfaces.ts'
 import { artwork, curtain, glass } from './works.ts'
 import { keepInView } from './visibility.ts'
+import { EXTRA_BENCHES, HALL_BAYS, HALL_END, HALL_START, SPECIAL_WIDTH, WING_OFFSET, specialDoors } from './layout.ts'
+import { classroomCorner, corridorDisplays } from './furnishings.ts'
+import { computerRoom } from './computerRoom.ts'
+import { gymnasium } from './gymnasium.ts'
 
 const cream = 0xffefce, pine = 0xc78b5c, wood = 0xeba864, oak = 0x975e44, aqua = 0x529a87
 const white = 0xfff8e6, ink = 0x305459, navy = 0x233b46, gold = 0xffce52
@@ -14,11 +18,11 @@ const right = Math.PI / 2
 const down: V = [-right, 0, 0]
 
 function front(root: Group, walls: Parts, p: Parts) {
-  walls.box(cream, [0, 1.555, -5.774], [11.035, 3.11, .15], 'plaster')
-  walls.box(0xa4c4ae, [0, .45, -5.664], [10.93, .9, .08], 'plaster')
-  walls.box(0xb5835e, [0, .91, -5.612], [10.93, .07, .093], 'wood')
-  walls.box(0x7a5a49, [0, .07, -5.602], [10.92, .14, .105], 'wood')
-  walls.box(white, [0, 3.085, -5.68], [11, .12, .276], 'metal')
+  walls.box(cream, [ROOM.x, 1.555, -5.774], [ROOM.w + .135, 3.11, .15], 'plaster')
+  walls.box(0xa4c4ae, [ROOM.x, .45, -5.664], [ROOM.w, .9, .08], 'plaster')
+  walls.box(0xb5835e, [ROOM.x, .91, -5.612], [ROOM.w, .07, .093], 'wood')
+  walls.box(0x7a5a49, [ROOM.x, .07, -5.602], [ROOM.w, .14, .105], 'wood')
+  walls.box(white, [ROOM.x, 3.085, -5.68], [ROOM.w + .1, .12, .276], 'metal')
   chalkFrame(p)
   wallClock(p)
   timetableFrame(root, p)
@@ -118,11 +122,13 @@ export function mirror(root: Group, p: Parts) {
 }
 
 function windows(walls: Parts, p: Parts) {
-  walls.box(0xedd1af, [-5.533, .428, 0], [.167, .856, 11.4], 'plaster')
-  walls.box(0x91654f, [-5.429, .085, 0], [.075, .17, 11.4], 'wood')
-  walls.box(pine, [-5.427, .852, 0], [.288, .087, 11.4], 'rail')
-  walls.box(cream, [-5.52, 2.91, 0], [.137, .41, 11.4], 'plaster')
-  walls.box(white, [-5.477, 3.122, 0], [.251, .103, 11.41], 'metal')
+  walls.box(0xedd1af, [-5.533, .428, ROOM.z], [.167, .856, ROOM.d], 'plaster')
+  walls.box(0x91654f, [-5.429, .085, ROOM.z], [.075, .17, ROOM.d], 'wood')
+  walls.box(pine, [-5.427, .852, ROOM.z], [.288, .087, ROOM.d], 'rail')
+  walls.box(cream, [-5.52, 2.91, ROOM.z], [.137, .41, ROOM.d], 'plaster')
+  walls.box(white, [-5.477, 3.122, ROOM.z], [.251, .103, ROOM.d], 'metal')
+  windowFrame(walls, p, 6.9)
+  for (const z of [5.7, 8.4]) walls.box(cream, [-5.52, 1.8, z], [.137, 1.93, .6], 'plaster')
   walls.box(cream, [-5.52, 1.8, -5.155], [.137, 1.93, 1.09], 'plaster')
   walls.box(cream, [-5.52, 1.8, 4.155], [.137, 1.93, 3.09], 'plaster')
   for (let i = 0; i < 3; i++) windowFrame(walls, p, -3.42 + 2.405 * i)
@@ -185,10 +191,12 @@ export function lockers(p: Parts) {
 
 function doors(root: Group, zone: SchoolZone, walls: Parts, p: Parts) {
   const room = zone === 'class'
-  const x = room ? ROOM.w / 2 : HALL.x - HALL.w / 2
-  const ends = room ? [-5.7, 5.7] : [-7.4, 6.4]
+  const x = room ? ROOM.x + ROOM.w / 2 : HALL.x - HALL.w / 2
+  const ends = room ? [-5.7, 8.7] : [HALL_START, HALL_END]
   const high = room ? .266 : 2.736
-  const cuts = [ends[0], DOORS[0] - .817, DOORS[0] + .817, DOORS[1] - .817, DOORS[1] + .817, ends[1]]
+  const cuts = [ends[0], ...DOORS.flatMap(z => [z - .817, z + .817])]
+  if (!room) for (const { z } of specialDoors) cuts.push(z - SPECIAL_WIDTH / 2, z + SPECIAL_WIDTH / 2)
+  cuts.push(ends[1])
   for (let i = 0; i < cuts.length; i += 2) {
     const a = cuts[i], b = cuts[i + 1], z = (a + b) / 2
     walls.box(cream, [x, high / 2, z], [.156, high, b - a], 'plaster')
@@ -200,23 +208,34 @@ function doors(root: Group, zone: SchoolZone, walls: Parts, p: Parts) {
     }
   }
   for (const z of DOORS) classroomDoor(root, p, x, z, room)
+  if (!room) for (const door of specialDoors) {
+    classroomDoor(root, p, x, door.z, false, door.label)
+    // 양쪽으로 열린 미닫이문 사이로 실제 폭의 진입로가 보인다.
+    for (const dir of [-1, 1]) {
+      const z = door.z + dir * (SPECIAL_WIDTH / 2 + .39)
+      p.box(door.to === 'lab' ? 0x5b97b1 : 0xd88a4d, [x - .15, 1.19, z], [.11, 2.35, 1.16], 'wood')
+      p.box(0x285364, [x - .084, 1.55, z], [.045, 1.09, .94], 'metal')
+      p.box(0xa7d5d5, [x - .058, 1.55, z], [.018, 1.01, .86])
+      p.box(white, [x - .068, .97, door.z + dir * 1.08], [.08, .36, .038], 'metal')
+    }
+  }
 }
 
-export function classroomDoor(root: Group, p: Parts, x: number, z: number, room: boolean) {
-  const top = room ? .73 : 2.41
+export function classroomDoor(root: Group, p: Parts, x: number, z: number, room: boolean, name = '') {
+  const top = room ? .73 : 2.41, width = name ? SPECIAL_WIDTH : 1.628
   for (const side of [-1, 1]) {
-    p.box(aqua, [x, top / 2, z + side * .814], [.21, top, .104], 'metal')
-    p.box(gold, [x, top + .034, z + side * .814], [.23, .068, .129])
+    p.box(aqua, [x, top / 2, z + side * width / 2], [.21, top, .104], 'metal')
+    p.box(gold, [x, top + .034, z + side * width / 2], [.23, .068, .129])
   }
-  p.box(0xb38d63, [x, .009, z], [.33, .018, 1.592], 'wood')
+  p.box(0xb38d63, [x, .009, z], [.33, .018, width - .036], 'wood')
   if (!room) {
-    p.box(aqua, [x, top, z], [.217, .14, 1.713], 'metal')
-    p.box(cream, [x, 2.659, z], [.147, .362, 1.664], 'plaster')
-    sign(root, '6학년  2반', [x + .125, 2.636, z], 1.383, .288, '#176d5a', '#fffbdd', [0, right, 0])
+    p.box(aqua, [x, top, z], [.217, .14, width + .085], 'metal')
+    p.box(cream, [x, 2.659, z], [.147, .362, width + .036], 'plaster')
+    sign(root, name || '6학년  2반', [x + .125, 2.636, z], 1.383, .288, name ? '#245576' : '#176d5a', '#fffbdd', [0, right, 0])
   }
   const at = x + (room ? -1 : 1) * .664
   p.slab(0x91c6b1, 0x639889, [at, .008, z], [.93, .015, 1.37], .074, 'mat')
-  sign(root, room ? '복도  →' : '←  교실', [at, .018, z], .793, .288, '#397e6f', '#fffdde', down)
+  sign(root, room ? '복도  →' : name || '←  교실', [at, .018, z], .793, .288, '#397e6f', '#fffdde', down)
 }
 
 export function shoeRack(root: Group, p: Parts) {
@@ -249,8 +268,7 @@ export function shoePair(p: Parts, x: number, y: number, z: number, tint: number
   }
 }
 
-export function bench(p: Parts) {
-  const b = HALL_BENCH
+export function bench(p: Parts, b = HALL_BENCH) {
   for (const dir of [-1, 1]) p.box(ink, [b.x, .208, b.z + dir * .885], [.394, .416, .092], 'metal')
   for (let i = 0; i < 3; i++) p.slab(0xf5c488, pine, [b.x + (i - 1) * .168, .437, b.z], [.155, .071, b.d], .021, 'wood')
   p.box(ink, [b.x, .237, b.z], [.053, .063, 1.766], 'metal')
@@ -263,15 +281,14 @@ function hallway(root: Group, walls: Parts, p: Parts) {
   shoeRack(root, p)
   artwork(root, -1.898, 2.093, HALL_SHOES.z, 3.545, true)
   bench(p)
-  walls.box(pine, [2.546, .171, -.518], [.153, .337, 13.807], 'rail')
-  for (let i = 0; i <= 4; i++) {
-    walls.box(aqua, [2.552, .421, -7.35 + i * 3.42], [.156, .886, .157], 'metal')
-    walls.box(white, [2.552, .858, -7.35 + i * 3.42], [.179, .083, .178], 'metal')
-  }
+  for (const b of EXTRA_BENCHES) bench(p, b)
+  artwork(root, -1.898, 1.68, 20.12, 3.83, true)
+  artwork(root, -1.898, 1.68, 27.65, 3.14, false)
+  corridorDisplays(root, walls, p)
   entrance(root, p)
   plant(p, -1.61, 0, -6.75, 1.67, 0xf39656)
   plant(p, 2.09, 0, -6.71, 1.71, 0xf39656)
-  plant(p, 2.14, 0, -2.91, 1.41, 0x62978f)
+  plant(p, 3.04, 0, -2.91, 1.41, 0x62978f)
 }
 
 export function entrance(root: Group, p: Parts) {
@@ -287,73 +304,65 @@ export function entrance(root: Group, p: Parts) {
   sign(root, '↑  운동장', [.25, .019, -6.491], 1.328, .398, '#16745b', '#fff2a2', down)
 }
 
+function classroom(root: Group, walls: Parts, p: Parts) {
+  glass(root, [-3.42,-1.015,1.39,6.9])
+  windows(walls, p)
+  front(root, walls, p)
+  bookcase(root, p)
+  artwork(root, -5.341, 2.498, 4.124, 2.454, false)
+  lockers(p)
+  classroomCorner(root, p)
+}
+
 // 두 출입문의 z좌표가 일치한다. 문 반대편은 실제 방 크기와 배치를 유지하고 잔디테일만 덜어낸다.
 function connectedWing(root: Group, zone: SchoolZone) {
-  const hall = zone === 'class', offset = hall ? 7.5 : -7.5
+  const hall = zone === 'class', offset = hall ? WING_OFFSET : -WING_OFFSET
   const area = group(root, hall ? '문 밖의 복도' : '문 너머 우리 반', [offset, -.011, 0])
   floor(area, hall ? 'hall' : 'class', true)
   const p = new Parts()
   if (hall) {
-    p.box(0xd99063, [2.546, .153, -.518], [.143, .306, 13.81], 'wood')
-    p.box(0xffefcd, [2.546, .303, -.518], [.173, .065, 13.81], 'metal')
-    for (const z of [-7.35, -3.93, -.51, 2.91, 6.33]) p.box(aqua, [2.55, .399, z], [.178, .798, .18], 'metal')
+    p.box(0xd99063, [3.446, .153, HALL.z], [.143, .306, HALL.d], 'wood')
+    p.box(0xffefcd, [3.446, .303, HALL.z], [.173, .065, HALL.d], 'metal')
+    for (let i=0;i<=HALL_BAYS;i++) p.box(aqua, [3.45, .399, HALL_START+.05+i*(HALL.d-.1)/HALL_BAYS], [.178, .798, .18], 'metal')
     bench(p)
     for (const z of DOORS) p.slab(0x91c6b1, 0x639889, [-1.386, .008, z], [.93, .015, 1.37], .074, 'mat')
-    plant(p, 2.14, 0, -2.91, 1.41, 0x62978f)
-    for (const z of [-7.34, 6.38]) p.box(0xc1c8ad, [-.043, .112, z], [4.142, .224, .094], 'plaster')
+    plant(p, 3.04, 0, -2.91, 1.41, 0x62978f)
+    for (const z of [HALL_START + .06, HALL_END - .06]) p.box(0xc1c8ad, [HALL.x, .112, z], [HALL.w, .224, .094], 'plaster')
   } else {
-    p.box(cream, [0, 1.51, -5.774], [11.035, 3.02, .15], 'plaster')
-    p.box(0xa4c4ae, [0, .45, -5.664], [10.93, .9, .08], 'plaster')
-    p.box(oak, [0, .91, -5.612], [10.93, .07, .093], 'wood')
-    p.box(0x397965, [BOARD.x, 1.651, BOARD.z], [4.705, 1.642, .215])
-    p.box(0x263a3b, [4.27, 1.864, -5.49], [1.793, 1.14, .185])
-    p.box(0x487778, [4.27, 1.864, -5.388], [1.67, 1.034, .031])
-    p.box(0xe6b57f, [PODIUM.x, .445, PODIUM.z], [1.33, .89, .661])
-    p.box(wood, [CUBBIES.x, .447, CUBBIES.z], [CUBBIES.w, .894, .52], 'wood')
-    plant(p, 4.72, 0, -5.33, 1.7, 0xbe6347)
-    for (const z of DOORS) p.slab(0x91c6b1, 0x639889, [4.786, .008, z], [.93, .015, 1.37], .074, 'mat')
+    classroom(area, p, p)
+    for (const z of DOORS) p.slab(0x91c6b1, 0x639889, [6.786, .008, z], [.93, .015, 1.37], .074, 'mat')
+    p.box(0x94b6a9, [ROOM.x, 1.4, ROOM.z + ROOM.d / 2 + .02], [ROOM.w, 2.8, .12], 'plaster')
   }
   p.mesh(area, hall ? '복도 난간' : '우리 반 교실 안쪽', false)
 }
 
-export function distantDesks(root: Group, layout: Layout) {
-  const p = new Parts()
-  for (const seat of seatsFor(layout)) {
-    const rot: V = [0, seat.yaw, 0]
-    p.box(0xe9b77d, [seat.x, .696, seat.z], [.834, .059, .53], rot)
-    const chair = local(seat, 0, -.927), back = local(seat, 0, -1.171)
-    p.box(0xe1ad7a, [chair.x, .391, chair.z], [.42, .045, .395], rot)
-    p.box(0xd19765, [back.x, .73, back.z], [.42, .172, .043], rot)
-    for (const d of [-1, 1]) {
-      const leg = local(seat, .326 * d, 0)
-      p.box(0x8a968c, [leg.x, .325, leg.z], [.032, .65, .284], rot)
-      const h = local(seat, .155 * d, -1.132)
-      p.box(ink, [h.x, .335, h.z], [.032, .67, .032], rot)
-    }
-  }
-  const mesh = p.mesh(root, '문 너머 책상', false)
-  mesh.position.x = -7.5
-  return mesh
-}
-
 // 첫 등교 후 복도를 미리 지을 때는 묶음 사이에서 브라우저에 제어를 돌려준다.
 export function* interior(root: Group, zone: SchoolZone, focus: Vector3, redraw?: () => void) {
+  if (zone === 'lab') {
+    computerRoom(root, focus)
+    return campus(root, zone, redraw)
+  }
+  if (zone === 'gym') {
+    gymnasium(root, focus)
+    return Promise.resolve()
+  }
   floor(root, zone)
   yield
   connectedWing(root, zone)
   yield
+  if (zone === 'hall') for (const door of specialDoors) {
+    const area = group(root, '문 너머 ' + door.label, [HALL.x - HALL.w / 2 - door.exitZ, -.011, door.z + door.exitX])
+    area.rotation.y = right
+    if (door.to === 'lab') computerRoom(area, focus, true)
+    else gymnasium(area, focus, true)
+    yield
+  }
   const ready = campus(root, zone, redraw)
   yield
   const walls = new Parts(), p = new Parts()
   doors(root, zone, walls, p)
-  if (zone === 'class') {
-    glass(root)
-    windows(walls, p)
-    front(root, walls, p)
-    bookcase(root, p)
-    artwork(root, -5.341, 2.498, 4.124, 2.454, false)
-    lockers(p)
-  } else hallway(root, walls, p)
+  if (zone === 'class') classroom(root, walls, p)
+  else hallway(root, walls, p)
   yield
   keepInView(walls.mesh(root, '창틀과 실내 벽', false), focus)
   keepInView(p.mesh(root, zone === 'class' ? '우리 교실' : '복도와 현관'), focus)

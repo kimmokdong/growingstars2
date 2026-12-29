@@ -190,7 +190,9 @@ export async function flight(game:Game,strip:HTMLElement,stops:Record<string,[st
      dirty=false
    }
    stage.time+=dt
+   stage.illuminate()
    town.tick(stage.time,pos,{x:sy,z:cy,slope:1/Math.tan(k)})
+   town.sun?.render(stage.renderer,pos)
    // 카메라 전용 렌더링 동안만 학생·발밑 표시·길 안내를 숨긴다. 방과 캐릭터의 위치는 그대로다.
    const hidden=stage.scene.children.filter(o=>o.visible&&o!==town.root&&!('isLight' in o))
    for(const o of hidden)o.visible=false

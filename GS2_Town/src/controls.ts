@@ -1,7 +1,7 @@
 import {quarterView} from './town/compass.ts'
 
-export type Intent='interact'|'next'|'attack'|'dodge'|'skill'|'skill2'|'tool1'|'tool2'|'tool3'|'slow'|'bag'|'profile'|'menu'|'map'|'home'|'cancel'|'face'|'outfit'|'greet'
-const actions:Record<string,Intent>={KeyG:'greet',KeyE:'interact',KeyJ:'attack',KeyK:'dodge',KeyU:'skill',KeyB:'bag',KeyI:'skill2',KeyP:'profile',Digit1:'tool1',Digit2:'tool2',Digit3:'tool3',Escape:'menu',KeyM:'map',Home:'home'}
+export type Intent='interact'|'next'|'attack'|'dodge'|'skill'|'skill2'|'tool1'|'tool2'|'tool3'|'tool4'|'slow'|'bag'|'profile'|'menu'|'map'|'home'|'cancel'|'face'|'outfit'|'greet'
+const actions:Record<string,Intent>={KeyG:'greet',KeyE:'interact',KeyJ:'attack',KeyK:'dodge',KeyU:'skill',KeyB:'bag',KeyI:'skill2',KeyP:'profile',Digit1:'tool1',Digit2:'tool2',Digit3:'tool3',Digit4:'tool4',Escape:'menu',KeyM:'map',Home:'home'}
 const motion=['KeyW','KeyA','KeyS','KeyD','ArrowLeft','ArrowUp','ArrowRight','ArrowDown','ShiftLeft','ShiftRight','Space']
 export class Controls{
  keys=new Set<string>()

@@ -3,6 +3,9 @@ import {once} from 'node:events'
 import {setTimeout as pause} from 'node:timers/promises'
 import assert from 'node:assert/strict'
 import {fileURLToPath} from 'node:url'
+import {tmpdir} from 'node:os'
+import {join} from 'node:path'
+import {mkdtemp,rm} from 'node:fs/promises'
 import {copyServer} from './server-files.mjs'
 process.chdir(fileURLToPath(new URL('..',import.meta.url)))
 // 열려 있는 학급에 어떤 명령도 보내지 않고 단일 시나리오를 검증한다.
@@ -18,6 +21,9 @@ if(source){
   await copyServer(cwd)
   await build({logLevel:'error',build:{outDir:resolve(cwd,'dist'),emptyOutDir:false}})
 }
+// 권역을 실제로 닫았다 여는 검사는 항상 빈 저장 학급을 사용한다.
+const temp=key==='district-map'?await mkdtemp(join(tmpdir(),'gs2-district-map-')):undefined
+if(temp)process.env.GS2_STARS_FILE=join(temp,'class.json')
 const server=spawn(process.execPath,['server/main.mjs'],{cwd,env:{...process.env,GS2_FIELD_FILE:cwd+'/evidence/field-test-'+process.pid+'.json',GS2_PORT:'0',GS2_LOAD:['class24','class-pages'].includes(key)?'1':'0'},windowsHide:true,stdio:['ignore','pipe','inherit']})
 try{
  let info=''
@@ -33,5 +39,10 @@ try{
  const [code]=await once(run,'close')
  process.exitCode=code??1
 }finally{
- if(server.exitCode===null)server.kill()
+ if(server.exitCode===null&&server.signalCode===null){
+  const closed=once(server,'close')
+  server.kill()
+  await closed
+ }
+ if(temp)await rm(temp,{recursive:true,force:true})
 }

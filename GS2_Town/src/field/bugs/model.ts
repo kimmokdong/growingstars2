@@ -99,5 +99,5 @@ export function createBug(kind:Species,pattern:number,mm:number){
    else o.rotation.y=d*.17*Math.sin(beat+i)
   })
  }
- return {root,pose,dispose:()=>disposeAll(root)}
+ return {root,scale,pose,dispose:()=>disposeAll(root)}
 }

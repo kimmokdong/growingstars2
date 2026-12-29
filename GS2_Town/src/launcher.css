@@ -59,6 +59,11 @@
 .hub footer{justify-content:space-between;flex-wrap:wrap;padding:18px 4px 20px;gap:6px 14px}
 .hub footer>*{font-size:13px;color:#587465;gap:.58em;font-weight:650}
 .hub footer button{color:#236c54;font-weight:820}
+.hub footer #classmates{margin-left:auto;padding:7px 12px;background:#dff2d5;border-radius:12px}
+.hub dialog nav.hub-classmates{display:grid;grid-template-columns:repeat(6,1fr);gap:7px}
+.hub dialog nav.hub-classmates a{justify-content:center;padding:12px 2px}
+.hub dialog nav.demo-links{margin-bottom:14px}
+@media(max-width:620px){.hub dialog nav.hub-classmates{grid-template-columns:repeat(4,1fr)}.hub footer #classmates{margin-left:0}}
 .hub dialog{background:#fffef6;color:var(--ink);width:min(92vw,510px);max-height:89dvh;border:0;border-radius:25px;padding:0;box-shadow:0 2em 5em #18423535}
 .hub dialog header{justify-content:space-between;background:#e1efda;min-height:0;padding:18px 24px}
 .hub dialog header button{display:grid;place-items:center;border-radius:100%;width:34px;aspect-ratio:1;background:#fffff4}

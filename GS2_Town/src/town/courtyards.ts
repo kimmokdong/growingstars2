@@ -3,11 +3,12 @@ import type {Estate} from './estateYards'
 import {inside,random,TAU,segments,type MapData,type Pair} from './map'
 import {Space} from './walk'
 import {estateLots,inParking} from './parkingPlan'
-import {inGardenPlot} from './gardenPlots'
+import {gardenPlots} from './gardenPlots'
 import {offset} from './paint'
 import {streetPlans,stallSpace,inDrive} from './estateDrive'
 import {retiredPlay} from './playSites.ts'
-import {estatePaving} from './estatePaving'
+import {estatePavingParts} from './estatePaving'
+import {retainPlants,synchronous} from './plantingSteps'
 
 const ground=[0xf1d4ac,0xe5d7bc,0xf1dabb,0xd6d3bb]
 const accent=[0xb65e47,0x498485,0xdc923c,0x667fa0]
@@ -70,16 +71,25 @@ function playTower(g:Garden,x:number,z:number,r:number,tint:number){
 
 // 실제 보행 판정을 한 번 샘플링한다. 정문·마당·현관의 가장 가까운 빈 칸을 차례로
 // 기존 길망에 붙인다. 경로 단순화 때에도 구간 전체가 걸을 수 있는지 다시 검사한다.
-export function courtyards(g:Garden,data:MapData,estates:Estate[],keep:Space){
+export const courtyards=synchronous(courtyardParts)
+export function* courtyardParts(g:Garden,data:MapData,estates:Estate[],keep:Space){
  const a=g.art,walk=a.walk,paving=new Space(),plots=new Space()
  const paths:[Pair,Pair,number][]=[]
  const stats:{name:string;doors:number;linked:number;meters:number;gardens:number;parkingLinks:number}[]=[]
- for(const f of data.features)if(['campus','playground','pitch'].includes(f.layer))plots.polygon(f.xy,.18)
+ const apartments=[],parcels=[]
+ for(let j=0;j<data.features.length;j++){
+  if((j&255)===0)yield
+  const f=data.features[j]
+  if(f.layer==='campus'||f.layer==='playground'||f.layer==='pitch')plots.polygon(f.xy,.18)
+  if(f.kind==='apartments')apartments.push(f)
+  if(f.layer==='parcel'&&f.kind!=='construction')parcels.push(f)
+ }
  for(const pad of data.pads)if(pad.id!=='P0')plots.polygon(pad.xy,.72)
  for(const [ix,lot] of estateLots.entries()){
+  yield .48+.29*ix/estateLots.length
   const {x:cx,z:cz,town,n}=lot
   const estate=estates.find(e=>e.n===n&&e.town===town)
-  const parcel=data.features.find(q=>q.layer==='parcel'&&inside(q.xy,cx,cz)&&q.kind!=='construction')
+  const parcel=parcels.find(q=>inside(q.xy,cx,cz))
   if(!estate||!parcel)continue
   const streets=streetPlans[ix]
   if(streets.id!==parcel.id)throw Error(town+n+'단지 필지가 바뀌어 안길을 다시 생성해야 합니다.')
@@ -88,26 +98,47 @@ export function courtyards(g:Garden,data:MapData,estates:Estate[],keep:Space){
   const [l,t,r,b]=parcel.bounds,step=2.5
   const cols=Math.ceil((r-l)/step)+3,rows=Math.ceil((b-t)/step)+3
   const count=cols*rows,free=new Uint8Array(count),net=new Uint8Array(count),parent=new Int32Array(count),queue=new Int32Array(count)
-  const point=(i:number):Pair=>[l+(i%cols-1)*step,t+(Math.floor(i/cols)-1)*step]
-  const inLot=(x:number,z:number)=>inside(parcel.xy,x,z)&&!inGardenPlot(x,z,.6)
+  // 격자 축 좌표만 보관한다. 탐색 중 이웃을 확인할 때마다 좌표 배열 두 개를 만들지 않는다.
+  const xs=Array.from({length:cols},(_,i)=>l+(i-1)*step)
+  const zs=Array.from({length:rows},(_,i)=>t+(i-1)*step)
+  const point=(i:number):Pair=>[xs[i%cols],zs[Math.floor(i/cols)]]
+  // 18개 공원 중 이 단지의 보행 격자에 닿는 곳만 대조한다.
+  const gardens=Object.values(gardenPlots).filter(([,u,v,h])=>u+h+1>=l&&u-h-1<=r&&v+h+1>=t&&v-h-1<=b)
+  const inLot=(x:number,z:number)=>{
+   if(!inside(parcel.xy,x,z))return false
+   for(const [,u,v,h] of gardens)if((u-x)**2+(v-z)**2<(h+.6)**2)return false
+   return true
+  }
   const allowed=(x:number,z:number,h:number)=>inLot(x,z)&&!plots.contains(x,z,h)&&!stallSpace.contains(x,z,h)&&!keep.contains(x,z,h)&&walk.walkable(x,z,h)
-  const open=(a:Pair,b:Pair,h:number)=>{
+  // 단지 밖과 먼 빈 땅까지 모두 검사하는 대신, 탐색이 실제로 닿은 칸만 한 번 판정한다.
+  const isFree=(i:number)=>{
+   if(i<0||i>=count)return false
+   if(!free[i]){
+    const x=xs[i%cols],z=zs[Math.floor(i/cols)]
+    free[i]=x>=l&&x<=r&&z>=t&&z<=b&&allowed(x,z,.86)?1:2
+   }
+   return free[i]===1
+  }
+  const open=(a:Pair,b:Pair,h:number,first=0)=>{
    const n=Math.ceil(length(a,b)/.68)
-   for(let j=0;j<=n;j++){
+   for(let j=first;j<=n;j++){
     const f=n?j/n:0
     if(!allowed(a[0]+(b[0]-a[0])*f,a[1]+(b[1]-a[1])*f,h))return false
    }
    return true
   }
   const near=(p:Pair,limit=6)=>{
+   if(!allowed(p[0],p[1],.43))return -1
    let best=limit,id=-1
    const i=Math.round((p[0]-l)/step)+1+(Math.round((p[1]-t)/step)+1)*cols
    const radius=Math.ceil(limit/step)
    for(let m=-radius;m<=radius;m++)for(let k=-radius;k<=radius;k++){
     const j=i+m+k*cols
-    if(!free[j])continue
-    const q=point(j),d=length(p,q)
-    if(d<best&&open(p,q,.43)){id=j;best=d}
+    if(j<0||j>=count||free[j]===2)continue
+    const x=xs[j%cols],z=zs[Math.floor(j/cols)]
+    if(Math.abs(p[0]-x)>=best||Math.abs(p[1]-z)>=best)continue
+    const d=Math.hypot(p[0]-x,p[1]-z)
+    if(d<best&&isFree(j)&&open(p,[x,z],.43,1)){id=j;best=d}
    }
    return id
   }
@@ -136,8 +167,8 @@ export function courtyards(g:Garden,data:MapData,estates:Estate[],keep:Space){
   }
 
   // 동별 석재 앞마당과 외벽 녹지대. 단지 바깥 차도까지 번지지 않도록 보도 아래에 둔다.
-  for(const f of data.features){
-   if(f.kind!=='apartments'||!inside(parcel.xy,...f.xy[0]))continue
+  for(const f of apartments){
+   if(!inside(parcel.xy,...f.xy[0]))continue
    const slab=a.brush(...f.xy[0],'concrete',78),lawn=a.brush(...f.xy[0],'grass',78)
    segments(f.xy,true,(p,q)=>{
     if(length(p,q)<2)return
@@ -155,40 +186,43 @@ export function courtyards(g:Garden,data:MapData,estates:Estate[],keep:Space){
    const floor=a.brush(x,z,'tile',64)
    floor.floor(x,-.0324,z,w*2+2.12,d*2+1.84,buff)
   }
-  for(let j=0;j<count;j++){
-   const [x,z]=point(j)
-   if(x<l||x>r||z<t||z>b||!allowed(x,z,.86))continue
-   free[j]=1
-  }
   const moves=[-1,1,-cols,cols,1+cols,-1-cols,1-cols,cols-1]
   const joins=new Map<number,Pair>()
-  const connect=(p:Pair,wide=false)=>{
+  let visited=0
+  parent.fill(-1)
+  const connect=function*(p:Pair,wide=false){
+   yield
    const start=near(p)
    if(start<0)return false
-   parent.fill(-1)
+   // 직전 탐색이 실제 방문한 칸만 비운다. 대다수 현관은 가까운 길에 바로 닿는다.
+   for(let i=0;i<visited;i++)parent[queue[i]]=-1
    let at=0,end=1,hit=-1
    queue[0]=start;parent[start]=start
    while(at<end){
+    if((at&127)===127)yield
     const i=queue[at++]
     if(net[i]){hit=i;break}
+    const x=xs[i%cols],z=zs[Math.floor(i/cols)]
     for(const delta of moves){
      const j=i+delta
-     if(!free[j]||parent[j]>=0)continue
+     if(parent[j]>=0||!isFree(j))continue
      if(Math.abs(delta)>1&&Math.abs(delta)!==cols){
       const row=delta>0?cols:-cols
-      if(!free[i+row]||!free[j-row])continue
+      if(!isFree(i+row)||!isFree(j-row))continue
      }
-     const [x,z]=point(i),[u,v]=point(j)
+     const u=xs[j%cols],v=zs[Math.floor(j/cols)]
      if(!walk.walkable((x+u)*.5,(z+v)*.5,.7))continue
      parent[j]=i;queue[end++]=j
     }
    }
+   visited=end
    if(hit<0)return false
    const chain=[hit]
    while(chain.at(-1)!==start)chain.push(parent[chain.at(-1)!])
    const route:Pair[]=[p]
    let k=chain.length-1
    while(k>=0){
+    yield
     let next=k
     for(let i=Math.max(0,k-12);i<=k;i++)if(open(route.at(-1)!,point(chain[i]),.78)){next=i;break}
     const q=point(chain[next])
@@ -220,6 +254,7 @@ export function courtyards(g:Garden,data:MapData,estates:Estate[],keep:Space){
   // 보도는 포장된 안길의 양옆에서 출발한다. 빈 주차면도 통과 보도로 사용하지 않는다.
   info.parkingLinks=streets.entries.length
   for(const [p,q,w] of streets.links){
+   yield
    const len=length(p,q),dx=(q[0]-p[0])/len,dz=(q[1]-p[1])/len
    for(let s=0;s<len;s+=2.5)for(const side of [-1,1]){
     const h=side*(w/2+.58)
@@ -229,15 +264,16 @@ export function courtyards(g:Garden,data:MapData,estates:Estate[],keep:Space){
     if(k>=0){net[k]=1;joins.set(k,foot)}
    }
   }
-  for(const p of centers)connect(p,true)
-  for(const p of ends)if(!paving.contains(...p,.47))connect(p)
+  for(const p of centers)yield* connect(p,true)
+  for(const p of ends)if(!paving.contains(...p,.47))yield* connect(p)
   for(const {front,sides} of doors.sort((p,q)=>length(p.front,[cx,cz])-length(q.front,[cx,cz]))){
    let landing:Pair|undefined
    for(const p of [front,...sides]){
-    if(connect(p)){landing=p;break}
+    if(yield* connect(p)){landing=p;break}
     // 벽과 수목 사이의 좁은 현관은 격자 대신 실제 보도의 가장 가까운 지점에 붙인다.
     let candidate:Pair|undefined,d=24
     for(const q of joins.values()){
+     if(Math.abs(p[0]-q[0])>=d||Math.abs(p[1]-q[1])>=d)continue
      const distance=length(p,q)
      if(distance<d&&open(p,q,.28)){candidate=q;d=distance}
     }
@@ -249,6 +285,7 @@ export function courtyards(g:Garden,data:MapData,estates:Estate[],keep:Space){
     search:for(const p of sides){
      if(!allowed(...p,.39))continue
      for(let dist=4;dist<=23;dist+=.6)for(let j=0;j<96;j++){
+      if(!j)yield
       const q=offset(...p,dist,0,TAU*j/96)
       if(!walk.preferred.contains(...q)||!open(p,q,.39))continue
       paint(p,q,open(p,q,.65)?1.32:.94)
@@ -267,7 +304,8 @@ export function courtyards(g:Garden,data:MapData,estates:Estate[],keep:Space){
   // 보행망 사이 넓은 빈 땅은 주민 정원·어린이 운동장·휴게 마당이 번갈아 차지한다.
   const candidates:{p:Pair;radius:number;score:number}[]=[]
   for(let j=0;j<count;j+=3){
-   if(!free[j])continue
+   if(j%192===0)yield
+   if(!isFree(j))continue
    const p=point(j)
    if(ix===6&&retiredPlay(...p))continue
    if(ix===7&&length(p,[268.154,-62.104])<10)continue
@@ -280,9 +318,14 @@ export function courtyards(g:Garden,data:MapData,estates:Estate[],keep:Space){
   for(const {p,radius:s} of candidates.sort((a,b)=>b.score-a.score)){
    if(pads.length>=Math.min(9,Math.ceil((r-l)*(b-t)/12600)))break
    if(pads.some(b=>length(b,p)<46)||paving.contains(...p,s)||inParking(...p,s+.65))continue
-   if(!connect(p))continue
+   if(!(yield* connect(p)))continue
    pads.push(p)
    const [x,z]=p,j=(ix+pads.length)%4,patch=a.brush(x,z,'tile',72),floor=a.brush(x,z,'rubber',72),marks=a.brush(x,z,'bare',72)
+   // 격자는 마당을 짓기 전의 상태다. 이후 추가될 의자·놀이대·네트와 여유 폭을 포함해
+   // 이 마당 안쪽 칸을 먼저 확정하고, 중간 지점 검사에는 실시간 충돌을 계속 쓴다.
+   const center=Math.round((x-l)/step)+1+(Math.round((z-t)/step)+1)*cols
+   const radius=Math.ceil((s+.86)/step)
+   for(let dz=-radius;dz<=radius;dz++)for(let dx=-radius;dx<=radius;dx++)isFree(center+dx+dz*cols)
    info.sites.push([x,z,s,j])
    paving.dot(x,z,s)
    if(j===0){
@@ -342,6 +385,7 @@ export function courtyards(g:Garden,data:MapData,estates:Estate[],keep:Space){
   const freeBed=(x:number,z:number,h:number)=>allowed(x,z,h)&&!paving.contains(x,z,h)&&!walk.preferred.contains(x,z,h)&&!inParking(x,z,h)&&!inDrive(x,z,h)
   let trees=0
   for(let m=0;m<limitTrees*9&&trees<limitTrees;m++){
+   if((m&15)===0)yield
    const x=l+rand()*(r-l),z=t+rand()*(b-t)
    if(!freeBed(x,z,5.6)||greenbelt.contains(x,z,7.3))continue
    greenbelt.dot(x,z,11)
@@ -408,6 +452,7 @@ export function courtyards(g:Garden,data:MapData,estates:Estate[],keep:Space){
   let clusters=0
   const limit=Math.min(110,Math.ceil((r-l)*(b-t)/850))
   for(let j=0;j<limit*12&&clusters<limit;j++){
+   if((j&15)===0)yield
    const x=l+rand()*(r-l),z=t+rand()*(b-t)
    if(!allowed(x,z,1.52)||inParking(x,z,2.12)||beds.contains(x,z,1.3)||paving.contains(x,z,1.13)||walk.preferred.contains(x,z,1.23))continue
    const along=paving.contains(x,z,5.6)||walk.preferred.contains(x,z,4.6)
@@ -447,9 +492,10 @@ export function courtyards(g:Garden,data:MapData,estates:Estate[],keep:Space){
  // 이동식 장식은 길 위에 그리지 않는다. 충돌이 있는 나무와 교사 배치는 항상 남긴다.
  for(const k of ['low','bush','lemon','pink','white','lilac','grass','ferns','oak','birch','sapling','apple','cherry'] as const){
   const list=g.plants.get(k)
-  if(list)g.plants.set(k,list.filter(p=>!paving.contains(p.x,p.z,.25)||!walk.walkable(p.x,p.z,.16)||keep.contains(p.x,p.z,.08)))
+  if(list)yield* retainPlants(list,p=>!paving.contains(p.x,p.z,.25)||!walk.walkable(p.x,p.z,.16)||keep.contains(p.x,p.z,.08))
  }
- estatePaving(g,data,paths,paving,keep)
+ yield .78
+ yield* estatePavingParts(g,data,paths,paving,keep)
  a.root.userData.courtyards=stats
  return paving
 }

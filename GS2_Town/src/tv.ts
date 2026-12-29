@@ -1,4 +1,5 @@
 import './tv.css'
+import {gardenNames} from './field/shared/garden'
 import './field/tag/tag.css'
 import {TVField,screens} from './tv-field'
 import {terrariumScreen} from './field/terrarium/tv.ts'
@@ -46,6 +47,7 @@ export async function start(){
     <canvas id="v-room" aria-label="우리 반 3D 교실"></canvas>
     <div id="v-flat" hidden></div>
     <div id="v-corner"></div>
+    <div id="v-garden" hidden></div>
     <div id="v-clean" hidden>우리 반이 정리한 동네 <strong></strong><span></span><i></i></div>
     <div id="v-banner"></div>
     <div id="v-exhibits"></div>
@@ -85,7 +87,7 @@ export async function start(){
  }
  document.addEventListener('pointermove',wake);document.addEventListener('keydown',wake);wake()
  function drawSchool(s:Public){
-  const data={season:s.season,seats:s.seats,shares:s.shares,board:s.board,layout:s.layout,me:''}
+  const data={season:s.season,seats:s.seats,shares:s.shares,board:s.board,layout:s.layout,me:'',gardenStage:s.campus?.stage}
   if(!model&&!query.has('flat')){
    try{model=createTVClass(byId<HTMLCanvasElement>('v-room'),data)}catch{ /* 2D 좌석도 사용 */ }
   }
@@ -145,6 +147,8 @@ export async function start(){
    app.dataset.view=kind;app.dataset.live=String(!!s.broadcast)
    drawSchool(s)
    el('corner').innerHTML=icon('users')+' '+s.count+'명'
+   el('garden').hidden=!s.campus||(!s.persistent&&!s.campus.points)||!['home','break'].includes(kind)
+   if(s.campus)el('garden').innerHTML=icon('leaf')+' 우리 반 정원　'+gardenNames[s.campus.stage]+' · '+s.campus.points+'점'
    const msg=s.broadcast?.text??s.board
    const quiet=kind==='recall'||kind==='lesson'
    el('bottom').hidden=quiet&&!s.broadcast

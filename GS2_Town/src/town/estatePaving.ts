@@ -4,17 +4,24 @@ import {inside,segments,type Pair,type MapData} from './map'
 import {offset} from './paint'
 import type {Garden} from './foliage'
 import {Space} from './walk'
+import {synchronous} from './plantingSteps'
 
 const ivory=0xfff9dc,gold=0xf3c552
 const schemes=[0x347985,0xb45d42,0x387b69,0x435d92]
 const dist=(a:Pair,b:Pair)=>Math.hypot(a[0]-b[0],a[1]-b[1])
 
 // 차로는 주민과 차량이 함께 쓰는 단지 안길이다. 바깥 차도의 보행 제한과 신호는 바꾸지 않는다.
-export function estatePaving(g:Garden,data:MapData,walks:[Pair,Pair,number][],paving:Space,keep:Space){
+export const estatePaving=synchronous(estatePavingParts)
+export function* estatePavingParts(g:Garden,data:MapData,walks:[Pair,Pair,number][],paving:Space,keep:Space){
  const a=g.art,marked=new Space(),islands=new Space()
- for(const f of data.features)if(f.layer==='path'&&!f.restricted)segments(f.xy,f.closed,(p,q)=>walks.push([p,q,f.width]))
+ for(let j=0;j<data.features.length;j++){
+  if((j&511)===0)yield
+  const f=data.features[j]
+  if(f.layer==='path'&&!f.restricted)segments(f.xy,f.closed,(p,q)=>walks.push([p,q,f.width]))
+ }
  const stats=[]
  for(const [i,{entries,links,rows,id,loop}] of streetPlans.entries()){
+  yield
   const lot=estateLots[i],theme=schemes[i%4]
   const parcel=data.features.find(f=>f.layer==='parcel'&&f.id===id)!
   const added=extraBays.filter(b=>b.lot===-1-i)
@@ -23,6 +30,7 @@ export function estatePaving(g:Garden,data:MapData,walks:[Pair,Pair,number][],pa
   const clear=(x:number,z:number,h:number)=>inside(parcel.xy,x,z)&&!keep.contains(x,z,h)&&!paving.contains(x,z,h)&&!inDrive(x,z,h)&&!inParking(x,z,h)&&!a.walk.preferred.contains(x,z,h)&&a.walk.walkable(x,z,h)
   // 주차열은 1칸씩 회전시키지 않고 한 판으로 깔아 중앙 통로와 맞닿게 한다.
   for(const {points,yaw} of rows){
+   yield
    const first=points[0],last=points.at(-1)!,cx=(first[0]+last[0])/2,cz=(first[1]+last[1])/2
    const width=points.length*2.72,road=a.brush(cx,cz,'road',64),p=a.brush(cx,cz,'bare',64)
    road.floor(cx,-.0207,cz,width+.18,5.86,0x79888a,yaw)
@@ -51,7 +59,16 @@ export function estatePaving(g:Garden,data:MapData,walks:[Pair,Pair,number][],pa
     if(k%3===1)g.place(i%3?'white':'lemon',u,v,1.26,.081,yaw)
    }
   }
+  // 단지 전체 안길에서 4m 이상 떨어진 경로를 먼저 제외한다. 남은 경로의 교차 순서는 그대로다.
+  let x0=Infinity,z0=Infinity,x1=-Infinity,z1=-Infinity
+  for(const [p,q] of links){
+   x0=Math.min(x0,p[0],q[0]);x1=Math.max(x1,p[0],q[0])
+   z0=Math.min(z0,p[1],q[1]);z1=Math.max(z1,p[1],q[1])
+  }
+  const local=walks.filter(([u,v])=>Math.max(u[0],v[0])>=x0-4&&Math.min(u[0],v[0])<=x1+4&&
+   Math.max(u[1],v[1])>=z0-4&&Math.min(u[1],v[1])<=z1+4)
   for(const [p,q,w] of links){
+   yield
    const len=dist(p,q),yaw=Math.atan2(p[1]-q[1],q[0]-p[0]),at=(s:number,d=0)=>offset(...p,s,d,yaw)
    const entrance=entries.find(e=>dist(e.from,p)<.1)
    const color=w<5?0x859194:0x75868b
@@ -115,7 +132,7 @@ export function estatePaving(g:Garden,data:MapData,walks:[Pair,Pair,number][],pa
    // 보행로가 가로지르는 위치를 교차점으로 계산한다.
    const dx=(q[0]-p[0])/len,dz=(q[1]-p[1])/len
    const left=Math.min(p[0],q[0])-4,right=Math.max(p[0],q[0])+4,top=Math.min(p[1],q[1])-4,bottom=Math.max(p[1],q[1])+4
-   for(const [u,v] of walks){
+   for(const [u,v] of local){
     if(Math.max(u[0],v[0])<left||Math.min(u[0],v[0])>right||Math.max(u[1],v[1])<top||Math.min(u[1],v[1])>bottom)continue
     const b=(u[1]-p[1])*dx-(u[0]-p[0])*dz,c=(v[1]-p[1])*dx-(v[0]-p[0])*dz
     if(Math.abs(c-b)<dist(u,v)*.68||b*c>0||c===b)continue

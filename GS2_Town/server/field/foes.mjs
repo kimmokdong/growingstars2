@@ -1,4 +1,5 @@
 import {insidePoly} from '../../src/field/shared/ground.ts'
+import {minutes,tracked} from '../../src/field/shared/outings.ts'
 import {along,baseDamage,contains,distance,heading,plan,point,position,reach,restTime,rocketLength,strikes,timing,travel,turn} from '../../src/field/shared/foes.ts'
 
 const empty=()=>({drops:{star:0,clip:0},wins:{paper:0,clip:0}})
@@ -11,7 +12,7 @@ const life=kind=>kind==='clip'?620:150
 export function create(ctx){
  const {world,room}=ctx
  const people=new Map()
- let enemies=[],spots=[],revision=-1,hits=[],sequence=0
+ let enemies=[],spots=[],revision=-1,hits=[],sequence=0,arena
  const battle=()=>ctx.layout().battle
  const inside=p=>insidePoly(p,battle().xy)
  const open=p=>inside(p)&&world.walkable(p.x,p.z,.42)
@@ -40,17 +41,23 @@ export function create(ctx){
  }
  function layout(now){
   revision=world.revision
-  const {xy,safe}=battle()
+  arena=battle()
+  const {xy,safe}=arena
   const xs=xy.map(p=>p[0]),zs=xy.map(p=>p[1])
   const left=Math.min(...xs),right=Math.max(...xs),top=Math.min(...zs),bottom=Math.max(...zs)
   const center={x:safe[0],z:(top+bottom)/2}
-  const homes=[0,-9,9,-20].map(dx=>({x:center.x+dx,z:center.z}))
+  const homes=(arena.id==='saeam-woods'?[0,-10,10,-16]:[0,-9,9,-20]).map(dx=>({x:center.x+dx,z:center.z}))
   spots=[]
   for(let z=top+.5;z<bottom;z+=1)for(let x=left+.5;x<right;x+=1){
    const p={x,z}
    if(open(p))spots.push(p)
   }
   for(const e of enemies){
+   if(room.closedDistrict(e)){
+    e.participants.clear()
+    e.spent.clear()
+    phase(e,'defeated',now)
+   }
    const home=homes[e.idx]
    if(open(home))spots.unshift(home)
    if(e.hp&&open(e)){
@@ -81,10 +88,16 @@ export function create(ctx){
   const {id,kind,x,z,yaw,hp,max,phase,at,target,plan,spawn,rev,ready}=e
   return {id,kind,x,z,yaw,hp,max,phase,at,target,plan,spawn,rev,ready}
  }
- const list=()=>enemies.map(view)
+ const hunts=()=>!!world.boundary&&battle().id==='saeam-woods'
+ const visible=(e,p)=>e.kind!=='clip'||!hunts()||tracked(p.field.outings)
+ function list(p){
+  const active=ctx.layout().closedDistricts?.length
+  if(active&&!spots.length)return []
+  return enemies.filter(e=>(!active||!room.closedDistrict(e))&&(!p||visible(e,p))).map(view)
+ }
  function live(p){
   const {contacts,rewards,boost,safe}=player(p)
-  return {enemies:list(),hits,contacts,rewards,boost,safe}
+  return {enemies:list(p),hits,contacts,rewards,boost,safe}
  }
  function scale(e,now){
   for(const [p,at] of e.participants)if(now-at>30000)e.participants.delete(p)
@@ -101,15 +114,17 @@ export function create(ctx){
  }
  function give(e,now){
   phase(e,'defeated',now)
-  e.ready=now+(e.kind==='clip'?60000:20000)
+  e.ready=now+(world.boundary?(e.kind==='clip'?minutes(5,8,ctx.random):minutes(3,5,ctx.random)):(e.kind==='clip'?60000:20000))
   for(const [p,at] of e.participants){
    if(now-at>30000)continue
    const bag=p.field.foes??=empty()
+   if(hunts()&&e.kind==='clip')p.field.outings.tracks=[]
    bag.drops[e.kind==='clip'?'clip':'star']++
    bag.wins[e.kind]++
    if(!p.bag.includes('battle'))p.bag.push('battle')
    if(!p.samples.battle.includes('battle'))p.samples.battle.push('battle')
    player(p).rewards.push({...point(e),kind:e.kind,at:now,id:e.id+':'+e.spawn})
+   ctx.earn?.(p,'battle')
    ctx.log(p,e.kind==='clip'?'반짝 클립을 얻었어요.':'종이별 조각을 얻었어요.','battle')
   }
   e.participants.clear()
@@ -170,9 +185,9 @@ export function create(ctx){
  }
  function advance(e,players,now,dt){
   if(!e.hp){
-   if(now<e.ready)return
+   if(now<e.ready||!spots.length)return
    const candidates=[e.home,...spots].filter(p=>p&&free(e,p)&&players.every(q=>distance(p,q.position)>=5))
-   const place=candidates.find(p=>p===e.home)??candidates[Math.floor(ctx.random()*candidates.length)]
+   const place=(!world.boundary&&candidates.find(p=>p===e.home))||candidates[Math.floor(ctx.random()*candidates.length)]
    if(place)spawn(e,now,place)
    return
   }
@@ -185,7 +200,9 @@ export function create(ctx){
    if(e.target)phase(e,'patrol',now)
    return
   }
-  const pupils=players.filter(p=>inside(p.position)&&player(p).hp>0&&player(p).safe<=now)
+  // 통과하거나 채집하는 학생은 전투에 참여하지 않는다. 첫 타격으로 해당 적만 깨운다.
+  const pupils=players.filter(p=>inside(p.position)&&player(p).hp>0&&player(p).safe<=now&&
+   (!world.boundary||p.field.tool==='weapon'&&e.participants.has(p)))
   const target=pupils.find(p=>p.id===e.target)
   if(e.target&&!target)phase(e,'puzzle',now)
   const age=now-e.at
@@ -275,9 +292,10 @@ export function create(ctx){
   for(const e of enemies)advance(e,players,now,Math.min(.1,dt))
  }
  function hit(p,data,now){
+  if(world.revision!==revision)layout(now)
   const {move,foes,yaw,combo=0,from}=data
-  const reject=reason=>({...fail(reason),enemies:list()})
-  if(!active(p)||!room.s.enabled.battle||p.field.tool!=='weapon'||!inside(p.position)||!world.walkable(p.position.x,p.position.z,.2))return reject('숲 가장자리에서 무기를 들어요.')
+  const reject=reason=>({...fail(reason),enemies:list(p)})
+  if(!active(p)||!room.s.enabled.battle||p.field.tool!=='weapon'||!inside(p.position)||!world.walkable(p.position.x,p.position.z,.2))return reject(battle().name+' 안에서 무기를 들어요.')
   if(!['attack','skill','pierce'].includes(move)||!Number.isFinite(yaw)||Math.abs(yaw)>450||
     ![0,1].includes(combo)||move!=='attack'&&combo||!Array.isArray(foes)||foes.length>4||
     new Set(foes).size!==foes.length||foes.some(id=>!enemies.some(e=>e.id===id)))return reject('공격을 다시 확인해 주세요.')
@@ -294,7 +312,7 @@ export function create(ctx){
    }
    length=reach(origin,yaw,rocketLength,q=>world.walkable(q.x,q.z,.2))
   }
-  const targets=enemies.filter(e=>foes.includes(e.id)&&e.hp>0&&(!data.spawn||data.spawn[e.id]===e.spawn)&&
+  const targets=enemies.filter(e=>foes.includes(e.id)&&visible(e,p)&&e.hp>0&&(!data.spawn||data.spawn[e.id]===e.spawn)&&
    // 화면과 같은 도형만 쓴다. 사이에 낀 돌이나 나무 밑동은 짧은 공격을 막지 않는다.
    strikes(move,origin,yaw,e,length,.25))
   if(foes.length&&!targets.length)return reject('조금 더 가까이 가요.')
@@ -320,12 +338,17 @@ export function create(ctx){
     Object.assign(e,along(e,dir,d))
    }
   }
-  return {enemies:list(),hits:hits.filter(h=>h.who===p.id&&h.at===now)}
+  return {enemies:list(p),hits:hits.filter(h=>h.who===p.id&&h.at===now)}
  }
  function down(p,data,now){
   const s=player(p)
   if(!active(p)||!room.s.enabled.battle||s.hp>0||s.safe>now)return fail('아직 걸을 수 있어요.')
   const [x,z]=battle().safe
+  if(room.closedDistrict({x,z})){
+   room.home(p,'쉴 자리가 닫혀서 교실로 돌아왔어요.')
+   ctx.changed()
+   return {safe:now}
+  }
   const safe=world.nearest({x,z})
   if(!safe)return fail('쉴 자리를 찾고 있어요.')
   room.field.move(p,'town',safe)
@@ -339,6 +362,19 @@ export function create(ctx){
   for(const e of enemies)if(e.target===p.id)phase(e,'puzzle',ctx.now())
   people.delete(p)
  }
- return {tick,idle:now=>tick(now,0),reset,leave,act:{hit,down},live,tvLive:()=>({enemies:list(),hits}),
-  open:()=>({enemies:list(),xy:battle().xy}),mine:p=>p.field.foes??empty()}
+ function syncDistricts(affected){
+  // 남은 참여 기록으로 교실에 복귀한 학생에게 전리품이 가지 않게 한다.
+  for(const e of enemies)for(const p of e.participants.keys()){
+   if(!active(p)||room.closedDistrict(p.position))e.participants.delete(p)
+  }
+  const [x,z]=arena.xy[0]
+  const radius=Math.max(...arena.xy.map(([u,v])=>Math.hypot(x-u,z-v)))
+  if(arena===battle()&&!affected(x,z,radius+.42))revision=world.revision
+  else{
+   layout(ctx.now())
+   if(!spots.length)hits=[]
+  }
+ }
+ return {tick,idle:now=>tick(now,0),reset,leave,syncDistricts,act:{hit,down},live,tvLive:()=>({enemies:list(),hits}),
+  open:()=>({enemies:list(),xy:battle().xy,trackClip:hunts()}),mine:p=>p.field.foes??empty()}
 }

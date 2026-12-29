@@ -1,0 +1,92 @@
+/* 호수공원 우표와 삽화에는 교실의 색과 둥근 서체를 그대로 쓴다. */
+#s-overlay.lk-panel #s-panel{width:34em;max-height:94dvh;background:#fffcef}
+#s-overlay.lk-panel #s-panel>header{padding:.81em 1.19em;background:#204e46;color:#fff8d8;border:0}
+#s-overlay.lk-panel h2 .gs-icon{color:#ffe297}
+.lk-panel .s-cross{background:#ffffff1f;color:#fffef0}
+.lk-panel .s-body{gap:.65em;padding:1em 1.24em 1.21em}
+.lk-stats,.lk-print>span:last-child,.lk-clip,.lk-note,.lk-unlocked,.lk-extras>div,.lk-extras>div>span{display:flex;align-items:center}
+.lk-stats,.lk-print>span:last-child{justify-content:space-between;gap:.5em}
+.lk-stats strong{font:inherit;font-size:1.17em;color:#174a43}
+.lk-stats>span{font-size:.93em;color:#596961}
+.lk-meta{flex-wrap:wrap}
+.lk-meta>strong{margin-right:auto}
+#s-overlay .lk-meta .lk-expand{min-height:2.32em;padding:.48em .7em;font-size:.89em}
+#s-overlay.lk-wide{background:#0e302bd9}
+#s-overlay.lk-panel.lk-wide #s-panel{width:min(74em,max(20em,182dvh - 13em))}
+#s-overlay.lk-wide #s-panel>header{display:none}
+.lk-wide .s-body>:not(.lk-stats,.lk-picture),.lk-wide .lk-picture .lk-pin{display:none}
+.lk-wide .lk-meta .lk-expand{background:#205748;color:#fff}
+.lk-picture,.lk-print{border-radius:.57em;border:.29em solid #fff;box-shadow:0 .15em .1em #8861381f,0 0 0 1px #ddd7bb;background:#fff}
+.lk-picture,.lk-thumb{position:relative;isolation:isolate}
+.lk-picture>svg,.lk-thumb>svg{display:block;width:100%;height:auto;aspect-ratio:2;border-radius:.36em}
+.lk-picture>svg{pointer-events:none}
+.lk-panel button.lk-pin{position:absolute;z-index:1;translate:-50% -50%;display:grid;place-items:center;width:max(44px,2.65em);height:max(44px,2.65em);border-radius:50%;background:transparent;border:0;box-shadow:none}
+.student .lk-panel button.lk-pin:active:enabled{transform:none}
+.lk-pin span,.lk-thumb i{border-radius:50%;display:grid;place-items:center;box-shadow:0 .09em .25em #332a2a73;background:#ffdb68;color:#5b391b;border:2px solid #fffdf3;font:900 .94em 'Nunito Variable',sans-serif;width:1.9em;height:1.9em}
+.lk-pin[data-owned=true] span,.lk-thumb i{background:#166254;color:#fff}
+.lk-pin:is(:hover,:focus-visible,[aria-pressed=true]) span{box-shadow:0 0 0 3px #16483c,0 0 0 8px #fff9;transform:scale(1.07)}
+.lk-pin .gs-icon,.lk-thumb .gs-icon{width:1.18em;height:1.18em}
+.lk-caption{display:flex;align-items:center;gap:.83em;min-height:6.1em;padding:.7em .83em;background:#eff3df;border-radius:1em}
+.lk-caption strong,.lk-caption small,.lk-note small,.lk-note strong,.lk-extras small{display:block;font-weight:inherit}
+.lk-caption strong{font-size:1.15em;margin:.08em 0}
+#s-panel .lk-caption p,#s-panel .lk-extras p{margin:0;font-size:.98em;color:#39554c;line-height:1.33}
+.lk-caption i,.lk-cut{display:grid;place-items:center;position:relative;flex:none;width:4.42em;height:4.42em;border:3px solid #fff;box-shadow:0 0 0 1px #cfc99d,0 3px 5px #7045221a;background:#ffdda1;color:#915734;overflow:hidden;border-radius:50%}
+.lk-caption i svg{width:2.23em;height:2.23em}
+.lk-cut>span{position:absolute;width:363.636%;height:181.818%;display:block}
+.lk-cut>span>svg{display:block;width:100%!important;height:100%!important}
+.lk-unlocked{gap:.28em;font-size:.89em;color:#834a1f}
+.lk-unlocked>svg{width:1.7em;height:1.7em}
+.lk-saved{background:#ffeecc}
+#s-panel .lk-hint{margin:0;font-size:.95em;line-height:1.45;color:#29534a;padding:0 .3em}
+.lk-hint b{display:inline-block;border-radius:.67em;padding:.08em .54em;background:#d7ecdd;font-weight:inherit;margin-right:.25em}
+.lk-panel button.s-choice{padding:.55em .3em;min-height:2.74em}
+.lk-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.66em}
+button.lk-print{display:block;min-width:0;text-align:left;padding:0;background:#fff;overflow:hidden}
+.lk-print>span:last-child{padding:.36em .3em .16em;line-height:1.15}
+.lk-print b{color:#516958;font:900 .84em 'Nunito Variable',sans-serif;white-space:nowrap}
+.lk-thumb{display:block}
+.lk-thumb i{position:absolute;right:.39em;bottom:.39em;font-size:.92em}
+.lk-empty>svg,.lk-empty .lk-thumb>svg{filter:saturate(.45);opacity:.78}
+.lk-empty i{background:#fff7db;color:#76502b}
+.lk-extras{padding:.6em .55em;background:#f2ecd4;border-radius:.84em}
+.lk-extras>div{justify-content:space-evenly;gap:.27em}
+.lk-extras>div>span{gap:.32em;font-size:.95em;line-height:1.1}
+.lk-extras svg{width:2.77em;height:2.77em}
+.lk-extras .lk-locked svg{filter:grayscale(.79);opacity:.53}
+#s-panel .lk-extras p{margin-top:.43em;text-align:center;font-size:.89em}
+#s-panel .lk-extras small{margin-top:.17em}
+.lk-pick{display:grid;grid-template-columns:1fr 1fr;gap:.46em}
+.lk-pick button{display:block;text-align:left;min-width:0;border:1px solid #e2dbc1;background:#fffefa;border-radius:.79em;padding:.39em}
+.lk-note{gap:.64em;color:#24524b;line-height:1.3;font-size:.93em;min-width:0}
+.lk-note small{color:#567267}
+.lk-note .lk-cut{width:3.42em;height:3.42em}
+.lk-clip{flex-wrap:wrap;gap:.56em}
+.lk-clip .lk-note{margin-right:auto}
+.lk-thought{flex-basis:100%;font-size:.91em;color:#496258}
+.lk-thought summary{cursor:pointer;width:fit-content;padding:.3em 0}
+#s-panel .lk-thought p{margin:.14em 0;line-height:1.42}
+.lk-clip button.s-choice{font-size:.91em;padding:.51em .7em}
+.cp-list .lk-note{margin:.26em 0}
+@media(hover:hover){.lk-print:hover,.lk-pick button:hover{outline:2px solid #357766}}
+@media(prefers-reduced-motion:no-preference){
+ .lk-pin span,.lk-print{transition:transform .18s ease}
+ .lk-saved .lk-cut{animation:lk-stamp .37s ease-out}
+ @keyframes lk-stamp{0%{transform:rotate(-18deg) scale(1.37);opacity:.15}55%{transform:rotate(4deg) scale(.92)}}
+}
+@media(max-height:760px) and (min-width:650px){
+ #s-overlay.lk-panel #s-panel{font-size:min(1em,2.32dvh);width:34em}
+ .lk-panel .s-body{gap:.53em;padding:.71em 1em 1em}
+ .lk-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+ .lk-print>span:last-child{font-size:.86em}
+}
+@media(max-width:600px),(max-height:515px){
+ #s-overlay.lk-panel #s-panel{font-size:clamp(14px,3.9vw,17px)}
+ .lk-panel .s-body{padding:.74em .8em 1em}
+ .lk-caption i,.lk-caption .lk-cut{width:3.34em;height:3.34em}
+ .lk-extras>div>span{flex-direction:column;text-align:center}
+ .lk-pick{grid-template-columns:1fr}
+ .lk-stats strong{font-size:1.04em}
+ .lk-stats>span{font-size:.89em}
+ .lk-print>span:last-child{font-size:.92em}
+}
+@media(max-width:370px){.lk-print>span:last-child{font-size:.84em}.lk-panel .s-grid{grid-template-columns:1fr}}

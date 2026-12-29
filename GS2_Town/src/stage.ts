@@ -1,7 +1,8 @@
 import {riseAt,gradeX,gradeZ} from './town/terrain.ts'
 import * as T from 'three'
 import {createAvatar,defaultLook,type Action,type Avatar,type Look,type Pose,type Tool} from './avatar'
-import {createSchool,prepareInterior,displayPoint,seatsFor,type SchoolData,type SchoolZone,type Seat as Desk} from './school'
+import {createSchool,prepareInterior,seatsFor,type SchoolData,type SchoolZone,type Seat as Desk} from './school'
+import type {DeskStyle} from './field/shared/deskStyle.ts'
 import {createGallery,type Gallery,type GallerySpot} from './gallery'
 import {createTown,type Point} from './town'
 import {fullTown} from './town/map'
@@ -12,9 +13,12 @@ import {clamp,disposeAll,groundShade,mesh,ring,Sparks,insect} from './activities
 import {Navigator,outside,place} from './navigation'
 import {query,toast,type Student,type Zone,type Position,type Greeting,type FieldLayout} from './data'
 import {peerPose} from './field/motion'
+import {PeerShadows,PeerSkins} from './peerRender'
 import {ClosedPaths} from './field/closed'
 import {makeGround} from './field/shared/ground.ts'
 import {sameZone} from './field/shared/people.ts'
+import {frameGym} from './school/gymnasium'
+import {schoolAreas,stageHeight} from './school/layout'
 
 export const sceneKey=(zone:Zone)=>outside(zone)||zone==='tag'?'town':zone as SchoolZone|'gallery'|'puzzle'
 export type PuzzleScene={
@@ -70,7 +74,7 @@ export class Hero{
    return {action,time:t,phase:this.phase,move:this.move,combo:this.combo,tool:this.tool,armed:this.armed,fishing:this.fishing,expression:this.fishing?.power?'focus':undefined}
  }
 }
-type Friend={avatar:Avatar;index:number;identity:string;shadow:T.Mesh;step:number;v:number;yaw:number}
+type Friend={id:string;avatar:Avatar;index:number;identity:string;pose:Pose;step:number;v:number;yaw:number}
 export class Stage{
  readonly greetings=new Map<string,{kind:Greeting;at:number;answer:boolean}>()
  greet(id:string,kind:Greeting){
@@ -106,8 +110,11 @@ export class Stage{
  }
  scene=new T.Scene()
  camera=new T.OrthographicCamera(-7,7,4,-4,.1,166)
+ private gymCamera=new T.PerspectiveCamera(53,1,.1,88)
+ private get lens(){return this.active==='gym'?this.gymCamera:this.camera}
  renderer:T.WebGLRenderer
  light=new T.DirectionalLight(0xfff0cf,1.82)
+ private skyLight=new T.HemisphereLight(0xe8f4ff,0xc6cec9,1.92)
  hero=new Hero()
  avatar!:Avatar
  tagPose?:(id:string,pose:Pose)=>Pose
@@ -132,6 +139,9 @@ export class Stage{
  readonly closed=new ClosedPaths()
  groundReady?:Promise<void>
  private groundRequest?:Promise<FieldLayout>
+ private fieldLayout?:FieldLayout
+ private districtKey=''
+ get routeClosed(){return this.districtKey||this.closed.areas.length?this.ground?.closedAt:undefined}
  galleryFocus?:GallerySpot
  town?:Town
  private loading?:Promise<Town>
@@ -144,7 +154,7 @@ export class Stage{
   const me=this.data.me
   return this.active==='town'&&outside(me.zone)&&me.activity?.item!=='quest'&&me.activity?.item!=='fish'
  }
- get viewDirection(){return this.northUp&&this.canTurnView?northView:quarterView}
+ get viewDirection(){return this.active==='gym'||this.northUp&&this.canTurnView?northView:quarterView}
  seats:Desk[]=[]
  at=0
  private data!:Student
@@ -154,6 +164,8 @@ export class Stage{
  private shade=groundShade()
  private floorGeo=new T.PlaneGeometry(.89,.64).rotateX(-Math.PI*.5)
  private cast=mesh(this.shadows,this.floorGeo,this.shade)
+ private peerShadows=new PeerShadows(this.shadows,this.floorGeo,this.shade)
+ private peerSkins=new PeerSkins()
  private circle=ring(this.floor,.375,.027,0xfaffc1,0,.031,0,.91)
  private edge=ring(this.floor,.393,.055,0x039578,0,.025,0,.93)
  sparks=new Sparks()
@@ -174,8 +186,30 @@ export class Stage{
  private autoQuality=1
  private currentRatio=1
  private maxRatio=1.35
- deskFocus=-1
+ private focusedDesk=-1
+ deskDraft?:DeskStyle
+ get deskFocus(){return this.focusedDesk}
+ set deskFocus(index:number){
+  if(index<0&&this.deskDraft)this.previewDesk(undefined)
+  this.focusedDesk=index
+ }
+ previewDesk(style?:DeskStyle){
+  if(!this.deskDraft&&!style)return
+  this.deskDraft=style
+  const room=this.active==='class'?this.school:this.interiors.get('class')
+  room?.previewDesk(style)
+ }
  frameAnchor?:Point & {width?:number;az?:number;el?:number;height?:number}
+ private scenery?:Point & {width:number;question:string;from:Point;at:number}
+ get outlook(){return this.scenery}
+ set outlook(view:typeof this.scenery){
+  if(!view&&this.scenery)this.town?.setRange(1)
+  this.scenery=view
+ }
+ private outlookSpan(view:NonNullable<typeof this.scenery>){
+  const width=Math.max(view.width,2.8*Math.hypot(view.from.x-view.x,view.from.z-view.z))
+  return Math.max(width/Math.min(1.7,this.aspect),width*.62)
+ }
  time=0
  intro=true
  forceStop=false
@@ -195,7 +229,7 @@ export class Stage{
   this.light.shadow.mapSize.set(1536,1536)
   Object.assign(this.light.shadow.camera,{left:-8.2,right:8.2,top:8.2,bottom:-8.2,near:1,far:36})
   this.light.shadow.normalBias=.014;this.light.shadow.bias=-.00045
-  this.scene.add(new T.HemisphereLight(0xe8f4ff,0xc6cec9,1.92),this.light,this.shadows,this.floor,this.sparks.root)
+  this.scene.add(this.skyLight,this.light,this.shadows,this.floor,this.sparks.root)
   this.dots.count=this.glow.count=0
   this.dots.frustumCulled=this.glow.frustumCulled=false
   this.glow.renderOrder=1;this.dots.renderOrder=2
@@ -226,18 +260,34 @@ export class Stage{
   this.blank=true;this.fitted=false
  }
  private changeLight(inRoom:boolean){
+  this.light.color.setHex(0xfff0cf);this.light.intensity=1.82
+  this.skyLight.color.setHex(0xe8f4ff);this.skyLight.groundColor.setHex(0xc6cec9);this.skyLight.intensity=1.92
   this.renderer.shadowMap.enabled=inRoom
   this.light.castShadow=inRoom
-  if(inRoom)this.renderer.shadowMap.needsUpdate=true
+  if(!inRoom)this.light.position.set(-4.75,14,6.9)
+  if(inRoom){
+   const radius=this.active==='gym'?26:this.active==='hall'?37:11.5
+   const k=this.active==='gym'?2.2:this.active==='hall'?3.1:1.4
+   this.light.position.set(-4.75*k,14*k,6.9*k)
+   Object.assign(this.light.shadow.camera,{left:-radius,right:radius,top:radius,bottom:-radius,far:100})
+   this.light.shadow.camera.updateProjectionMatrix()
+   this.renderer.shadowMap.needsUpdate=true
+  }
   this.scene.background=new T.Color(inRoom?0xc3dfca:0xc4dfea)
  }
  private clearRemote(id:string,retain=false){
   const visitor=this.peers.get(id)??this.waiting.get(id)
   if(!visitor)return
-  visitor.avatar.root.removeFromParent();visitor.shadow.removeFromParent()
+  visitor.avatar.root.removeFromParent()
   this.peers.delete(id);this.greetings.delete(id)
-  if(retain)this.waiting.set(id,visitor)
-  else {visitor.avatar.dispose();this.waiting.delete(id)}
+  if(retain){
+   visitor.avatar.root.visible=false
+   this.waiting.set(id,visitor)
+  }else{
+   this.peerSkins.leave(visitor.avatar)
+   visitor.avatar.dispose()
+   this.waiting.delete(id)
+  }
  }
  private spare(step:()=>void){
    if(window.requestIdleCallback)window.requestIdleCallback(step,{timeout:108})
@@ -307,25 +357,33 @@ export class Stage{
    }).catch(e=>{this.loading=undefined;this.townProgress=0;this.urgent=false;throw e})
    return this.loading
  }
+ private refreshGround(ids?:string[]){
+  const layout=this.fieldLayout??{areas:[],habitats:[],bins:[]}
+  this.districtKey=ids?.join(',')??''
+  this.ground=makeGround({...layout,closedDistricts:ids})
+  // 작은 활동 구역은 바로 표시하고, 긴 권역 경계는 학생이 다가갈 때만 표시한다.
+  this.closed.update(layout.areas,this.ground,this.town)
+  this.blank=true
+ }
  loadGround(request:Promise<FieldLayout>){
   this.groundRequest=request
   this.groundReady=request.then(layout=>{
    if(this.groundRequest!==request)return
-   this.ground=makeGround(layout)
-   this.closed.update(layout.areas,this.ground,this.town)
-   this.blank=true
+   this.fieldLayout=layout
+   this.refreshGround(this.data?.closedDistricts??layout.closedDistricts)
   }).catch(()=>{
    if(this.groundRequest===request)toast('동네 활동을 불러오지 못했어요.')
   })
  }
  sync(s:Student){
   const old=this.data
+  if(this.districtKey!==(s.closedDistricts?.join(',')??''))this.refreshGround(s.closedDistricts)
   if(!old||s.epoch!==old.epoch||s.mode!=='free'||s.me.zone!==old.me.zone||s.me.activity||s.me.returnNo!==old.me.returnNo)this.greetings.clear()
   this.data=s
   const slots=s.seats.map(p=>crowd&&p.id!==s.me.id?{...p,online:true,seated:true}:p)
   if(this.gallery&&(!old||old.shares.length!==s.shares.length||old.epoch!==s.epoch))this.gallery.update(s.shares)
   if(old?.season!==s.season)this.town?.setSeason(s.season??'spring')
-  this.schoolData={season:s.season,seats:slots,me:s.me.id,board:s.board,layout:s.layout,shares:s.shares}
+  this.schoolData={season:s.season,gardenStage:s.campus?.stage,seats:slots,me:s.me.id,board:s.board,layout:s.layout,shares:s.shares}
   this.at=s.seats.findIndex(q=>q.id===s.me.id)
   this.seats=seatsFor(s.layout)
   const changed=!old||old.layout!==s.layout||old.seats[this.at]?.id!==s.me.id
@@ -360,15 +418,15 @@ export class Stage{
    if(!peer&&saved){
     if(saved.identity===identity){
       peer=saved;this.waiting.delete(spot.id);this.peers.set(spot.id,peer)
-      this.shadows.add(peer.shadow);this.scene.add(peer.avatar.root);this.reused++
+      this.scene.add(peer.avatar.root);this.reused++
       peer.v=0
     }else this.clearRemote(spot.id)
    }
    if(!peer){
-    const avatar=createAvatar(look,{lite:true}),shadow=mesh(this.shadows,this.floorGeo,this.shade)
+    const avatar=createAvatar(look,{lite:true})
     const at=this.seats[i]
     avatar.root.position.set(at.stand.x,0,at.stand.z)
-    peer={avatar,shadow,v:0,yaw:facing,identity,index:i,step:i*.217}
+    peer={id:spot.id,avatar,pose:{action:'idle',time:0,phase:0,move:0,combo:0},v:0,yaw:facing,identity,index:i,step:i*.217}
     this.scene.add(avatar.root);this.peers.set(spot.id,peer)
    }
    peer.index=i
@@ -378,35 +436,57 @@ export class Stage{
    const s=this.data.seats.find(v=>v.id===id)
    if(!connected.has(id)||!s||cached.identity!==JSON.stringify(looks(id,s.look)))this.clearRemote(id)
   }
+  if(this.peers.size>=8)for(const peer of this.peers.values())this.peerSkins.join(peer.avatar)
   for(const [id,p] of this.remotes)if(!sameZone(p.zone,this.data.me.zone)||!this.data.seats.some(v=>v.id===id&&v.online&&v.zone===p.zone))this.remotes.delete(id)
  }
  private peersFrame(dt:number,t:number){
-  const now=this.serverNow()
-  for(const [id,p] of this.peers){
+  const now=this.serverNow(),follow=1-Math.exp(-dt*15),interval=Math.max(.01,dt)
+  const inTown=this.active==='town'&&!crowd,visible=this.deskFocus<0&&!this.galleryFocus
+  this.peerShadows.begin(this.peers.size)
+  for(const p of this.peers.values()){
+   const id=p.id
    const cur=this.data.seats[p.index],root=p.avatar.root,chair=this.seats[p.index]
    const sit=crowd||!!cur.seated
    const remote=this.remotes.get(id)
-   if(this.active==='town'&&!crowd&&remote&&distance(this.hero,remote)>52){
-    root.visible=false;p.shadow.visible=false;continue
+   if(inTown&&remote&&(this.hero.x-remote.x)**2+(this.hero.z-remote.z)**2>52*52){
+    // Three.js는 숨은 오브젝트도 자식 관절 행렬을 순회한다. 기존 비표시 범위에서만 분리한다.
+    root.visible=false
+    if(root.parent)root.removeFromParent()
+    continue
    }
    const n=p.index
-   const next=sit?chair.chair:remote??(this.active==='class'?chair.stand:this.active==='hall'?{x:0,z:-3.65}:this.gallery?.entry??place('entrance'))
-   const distanceTo=distance(root.position,next)
-   const lerp=sit||distanceTo>3?1:1-Math.exp(-dt*15)
-   root.position.x+=(next.x-root.position.x)*lerp;root.position.z+=(next.z-root.position.z)*lerp
+   const next=sit?chair.chair:remote??(this.active==='class'?chair.stand:this.school?.spots[0]?.spawn??this.gallery?.entry??place('entrance'))
+   const dx=next.x-root.position.x,dz=next.z-root.position.z
+   const distanceTo=Math.sqrt(dx*dx+dz*dz)
+   const lerp=sit||distanceTo>3?1:follow
+   root.position.x+=dx*lerp;root.position.z+=dz*lerp
    p.v=distanceTo*lerp
    p.yaw=sit?chair.yaw:remote?.yaw??facing
    p.step+=p.v/(p.v>2*dt?1.65:1.05)
    root.rotation.y=p.yaw+(sit?.045*Math.sin(t*.85+n*3.6):0)
-   root.visible=this.deskFocus<0&&!this.galleryFocus
-   root.position.y=deckHeight(root.position.x,root.position.z)+riseAt(root.position.x,root.position.z)
-   p.shadow.position.copy(root.position);p.shadow.position.y+=.011;p.shadow.visible=root.visible&&!sit
-   p.shadow.rotation.set(-Math.atan(gradeZ(root.position.x,root.position.z)),0,deckPitch(root.position.x,root.position.z)+Math.atan(gradeX(root.position.x,root.position.z)),'ZXY')
+   root.visible=visible
+   root.position.y=this.surface(root.position.x,root.position.z)
+   if(!visible){
+    if(root.parent)root.removeFromParent()
+    if(!this.tagPose&&!this.greetings.has(id))continue
+   }else{
+    if(!root.parent)this.scene.add(root)
+    if(!sit){
+     const {x,y,z}=root.position
+     this.peerShadows.put(x,y,z,this.school?0:-Math.atan(gradeZ(x,z)),this.school?0:deckPitch(x,z)+Math.atan(gradeX(x,z)))
+    }
+   }
    const age=t+n*2.59
-   const pose:Pose={action:sit?'sit':p.v>.015?p.v>2*dt?'run':'walk':'idle',time:age,phase:p.step%1,move:Math.min(1,p.v/Math.max(.01,dt)),combo:0,expression:Math.sin(age*.6)>0?'smile':'neutral'}
+   const pose=p.pose
+   pose.action=sit?'sit':p.v>.015?p.v>2*dt?'run':'walk':'idle'
+   pose.time=age;pose.phase=p.step%1;pose.move=Math.min(1,p.v/interval)
+   pose.expression=Math.sin(age*.6)>0?'smile':'neutral'
+   pose.greeting=undefined;pose.tool=undefined
    const action=this.greetPose(id,peerPose(pose,remote,now))
-   p.avatar.pose(this.tagPose?.(id,action)??action)
+   // 얼음땡은 얼린 자세를 다음 프레임까지 보관하므로 임시 버퍼를 넘기지 않는다.
+   p.avatar.pose(this.tagPose?.(id,{...action})??action)
   }
+  this.peerShadows.finish()
  }
  refocus(){this.fitted=false;this.lastRoute=''}
  seatPosition(seated=false){
@@ -442,10 +522,10 @@ export class Stage{
   this.hero.armed=false;this.hero.stop();this.hero.hp=100
   this.sparks.clear()
   if(kind!==old){
-   if(this.school&&(old==='class'||old==='hall')){
+   if(this.school&&old in schoolAreas){
     // 다음 구역에서 다시 합류할 때 좌석, 계절, 전시를 한 번 갱신한다.
     this.school.root.removeFromParent()
-    this.interiors.set(old,this.school)
+    this.interiors.set(old as SchoolZone,this.school)
     this.school=undefined
    }
    this.gallery?.root.removeFromParent();this.gallery?.dispose()
@@ -454,7 +534,8 @@ export class Stage{
    this.puzzle=undefined
   }
   if(this.town)this.town.root.visible=kind==='town'
-  this.changeLight(kind==='class'||kind==='hall')
+  if(old==='town'&&kind!=='town')this.closed.clearDistricts()
+  this.changeLight(kind in schoolAreas)
   if(kind==='town'){
     const entry=place(old==='gallery'?'P9':'entrance')
     this.arrive(entry,entry.face??Math.PI*.23)
@@ -486,8 +567,9 @@ export class Stage{
      if(this.can(near.x,near.z))this.arrive(near,Math.PI*.53)
      else this.seatPosition()
    }else{
-    const spot=this.school.spots.find(s=>door===2?s.kind==='yard':s.kind==='door'&&s.index===door)
-    this.arrive(spot?.spawn??{x:0,z:0},door===2?0:isClass?-Math.PI*.5:Math.PI*.5)
+    const special=kind==='lab'||kind==='gym'
+    const spot=special?this.school.spots[0]:this.school.spots.find(s=>door===2?s.kind==='yard':s.kind==='door'&&s.index===door)
+    this.arrive(spot?.spawn??{x:0,z:0},special?Math.PI:door===2?0:isClass?-Math.PI*.5:Math.PI*.5)
    }
   }
   const population=qa?performance.now():0
@@ -519,7 +601,7 @@ export class Stage{
  }
  move(x:number,z:number,within?:(x:number,z:number)=>boolean,manual=false){
   const h=this.hero,count=Math.max(1,Math.ceil(Math.hypot(x,z)/.065))
-  if(this.active==='town'&&this.ground&&this.town&&this.closed.areas.length){
+  if(this.active==='town'&&this.ground&&this.town&&this.routeClosed){
    this.closed.push(h,x,z,this.serverNow(),this.ground,this.town.walkable)
   }
   const dx=x/count,dz=z/count
@@ -532,6 +614,10 @@ export class Stage{
     else if(allowed(h.x,h.z+dz))h.z+=dz
   }
  }
+ private surface(x:number,z:number){
+  if(this.school)return this.active==='gym'?stageHeight(x,z):0
+  return deckHeight(x,z)+riseAt(x,z)
+ }
  private pointer(nav:Navigator){
   const h=this.hero,t=this.time
   const show=nav.path.length>0&&this.deskFocus<0&&!this.galleryFocus&&!this.intro
@@ -543,9 +629,11 @@ export class Stage{
     const dx=(q.x-bx)/d,dz=(q.z-bz)/d
     bx+=dx*rest;bz+=dz*rest
     const size=(1+.2*Math.sin(t*4.7-n*.58))*(n<3?.96:1.09)
-    matrix.makeScale(size,1,size);matrix.setPosition(bx,.045+deckHeight(bx,bz)+riseAt(bx,bz),bz)
-    matrix.elements[1]=size*(Math.tan(deckPitch(bx,bz))+gradeX(bx,bz))
-    matrix.elements[9]=size*gradeZ(bx,bz)
+    matrix.makeScale(size,1,size);matrix.setPosition(bx,.045+this.surface(bx,bz),bz)
+    if(!this.school){
+      matrix.elements[1]=size*(Math.tan(deckPitch(bx,bz))+gradeX(bx,bz))
+      matrix.elements[9]=size*gradeZ(bx,bz)
+    }
     this.dots.setMatrixAt(n,matrix);this.glow.setMatrixAt(n,matrix)
     rest=.455;n++;d=Math.hypot(q.x-bx,q.z-bz)
    }
@@ -564,9 +652,24 @@ export class Stage{
    camera.position.set(Math.sin(az)*Math.cos(el),Math.sin(el),Math.cos(az)*Math.cos(el)).multiplyScalar(range).add(this.aim)
    camera.lookAt(this.aim);camera.updateProjectionMatrix();camera.updateMatrixWorld(true)
  }
+ private searchZoom=0
  private cameraFrame(dt:number,spanOverride?:number){
   const h=this.hero,a=this.aspect,reduce=window.matchMedia('(prefers-reduced-motion: reduce)').matches
+  if(this.active==='gym'){
+    this.focus.set(h.x,0,h.z)
+    if(!this.fitted||reduce)this.aim.copy(this.focus)
+    else this.aim.lerp(this.focus,1-Math.exp(-dt*14))
+    this.fitted=true
+    frameGym(this.gymCamera,this.aim.x,this.aim.z,a)
+    return
+  }
   let az=this.viewDirection.az,el=elevation,span=spanOverride??Math.max(8.35,Math.min(13.7,14.4/a))
+  const outside=this.active==='town'&&!this.frameAnchor&&!spanOverride&&!this.intro&&!this.outlook
+  const searching=outside&&this.data?.enabled?.life&&(h.tool==='net'||h.tool==='lens')
+  const target=searching?1:0
+  this.searchZoom=reduce||!outside?target:this.searchZoom+(target-this.searchZoom)*(1-Math.exp(-dt*8))
+  span*=1-.23*this.searchZoom
+  el-=.075*this.searchZoom
   if(this.intro){
    span=Math.max(2.07,2.9/a)
    const push=a<.96?0:span*a*.178
@@ -590,10 +693,12 @@ export class Stage{
   }
   if(this.deskFocus>=0){
     az=.4;el=.89
-    const base=displayPoint(this.seats[this.deskFocus])
-    span=Math.max(1.13,1.84/a)
-    const right=a>.97?span*a*.18:0
-    this.aim.set(base.x+right*Math.cos(az),base.y-(a<.97?.24:0),base.z-right*Math.sin(az))
+    const base=this.seats[this.deskFocus],portrait=a<=1
+    // 매트 양 귀퉁이까지 보이도록 책상 전체를 패널 바깥 영역의 중심에 둔다.
+    span=portrait?Math.max(1.94,1.17/a):Math.max(1.13,1.97/a)
+    const right=portrait?0:span*a*.215,down=portrait?span*.252:0
+    this.aim.set(base.x+right*Math.cos(az)+down*Math.sin(az)*Math.sin(el),
+      .814-down*Math.cos(el),base.z-right*Math.sin(az)+down*Math.cos(az)*Math.sin(el))
     this.ortho(span,az,el);this.fitted=false
     return
   }
@@ -608,12 +713,31 @@ export class Stage{
   }else if(this.gallery){
     span=Math.max(9.56,12.05/a)
     this.focus.set(h.x*.205,.86,h.z*.205)
+  }else if(this.active==='hall'){
+    this.focus.set(h.x*.84-1.2,.85,h.z)
+    span=Math.max(10.6,Math.min(16,17.8/a))
+  }else if(this.active==='lab'){
+    this.focus.set(h.x*.73,.87,h.z*.68)
+    span=Math.max(10.2,Math.min(16,16.1/a))
   }else if(crowd&&this.active==='class'&&!spanOverride){
-    this.focus.set(0,.6,0);span=Math.max(13,16.7/a)
+    this.focus.set(1,.75,1.5);span=Math.max(16.6,19.6/a)
   }else{
     const room=this.active==='class'
     const x=h.x,z=h.z,lead=room?.175:0
-    this.focus.set(x*(1-lead),.79+h.y*.4+deckHeight(x,z)+riseAt(x,z),z*(1-lead))
+    this.focus.set(x*(1-lead),.79+h.y*.4+this.surface(x,z),z*(1-lead))
+    // 산책 도장을 찍는 동안 주변 경관과 학생을 한 화면에 담고 이동 시 바로 따라간다.
+    const view=this.outlook
+    if(view){
+      const t=this.time-view.at,d=Math.hypot(x-view.from.x,z-view.from.z)
+      if(this.active!=='town'||t>=6||d>=2.8)this.outlook=undefined
+      else{
+        const smooth=T.MathUtils.smoothstep
+        const blend=reduce?1:smooth(t,0,.85)*(1-smooth(t,5,6))*(1-smooth(d,.1,2.8))
+        span+=blend*Math.max(0,this.outlookSpan(view)-span)
+        this.focus.x+=(view.x-x)*.68*blend
+        this.focus.z+=(view.z-z)*.68*blend
+      }
+    }
   }
   if(!this.fitted||reduce)this.aim.copy(this.focus)
   else this.aim.lerp(this.focus,1-Math.exp(-dt*12))
@@ -623,15 +747,15 @@ export class Stage{
   this.ortho(span,az,el)
  }
  screen(x:number,y:number,z:number){
-  view.set(x,y+deckHeight(x,z)+riseAt(x,z),z).project(this.camera)
+  view.set(x,y+this.surface(x,z),z).project(this.lens)
   return {x:(.5+view.x*.5)*this.w,y:(.5-view.y*.5)*this.h,inside:Math.abs(view.x)<1&&Math.abs(view.y)<1&&Math.abs(view.z)<=1}
  }
  subject(t:number){
   const h=this.hero,o=this.avatar.root
   const sit=!this.intro&&this.data.me.sit&&this.active==='class'
   o.visible=this.deskFocus<0&&!this.galleryFocus
-  const y=h.y+deckHeight(h.x,h.z)+riseAt(h.x,h.z)
-  const pitch=deckPitch(h.x,h.z)+Math.atan(gradeX(h.x,h.z)),roll=-Math.atan(gradeZ(h.x,h.z))
+  const y=h.y+this.surface(h.x,h.z)
+  const pitch=this.school?0:deckPitch(h.x,h.z)+Math.atan(gradeX(h.x,h.z)),roll=this.school?0:-Math.atan(gradeZ(h.x,h.z))
   o.position.set(h.x,y,h.z);o.rotation.y=this.intro?h.dir+.06*Math.sin(t*.51):h.dir
   this.cast.position.set(h.x+.03,y+.02,h.z+.01)
   this.cast.rotation.set(roll,0,pitch,'ZXY')
@@ -646,25 +770,42 @@ export class Stage{
   if(sit&&t-this.wakeAt<2.3)action.wake=Math.max(0,Math.min(1,(2.3-t+this.wakeAt)/1.37))
   this.avatar.pose(this.tagPose?.(this.data.me.id,action)??action)
  }
+ illuminate(){
+  this.town?.sun?.prepare(this.time,this.serverNow(),this.data?.weather??'',this.data?.season??'spring',this.light,this.skyLight)
+ }
  draw(dt:number,nav:Navigator,span?:number,afterPose?:()=>void){
   const started=this.firstDraw?performance.now():0
   const t=this.time,h=this.hero
   this.subject(t)
   this.peersFrame(dt,t)
   this.school?.tick(t,{x:h.x,z:h.z,seated:!this.intro&&this.data.me.sit,seatedIndex:this.at})
-  if(this.active==='town')this.town?.tick(t,h,this.viewDirection)
+  if(this.active==='town'&&this.town){
+    // 전경이 가장 넓을 때의 반대각선을 기준으로 한 번 준비한다. 확대 도중 구획을 매번 새로 만들지 않는다.
+    const view=this.outlook
+    if(view){
+      const half=this.outlookSpan(view)*.5
+      const radius=Math.hypot(half*this.aspect,half/Math.sin(elevation))+.68*Math.hypot(view.from.x-view.x,view.from.z-view.z)
+      this.town.setRange(Math.min(5.4,(radius+16)/20))
+    }
+    this.illuminate()
+    if(this.districtKey&&this.ground)this.closed.approach(h,this.ground,this.town)
+    this.town.tick(t,h,this.viewDirection)
+    this.town.sun?.render(this.renderer,h)
+  }
   this.gallery?.tick(t,h)
   this.puzzle?.tick(t,h)
   this.pointer(nav);this.sparks.tick(dt)
   this.cameraFrame(dt,span)
   afterPose?.()
-  this.renderer.render(this.scene,this.camera)
+  this.renderer.render(this.scene,this.lens)
   if(this.active==='town')this.town?.silhouette?.draw(this.renderer,this.camera,this.avatar.root,this.viewDirection)
   if(this.firstDraw){this.transfers.at(-1)!.draw=performance.now()-started;this.firstDraw=false}
   this.blank=false
   this.samples()
  }
  private samples(){
+  // 입장 대기 중 의도적으로 덜 그린 프레임은 플레이 해상도 판정에 쓰지 않는다.
+  if(!this.town&&this.urgent){this.counter=0;this.lastSec=0;return}
   const t=performance.now()
   if(!this.lastSec||t-this.lastSec>1600){this.lastSec=t;this.counter=0;return}
   this.counter++

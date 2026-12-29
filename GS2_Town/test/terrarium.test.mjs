@@ -4,10 +4,46 @@ import {Classroom,ActionError} from '../server/session.mjs'
 import {give} from '../server/field/bugs.mjs'
 import {hiddenName,names,nameError,pose,visible,television,zones} from '../src/field/shared/terrarium.ts'
 import {createTank} from '../src/field/terrarium/model.ts'
+import {subjects,schoolFish} from '../src/field/terrarium/subjects.ts'
+import {AQUARIUM} from '../src/school/layout.ts'
 import {activitySpots,collision,seatsFor,TERRARIUM} from '../src/school/layout.ts'
 import {distance} from '../src/field/shared/bugs.ts'
 
 const insect=(id,species='butterfly')=>({id,species,pattern:2,habit:0,mm:45,place:'꽃밭',at:100})
+test('관찰용 생물은 기증이나 도감으로 계산하지 않고 수족관은 반의 공개 전시만 센다',()=>{
+ const tank={list:[],feed:null,recent:null}
+ const empty=subjects('terrarium',tank,[])
+ assert.equal(empty.length,3)
+ assert.ok(empty.every(row=>!row.bug&&!row.shared))
+ const koi={item:'fish',fish:'koi',ts:124}
+ const fish=subjects('aquarium',tank,[koi,koi,{item:'life',ts:22}])
+ assert.equal(fish.length,4)
+ for(const row of fish)assert.equal(schoolFish[row.actor],row.id)
+ assert.deepEqual(fish.filter(b=>b.shared).map(b=>b.id),['koi'])
+ assert.match(fish[0].meta,/공유 2건/)
+ assert.equal(tank.list.length,0)
+ const {room,donate}=classroom()
+ donate('s01',insect('one','stag'),'도토리')
+ donate('s02',insect('two','stag'),'새싹이')
+ const list=subjects('terrarium',room.snapshot('student','s01').field.terrarium,[])
+ assert.deepEqual(list.filter(r=>r.shared).map(r=>[r.actor,r.bug.id,r.title]),[[2,'one','도토리'],[2,'two','새싹이']])
+})
+
+test('네 배치에서 수족관 바로 앞의 길 안내 도착 지점은 다른 책상과 겹치지 않는다',()=>{
+ for(const layout of ['pairs','groups','single','u']){
+  const plan=seatsFor(layout),spots=activitySpots('class',plan,{seats:[]})
+  for(const sit of [true,false]){
+   const walk=collision('class',plan,plan.map(()=>sit))
+   assert.ok(!walk(AQUARIUM.x,AQUARIUM.z,.22))
+   for(const kind of ['aquarium','terrarium']){
+    const p=spots.find(s=>s.kind===kind).spawn
+    assert.ok(walk(p.x,p.z,.22))
+    const near=spots.filter(s=>distance(s,p)<s.range).sort((a,b)=>distance(a,p)-distance(b,p))
+    assert.equal(near[0].kind,kind)
+   }
+  }
+ }
+})
 function classroom(){
  const room=new Classroom(1000,true)
  let n=0
@@ -73,6 +109,44 @@ test('별명 확인과 확정 사이에 소유권을 지키고 재전송해도 �
  assert.deepEqual(publicData.list,[{id:'one',species:'butterfly',mm:45,pattern:2,habit:0,name:draft.name,giver:p.name,at:2000}])
  assert.deepEqual(publicData.recent,publicData.list[0])
  assert.equal(room.snapshot('student','s01').me.field.bugs.box.length,0)
+})
+
+test('24명이 같은 종을 기증해도 마지막 학생까지 자기 자리를 쓰고 6마리씩 순환한다',()=>{
+ const {room,join,donate}=classroom()
+ for(const [i,p] of room.s.pupils.entries()){
+  if(i>1)join(p.id)
+  donate(p.id,insect('butterfly-'+i))
+ }
+ const {list}=room.snapshot('tv').field.terrarium
+ assert.equal(list.length,24)
+ const shown=[0,20000,40000,60000].flatMap(t=>visible(list,t))
+ assert.equal(new Set(shown.map(b=>b.id)).size,24)
+ assert.equal(room.snapshot('student','s24').me.field.terrarium.slot,'butterfly-23')
+})
+
+test('기증은 한 명당 하루 한 번이고 다음 날에는 꽉 찬 곤충통에서도 내 자리만 바꾼다',()=>{
+ const {room,act,donate}=classroom()
+ const p=room.pupil('s01'),a=insect('old'),b=insect('new','stag')
+ donate('s01',a)
+ donate('s02',insect('other'))
+ assert.ok(give(p,b))
+ const ask=at=>act('s01','donate-preview',{id:b.id,auto:true},at)
+ const midnight=15*3600*1000
+ assert.match(ask(midnight-1).reason,/오늘/)
+ assert.equal(p.field.bugs.box[0].id,b.id)
+ for(let i=0;i<15;i++)assert.ok(give(p,insect('extra-'+i)))
+ const draft=ask(midnight)
+ assert.ok(draft.ok)
+ const result=act('s01','donate',{id:b.id,token:draft.token},midnight+60)
+ assert.ok(result.ok&&result.replaced)
+ assert.equal(p.field.bugs.box.length,16)
+ assert.deepEqual(p.field.bugs.box.at(-1),a)
+ assert.equal(p.field.bugs.box.some(v=>v.id===b.id),false)
+ const tank=room.snapshot('tv').field.terrarium
+ assert.deepEqual(tank.list.map(v=>v.id),['other','new'])
+ assert.equal(tank.recent.owner,undefined)
+ assert.equal(room.snapshot('student',p.id).me.field.terrarium.slot,b.id)
+ assert.equal(act('s01','donate-preview',{id:a.id,auto:true},midnight+100).ok,false)
 })
 
 test('이름 숨김은 공개 목록과 새 기증 안내에 동시에 적용되고 원문은 교사만 본다',()=>{
@@ -197,4 +271,42 @@ test('네 배치 모두 유리장 앞에서 유리장이 먼저 선택되고 유
    assert.deepEqual(inRange.map(s=>s.kind),['terrarium'])
   }
  }
+})
+
+test('종마다 움직임의 높이와 이동 거리와 쉼이 바뀌며 같은 시각은 학급 전체에 동일하다',()=>{
+ for(const key of Object.keys(zones)){
+  const b=insect('seed-동일',key)
+  const motions=new Set(),stops=new Set()
+  let old=pose(b,0)
+  for(let t=30;t<180000;t+=30){
+   const q=pose(b,t)
+   if(old.mode!=='rest'&&q.mode==='rest')stops.add([q.x,q.y,q.z].map(x=>x.toFixed(3)).join(','))
+   if(old.mode==='rest'&&q.mode!=='rest')motions.add(t)
+   assert.deepEqual(q,pose(b,t))
+   old=q
+  }
+  assert.ok(motions.size>15&&stops.size>15,key)
+ }
+})
+
+test('도감 탐사는 위치와 관찰 시간을 확인하고 공유 도감에는 발견자 이름을 넣지 않는다',()=>{
+ const {room,act,position}=classroom()
+ const ask=(name,begin,t)=>act('s01','discover',{name,begin},t)
+ assert.equal(ask('메뚜기',true,1000).ok,false)
+ position('s01')
+ assert.equal(ask('미모사',false,1100).ok,false)
+ assert.equal(ask('고래상어',true,1200).ok,false)
+ assert.equal(ask('가짜 이름',true,1300).ok,false)
+ assert.equal(ask('미모사',true,1400).ok,true)
+ assert.equal(ask('미모사',false,2100).ok,false)
+ assert.equal(ask('미모사',false,2700).ok,true)
+ assert.equal(ask('미모사',false,2900).already,true)
+ position('s01',-4.56,AQUARIUM.z)
+ assert.equal(ask('고래상어',true,3200).ok,true)
+ assert.equal(ask('고래상어',false,4800).ok,true)
+ const mine=id=>room.snapshot('student',id).me.field.terrarium
+ assert.deepEqual(mine('s01').found,['미모사','고래상어'])
+ assert.deepEqual(mine('s02').shared,mine('s01').found)
+ assert.deepEqual(mine('s02').found,[])
+ assert.deepEqual(room.snapshot('student','s01').field.terrarium.list,[])
 })

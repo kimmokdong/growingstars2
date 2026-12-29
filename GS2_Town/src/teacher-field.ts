@@ -2,7 +2,7 @@ import type {Spot} from './field/shared/ground'
 import {species} from './field/shared/bugs.ts'
 import type {Friend} from './field/shared/terrarium.ts'
 import './field/terrarium/style.css'
-import {esc,type Teacher} from './data'
+import {esc,room,type Teacher} from './data'
 import type {Link} from './sync'
 import type {LitterDesk} from './field/shared/litter.ts'
 import {zones} from './teacher-zones'
@@ -17,9 +17,9 @@ export interface FieldSection{
  unmount?():void
 }
 
-export const sections:FieldSection[]=[tagSection,zones]
+export const sections:FieldSection[]=room==='stars'?[zones,tagSection]:[tagSection,zones]
 const tabs:Record<string,string>={tag:'얼음땡',zones:'구역',litter:'정리',finder:'탐지기',terrarium:'곤충'}
-let shown='tag'
+let shown=sections[0].key
 
 let cleaning:HTMLElement|undefined
 sections.push({

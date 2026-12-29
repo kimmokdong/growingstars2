@@ -7,7 +7,8 @@ import {icon} from '../icons'
 import {place} from '../navigation'
 import {Painted,clamp,ring,disk,disposeAll} from '../activities/art'
 import {fishingDeck,brookDeck,WATER_LEVEL as water} from '../town/map'
-import {Cast,pools} from './cast'
+import {baits,Cast,pools} from './cast'
+import {shoalHint} from '../field/shared/outings.ts'
 import {makeFish} from './fish'
 import {line3,makeRod,makeFloat,Ripples} from './tackle'
 import {Stance} from './stance'
@@ -40,6 +41,8 @@ export class Fishing implements Trial{
  private cue=document.createElement('div')
  private status:HTMLElement
  private locations:HTMLButtonElement[]
+ private baitButtons:HTMLButtonElement[]
+ private baitTray:HTMLElement
  private dial:HTMLElement
  private main:HTMLElement
  private load:HTMLElement
@@ -53,13 +56,15 @@ export class Fishing implements Trial{
  get data(){
    const c=this.cast
    return {phase:this.stance.ready?c.phase:'prepare',entry:this.stance.state,slot:c.slot,age:c.age,fish:c.species.id,length:c.length,tries:c.tries,misses:c.misses,
-    reeled:c.reeled,tension:c.tension,resist:c.resist,held:c.pulling,pulses:c.pulses,window:c.window,wait:c.wait,
+    bait:c.bait.name,reeled:c.reeled,tension:c.tension,resist:c.resist,held:c.pulling,pulses:c.pulses,window:c.window,wait:c.wait,
     tip:this.tip.toArray(),bobber:this.float.position.toArray(),show:this.fish?.root.visible??false}
  }
  get span(){return this.stance.span(this.display)}
  get action(){return this.stance.blocked?'산책으로':this.cast.action}
  get hint(){
    if(this.stance.blocked)return '안전한 데크 위에서 다시 시작해요.'
+   const {shoal,phase}=this.cast
+   if(shoal&&phase==='aim')return '어군 단서 · '+shoalHint(shoal)
    if(this.stance.ready)return this.cast.hint
    return this.stance.queued?'준비가 끝나면 바로 던져요.':'물가를 향해 낚싯대를 펼쳐요.'
  }
@@ -91,6 +96,7 @@ export class Fishing implements Trial{
     case 'done':void this.save();break
    }
   })
+  this.cast.shoal=g.me.activity?.shoal
   this.root.name=site+' · 체험 낚시'
   g.stage.scene.add(this.root)
   this.root.add(this.rod.root,this.float,this.pick,this.shadow)
@@ -112,6 +118,7 @@ export class Fishing implements Trial{
   this.gauge.className='trial-widget river-gauge'
   this.gauge.innerHTML=`<header>${icon('fish')}<b></b><span>${site}</span></header>
    <nav>${pools.map((p,i)=>`<button type="button" data-pool="${i}">${p.name}</button>`).join('')}</nav>
+   <div class="river-baits" role="group" aria-label="미끼 고르기"><span>미끼</span>${baits.map((b,i)=>`<button type="button" data-bait="${i}" title="${b.hint}"><kbd>${i+1}</kbd>${b.name}</button>`).join('')}</div>
    <section class="river-gauges">
     <div><span>감은 줄</span><div><i></i></div><b></b></div>
     <div><span>팽팽함</span><div><i></i></div><b></b></div>
@@ -119,7 +126,12 @@ export class Fishing implements Trial{
   this.cue.className='river-cue'
   this.cue.hidden=true
   byId('s-hud').append(this.gauge,this.cue)
-  this.locations=Array.from(this.gauge.querySelectorAll('button'))
+  this.locations=Array.from(this.gauge.querySelectorAll<HTMLButtonElement>('[data-pool]'))
+  this.baitTray=this.gauge.querySelector('.river-baits')!
+  this.baitButtons=Array.from(this.baitTray.querySelectorAll('button'))
+  this.baitButtons.forEach((b,i)=>b.onclick=()=>{
+    if(g.unlocked){this.cast.chooseBait(i);g.fx.play('tap');b.blur()}
+  })
   this.locations.forEach((b,i)=>b.onclick=()=>{
     if(g.unlocked){this.cast.select(i);g.fx.play('tap');b.blur()}
   })
@@ -134,12 +146,17 @@ export class Fishing implements Trial{
  private async save(){
    if(this.lost)return
    const c=this.cast
-   await this.game.finish({item:'fish',fish:c.species.id,length:c.length})
+   await this.game.finish({item:'fish',fish:c.species.id,length:c.length,pool:c.slot,bait:c.baitIndex})
    if(!this.lost&&this.game.active==='fish'&&c.phase==='done'){
     c.phase='watch';c.age=1.22
    }
  }
  key(k:Intent){
+    if(this.cast.phase==='aim'&&(k==='tool1'||k==='tool2'||k==='tool3')){
+     this.cast.chooseBait(Number(k[4])-1)
+     this.game.fx.play('tap')
+     return
+    }
     if(k!=='interact')return
     if(this.stance.blocked){void this.game.cancel();return}
     if(this.stance.ready)this.cast.press()
@@ -148,14 +165,16 @@ export class Fishing implements Trial{
  private update(){
    const c=this.cast,phase=c.phase
    const a=phase==='aim',r=phase==='reel',view=phase==='watch'
-   const state=[phase,c.resist,c.slot].join()
+   const state=[phase,c.resist,c.slot,c.baitIndex].join()
    if(state!==this.last){
      this.last=state
      this.gauge.dataset.phase=phase
      this.gauge.dataset.fight=String(c.resist)
      this.status.textContent=view?c.species.name:r?c.resist?'힘겨루기 · 손 떼기':'지금 감아요':phase==='release'&&this.deck===brookDeck?'다시 실개천으로':names[phase]
-     this.load.textContent=view?c.length+' cm':a?'←  →':c.pool.name
+     this.load.textContent=view?c.length+' cm':a&&!c.shoal?'←  →':c.pool.name+' · '+c.bait.name
      this.dial.hidden=!a
+     this.baitTray.hidden=!a
+     this.baitButtons.forEach((btn,i)=>btn.setAttribute('aria-pressed',String(i===c.baitIndex)))
      this.main.hidden=!r
      this.locations.forEach((btn,i)=>btn.setAttribute('aria-pressed',String(i===c.slot)))
      this.cue.hidden=phase!=='bite'&&!c.resist

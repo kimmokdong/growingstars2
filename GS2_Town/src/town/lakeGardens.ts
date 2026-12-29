@@ -6,6 +6,7 @@ import {riseAt} from './terrain'
 import {PlantPaint,plantMaterial} from './plantCards'
 import {breeze} from './pilotWind'
 import {lakePlots} from './lakePlan'
+import {synchronous} from './plantingSteps'
 
 const ivory=0xfff2cc, brass=0xe7a743, teal=0x216360, cedar=0xb77343
 const pink=0xe33962,apricot=0xff9064,blush=0xffb8b5
@@ -23,7 +24,7 @@ function sign(g:Garden,name:string,x:number,z:number,color=teal){
  a.walk.solid.segment([x-w*.48,z],[x+w*.48,z],.14)
 }
 
-function roseGarden(g:Garden){
+function* roseGarden(g:Garden){
  const a=g.art,x=386,z=-1152,rng=random(9621)
  const p=a.brush(x,z,'solid',40),tile=a.brush(x,z,'tile',40)
  const ground=a.brush(x,z,'grass',40),stone=0xead2a9,water=0x53bcc3
@@ -77,8 +78,14 @@ function roseGarden(g:Garden){
     if(j%2===1)bush(b,y-.23,d,.62,j%3?shade:ivory)
    }
  }
- for(let j=0;j<4;j++)arbor(366+j*3.1,z,Math.PI*.5,j%2?pink:apricot)
- for(let j=0;j<3;j++)arbor(380.95+j*1.13,-1164.33+j*2.77,.387,j%2?pink:blush)
+ for(let j=0;j<4;j++){
+  yield
+  arbor(366+j*3.1,z,Math.PI*.5,j%2?pink:apricot)
+ }
+ for(let j=0;j<3;j++){
+  yield
+  arbor(380.95+j*1.13,-1164.33+j*2.77,.387,j%2?pink:blush)
+ }
  // 네 정원마다 안쪽은 진하게, 바깥은 연하게 심는다. 가운데에는 초승달 산책길을 남긴다.
  const cuts=[0,Math.PI*.5,Math.PI,Math.PI*1.5-.34,TAU]
  for(let k=0;k<4;k++){
@@ -99,6 +106,7 @@ function roseGarden(g:Garden){
     }
    }
    for(let row=0;row<4;row++){
+    yield
     const r=inner+.52+row*(outer-inner-1)/3,n=Math.ceil(((hi-lo)*r-3.8)/.86)
     for(let j=0;j<n;j++){
      const [u,v]=pt(r,(j+.5)*28/n)
@@ -129,6 +137,7 @@ function roseGarden(g:Garden){
  }
  const spray=new Paint()
  for(let j=0;j<12;j++){
+  if(j%4===0)yield
   const t=j*TAU/12
   const jet=(i:number):V=>[Math.cos(t)*(.88+.174*i),3.05+.17*i-.0315*i*i,Math.sin(t)*(.88+.174*i)]
   for(let i=0;i<12;i++)spray.rod(jet(i),jet(i+1),.046,i%3?0x9de3df:0xd6ffff,6,.045,false)
@@ -174,7 +183,7 @@ function roseGarden(g:Garden){
  return {count,arches:7}
 }
 
-function silverGrass(g:Garden){
+function* silverGrass(g:Garden){
  const a=g.art,rng=random(73091),[x,z,w,h]=lakePlots.reeds
  const p=a.brush(739,-1204,'solid',40)
  // 세 갈래 기존 산책로 사이를 가로지르는 데크와 남북 순환로
@@ -187,6 +196,7 @@ function silverGrass(g:Garden){
  ]
  let length=0
  for(const line of walks)for(let i=1;i<line.length;i++){
+  yield
   const A=line[i-1],B=line[i],dx=B[0]-A[0],dz=B[1]-A[1],d=Math.hypot(dx,dz)
   const floor=a.brush(...A,'solid',32),n=Math.ceil(d/.37),width=line===walks[0]?2.85:2.16
   const q=(t:number,s=0):Pair=>[A[0]+dx*t-dz*s/d,A[1]+dz*t+dx*s/d]
@@ -208,6 +218,7 @@ function silverGrass(g:Garden){
   length+=d
  }
  for(const [b,d,r] of platforms){
+  yield
   const stage=a.brush(b,d,'solid',32)
   stage.disk(b,-.007,d,r,r,0x845239,48)
   for(let j=-Math.floor((r-.2)/.31);j<=Math.floor((r-.2)/.31);j++){
@@ -270,8 +281,10 @@ function silverGrass(g:Garden){
   return tuft.build()
  })
  const groups=mats.map(()=>[] as THREE.Matrix4[])
- const step=1.19
+ const step=1.19,size=new THREE.Vector3()
+ const colors=[0xbfb366,0xc2b679,0xc79551,0xbda055,0xbf9063]
  for(let i=-w;i<w;i+=step)for(let j=-h;j<h;j+=step){
+  if(j===-h)yield
   const u=x+i+(rng()-.5)*.71,v=z+j+(rng()-.5)*.7
   const band=j+Math.cos(i*.093+j*.034)*6+Math.sin(i*.13)*3
   const t=i/w
@@ -279,12 +292,13 @@ function silverGrass(g:Garden){
   if(!a.walk.walkable(u,v,1.15)||a.walk.preferred.contains(u,v,.965)||platforms.some(([b,d,r])=>Math.hypot(u-b,v-d)<r+1.06))continue
   const k=Math.floor((band+86+rng()*1.75)/9)%5
   const scale=.76+.16*rng()+.185*Math.cos(band*.38)+.121*Math.sin(i*.367)
-  const m=new THREE.Matrix4().makeRotationY(rng()*.84-.48).scale(new THREE.Vector3(1.14,scale,1.14)).setPosition(u,riseAt(u,v)-.041,v)
+  const m=new THREE.Matrix4().makeRotationY(rng()*.84-.48).scale(size.set(1.14,scale,1.14)).setPosition(u,riseAt(u,v)-.041,v)
   groups[k].push(m)
   a.shadow(u,v,.86,.72)
-  a.brush(u,v,'grass',36).disk(u,-.041+rng()*.002,v,1.01,.93,[0xbfb366,0xc2b679,0xc79551,0xbda055,0xbf9063][k],9)
+  a.brush(u,v,'grass',36).disk(u,-.041+rng()*.002,v,1.01,.93,colors[k],9)
  }
  for(const [k,list] of groups.entries()){
+  yield
   const mesh=new THREE.InstancedMesh(mats[k],mat,list.length)
   mesh.name='은빛 억새 군락'
   list.forEach((m,i)=>mesh.setMatrixAt(i,m))
@@ -293,7 +307,7 @@ function silverGrass(g:Garden){
  return {beds:groups.map(m=>m.length),length:Math.round(length),platforms:platforms.length,walks}
 }
 
-function butterfly(g:Garden){
+function* butterfly(g:Garden){
  const a=g.art,[x,z]=lakePlots.butterfly,rng=random(660),tile=a.brush(x,z,'brick',48),p=a.brush(x,z,'solid',48)
  const path=(A:Pair,B:Pair)=>{
   tile.stripe(A,B,-.023,3.29,0xc48b54,.26)
@@ -337,6 +351,7 @@ function butterfly(g:Garden){
    lawn.disk(b,-.029,d,w+.49,h+.49,0x415f46,56,rot)
    lawn.disk(b,-.027,d,w,h,col,56,rot)
    for(let j=-h;j<=h;j+=.63)for(let i=-w;i<=w;i+=.63){
+    if(i===-w)yield
     const r=Math.hypot(i/w,j/h)
     if(r>.99)continue
     const [u,v]=spot(i+(rng()-.5)*.32,j+(rng()-.5)*.32)
@@ -371,6 +386,12 @@ function butterfly(g:Garden){
  return {flowers,wings:4}
 }
 
-export function lakeGardens(g:Garden){
- g.art.root.userData.lakeGardens={rose:roseGarden(g),silver:silverGrass(g),butterfly:butterfly(g)}
+export const lakeGardens=synchronous(lakeGardenParts)
+export function* lakeGardenParts(g:Garden){
+ const rose=yield* roseGarden(g)
+ yield
+ const silver=yield* silverGrass(g)
+ yield
+ const wings=yield* butterfly(g)
+ g.art.root.userData.lakeGardens={rose,silver,butterfly:wings}
 }

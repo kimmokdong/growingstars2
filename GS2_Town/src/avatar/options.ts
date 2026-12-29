@@ -1,4 +1,6 @@
 import type { Group, Object3D } from 'three'
+import type {Tool} from '../field/shared/people.ts'
+export type {Tool}
 
 // 외형은 카드 번호와 견본 번호 또는 24비트 색만 전달한다. 능력치나 진행 상태가 들어갈 자리가 없다.
 export interface Look {
@@ -8,7 +10,6 @@ export interface Look {
   topColor: number; bagColor: number; bottomColor:number; shoesColor:number
 }
 export type Expression = 'neutral' | 'smile' | 'focus' | 'joy'
-export type Tool = 'weapon' | 'net' | 'finder'
 export type Action = 'dig' | 'pick' | 'pierce' | 'idle' | 'walk' | 'run' | 'sit' | 'gather' | 'attack' | 'dodge' | 'skill' | 'hurt' | 'happy' | 'tool'
 export interface Pose {
   action: Action

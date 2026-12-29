@@ -9,19 +9,20 @@ import { shrub } from './groveLeaves'
 import { surfaceDetail } from './grove'
 import type { TownArt } from './art'
 import type { Preparation } from './preparation'
-import { TAU,hypot,inside,random,segments,discoveryPaths,detailPilot,environmentPilot,type Pair,type MapData } from './map'
+import { TAU,hypot,inside,random,segments,discoveryPaths,detailPilot,environmentPilot,starsRoom,lakeStops,type Pair,type MapData } from './map'
 import { growOuter } from './avenues'
 import { Space,type Walking } from './walk'
 import { Paint, mix, shade, sun, type V } from './paint'
 import { PlantPaint,plantMaterial } from './plantCards.ts'
+import { breeze } from './pilotWind.ts'
 import { canopyCover, canopyTint, openGarden, patch } from './planting'
+import { PlantCells,PlantWindow,plantSeed,plotIndex,step,touchesView,type PlantSeed } from './foliageCells.ts'
 
 const trees=['oak','birch','sapling','apple','cherry'] as const
 const stone=['slate','granite','river','split'] as const
 type Tree=typeof trees[number]
 type Rock=typeof stone[number]
 export type Flora=Tree|Rock|'bush'|'low'|'lemon'|'pink'|'white'|'lilac'|'grass'|'ferns'
-type Seed={x:number;z:number;mat:THREE.Matrix4;rgb:THREE.Color}
 type Model={geometry:THREE.BufferGeometry;mat:THREE.Material;far?:THREE.BufferGeometry}
 const green=[0x4e944a,0x568741,0x357d51,0x699843,0x85ad43]
 const leaves=[0xa2c75a,0x8fbd57,0x69b262,0xa8c95d]
@@ -188,8 +189,7 @@ export async function natureSample(art:TownArt,key:Flora){
 
 export class Garden {
   readonly rng=random(2756219)
-  readonly plants=new Map<Flora,Seed[]>()
-  readonly object=new THREE.Object3D()
+  readonly plants=new Map<Flora,PlantSeed[]>()
   // 화단에 붙은 작물과 갈대는 시설의 일부다. 길 위 식재를 솎을 때 이동시키지 않는다.
   private readonly beds=new Map<number,PlantPaint>()
   bed(x:number,z:number){
@@ -208,21 +208,17 @@ export class Garden {
     for(const {mark,start} of discoveryPaths())this.approaches.segment([start.x,start.z],[mark.x,mark.z],.56)
   }
   place(name:Flora,x:number,z:number,k:number,y=-.031,yaw=this.rng()*TAU,scaleY=1,col=0xffffff) {
+    if(starsRoom&&z< -1100&&lakeStops.some(stop=>hypot(x-stop.x,z-stop.z)<1.58+.48*k))return false
     if(this.art.shopPaving.contains(x,z,.13))return false
     if(environmentPilot&&inPlaySite(x,z,trees.includes(name as Tree)?1.03:.4))return false
     if(this.automatic&&openGarden(x,z,trees.includes(name as Tree)?1.84:.37))return false
     if(this.planting&&x>=70&&x<=195&&z>=-150&&z<=-44){
       if((x>=95&&x<=136&&z>=-93&&z<=-54)||this.art.walk.solid.contains(x,z,.36))return false
     }
-    const m=this.object
-    m.scale.set(k,k*scaleY,k)
-    m.rotation.set(0,yaw,0)
-    m.position.set(x,y+riseAt(x,z),z)
-    m.updateMatrix()
     let list=this.plants.get(name)
     if(!list){list=[];this.plants.set(name,list)}
     const shade=detailPilot&&(name==='oak'||name==='birch'||name==='sapling')?canopyTint(x,z,col):col
-    list.push({x,z,mat:m.matrix.clone(),rgb:new THREE.Color(shade)})
+    list.push(plantSeed(x,y+riseAt(x,z),z,k,scaleY,yaw,shade))
     return true
   }
   activity(x:number,z:number,r:number) {
@@ -324,82 +320,66 @@ export class Garden {
   *finish(assets:Map<Flora,Model>) {
     const art=this.art
     // 교외 식물 수와 무관하게, 카메라가 닿는 32m 구획만 훑어 행렬을 올린다.
-    const cell=(v:number)=>Math.floor(v/32)
-    const batches:{mesh:THREE.InstancedMesh;far?:THREE.InstancedMesh;cells:Map<number,Seed[]>;radius:number}[]=[]
-    let distant:THREE.Material|undefined
+    const batches:{near:PlantWindow;far?:PlantWindow;cells:PlantCells;radius:number}[]=[]
+    let distant:THREE.Material|undefined,bedMaterial:THREE.Material|undefined
     for(const bed of this.beds.values()){
+      yield
       const geometry=bed.build(),v=geometry.getAttribute('position')
-      for(let i=0;i<v.count;i++)v.setY(i,v.getY(i)+riseAt(v.getX(i),v.getZ(i)))
+      for(let i=0;i<v.count;i++){
+        if(i&&(i&4095)===0)yield
+        v.setY(i,v.getY(i)+riseAt(v.getX(i),v.getZ(i)))
+      }
       geometry.computeBoundingBox()
       geometry.computeBoundingSphere()
-      const mesh=new THREE.Mesh(geometry,distant??=plantMaterial(art))
+      const mesh=new THREE.Mesh(geometry,bedMaterial??=plantMaterial(art))
       mesh.name='화단 · 잎과 꽃'
       art.add(mesh,22)
     }
+    if(bedMaterial&&detailPilot)breeze(art,[{mat:bedMaterial,motion:'bed'}])
     this.beds.clear()
+    if(import.meta.env.DEV)art.root.userData.plants=Object.fromEntries([...this.plants].map(([k,v])=>[k,v.length]))
     for(const [name,asset] of assets) {
       yield
-      const seeds=this.plants.get(name)||[]
-      if(!seeds.length){
+      const seeds=this.plants.get(name)
+      if(!seeds?.length){
         asset.geometry.dispose()
         asset.far?.dispose()
         continue
       }
-      const cells=new Map<number,Seed[]>()
-      for(const seed of seeds){
-        if(detailPilot)plantedShade(art,name,asset.geometry,seed.mat)
-        const key=cell(seed.x)+128*cell(seed.z)
-        let group=cells.get(key)
-        if(!group)cells.set(key,group=[])
-        group.push(seed)
-      }
+      const count=seeds.length,cells=new PlantCells(count)
+      yield* cells.pack(seeds,asset.geometry,detailPilot?m=>plantedShade(art,name,asset.geometry,m):undefined)
+      this.plants.delete(name)
       const instances=(geo:THREE.BufferGeometry,mat:THREE.Material,far=false)=>{
-        const mesh=new THREE.InstancedMesh(geo,mat,far?Math.min(seeds.length,4096):seeds.length)
+        const window=new PlantWindow(geo,mat,cells,far?Math.min(count,4096):count)
+        const mesh=window.mesh
         mesh.name=(far?'가로수 원경 · ':'한빛마을 · ')+name
         if(!stone.includes(name as Rock))mesh.userData.flora=name
         mesh.userData.far=far
-        mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage)
-        mesh.setColorAt(0,seeds[0].rgb)
-        mesh.instanceColor!.setUsage(THREE.DynamicDrawUsage)
-        mesh.frustumCulled=false
         mesh.receiveShadow=!far
-        if(detailPilot)mesh.visible=false
         art.root.add(mesh)
-        return mesh
+        return window
       }
-      const mesh=instances(asset.geometry,asset.mat)
+      const near=instances(asset.geometry,asset.mat)
       const far=asset.far&&instances(asset.far,distant??=plantMaterial(art),true)
       const radius=trees.includes(name as Tree)?14.5:12.1
-      batches.push({mesh,far,cells,radius})
+      batches.push({near,far,cells,radius})
     }
-    if(import.meta.env.DEV)art.root.userData.plants=Object.fromEntries([...this.plants].map(([k,v])=>[k,v.length]))
-    const upload=(mesh:THREE.InstancedMesh,n:number)=>{
-      mesh.count=n
-      mesh.visible=!!n
-      if(!n)return
-      mesh.instanceMatrix.clearUpdateRanges()
-      mesh.instanceMatrix.addUpdateRange(0,n*16)
-      mesh.instanceMatrix.needsUpdate=true
-      mesh.instanceColor!.clearUpdateRanges()
-      mesh.instanceColor!.addUpdateRange(0,n*3)
-      mesh.instanceColor!.needsUpdate=true
-    }
-    // 시야가 바뀐 경우에만 가까운 개체의 행렬을 앞부분에 모은다.
+    const box=new THREE.Box3(),matrix=new THREE.Matrix4()
     let frame:THREE.Frustum|undefined
     let x=Infinity,z=Infinity,range=0,vx=0,vz=0,slope=0,aspect=0
     art.animators.push((_,p,view)=>{
       if(art.inspection){
         if(frame===art.inspection)return
         frame=art.inspection
-        for(const {mesh,far,cells} of batches){
-          let n=0
-          for(const group of cells.values())for(const seed of group){
-            if(!art.inFrame(mesh.geometry,seed.mat))continue
-            mesh.setMatrixAt(n,seed.mat)
-            mesh.setColorAt(n++,seed.rgb)
+        for(const {near,far,cells} of batches){
+          for(const group of cells.rows.values()){
+            if(!frame.intersectsBox(cells.bounds(group,box)))continue
+            for(let i=group.first;i<group.end;i+=step){
+              if(art.inFrame(near.mesh.geometry,cells.matrix(i,matrix)))near.add(i)
+            }
           }
-          upload(mesh,n)
-          if(far)upload(far,0)
+          near.upload()
+          far?.upload()
         }
         return
       }
@@ -411,50 +391,46 @@ export class Garden {
       vx=detailPilot?view.x:Math.SQRT1_2;vz=detailPilot?view.z:Math.SQRT1_2
       aspect=ratio;slope=view.slope
       const depthPad=detailPilot?Math.max(0,Math.min(13.7,14.4/aspect)-8.35)*.68:0
-      // flight의 반대각선과 미리보기의 세로 시야 중 큰 쪽을 감싼다.
-      const stretch=Math.hypot(1,slope)
-      const span=Math.max(Math.min(94,8.5*range),(20*range-16)/Math.hypot(aspect,stretch))
+      const stretch=Math.hypot(1,slope),diagonal=Math.hypot(aspect,stretch)
+      const span=Math.max(Math.min(94,8.5*range),(20*range-16)/diagonal)
       const floor=detailPilot&&range>1?riseAt(x,z):0
-      for(const {mesh,far,cells,radius} of batches){
+      for(const {near,far,cells,radius} of batches){
         const canopy=radius>13
-        if(!far&&range>(canopy?11:3.4)){mesh.visible=false;continue}
+        if(!far&&range>(canopy?11:3.4)){near.upload();continue}
         const widePostcard=canopy&&range===1.65&&((Math.abs(x-124)<3&&Math.abs(z-742)<2)||(Math.abs(x-597)<3&&Math.abs(z+573)<3))
         const aerial=far&&range>1&&!widePostcard
-        const distance=aerial?span*Math.hypot(aspect,stretch)+7+14*slope:widePostcard?39:radius*range,r2=distance*distance
+        const distance=aerial?span*diagonal+7+14*slope:widePostcard?39:radius*range,r2=distance*distance
         const half=detailPilot?Math.max(7.2,4.18*aspect)+(canopy?3.4:1.49):canopy?11.68:9.76
         const depth=(canopy?11.67:detailPilot?6.86:6.22)+depthPad
         const rear=(canopy?10.35:8.42)+depthPad
-        let n=0,f=0
-        const stride=far?1:range>6?4:range>3.5?2:1
-        for(let a=cell(x-distance);a<=cell(x+distance);a++)for(let b=cell(z-distance);b<=cell(z+distance);b++){
-          const seeds=cells.get(a+128*b)
-          if(!seeds)continue
-          for(let j=0;j<seeds.length;j+=stride){
-            const seed=seeds[j]
-            const dx=seed.x-x,dz=seed.z-z
-            if(dx*dx+dz*dz>r2)continue
-            if(range===1&&(Math.abs(dx*vz-dz*vx)>half||dx*vx+dz*vz>depth||dx*vx+dz*vz< -rear))continue
-            if(aerial){
-              const height=seed.mat.elements[13]-floor
-              if(Math.abs(dx*vz-dz*vx)>span*aspect+5||
-                Math.abs(dx*vx+dz*vz-height*slope)>span*stretch+5+5*slope)continue
-            }
-            // 정사영에서는 확대율이 잎의 화면 크기를 결정한다. 같은 거리에서
-            // 나무가 한꺼번에 바뀌지 않게 개체의 고정 회전값으로 전환 폭을 나눈다.
-            if(far&&(range>3.73||n>=680||
-              range>2.45&&range>3.09+.64*Math.sin(seed.mat.elements[0]*8))){
-              if(f>=far.instanceMatrix.count)continue
-              far.setMatrixAt(f,seed.mat)
-              far.setColorAt(f++,seed.rgb)
+        const side=aerial?span*aspect+5:range===1?half:Infinity
+        const front=aerial?span*stretch+5+5*slope:range===1?depth:Infinity
+        const back=range===1?rear:front
+        const rise=aerial?slope:0
+        const stride=step*(far?1:range>6?4:range>3.5?2:1)
+        const data=cells.data
+        const a1=plotIndex(x+distance),b0=plotIndex(z-distance),b1=plotIndex(z+distance)
+        plots:for(let a=plotIndex(x-distance);a<=a1;a++)for(let b=b0;b<=b1;b++){
+          const group=cells.rows.get(a+128*b)
+          if(!group||!touchesView(group,x,z,vx,vz,side,front,back,rise,floor,r2))continue
+          for(let i=group.first;i<group.end;i+=stride){
+            const dx=data[i]-x,dz=data[i+1]-z
+            if(dx*dx+dz*dz>r2||Math.abs(dx*vz-dz*vx)>side)continue
+            const projected=dx*vx+dz*vz-(data[i+2]-floor)*rise
+            if(projected>front||projected< -back)continue
+            // 근경과 원경의 전환 순서는 원본 배치의 회전값을 따른다.
+            if(far&&(range>3.73||near.count>=680||
+              range>2.45&&range>3.09+.64*Math.sin(data[i+3]*8))){
+              far.add(i)
+              if(far.count===far.limit&&(near.count>=680||range>3.73))break plots
             }else{
-              if(n>=680)break
-              mesh.setMatrixAt(n,seed.mat)
-              mesh.setColorAt(n++,seed.rgb)
+              near.add(i)
+              if(!far&&near.count>=680)break plots
             }
           }
         }
-        upload(mesh,n)
-        if(far)upload(far,f)
+        near.upload()
+        far?.upload()
       }
     })
   }
@@ -670,31 +646,37 @@ export async function makeNature(art:TownArt,outer:MapData|undefined,prep:Prepar
   const pending=models(art)
   // 조경 배치 중 실패한 모델도 아래 await에서 동일하게 처리한다.
   void pending.catch(()=>{})
-  await prep.do(.452,'학교 화단',()=>schoolGarden(g))
-  await prep.run(.463,'풀밭',meadows(g))
-  await prep.run(.48,'산책로 꽃밭',waysides(g))
-  await prep.run(.5,'단지 수목',apartmentGreens(g))
-  if(import.meta.env.DEV&&outer&&art.data.boundary){
+  await prep.do(.225,'학교 화단',()=>schoolGarden(g))
+  await prep.run(.23,'풀밭',meadows(g))
+  await prep.run(.24,'산책로 꽃밭',waysides(g))
+  await prep.run(.25,'단지 수목',apartmentGreens(g))
+  if(outer&&art.data.boundary){
     const {districtDetails}=await import('./districtDetails')
     districtDetails(g,outer)
   }
-  if(outer)await prep.run(.616,'공원과 가로수',growOuter(g,outer))
+  if(outer)await prep.run(.34,'공원과 가로수',growOuter(g,outer))
   g.automatic=false
-  if(import.meta.env.DEV&&art.data.pilotPacket){
+  if(art.data.pilotPacket){
     const {pocketGarden}=await import('./pilotGarden')
     g.planting=undefined
     pocketGarden(g)
     if(art.data.boundary&&environmentPilot){
-      const {neighborhood}=await import('./pilotObjects')
-      if(detailPilot&&new URLSearchParams(location.search).get('planting')!=='source'){
-        const {plantTown}=await import('./environment')
-        plantTown(g,neighborhood,outer?.features??[])
+      const {neighborhood,neighborhoodParts}=await import('./pilotObjects')
+      if(detailPilot&&(starsRoom||new URLSearchParams(location.search).get('planting')!=='source')){
+        const {plantTownParts}=await import('./environment')
+        await prep.run(.59,'마을 정원과 단지 산책로',plantTownParts(g,neighborhoodParts,outer?.features??[]))
+        const {plantGroundcover}=await import('./understoryArt')
+        await prep.run(.63,'마을 화단과 물가 풀숲',plantGroundcover(art,outer?.features??[]))
       }else neighborhood(g)
     }
   }
   const assets=await pending
-  if(detailPilot)(await import('./pilotWind')).breeze(art,[...assets].filter(([key])=>!stone.includes(key as Rock)).map(([,v])=>v))
-  await prep.ready(.619,'나무와 돌')
-  await prep.run(.625,'나무와 돌',g.finish(assets))
+  if(detailPilot)for(const [key,{mat}] of assets){
+    if(stone.includes(key as Rock))continue
+    const motion=trees.includes(key as Tree)?'tree':key==='bush'||key==='low'?'shrub':'herb'
+    breeze(art,[{mat,motion}])
+  }
+  await prep.ready(.635,'나무와 돌')
+  await prep.run(.69,'나무와 돌',g.finish(assets))
   return assets.get('oak')!
 }

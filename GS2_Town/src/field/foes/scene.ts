@@ -169,7 +169,7 @@ export function scene(g:Game){
  const actors=new Map<string,ReturnType<typeof actor>>()
  const drops:ReturnType<typeof prize>[]=[]
  const reduced=window.matchMedia('(prefers-reduced-motion: reduce)').matches
- root.name='숲 가장자리의 방해꾼'
+ root.name='숲속 방해꾼'
  g.stage.scene.add(root)
  root.add(ribbon.root,wave.root)
  const h=g.hero
@@ -178,6 +178,7 @@ export function scene(g:Game){
   reward(r:Reward){drops.push(prize(root,r))},
   draw(enemies:Foe[],now:number,boost:boolean,avatar:Avatar){
    root.visible=true
+   for(const [id,a] of actors)if(!enemies.some(e=>e.id===id))a.hide()
    for(const e of enemies){
     if(!actors.has(e.id))actors.set(e.id,actor(root,e))
     actors.get(e.id)!.draw(g,e,now,reduced)

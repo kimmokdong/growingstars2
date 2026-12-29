@@ -1,9 +1,16 @@
 import {fishBook} from './species.ts'
+import {fishIndex,type Shoal} from '../field/shared/outings.ts'
 import type {RodMotion} from '../avatar/angling.ts'
 
 export const pools=[
  {name:'잔물결',x:2.72,z:.28},{name:'얕은 여울',x:3.43,z:-.85},
  {name:'돌 틈',x:4.22,z:.61},{name:'깊은 물',x:5.14,z:-.49}
+]
+// 모든 미끼로 네 곳에서 낚을 수 있다. 빠른 입질과 큰 개체에는 각각 손맛이 달라진다.
+export const baits=[
+ {name:'떡밥',hint:'입질과 당기는 힘이 보통이에요.',wait:1,window:1,tension:1},
+ {name:'지렁이',hint:'빨리 물지만 금방 달아나요.',wait:.65,window:.79,tension:1},
+ {name:'옥수수',hint:'큰 물고기가 자주 물고 힘을 더 써요.',wait:1.2,window:1,tension:1.2}
 ]
 export type Phase='aim'|'cast'|'wait'|'bite'|'reel'|'watch'|'release'|'again'|'done'
 type Signal='flick'|'drop'|'bite'|'resist'|'rest'|'snap'|'hook'|'land'|'release'|'swim'|'done'
@@ -11,10 +18,12 @@ const cap=(v:number)=>Math.max(0,Math.min(1,v))
 const smooth=(a:number,b:number,x:number)=>{const v=cap((x-a)/(b-a));return v*v*(3-2*v)}
 const pi=Math.PI
 export class Cast{
+ shoal?:Shoal
  phase:Phase='aim'
  age=0
  time=0
  slot=0
+ baitIndex=0
  wait=0
  window=0
  length=0
@@ -37,7 +46,13 @@ export class Cast{
  private axis=0
  constructor(notify:(name:Signal)=>void,rng=Math.random){this.notify=notify;this.random=rng}
  get pool(){return pools[this.slot]}
- get species(){return fishBook[this.slot]}
+ get bait(){return baits[this.baitIndex]}
+ chooseBait(i:number){
+  if(this.phase!=='aim'||!Number.isInteger(i)||!baits[i])return
+  this.baitIndex=i
+  this.direct=true
+ }
+ get species(){return fishBook[this.shoal?fishIndex(this.shoal,this.slot,this.baitIndex):this.slot]}
  get action(){
    switch(this.phase){
      case 'aim':return '던지기'
@@ -50,7 +65,7 @@ export class Cast{
  }
  get hint(){
   switch(this.phase){
-    case 'aim':return '던질 곳을 고르고 낚싯대를 던져요.'
+    case 'aim':return this.bait.name+' · '+this.bait.hint+' E 또는 던지기를 눌러요.'
     case 'cast':return '찌가 물 위에 닿으면 기다려요.'
     case 'wait':return '찌가 쏙 들어가고 느낌표가 뜰 때까지 기다려요.'
     case 'bite':return '지금 낚아채요!'
@@ -76,10 +91,11 @@ export class Cast{
  press(){
   if(this.phase==='aim'){
    this.tries++
-   this.wait=1.68+this.random()*1.45
-   this.window=Math.max(1.12,1.76-.41*this.slot/3)+Math.min(.46,this.misses*.16)
+   this.wait=(1.68+this.random()*1.45)*this.bait.wait
+   this.window=Math.max(1.12,(1.76-.41*this.slot/3)*this.bait.window)+Math.min(.46,this.misses*.16)
    const [from,to]=this.species.range
-   this.length=Math.min(to,Math.floor(from+(to-from+1)*this.random()))
+   const size=this.random()
+   this.length=Math.min(to,Math.floor(from+(to-from+1)*(this.baitIndex===2?Math.max(size,this.random()):size)))
    this.snapped=false;this.goto('cast')
   }else if(this.phase==='wait'&&this.age>.28)this.retry('조금 일렀어요. 다음엔 느낌표가 뜨고 낚아채요.')
   else if(this.phase==='bite'){
@@ -115,7 +131,7 @@ export class Cast{
      this.shake+=((this.resist?1:0)-this.shake)*(1-Math.exp(-dt*12))
      if(hold){
       this.crank+=dt*(this.resist?3.92:9.64)
-      this.tension+=dt*(this.resist?.92:.218)*rate
+      this.tension+=dt*(this.resist?.92:.218)*rate*this.bait.tension
       this.reeled+=dt*(this.resist?.017:.312/rate)
       this.held=0
      }else{

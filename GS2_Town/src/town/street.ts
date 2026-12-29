@@ -35,6 +35,7 @@ export function bench(art:TownArt,x:number,z:number,yaw=0,colour=wood) {
 }
 
 export function lamp(art:TownArt,x:number,z:number,k=1) {
+  art.sun?.lamp(x,z,2.43*k)
   const p=art.brush(x,z)
   art.shadow(x,z,.51,.5)
   art.walk.solid.dot(x,z,.168*k)

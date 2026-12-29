@@ -1,7 +1,7 @@
 import {riseAt} from '../town/terrain.ts'
 import * as T from 'three'
 import {Painted,disposeAll} from '../activities/art.ts'
-import {segments,type Point} from '../town/map.ts'
+import {segments,squaredToSegment,type Point} from '../town/map.ts'
 import {deckHeight} from '../town/railDeck.ts'
 import type {Area,makeGround} from './shared/ground.ts'
 
@@ -10,7 +10,7 @@ type Town={root:T.Group;walkable:(x:number,z:number,r:number)=>boolean}
 type Span={a:Point;b:Point}
 
 // 다각형의 방향과 상관없이 열린 쪽에 학생이 설 자리가 있는 구간만 잇는다.
-export function spans(areas:Area[],ground:Ground,walkable:Town['walkable']){
+export function spans(areas:Area[],ground:Ground,walkable:Town['walkable'],near?:Point){
  const result:Span[]=[]
  for(const {xy,open} of areas){
   if(open)continue
@@ -18,18 +18,29 @@ export function spans(areas:Area[],ground:Ground,walkable:Town['walkable']){
   segments(xy,true,([x,z],[u,v])=>{winding+=x*v-u*z})
   segments(xy,true,([x,z],[u,v])=>{
    const dx=u-x,dz=v-z,length=Math.hypot(dx,dz)
-   const count=Math.ceil(length/.4)
+   if(!length)return
+   const count=Math.ceil(length/.4),batch=72
+   let first=0,last=count
+   if(near){
+    // 2km가 넘는 경계 전체를 훑지 않고 시야 안팎의 짧은 구간만 검사한다.
+    const radius=38
+    if(squaredToSegment(near.x,near.z,x,z,u,v)>radius*radius)return
+    const along=((near.x-x)*dx+(near.z-z)*dz)/length
+    // 학생이 움직여도 화면에 남는 구간은 같은 자리에서 말뚝을 세운다.
+    first=Math.max(0,Math.floor((along-radius)*count/(length*batch))*batch)
+    last=Math.min(count,Math.ceil((along+radius)*count/(length*batch))*batch)
+   }
    const side=Math.sign(winding)*.23/length
    const point=(i:number)=>({x:x+dx*i/count,z:z+dz*i/count})
    let start=-1
-   for(let i=0;i<=count;i++){
+   for(let i=first;i<=last;i++){
     const p=point(i+.5),px=p.x+dz*side,pz=p.z-dx*side
-    const clear=i<count&&walkable(p.x,p.z,.05)&&walkable(px,pz,.2)&&!ground.blocked(px,pz,.2)
-    if(clear&&start<0)start=i
-    if(!clear&&start>=0){
+    const clear=i<last&&walkable(p.x,p.z,.05)&&walkable(px,pz,.2)&&!ground.blocked(px,pz,.2)
+    if(start>=0&&(!clear||near&&i%batch===0)){
      result.push({a:point(start),b:point(i)})
      start=-1
     }
+    if(clear&&start<0)start=i
    }
   })
  }
@@ -98,26 +109,49 @@ function fence(parent:T.Group,paths:Span[]){
  if(signs.length)add(sign(),signs)
 }
 
+function removeFence(group?:T.Group){
+ if(!group)return
+ for(const child of group.children)(child as T.InstancedMesh).dispose()
+ disposeAll(group)
+}
+
 export class ClosedPaths{
  areas:Area[]=[]
  private root?:T.Group
+ private nearby?:T.Group
+ private center?:Point
  private until=0
  private next=0
 
  update(areas:Area[],ground:Ground,town?:Town){
   this.areas=areas.filter(a=>!a.open)
   this.until=0
-  if(this.root){
-   for(const child of this.root.children)(child as T.InstancedMesh).dispose()
-   disposeAll(this.root)
-   this.root=undefined
-  }
+  this.next=0
+  this.clearDistricts()
+  removeFence(this.root)
+  this.root=undefined
   if(!town||!this.areas.length)return
   const paths=spans(this.areas,ground,town.walkable)
   if(!paths.length)return
   this.root=new T.Group()
   fence(this.root,paths)
   town.root.add(this.root)
+ }
+ clearDistricts(){
+  removeFence(this.nearby)
+  this.nearby=undefined
+  this.center=undefined
+ }
+ approach(p:Point,ground:Ground,town:Town){
+  if(!ground.districts.length||this.center&&(p.x-this.center.x)**2+(p.z-this.center.z)**2<14**2)return
+  this.clearDistricts()
+  this.center={x:p.x,z:p.z}
+  const paths=spans(ground.districts,ground,town.walkable,p)
+  if(!paths.length)return
+  this.nearby=new T.Group()
+  this.nearby.name='가까운 권역 경계'
+  fence(this.nearby,paths)
+  town.root.add(this.nearby)
  }
  push(p:Point,dx:number,dz:number,now:number,ground:Ground,walkable:Town['walkable']){
   if(now<this.next||!ground.closedAt(p.x,p.z,2))return

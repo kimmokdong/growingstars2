@@ -1,0 +1,115 @@
+그로잉스타즈 2 수족관 물속 재료 · Underwater asset credits
+
+아래 자료는 모두 CC0 1.0(표시 의무 없음)으로 공개된 것입니다. 감사의 뜻과 확인용으로 원본을 적어 둡니다.
+CC0 1.0: https://creativecommons.org/publicdomain/zero/1.0/
+고친 내용: 표본 받침대 제거, 크기와 방향 조정, 면 수 줄이기, 색과 요철을 새 무늬판에 다시 굽기, 탈색된 표본에 살아 있을 때와 비슷한 색 입히기.
+산호와 해조류의 색은 관찰 화면을 위한 연출이며 표본에 기록된 색이 아닙니다.
+
+[산호·조개·불가사리 3D 스캔] Smithsonian Open Access, National Museum of Natural History, Department of Invertebrate Zoology
+  Acropora cervicornis · USNM 1171477
+    http://n2t.net/ark:/65665/36962278c-4329-482f-a577-7200c9e0b32a
+  Acropora cervicornis · USNM 15478
+    http://n2t.net/ark:/65665/3147268f9-134a-4e56-abc4-5747d0236cc8
+  Madrepora humilis · USNM 332
+    http://n2t.net/ark:/65665/378200687-6aa9-498e-a1fb-a0a6ddc5004f
+  Madrepora formosa · USNM 292
+    http://n2t.net/ark:/65665/36898e507-b6e2-4e52-aa36-212a1ed1ab2a
+  Madrepora cytherea · USNM 229
+    http://n2t.net/ark:/65665/36558b63e-105b-4818-9190-760802a9abc3
+  Madrepora hyacinthus · USNM 246
+    http://n2t.net/ark:/65665/3fdf539df-6f98-4b91-a91c-53aa88a67457
+  Acropora palmata · USNM 3968
+    http://n2t.net/ark:/65665/3fa667d56-e481-4f25-b105-0fbdb1da0ec1
+  Pocillopora damicornis · USNM 93379
+    http://n2t.net/ark:/65665/3261c6112-f66d-4b8a-a6c5-8e4a2ec82edd
+  Pocillopora grandis · USNM 700
+    http://n2t.net/ark:/65665/345e9e019-6151-4945-b98e-9d6f0b5b3d6a
+  Pocillopora meandrina · USNM 89696
+    http://n2t.net/ark:/65665/37e4dfd55-0faa-4c48-9e20-305d089ecfd7
+  Pocillopora nobilis · USNM 658
+    http://n2t.net/ark:/65665/3815dece5-2cff-4bbe-b94d-7354782f51db
+  Diploria labyrinthiformis · USNM 74947
+    http://n2t.net/ark:/65665/3043336fc-ef60-46be-b406-92f5e71c9f4e
+  Pseudodiploria strigosa · USNM 1137708
+    http://n2t.net/ark:/65665/369bc5ce0-436d-425a-9b40-c9bd18a4b59a
+  Meandrina meandrites · USNM 1174917
+    http://n2t.net/ark:/65665/3d960a85a-776e-49bd-8ac0-150a1ba46e75
+  Porites lobata · USNM 646
+    http://n2t.net/ark:/65665/33208dce1-020c-422c-a12c-b2816db01898
+  Diploastrea heliopora · USNM 1183350
+    http://n2t.net/ark:/65665/3753ac6a8-8545-43a6-b2bf-601f60888f0b
+  Pavona cactus · USNM 74851
+    http://n2t.net/ark:/65665/3a956f15f-6219-4640-babb-9a425a2562e7
+  Leptoseris gardineri · USNM 93447
+    http://n2t.net/ark:/65665/3a039c87c-b517-40e3-99af-e3cf4c7eeccc
+  Agaricia lamarcki · USNM 47581
+    http://n2t.net/ark:/65665/37d657fef-eacb-46f4-a9c2-d34150352b72
+  Distichopora violacea · USNM 76340
+    http://n2t.net/ark:/65665/39130dc40-ba93-4723-a043-44071a24193c
+  Fungia crassa · USNM 139
+    http://n2t.net/ark:/65665/3a18fc8ba-c5e2-4038-8258-7082f2026880
+  Porites cylindrica · USNM 708
+    http://n2t.net/ark:/65665/3cf547f81-81c2-4bca-a295-acb86d42cfe7
+  Linckia laevigata · USNM E15868
+    http://n2t.net/ark:/65665/31a30334e-b980-4386-9ed1-1cf0d689c422
+  Goniaster tessellatus · USNM E43116
+    http://n2t.net/ark:/65665/34cccbb07-afc0-4114-9439-e2375ebe6100
+  Tridacna (Flodacna) squamosa · USNM 877203
+    http://n2t.net/ark:/65665/3c5411850-22ee-4670-a573-1665cae0ac41
+  Conus textile · USNM 1716380
+    http://n2t.net/ark:/65665/3ff872143-d2f2-4906-b7d1-298384074b7f
+
+[식물·해조류·부채산호 표본 사진] GBIF에 공개된 CC0 표본
+  나사말 Vallisneria americana · Bell Museum, University of Minnesota
+    https://www.gbif.org/occurrence/4990069251
+  이삭물수세미류(에게리아) Egeria densa · Naturalis Biodiversity Center
+    https://www.gbif.org/occurrence/5995452329
+  검정말 Hydrilla verticillata · Naturalis Biodiversity Center
+    https://www.gbif.org/occurrence/4020496585
+  이삭물수세미 Myriophyllum spicatum · Bell Museum, University of Minnesota
+    https://www.gbif.org/occurrence/5716421485
+  물수세미 Myriophyllum heterophyllum · Naturalis Biodiversity Center
+    https://www.gbif.org/occurrence/2517069971
+  붕어마름 Ceratophyllum demersum · Bell Museum, University of Minnesota
+    https://www.gbif.org/occurrence/4990069055
+  붕어마름 Ceratophyllum demersum · Bell Museum, University of Minnesota
+    https://www.gbif.org/occurrence/5716421600
+  로탈라 Rotala rotundifolia · Royal Botanic Garden Edinburgh
+    https://www.gbif.org/occurrence/4949774857
+  붉은여뀌바늘류 Ludwigia repens · Smithsonian NMNH, US National Herbarium
+    https://www.gbif.org/occurrence/1322519879
+  크립토코리네 Cryptocoryne · Naturalis Biodiversity Center
+    https://www.gbif.org/occurrence/2516809402
+  자바고사리 Microsorum pteropus · Naturalis Biodiversity Center
+    https://www.gbif.org/occurrence/2516777411
+  다시마류 Saccharina latissima · Smithsonian NMNH, US National Herbarium
+    https://www.gbif.org/occurrence/2397798328
+  다시마류 Saccharina latissima · Smithsonian NMNH, US National Herbarium
+    https://www.gbif.org/occurrence/3897755429
+  미역류 Alaria marginata · Smithsonian NMNH, US National Herbarium
+    https://www.gbif.org/occurrence/1321690859
+  미역 Undaria pinnatifida · Smithsonian NMNH, US National Herbarium
+    https://www.gbif.org/occurrence/2397801717
+  쇠미역 Costaria costata · Smithsonian NMNH, US National Herbarium
+    https://www.gbif.org/occurrence/1320746251
+  모자반 Sargassum fluitans · Smithsonian NMNH, US National Herbarium
+    https://www.gbif.org/occurrence/2284219229
+  모자반 Sargassum fluitans · Smithsonian NMNH, US National Herbarium
+    https://www.gbif.org/occurrence/1317988766
+  곱슬이류 Plocamium cartilagineum · Royal Botanic Garden Edinburgh
+    https://www.gbif.org/occurrence/1098888099
+  진두발류 Chondrus crispus · Smithsonian NMNH, US National Herbarium
+    https://www.gbif.org/occurrence/3897767826
+  진두발류 Chondrus crispus · Smithsonian NMNH, US National Herbarium
+    https://www.gbif.org/occurrence/3897772309
+  우뭇가사리 Gelidium · Smithsonian NMNH, US National Herbarium
+    https://www.gbif.org/occurrence/1456276230
+  부채산호 Gorgonia ventalina · Smithsonian NMNH
+    https://www.gbif.org/occurrence/4948388002
+
+[바위·조개·잎 모형과 질감] Poly Haven, https://polyhaven.com
+  모형: namaqualand_boulder_02, namaqualand_boulder_03, namaqualand_boulder_05, boulder_01, rock_07, rock_09, rock_moss_set_01, stone_01, lambis_shell, anthurium_botany_01, calathea_orbifolia_01, fern_02, moss_01
+  질감: coast_sand_01, aerial_beach_01, ganges_river_pebbles, coral_ground_02, rock_boulder_dry, coral_fort_wall_01, metasequoia_bark
+
+스미스소니언과 표본관, Poly Haven이 이 게임을 보증하거나 후원하는 것은 아닙니다.
+No endorsement by the Smithsonian Institution, the herbaria or Poly Haven is implied.

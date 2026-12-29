@@ -5,6 +5,7 @@ import {fileURLToPath} from 'node:url'
 import {SchoolTraffic,sendMovement} from './traffic.mjs'
 import {pictureWriter} from './frames.mjs'
 import {Classroom,ActionError} from './session.mjs'
+import {StarsRoom} from './stars.mjs'
 import {sameZone} from '../src/field/shared/people.ts'
 import {visibleLayout} from './field/layout.mjs'
 import {world,createWorld} from './world.mjs'
@@ -32,29 +33,29 @@ function reserve(tag,pane){
  drivers.set(tag,pane)
 }
 function leave(tag,room,who,pane){
- if(drivers.get(tag)!==pane||connected(tag,pane))return
+ if(room.failed||drivers.get(tag)!==pane||connected(tag,pane))return
  // 재접속을 기다리는 동안에도 확인 중인 기증과 관찰은 즉시 중단한다.
  room.field.modules.terrarium.leave(room.pupil(who))
  hold(tag)
  if(room.field.modules.tag.has(room.pupil(who))){
   drivers.delete(tag)
-  if(room.disconnect(who))notify(room)
+  if(room.disconnect(who))notify(room,true)
   return
  }
  const timer=setTimeout(()=>{
   release.delete(tag)
   if(drivers.get(tag)!==pane||connected(tag,pane))return
   drivers.delete(tag)
-  if(room.disconnect(who))notify(room)
+  if(room.disconnect(who))notify(room,true)
  },5500)
  release.set(tag,timer)
 }
 function getRoom(k){
  if(!rooms.has(k)){
   const traffic=pilotLab&&k==='traffic'
-  const room=new Classroom(Date.now(),k==='class24'||traffic,
+  const room=k==='stars'?new StarsRoom():new Classroom(Date.now(),k==='class24'||traffic,
    pilotLab&&(k==='test'||traffic)?createWorld(process.env.GS2_FIELD_FILE,true):undefined)
-  if(traffic)room.traffic=new SchoolTraffic(Date.now())
+  if(traffic||room.persistent)room.traffic=new SchoolTraffic(Date.now())
   rooms.set(k,room)
  }
  return rooms.get(k)
@@ -68,7 +69,22 @@ function push(client){
  const data=room.snapshot(as,who)
  res.write('id: '+room.s.epoch+'-'+room.s.rev+'\nevent: state\ndata: '+JSON.stringify(client.pack?client.pack(data):data)+'\n\n')
 }
-function notify(room){for(const c of clients)if(c.room===room)push(c)}
+function notify(room,background=false){
+ // 방송과 성공 응답은 저장 이후에만 보낸다. 기록 실패 시 이 세션을 폐기하고
+ // 연결이 돌아오면 새 번호로 마지막 정상 저장 상태를 불러온다.
+ if(room.persistent){
+  try{room.save()}catch(error){
+   console.error('지속 학급 저장 실패',error.message)
+   room.failed=true
+   rooms.delete('stars')
+   for(const tag of drivers.keys())if(tag.startsWith('stars-')){hold(tag);drivers.delete(tag)}
+   for(const c of clients)if(c.room===room){clients.delete(c);c.res.end()}
+   if(background)return
+   throw new ActionError('학급을 저장하지 못했어요. 저장 폴더와 다른 실행 창을 확인해 주세요.')
+  }
+ }
+ for(const c of clients)if(c.room===room)push(c)
+}
 function live(client,now){
  const {room,as,who,res,previous}=client
  const data=room.field.live(as,who,now,previous)
@@ -86,7 +102,7 @@ const beat=setInterval(()=>{
  const now=Date.now()
  for(const r of rooms.values()){
   const changed=r.tick(now)
-  if(r.traffic?.tick(r,now)||changed)notify(r)
+  if(r.traffic?.tick(r,now)||changed)notify(r,true)
  }
  for(const c of clients)if(c.room.traffic)sendClock(c,now)
  if(now>=nextLive){
@@ -106,6 +122,7 @@ async function payload(req,limit=170000){
 async function api(req,res,url){
  const {pathname,searchParams:q}=url
  const areaFile=path.join(root,'evidence/map-pilot/world.json')
+ if(pathname.startsWith('/api/pilot8')&&q.get('room')==='stars')return json(res,404,{error:'저장 학급에는 설치된 운정 지도를 사용합니다.'})
  if(pilotLab&&pathname==='/api/pilot8/world'&&req.method==='GET'){
   res.writeHead(200,{'Content-Type':'application/json; charset=utf-8','Cache-Control':'no-store'})
   res.end(await fs.promises.readFile(areaFile));return
@@ -113,7 +130,7 @@ async function api(req,res,url){
  if(pilotLab&&pathname==='/api/pilot8'&&req.method==='POST'&&req.headers.origin==='http://'+req.headers.host){
   const {packet,props}=await payload(req,3400000)
   const room=getRoom(q.get('room')==='traffic'?'traffic':'test'),trial=room.field.world
-  const {applyPilot}=await import('../src/town/pilot.ts')
+  const {applyPilot}=await import('../src/town/mapPatch.ts')
   if(packet?.full){
    const {expandArea}=await import('../src/town/pilotDistrict.ts')
    const area=JSON.parse(await fs.promises.readFile(areaFile,'utf8'))
@@ -122,9 +139,9 @@ async function api(req,res,url){
   }else trial.preview(packet,props,applyPilot)
   return json(res,200,{ok:true,center:trial.walkable(86,-74),edge:trial.walkable(91.66,-74)})
  }
- if(pathname==='/api/health')return json(res,200,{app:'gs2-town',dev,build,port:server.address().port})
+ if(pathname==='/api/health')return json(res,200,{app:'gs2-town',dev,build,stars:true,port:server.address().port})
  const as=q.get('as'),who=q.get('who')||'s01',key=q.get('room')||'demo'
- const allowed=['demo','studio','neighbor','test','test2'].includes(key)||capacityLab&&key==='class24'||pilotLab&&key==='traffic'
+ const allowed=['demo','studio','neighbor','test','test2','stars'].includes(key)||capacityLab&&key==='class24'||pilotLab&&key==='traffic'
  if(!allowed||!['teacher','tv','student'].includes(as)||!getRoom(key).accepts(who))return json(res,400,{error:'시연 주소를 확인해 주세요.'})
  const room=getRoom(key)
  if(room.tick(Date.now(),false))notify(room)
@@ -155,10 +172,14 @@ async function api(req,res,url){
   })
   return
  }
- if(req.method==='GET'&&pathname==='/api/field/layout')return json(res,200,as==='teacher'?{layout:world.layout,base:world.base,revision:world.revision}:visibleLayout(world.layout,as))
+ if(req.method==='GET'&&pathname==='/api/field/layout'){
+  const terrain=room.field.world
+  return json(res,200,as==='teacher'?{layout:terrain.layout,base:terrain.base,revision:terrain.revision}:visibleLayout(terrain.layout,as))
+ }
  if(req.method==='GET'&&pathname==='/api/state')return json(res,200,room.snapshot(as,who))
  if(req.method!=='POST'||!/^application\/json/.test(req.headers['content-type']||''))return json(res,405,{error:'잘못된 요청이에요.'})
  const body=await payload(req)
+ if(room.failed)throw new ActionError('학급에 다시 연결한 뒤 시도해 주세요.')
  const join=as==='student'&&pathname==='/api/event'&&body?.type==='join'
  const field=pathname==='/api/field'
  if(field&&as!=='student')return json(res,403,{ok:false,reason:'학생만 할 수 있어요.'})
@@ -210,7 +231,7 @@ async function api(req,res,url){
  if(result.changed){
   if(body.type==='reset')for(const c of clients)if(c.room===room)c.previous.clear()
   if(body.type==='field-layout')for(const other of rooms.values()){
-   if(other!==room&&other.tick(Date.now(),false))notify(other)
+   if(other!==room&&other.field.world===room.field.world&&other.tick(Date.now(),false))notify(other)
   }
   notify(room)
  }
@@ -262,20 +283,31 @@ const server=http.createServer(async(req,res)=>{
 })
 if(dev){
  const {createServer}=await import('vite')
- vite=await createServer({root,appType:'spa',server:{middlewareMode:true,hmr:{server,host},watch:{ignored:['**/evidence/**','**/mapping/**','**/test/**','**/tools/**']}}})
+ // Vite의 기본 차단 목록을 유지하면서 로컬 학급 기록은 정적 파일과 감시 대상에서 제외한다.
+ const privateFiles=['**/data/**']
+ if(process.env.GS2_STARS_FILE){
+  const file=path.resolve(process.env.GS2_STARS_FILE).replaceAll('\\','/')
+  privateFiles.push(file,file+'.*',file+'.pictures/**')
+ }
+ vite=await createServer({root,appType:'spa',server:{
+  middlewareMode:true,hmr:{server,host},
+  fs:{deny:['.env','.env.*','*.{crt,pem}','**/.git/**',...privateFiles]},
+  watch:{ignored:['**/evidence/**','**/mapping/**','**/test/**','**/tools/**',...privateFiles]}
+ }})
 }else if(!fs.existsSync(path.join(dist,'index.html'))){
  console.error('먼저 npm run build를 실행해 주세요.');process.exit(1)
 }
 function links(port,reused){
   const base='http://'+host+':'+port
   if(pilotLab)console.log('전체 지도 플레이  '+base+'/pilot8?play=brook')
-  console.log('\n그로잉스타즈 2 · 시연 학급 · '+(dev?'개발용':'최적화 빌드')+(reused?' · 실행 중인 학급 연결':''))
-  for(const [name,url]of Object.entries({'실행 도구':'/','학생 게임':'/student','교사 관리':'/teacher','교실 TV':'/tv'}))console.log('  '+name+'  '+base+url)
-  if(!reused)console.log('이 창을 열어 두세요. Ctrl+C로 종료하면 이 가상 학급이 초기화됩니다.\n')
+  console.log('\n그로잉스타즈 2 · 운정 · 이 PC에 저장 · '+(dev?'개발용':'최적화 빌드')+(reused?' · 실행 중인 학급 연결':''))
+  console.log('  실행 도구  '+base+'/')
+  for(const [name,url]of Object.entries({'학생 게임':'/student','교사 관리':'/teacher','교실 TV':'/tv'}))console.log('  '+name+'  '+base+url+'?room=stars')
+  if(!reused)console.log('이 창을 열어 두세요. Ctrl+C로 종료하면 시연 학급만 초기화됩니다.\n')
   const all=process.argv.includes('--all')
   if((all||process.argv.includes('--open'))&&process.platform==='win32'&&!process.argv.includes('--check')){
     import('node:child_process').then(({spawn})=>{
-     const urls=all?['/','/teacher','/tv','/student']:['/']
+     const urls=all?['/','/teacher?room=stars','/tv?room=stars','/student?room=stars']:['/']
      urls.forEach((url,i)=>setTimeout(()=>{
        const child=spawn('rundll32.exe',['url.dll,FileProtocolHandler',base+url],{windowsHide:true,stdio:'ignore'})
        child.on('error',()=>console.log('브라우저 주소창에 직접 여세요. '+base+url));child.unref()
@@ -292,7 +324,7 @@ async function listen(port){
     try{
      const res=await fetch('http://'+host+':'+port+'/api/health',{signal:AbortSignal.timeout(450),redirect:'error'})
      const running=await res.json()
-     if(running.app==='gs2-town'&&running.build===build&&!running.dev&&running.port===port){
+     if(running.app==='gs2-town'&&running.build===build&&running.stars&&!running.dev&&running.port===port){
        links(port,true);return
      }
     }catch{}

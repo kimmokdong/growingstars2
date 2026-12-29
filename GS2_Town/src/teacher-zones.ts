@@ -1,9 +1,9 @@
 import {esc,room,type FieldLayout,type FieldLive} from './data.ts'
 import {icon} from './icons.ts'
 import type {FieldSection} from './teacher-field.ts'
+import {mountDistricts,type Counts} from './teacher-districts.ts'
 
 type Placement={layout:FieldLayout;base:FieldLayout;revision:number}
-type Counts={revision:number;counts:Record<string,number>}
 const groups=['areas','battle','arenas','habitats','bins','digs','litter'] as const
 
 export function layoutFile({layout,base}:Placement){
@@ -41,10 +41,13 @@ function download(file:object,name:string){
 }
 
 export const zones:FieldSection={
- key:'zones',title:'구역과 활동',
+ key:'zones',title:room==='stars'?'권역별 개방 설정':'구역과 활동',
  mount(el,link){
   el.innerHTML=`
-   <p>구역을 닫으면 안에 있는 학생은 가장 가까운 열린 곳으로 옮겨져요.</p>
+   ${room==='stars'?'<div data-districts></div>':''}
+   <div class="t-local-zones">
+   ${room==='stars'?'<h3>세부 활동 구역</h3><p>권역을 열어도 따로 닫은 활동 구역은 그대로예요.</p>':''}
+   <p>${room==='stars'?'세부 ':''}구역을 닫으면 안에 있는 학생은 가장 가까운 열린 곳으로 옮겨져요.</p>
    <div class="t-zone-list"></div>
    <div class="t-row">
     <a class="t-btn primary" target="_blank" rel="noopener" href="/building-map.html?layer=field&amp;room=${encodeURIComponent(room)}">${icon('map')}지도에서 고치기</a>
@@ -55,17 +58,21 @@ export const zones:FieldSection={
     <button type="button" class="t-btn" data-reset>${icon('revert')}기본값으로 되돌리기</button>
    </div>
    <small>진행 중인 경기의 지형은 다음 판부터 바뀌어요.</small>
-   <p role="status"></p>`
+   <p role="status"></p>
+   </div>`
+  const local=el.querySelector<HTMLElement>('.t-local-zones')!
   const list=el.querySelector<HTMLElement>('.t-zone-list')!
-  const status=el.querySelector<HTMLElement>('[role=status]')!
+  const status=local.querySelector<HTMLElement>('[role=status]')!
   const input=el.querySelector<HTMLInputElement>('input')!
   const button=(key:string)=>el.querySelector<HTMLButtonElement>('[data-'+key+']')!
-  let data:Placement|undefined,request:AbortController|undefined,saving=false
+  let data:Placement|undefined,request:AbortController|undefined,saving=false,applying=false
   let revision:number|undefined,focus:string|undefined
-  let counts:Counts|undefined=link.fieldLive?.areas
+  let counts:Counts|undefined=link.fieldLive?.areas,epoch=link.state.epoch
   const enable=()=>{
-   for(const b of el.querySelectorAll('button'))b.disabled=saving||!data
+   for(const b of local.querySelectorAll<HTMLButtonElement>('button:not([data-retry])'))b.disabled=applying||saving||!data
   }
+  const root=el.querySelector<HTMLElement>('[data-districts]')
+  const access=root?mountDistricts(root,link,busy=>{applying=busy;enable()}):undefined
   const showCounts=()=>{
    if(!data||counts?.revision!==data.revision)return
    for(const label of list.querySelectorAll<HTMLElement>('[data-count]')){
@@ -75,7 +82,7 @@ export const zones:FieldSection={
   const previous=link.onField
   const receive=(live:FieldLive)=>{
    previous?.(live)
-   if(live.areas){counts=live.areas;showCounts()}
+   if(live.areas){counts=live.areas;showCounts();access?.counts(counts)}
   }
   link.onField=receive
   const load=async()=>{
@@ -107,17 +114,17 @@ export const zones:FieldSection={
     if(controller.signal.aborted)return
     status.textContent='활동 구역을 불러오지 못했어요. '
     const retry=document.createElement('button')
-    retry.type='button';retry.className='t-btn';retry.textContent='다시 불러오기';retry.onclick=load
+    retry.type='button';retry.dataset.retry='';retry.className='t-btn';retry.textContent='다시 불러오기';retry.onclick=load
     status.append(retry)
    }
   }
   const save=async(patch:object)=>{
-   if(!data||saving)return
+   if(!data||saving||applying)return
    focus=list.querySelector<HTMLButtonElement>(':focus')?.dataset.id
-   saving=true;enable()
+   saving=true;enable();access?.localSaving(true)
    status.textContent='배치를 저장하고 있어요.'
    const ok=await link.send('field-layout',{patch})
-   saving=false;enable()
+   saving=false;enable();access?.localSaving(false)
    if(!ok){
     status.textContent=document.getElementById('toast')?.textContent||'학급 연결을 확인해 주세요.'
     if(focus)list.querySelector<HTMLButtonElement>('[data-id="'+focus+'"]')?.focus({preventScroll:true})
@@ -150,9 +157,17 @@ export const zones:FieldSection={
    }
   }
   this.update=s=>{
-   if(s.layoutRev!==revision)void load()
+   const restarted=s.epoch!==epoch
+   if(restarted){
+    epoch=s.epoch
+    counts=undefined
+    access?.counts(undefined)
+   }
+   access?.update(s)
+   if(restarted||s.layoutRev!==revision)void load()
   }
   this.unmount=()=>{
+   access?.dispose()
    request?.abort()
    data=undefined
    if(link.onField===receive)link.onField=previous

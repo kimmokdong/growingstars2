@@ -10,7 +10,7 @@ export const cooldown=10000
 export const observeTime=1200
 export const hiddenName='이름 쉬는 중'
 export const TERRARIUM={x:-5.1,z:-.45,w:.58,d:1.66}
-export const terrariumSpot={kind:'terrarium' as const,x:TERRARIUM.x,z:TERRARIUM.z,range:.8,label:'우리 반 유리장'}
+export const terrariumSpot={kind:'terrarium' as const,x:TERRARIUM.x,z:TERRARIUM.z,range:.8,label:'우리 반 테라리움'}
 
 export function nearTank(q:{x:number;z:number}){
  const dx=q.x-TERRARIUM.x,dz=q.z-TERRARIUM.z
@@ -70,17 +70,35 @@ export function pose(bug:Pick<Friend,'id'|'species'|'habit'>,t:number,feed?:Feed
  seed=Math.imul(seed^seed>>>16,2654435761)>>>0
  const zone=zones[bug.species],target=targets[zone]
  const wing=zone==='flowers',jump=zone==='grass'
- const period=(wing?5600:jump?3400:7400)*[1.22,.8,.94,1.12][bug.habit]
- const cycle=t/period+seed/4294967296
- const f=cycle%1,half=f%.5
- const duration=wing?.28:jump?.15:.32
- const phase=Math.min(1,half/duration),u=smooth(phase)
- const go=f<.5?u:1-u
+ // 같은 학급 시계와 개체 ID에서는 학생·TV·서버가 같은 동작을 보되 매 구간마다
+ // 목적지, 출발 시각, 비행 높이와 머무르는 시간을 새로 정한다.
+ function rand(step:number,channel:number){
+  let a=seed^Math.imul(step,0x9e3779b1)^Math.imul(channel,0x45d9f3b)
+  a=Math.imul(a^a>>>16,0x7feb352d)
+  a=Math.imul(a^a>>>15,0x846ca68b)
+  return ((a^a>>>16)>>>0)/4294967296
+ }
+ const stepMs=(wing?3920:jump?3120:5350)*[1.15,.91,1,1.07][bug.habit]
+ const local=t/stepMs+seed/4294967296
+ const start=(i:number)=>i+.14*rand(i,1)
+ let n=Math.floor(local)
+ if(local<start(n))n--
+ const elapsed=(local-start(n))*stepMs
+ const interval=(start(n+1)-start(n))*stepMs
+ const duration=(wing?1390:jump?566:1900)*(1+rand(n,2)*.42)
+ const phase=Math.min(1,elapsed/duration),u=smooth(phase)
  const rise=Math.sin(Math.PI*phase)
- let x=target.x+(go-.5)*(wing?.31:jump?.35:.055)
- let y=wing?.17+.29*rise:jump?.049+.14*rise:.12+.29*go
- let z=wing?-.06+.12*go+.09*rise:jump?-.075+.12*go:.094
- let yaw=jump||wing?Math.PI/2+Math.PI*smooth((half-duration)/(.5-duration))+(f<.5?0:Math.PI):Math.PI
+ const span=wing?.097:jump?.128:.023
+ const point=(i:number)=>target.x+span*(2*rand(i,3)-1)
+ const height=(i:number)=>.095+rand(i,4)*.343
+ const depth=(i:number)=>.121*rand(i,5)-.05
+ const from=point(n),to=point(n+1)
+ let x=blend(from,to,u)+(wing?.036*Math.sin(phase*2*Math.PI)*rise:0)
+ let y=wing?.19+(.14+.132*rand(n,6))*rise:jump?.049+(.075+.052*rand(n,6))*rise:blend(height(n),height(n+1),u)
+ let z=wing||jump?blend(depth(n),depth(n+1),u)+(wing?.074*rise:0):.094
+ const heading=(i:number)=>Math.atan2(point(i+1)-point(i),depth(i+1)-depth(i))
+ const dir=heading(n),turnTo=heading(n+1)-dir
+ let yaw=jump||wing?dir+Math.atan2(Math.sin(turnTo),Math.cos(turnTo))*smooth((elapsed-interval+420)/420):Math.PI
  let mode=phase===1?'rest':wing?'fly':jump?'jump':'climb'
  const ms=feed?t-feed.at:0
  const prev=feed?.previous

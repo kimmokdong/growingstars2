@@ -1,13 +1,16 @@
 import type {Garden} from './foliage'
 import {inside,TAU,type Pair,type Feature} from './map'
 import {bench} from './street'
+import {synchronous} from './plantingSteps'
 
 // 유비파크의 두 운동면 안에만 인라인 연습선과 꽃무늬 바닥을 그린다.
 // 지형과 길찾기는 원래대로 유지하고, 보행 통로에서 떨어진 가장자리에만 관람석을 둔다.
-export function lakeTracks(g:Garden,outer:Feature[]){
+export const lakeTracks=synchronous(lakeTrackParts)
+export function* lakeTrackParts(g:Garden,outer:Feature[]){
  let count=0
  const a=g.art,cream=0xfff5ce,teal=0x268f8b,rose=0xec7962,gold=0xffc658
  for(const [id,x,z,w,h] of [[476667530,282,-1657,29,10],[476098924,485,-1693,34,16]]){
+  yield
   const field=outer.find(f=>f.id===id)??a.data.features.find(f=>f.id===id)
   if(!field)continue
   const p=a.brush(x,z,'rubber',83),ink=a.brush(x,z,'bare',83)

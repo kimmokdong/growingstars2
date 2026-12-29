@@ -8,6 +8,24 @@ import {Cast,pools} from '../src/river/cast.ts'
 import {fishBook} from '../src/river/species.ts'
 import {riverFish} from '../server/session.mjs'
 
+test('미끼는 던지기 전에만 고른다. 지렁이는 빠른 입질, 옥수수는 큰 개체와 강한 저항을 준다',()=>{
+ const tryBait=i=>{
+  const values=[.5,.22,.87]
+  const c=new Cast(()=>{},()=>values.shift()??.5)
+  c.select(2);c.chooseBait(i);c.press()
+  c.chooseBait((i+1)%3)
+  assert.equal(c.baitIndex,i)
+  c.tick(1,false);c.tick(c.wait+.01,false)
+  assert.equal(c.phase,'bite')
+  c.press();c.tick(.5,true)
+  return c
+ }
+ const [plain,worm,corn]=[0,1,2].map(tryBait)
+ assert.ok(worm.wait<plain.wait&&worm.window<plain.window)
+ assert.ok(corn.length>plain.length&&corn.length<=corn.species.range[1])
+ assert.ok(corn.tension>plain.tension&&corn.wait>plain.wait)
+})
+
 test('시도·입질·줄 감기·관찰·놓아줄 때만 낚시 한 건을 승인한다',t=>{
  const a=createAvatar(defaultLook())
  const palms=a.root.children[0].skeleton.bones.filter(b=>b.name==='손')

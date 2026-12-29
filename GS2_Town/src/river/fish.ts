@@ -1,5 +1,5 @@
 import * as T from 'three'
-import {Painted,mesh,disposeAll} from '../activities/art'
+import {Painted,mesh,disposeAll} from '../activities/art.ts'
 import type {FishInfo} from './species'
 const tau=2*Math.PI
 

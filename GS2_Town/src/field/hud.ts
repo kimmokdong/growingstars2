@@ -5,6 +5,7 @@ import {tools} from './motion.ts'
 
 export interface FieldCard{
  bug?:Bug
+ plant?:boolean
  actions?:string
  title:string
  body:string
@@ -12,9 +13,9 @@ export interface FieldCard{
  key:string
 }
 
-const names={weapon:'학용품 무기',net:'잠자리채',finder:'보물 탐지기'}
-const art={weapon:'attack',net:'net',finder:'finder'}
-const labels={net:'휘두르기',finder:'신호 재기'}
+const names={weapon:'학용품 무기',net:'잠자리채',finder:'보물 탐지기',lens:'돋보기'}
+const art={weapon:'attack',net:'net',finder:'finder',lens:'lens'}
+const labels={net:'휘두르기',finder:'신호 재기',lens:'관찰하기'}
 
 export function bagTools(tool:Tool,disabled:boolean,action:typeof import('../student-view').action){
  return '<h3>도구</h3><div class="s-tool-bag">'+tools.map((name,i)=>{
@@ -92,6 +93,7 @@ export class FieldHUD{
  card(value:FieldCard){
   if(this.current?.key===value.key)return
   this.current=value
+  this.result.dataset.plant=String(!!value.plant)
   this.result.hidden=false
   this.result.classList.remove('folded')
   this.result.querySelector('span')!.innerHTML=value.art??icon('star')

@@ -1,9 +1,10 @@
 import type {Action,Pose,Tool} from '../avatar/options.ts'
 import type {FieldAction,Position} from '../data.ts'
 
-export const tools:Tool[]=['weapon','net','finder']
+import {tools} from './shared/people.ts'
+export {tools}
 export function selectedTool(value?:string):Tool{
- return value==='net'||value==='finder'?value:'weapon'
+ return tools.find(tool=>tool===value)??'weapon'
 }
 
 const durations:Record<FieldAction['name'],number>={

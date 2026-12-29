@@ -1,4 +1,5 @@
 import {inside,squaredToSegment,type Pair,type Point} from '../../town/map.ts'
+import {districts} from './districts.ts'
 
 export type Region={id:string;name:string;xy:Pair[]}
 export type Area=Region & {open:boolean}
@@ -9,6 +10,7 @@ export type Layout={
  schema:'gs2-field-1';mapVersion:string;areas:Area[];battle:Region & {safe:Pair}
  habitats:Habitat[];bins:Bin[];arenas:Region[]
  digs?:Spot[];litter?:{off:string[];add?:Spot[]}
+ closedDistricts?:string[]
 }
 
 const edgeDistance=(p:Point,a:Pair,b:Pair)=>squaredToSegment(p.x,p.z,a[0],a[1],b[0],b[1])
@@ -42,8 +44,10 @@ export function polyClip(a:Point|Pair[],b:Point|Pair[]){
  return point
 }
 
-export function makeGround(layout:Pick<Layout,'areas'|'habitats'|'bins'>){
- const closed=layout.areas.filter(a=>!a.open).map(a=>{
+export function makeGround(layout:Pick<Layout,'areas'|'habitats'|'bins'|'closedDistricts'>){
+ // 활동 편집기의 작은 구역은 월드 권역과 독립적이다. 닫힌 권역을 먼저 판정한다.
+ const areas:Area[]=districts.filter(d=>layout.closedDistricts?.includes(d.id)).map(d=>({...d,open:false}))
+ const closed=areas.concat(layout.areas.filter(a=>!a.open)).map(a=>{
   const xs=a.xy.map(p=>p[0]),zs=a.xy.map(p=>p[1])
   return {a,x:Math.min(...xs),z:Math.min(...zs),u:Math.max(...xs),v:Math.max(...zs)}
  })
@@ -69,5 +73,5 @@ export function makeGround(layout:Pick<Layout,'areas'|'habitats'|'bins'>){
   return trees.some(({center,r:size})=>(x-center[0])**2+(z-center[1])**2<(r+size)**2)||layout.bins.some(b=>inBin(b,x,z,r))
  }
  const areaAt=(p:Point)=>closedAt(p.x,p.z)??layout.areas.find(a=>insidePoly(p,a.xy))
- return {blocked,areaAt,closedAt}
+ return {blocked,areaAt,closedAt,districts:areas}
 }

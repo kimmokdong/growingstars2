@@ -96,7 +96,7 @@ function lowRoof(b:Feature){
   return paint.build()
 }
 
-export const closedCover=pilot==='8'||pilot==='closed'
+export const closedCover=fullTown||pilot==='8'||pilot==='closed'
 export const wallCutout=!closedCover&&pilot!=='nohole'
 const gradual=pilot==='8'&&preset==='B'
 

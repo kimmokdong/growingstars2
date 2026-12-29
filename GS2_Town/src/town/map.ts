@@ -1,4 +1,5 @@
 import {gameCrossings,districtCrossings,gateWalks} from './crossings.ts'
+import {lakeSpots} from './lakePlan.ts'
 
 /** 수평 좌표 1칸 = 1m. X는 동쪽, Z는 남쪽. 관찰 좌표를 등록 시설점과 구분한다. */
 export type Point = { x: number; z: number }
@@ -162,17 +163,25 @@ export function squaredToSegment(x:number,z:number,ax:number,az:number,bx:number
 }
 
 let active: MapData | undefined
-// 개발 서버의 별도 시연 학급에서만 읽는다. 일반 주소와 배포용 빌드는 기존 지도를 사용한다.
-const trial=import.meta.env?.DEV&&typeof location!=='undefined'?new URLSearchParams(location.search):null
+// 저장 학급은 개발·빌드 모두 같은 정적 지도와 조경을 사용한다. 검수용 옵션은 따로 분리한다.
+const query=typeof location==='undefined'?null:new URLSearchParams(location.search)
+export const starsRoom=query?.get('room')==='stars'
+const trial=import.meta.env?.DEV&&!starsRoom?query:null
 export const preset=trial?.get('style')||'D'
 export const pilot=trial&&['test','test2','traffic'].includes(trial.get('room')??'')&&location.hostname==='127.0.0.1'
   ?trial.get('pilot')||'':''
-export const fullTown=pilot==='8'&&preset==='D'
+export const fullTown=starsRoom||pilot==='8'&&preset==='D'
 export const trafficRoom=trial?.get('room')==='traffic'
-export const trafficPilot=fullTown&&(trafficRoom||trial?.get('room')==='test')
+export const trafficPilot=fullTown&&(starsRoom||trafficRoom||trial?.get('room')==='test')
 export const environmentPilot=fullTown&&trial?.get('environment')!=='off'
-/** 환경 시범에서만 새 디테일을 켠다. 같은 배치와 위치에서 이전 모델로도 볼 수 있다. */
+/** 검수판에서만 이전 모델 비교를 허용한다. */
 export const detailPilot=environmentPilot&&trial?.get('detail')!=='before'&&!trial?.get('start')?.startsWith('envBefore-')
+// 셔틀과 산책길은 기존 건물·식재 생성을 건드리지 않는 학생용 지점으로 관리한다.
+export const lakeStop=bus('bus7','운정호수공원',389,-1114)
+export const lakeStops=[lakeStop,bus('bus8','호수 동쪽',800.4,-1300.45)]
+export const lakeWalks:Landmark[]=starsRoom?lakeSpots:[]
+// 지도 로딩 중에도 저장 학급에서 덕이 방면 셔틀을 제안하지 않는다.
+export const reachable=(p:Landmark)=>!!p&&(!starsRoom||p.stop!=='bus6')&&inPlayArea(p)
 // 낚시 기록과 도감은 기존 물가 활동을 공유한다. 지점 판정과 캐스팅 원점도 한곳에서 정한다.
 export const brookDeck:Landmark={id:'water',name:'한빛 실개천',x:111.2,z:-187.7,radius:1.65,face:Math.PI/2}
 export function fishingDeck(p:Point,river:Landmark){
@@ -197,27 +206,34 @@ export function banks(f:Feature) {
 export const townFeatures=()=>active?.features
 export async function getData() {
   if (active) return active
-  const read=async (name:string)=>{
-    const res=await fetch(import.meta.env.BASE_URL+'map/'+name+'.json')
+  const read=async <T=MapData>(name:string):Promise<T>=>{
+    const res=await fetch((import.meta.env?.BASE_URL??'/')+'map/'+name+'.json')
     if(!res.ok)throw Error('운정초 지도 파일을 불러오지 못했습니다. '+name+' '+res.status)
     return res.json()
   }
-  const [core,land,links]=await Promise.all([read('town'),read('outer'),read('links')]) as [MapData,MapData,MapData]
+  type SavedMap={area:import('./pilotDistrict.ts').PlayArea;packet:Parameters<typeof import('./mapPatch.ts').applyPilot>[1]}
+  const [core,land,links,saved]=await Promise.all([read('town'),read('outer'),read('links'),starsRoom?read<SavedMap>('unjeong'):undefined])
   if (!core.features.some(f=>f.id===641490972) || core.pads.length!==5 || !land.features.some(f=>f.id===469324159))
     throw Error('운정초 지도 구성이 잘못되었습니다.')
   const outer={features:land.features,pads:[],trails:links.trails}
-  if(import.meta.env.DEV&&pilot==='8'){
-    const {applyPilot}=await import('./pilot')
-    const packet=JSON.parse(localStorage.getItem('gs2.pilot8.game')||'null')
+  if(starsRoom||pilot==='8'){
+    const {applyPilot}=await import('./mapPatch.ts')
+    if(starsRoom&&(!saved?.area?.boundary?.length||!saved?.packet?.items?.length))
+      throw Error('저장 학급의 운정 지도 구성을 확인해 주세요.')
+    const packet=starsRoom?saved!.packet:JSON.parse(localStorage.getItem('gs2.pilot8.game')||'null')
     core.planting=core.features
     applyPilot(core,packet)
     if(fullTown){
       const {expandArea}=await import('./pilotDistrict.ts')
-      const response=await fetch('/api/pilot8/world')
-      if(!response.ok)throw Error('전체 검수 지도를 생성해 주세요.')
-      expandArea(core,await response.json(),outer)
+      let area=saved?.area
+      if(!starsRoom){
+        const response=await fetch('/api/pilot8/world')
+        if(!response.ok)throw Error('전체 검수 지도를 생성해 주세요.')
+        area=await response.json()
+      }
+      expandArea(core,area!,outer)
       if(environmentPilot){
-        const {photoPlan}=await import('./pilotSchoolPlan')
+        const {photoPlan}=await import('./pilotSchoolPlan.ts')
         const {revisePlaygrounds}=await import('./playSites.ts')
         photoPlan(core,landmarks)
         revisePlaygrounds(core,landmarks)
@@ -235,6 +251,7 @@ export async function getData() {
 }
 
 export const inPlayArea=(p:Point)=>!active?.boundary||inside(active.boundary,p.x,p.z)
+export const playBoundary=()=>active?.boundary
 export function drawMap(c:CanvasRenderingContext2D,p:Point,size:number,meters:number) {
   c.save()
   c.fillStyle='#cce0b7'

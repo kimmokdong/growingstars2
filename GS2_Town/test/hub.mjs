@@ -6,7 +6,14 @@ try{
  const p=await h.open('')
  await p.locator('.hub-copy').waitFor()
  await p.evaluate(()=>document.fonts.ready)
- assert.deepEqual(await p.locator('.launch-links a').evaluateAll(els=>els.map(el=>el.href)),['student','teacher','tv'].map(n=>base+'/'+n))
+ const urls=['student','teacher','tv'].map(n=>base+'/'+n)
+ assert.deepEqual(await p.locator('.launch-links a').evaluateAll(els=>els.map(el=>el.href)),urls.map(n=>n+'?room=stars'))
+ await p.locator('#more').click()
+ assert.deepEqual(await p.locator('.demo-links a').evaluateAll(els=>els.map(el=>el.href)),urls)
+ await p.keyboard.press('Escape')
+ await p.locator('#classmates').click()
+ assert.equal(await p.locator('.hub-classmates a').count(),24)
+ await p.keyboard.press('Escape')
  const lessons=[]
  for(const tour of await p.locator('[data-tour]').all()){
   await tour.click()

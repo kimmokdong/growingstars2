@@ -1,5 +1,6 @@
 import {inside,random,segments,type Feature,type MapData,type Pair} from './map.ts'
 import {Space} from './walk.ts'
+import {synchronous} from './plantingSteps.ts'
 
 export type Bay={x:number;z:number;yaw:number;model:number;lot:number}
 const pitch=2.72,depth=5.16,aisle=5.92
@@ -19,7 +20,10 @@ export function drivewayEstates<T extends {town:string;n:number;lots:[string,num
   return {...e,lots:e.lots.map(([k,x,z,w,d])=>[k,x,k==='charging'&&x===-898&&z===20?10:z,w,d])}
  })
 }
-export const inParking=(x:number,z:number,margin=0)=>estateLots.some(p=>!p.play&&Math.abs(x-p.x)<p.w/2+margin&&Math.abs(z-p.z)<p.d/2+margin)
+export const inParking=(x:number,z:number,margin=0)=>{
+ for(const p of estateLots)if(!p.play&&Math.abs(x-p.x)<p.w/2+margin&&Math.abs(z-p.z)<p.d/2+margin)return true
+ return false
+}
 
 export function estateBays(){
  const out:Bay[]=[]
@@ -38,10 +42,13 @@ export function estateBays(){
 }
 
 // 주차장 폴리곤은 지도에서 이미 보행 금지다. 그 안에 겹쳐 있는 건물과 길만 따로 대조한다.
-export function parkingPlan(data:MapData,preferred?:Space){
+export const parkingPlan=synchronous(parkingPlanParts)
+export function* parkingPlanParts(data:MapData,preferred?:Space){
  const avoid=new Space(),lots=data.features.filter(f=>f.layer==='parking'),lanes:Feature[]=[]
  const overlaps=({bounds:[l,t,r,b]}:Feature)=>lots.some(({bounds:[x,z,u,v]})=>l<u+24&&r>x-24&&t<v+24&&b>z-24)
+ let index=0
  for(const f of data.features){
+  if((index++&127)===0)yield
   if(!overlaps(f))continue
   if(['building','playground','lake','pitch','campus'].includes(f.layer))avoid.polygon(f.xy,.3,f.holes)
   if(['road','path','rail','water','wall'].includes(f.layer)&&!f.tunnel){
@@ -53,7 +60,8 @@ export function parkingPlan(data:MapData,preferred?:Space){
  for(const t of data.trails)segments(t.xy,false,(a,b)=>avoid.segment(a,b,t.width/2+.2))
  const out:Bay[]=[]
  for(const lot of lots){
-  const regular=layout(lot,avoid,preferred)
+  yield
+  const regular=yield* layout(lot,avoid,preferred)
   const along=laneBays(lot,lanes,avoid,preferred)
   const best=along.length>regular.length?along:regular
   const rand=random(lot.id),ratio=.63+.26*rand()
@@ -110,7 +118,7 @@ function laneBays(lot:Feature,lanes:Feature[],avoid:Space,preferred?:Space){
  return result
 }
 
-function layout(lot:Feature,avoid:Space,preferred?:Space){
+function* layout(lot:Feature,avoid:Space,preferred?:Space){
  const [x,z]=lot.xy[0]
  const axes:{angle:number;len:number}[]=[]
  segments(lot.xy,true,(a,b)=>axes.push({angle:Math.atan2(a[1]-b[1],b[0]-a[0]),len:Math.hypot(a[0]-b[0],a[1]-b[1])}))
@@ -136,6 +144,7 @@ function layout(lot:Feature,avoid:Space,preferred?:Space){
   const fitted:Bay[]=[]
   let value=0
   for(let row=0;row<rows;row++){
+   if((row&3)===0)yield
    const reverse=row%2===1||pairs>0&&row===pairs*2
    const v=t+spare/2+Math.floor(row/2)*pair+depth/2+(row%2?depth+aisle:row===pairs*2&&pairs?aisle:0)
    let last=-2

@@ -16,7 +16,7 @@ BASE = ROOT / '보존본'
 BASE.mkdir(exist_ok=True)
 DIST = GAME / 'dist'
 release = json.loads((DIST / 'release.json').read_text(encoding='utf-8'))
-tag = '300m' if NAME == 'GS2_Demo01' else '900m'
+tag = '300m' if NAME == 'GS2_Demo01' else '운정'
 build = release['hash']
 kind = '소스와검수' if '--proof' in sys.argv else '실행'
 archive = BASE / f'그로잉스타즈2_{tag}_{kind}_{build}.zip'
@@ -51,7 +51,7 @@ for item in release['files']:
     include(src)
 include(DIST / 'release.json')
 tree('server')
-for name in ['walk', 'map', 'campuses', 'crossings', 'railDeck', 'waterBridges', 'surfaces']:
+for name in ['walk', 'map', 'campuses', 'crossings', 'railDeck', 'waterBridges', 'surfaces', 'mapPatch', 'pilotDistrict', 'lakePlan', 'daylight']:
     include(GAME / 'src/town' / (name + '.ts'))
 tree('src/field/shared')
 entry = '그로잉스타즈2_실행.cmd'
@@ -59,10 +59,10 @@ launcher = ROOT / entry
 if tag == '300m' and (ROOT / '그로잉스타즈2_300m_실행.cmd').exists():
     launcher = ROOT / '그로잉스타즈2_300m_실행.cmd'
 assert NAME.encode() in launcher.read_bytes()
-if tag == '900m' and (DIST / 'building-map.html').is_file():
-    editor = ROOT / '그로잉스타즈2_건물지도.html'
-    assert editor.read_bytes() == (DIST / 'building-map.html').read_bytes()
-    include(editor)
+# 별도 편집 중인 루트 HTML은 건드리지 않는다. 압축본의 바로 열기용 지도도 검증한 빌드에서 가져온다.
+editor = DIST / 'building-map.html' if tag == '운정' else None
+if editor:
+    assert editor in files and editor.read_bytes() == (GAME / 'public/building-map.html').read_bytes()
 
 if kind == '소스와검수':
     proof = json.loads((GAME / 'evidence/verified/results.json').read_text(encoding='utf-8'))
@@ -107,26 +107,28 @@ if kind == '소스와검수':
         assert leaf.is_relative_to(GAME) or leaf in {ROOT/'학교기기_확장판_성능측정.html', ROOT/'학교기기_측정결과_모아보기.html'}
         include(leaf)
 
-notice = f'''그로잉스타즈 2 · {tag} 시연 · {build}
+notice = f'''그로잉스타즈 2 · {tag} · 로컬 실행판 · {build}
 
 1. 압축을 폴더에 모두 풉니다. Windows와 Node.js 22.18 이상이 필요합니다.
 2. 그로잉스타즈2_실행.cmd를 더블클릭하고 실행 창을 열어 둡니다.
 3. 교실 TV에서 전체 화면, 학생 창에서 처음 등교 또는 체험 이어하기를 고릅니다. 교사 창에서 방송을 보낸 뒤 자유 활동을 엽니다.
-4. M으로 곤충 관찰을 고르고 Space를 누른 채 걷습니다. 문과 현관에서 E를 누르세요.
-5. 꽃밭에서 E로 시작합니다. 나비가 꽃에 내려앉으면 살금살금 다가가 멈춘 뒤 E로 포충망을 휘두릅니다.
-6. 활동 후 R로 자세히 보거나 Home으로 돌아옵니다. 책상에서 E로 나비 장식을 놓고 Tab으로 ‘반에 공유’를 골라 Enter를 누르세요.
-7. G로 인사를 건네고 I에서 관찰 수첩과 기념사진을 확인하세요. 사진은 이 기기에만 저장합니다.
-8. M에서 풍경, 도전, 셔틀과 도감을 엽니다. 소리천 낚시는 입질이 오면 E로 낚아채고 초록 구간에서만 감으세요.
+4. E로 책상을 꾸미고 오늘의 교실에서 임무를 고릅니다. 별빛 타자를 연습하거나 정원 길 찾기를 선택하세요.
+5. Space를 길게 눌러 걷고 문과 현관에서 E를 누르세요. 꽃밭에서 봄이에게 E로 말을 걸고 한 번 더 눌러 물을 줍니다.
+6. M → 셔틀에서 산책 수첩의 명소를 고릅니다. 정류장까지 가서 E로 셔틀을 타고 도착한 명소에서 E로 관찰합니다.
+7. 호수공원에는 여섯 개의 산책 도장이 있습니다. 억새 물결과 고래 물놀이터는 호수 동쪽 정류장에서 출발합니다.
+8. Home으로 귀환해 오늘의 교실 → 하루 기록에서 수첩을 펼치고 일기를 보냅니다. 교사는 질문을 바꾸고 일기에 답장할 수 있습니다.
 9. 교사의 ‘교실로 모이기’는 정리 시간 10초 후 학생을 자리에 돌려보냅니다.
 
 운동장 밖은 하나의 필드입니다. 가까운 채집물과 학용품은 E로 살펴보세요. 상점은 풍경으로만 등장합니다.
 차도 옆에서 횡단보도 안내가 뜨면 E를 누르고 Space를 길게 눌러 건넙니다. 실제 통학로 안내에는 쓰지 마세요.
 연필 공격 J · 방향 회피 K · 별빛 비법 U · 가방 B · 학생증 I · 귀환 Home
-학급 기록은 이 PC에서 실행 중인 시연 서버의 메모리에 남습니다. 서버를 닫으면 사라집니다. 실제 학생 정보를 사용하지 마세요.
+저장 학급은 이 PC의 {NAME}/data/stars/에 기록됩니다. 옮길 때는 서버 종료 후 해당 폴더 전체를 복사하세요.
+이 실행본에는 학급 저장 기록이 들어 있지 않습니다. 로그인 없이 역할을 바꾸는 가상 학급이므로 실제 학생 정보를 사용하지 마세요.
+실행 도구 하단의 900m 시연반은 종료 시 초기화됩니다.
 기본 주소는 http://127.0.0.1:5302/ 입니다. 포트가 다르면 실행 창에 표시된 주소를 사용하세요. 다른 PC에서는 접속할 수 없습니다.
-학생 게임  http://127.0.0.1:5302/student
-교사 관리  http://127.0.0.1:5302/teacher
-교실 TV    http://127.0.0.1:5302/tv
+학생 게임  http://127.0.0.1:5302/student?room=stars
+교사 관리  http://127.0.0.1:5302/teacher?room=stars
+교실 TV    http://127.0.0.1:5302/tv?room=stars
 건물 지도  http://127.0.0.1:5302/building-map.html 또는 동봉한 그로잉스타즈2_건물지도.html
 편집한 지도는 연 브라우저와 주소에 저장됩니다. ‘수정본 내보내기’로 JSON을 따로 보관하세요. 게임은 자동으로 바뀌지 않습니다.
 지도 자료는 OpenStreetMap, 소상공인시장진흥공단, 파주시와 전국초중등학교위치표준데이터를 참고했습니다.
@@ -167,7 +169,7 @@ if kind == '소스와검수':
     guide_lines = []
     for row in guide_text.splitlines():
         if row.startswith('[기본 300m판]'):
-            row = '이 묶음에는 900m 확장판과 검수 자료가 들어 있습니다. 300m 초기판은 개발 PC에 별도 보존했습니다.'
+            row = '이 묶음에는 운정 본게임과 검수 자료가 들어 있습니다. 300m 초기판은 개발 PC에 별도 보존했습니다.'
         if row.startswith('[실행 파일 묶음]'):
             row = '[열한 곳의 탐험 엽서](GS2_Town/evidence/stamps/after.jpg)'
         guide_lines.append(row)
@@ -211,12 +213,15 @@ if kind == '소스와검수':
     assert not any('/snapshot/' in key or '/candidates/' in key for key in contents)
 assert len(files) == len({p.relative_to(ROOT).as_posix().casefold() for p in files})
 if '--preflight' in sys.argv:
-    print('예상 파일',len(files)+len(devices)+2,'개 · 압축 전',sum(p.stat().st_size for p in [*files, *devices]),'바이트')
+    extras = [editor] if editor else []
+    print('예상 파일',len(files)+len(devices)+len(extras)+2,'개 · 압축 전',sum(p.stat().st_size for p in [*files, *devices, *extras]),'바이트')
     sys.exit(0)
 if archive.exists():
     raise FileExistsError('이미 보존된 파일은 덮어쓰지 않습니다. ' + str(archive))
 with ZipFile(archive, 'x', compression=ZIP_DEFLATED, compresslevel=5) as z:
     z.write(launcher, entry)
+    if editor:
+        z.write(editor, '그로잉스타즈2_건물지도.html')
     for item in devices:
         z.write(item, '학교기기/' + item.name)
     z.writestr('실행안내.txt', notice.replace('\n','\r\n').encode('utf-8-sig'))
@@ -234,4 +239,4 @@ with ZipFile(archive) as z:
         for p in z.namelist():
             assert (out/p).resolve().is_relative_to(out)
         z.extractall(out)
-print(archive.name, len(files)+len(devices)+2, '개', archive.stat().st_size, '바이트')
+print(archive.name, len(z.namelist()), '개', archive.stat().st_size, '바이트')

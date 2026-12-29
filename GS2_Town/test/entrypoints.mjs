@@ -8,7 +8,11 @@ try{
  const shell=await h.open('')
  const urls=await shell.locator('.launch-links a').evaluateAll(list=>list.map(l=>l.href))
  summary.urls=urls
- check(['student','teacher','tv'].every(n=>urls.includes(base+'/'+n)),'실행 도구에 독립된 학생·교사·TV 주소 표시')
+ check(['student','teacher','tv'].every(n=>urls.includes(base+'/'+n+'?room=stars')),'실행 도구에 저장 학급의 학생·교사·TV 주소 표시')
+ await shell.locator('#more').click()
+ const demo=await shell.locator('.demo-links a').evaluateAll(list=>list.map(l=>l.href))
+ check(['student','teacher','tv'].every(n=>demo.includes(base+'/'+n)),'시연반에 기존 학생·교사·TV 주소 표시')
+ await shell.keyboard.press('Escape')
  await h.shot(shell,'hub')
  const t=await h.open('teacher');await reset(t)
  const v=await h.open('tv','',{viewport:{width:1920,height:1080}})

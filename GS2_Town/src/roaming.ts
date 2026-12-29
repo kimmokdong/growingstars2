@@ -66,11 +66,11 @@ export class Roaming{
  cooldown(id:string,t:number){
    this.last=id;this.cool=t+4.3;this.returning=undefined
  }
- tick(stage:Stage,s:Student){
+ tick(stage:Stage,s:Student,now:number){
    const elapsed=Math.max(0,Math.min(.10,stage.time-this.prev));this.prev=stage.time
    const h=stage.hero
    const live=stage.active==='town'&&s.mode==='free'&&s.enabled.battle
-   const field=live?cache.find(a=>distance(a.p,h)<18):null
+   const field=live?cache.find(a=>distance(a.p,h)<18&&!(s.me.field?.outings?.until?.[a.e.id]>now)):null
    if(!field){
      if(this.active)this.clear()
      this.root.visible=false
