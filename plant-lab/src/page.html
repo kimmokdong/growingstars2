@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>그로잉스타즈 · 식물 성장 관찰실</title>
+<style>
+*{box-sizing:border-box}[hidden]{display:none!important}body{margin:0;background:#f4f4ec;color:#1b4034;font-family:'Malgun Gothic',sans-serif}button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}button:focus-visible,input:focus-visible{outline:3px solid #e0a020;outline-offset:2px}
+main{max-width:1720px;width:96%;margin:auto;padding:24px 0 40px}
+h1,h2,h3,p{margin:0;letter-spacing:-.04em}.top{display:flex;align-items:end;justify-content:space-between;gap:14px 28px;flex-wrap:wrap;margin-bottom:16px}h1{font-size:clamp(25px,2.2vw,34px)}h1 small{display:block;color:#3f7059;font-size:14px;letter-spacing:-.02em;margin-bottom:4px}.top p{font-size:15px;color:#4d6759;line-height:1.7}
+#bar{position:sticky;top:0;z-index:3;display:flex;align-items:center;gap:8px 14px;flex-wrap:wrap;background:#f4f4ecf2;padding:9px 0;margin-bottom:8px}#filters{display:flex;gap:7px;flex-wrap:wrap;flex:1}
+#filters button,.ways button,.paths button,.tools button{border:1px solid #cddacb;background:#fffefa;color:#40604e;border-radius:10px;padding:8px 13px;font-size:14px;font-weight:bold;letter-spacing:-.03em}#filters small{font-weight:normal;opacity:.8}
+#find{font:inherit;font-size:15px;border:1px solid #bccdbd;border-radius:10px;padding:8px 13px;width:190px;background:#fffefa;color:inherit}
+button[aria-pressed=true]{color:#fff!important;background:#21694f!important;border-color:#21694f!important}
+#filters button:hover,.ways button:hover,.paths button:hover,.tools button:hover{border-color:#21694f}
+#rows{display:flex;flex-wrap:wrap;gap:14px}article{flex:var(--n) 1 calc(var(--n)*168px);max-width:calc(var(--n)*330px);background:#fffefa;border:1px solid #dfe5d6;border-radius:16px;overflow:hidden}
+article header{display:flex;align-items:center;gap:6px 9px;padding:10px 14px;min-height:55px;flex-wrap:wrap}h2{font-size:19px}article header span{font-size:13px;color:#5c7466}.ways{display:flex;gap:5px;flex-wrap:wrap;margin-left:auto}.ways button{font-size:13px;padding:6px 10px}
+.tiles{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr))}
+.tile{position:relative;padding:0;min-width:0;background:linear-gradient(#eef2e8,#f7f5ec 70%,#e9e4d6);border-left:1px solid #e3e7da}.tile:first-child{border-left:0}.tile img{display:block;width:100%;height:auto}.tile:hover{background:linear-gradient(#e1eddd,#f3f5e4 70%,#e4dfcc)}
+.tile b{display:flex;align-items:center;justify-content:center;gap:5px;font-size:13px;padding:0 3px 9px;letter-spacing:-.04em;line-height:1.25}.tile i{font-style:normal;background:#21694f;color:#fff;border-radius:50%;width:19px;height:19px;flex:none;display:grid;place-items:center;font-size:12px}
+#none{padding:50px 0;text-align:center;font-size:16px}
+dialog{border:0;width:min(980px,96vw);padding:18px;max-height:97dvh;color:inherit;border-radius:20px;background:#fffef8;box-shadow:0 18px 70px #102e2144}dialog::backdrop{background:#15342ab0}
+.head{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}.head h3{font-size:22px}.head button{font-size:28px;line-height:1.1;padding:2px 11px}
+.model{position:relative;display:grid;place-items:center;background:radial-gradient(circle at 42% 34%,#fbfaf3,#e6eadd 72%,#d7ddcd);border-radius:14px;height:min(60dvh,620px);overflow:hidden}.model>*{grid-area:1/1}canvas,.model img{display:block;width:100%;height:100%;object-fit:contain;touch-action:none;cursor:grab}canvas:active{cursor:grabbing}[data-turn=snap]{border-color:#b23a2c!important;color:#9c2c20!important}
+.model::after{content:'화분을 가져오는 중';position:absolute;bottom:14px;background:#1b4034;color:#fff;font-size:14px;border-radius:20px;padding:7px 15px;opacity:0;transition:opacity .15s;pointer-events:none}.model.busy::after{opacity:1;transition-delay:.25s}
+#note{align-self:end;background:#1b4034;color:#fff;font-size:14px;border-radius:10px;padding:8px 14px;margin:14px}
+.tools,.paths,.rail{display:flex;justify-content:center;gap:7px;flex-wrap:wrap;margin-top:11px}.rail button{flex:1;background:#e6eee2;border-radius:10px;padding:10px 4px;font-size:14px;font-weight:bold;letter-spacing:-.04em}#hint{text-align:center;font-weight:600;margin-top:12px;line-height:1.6;word-break:keep-all;font-size:16px}
+details{margin:26px 4px 0;font-size:13px;color:#40604e}summary{cursor:pointer;font-size:14px}pre{white-space:pre-wrap;overflow-wrap:anywhere;font:inherit;line-height:1.65}
+@media(max-width:760px){article{flex-basis:100%;max-width:none}.tiles{overflow-x:auto;grid-template-columns:repeat(var(--n),minmax(128px,1fr))}.model{height:46dvh}dialog{padding:11px}.rail button{font-size:12px;padding:9px 2px}.tools button{padding:7px 10px}#find{width:100%}#bar{position:static}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style></head>
+<body><main>
+<div class="top"><h1><small>그로잉스타즈 2 · 나의 화분</small>식물 성장 관찰실</h1><p>화분을 누르면 3D로 돌려 볼 수 있어요. 키우기 방법이 있는 식물은 버튼으로 바꿔 보세요.</p></div>
+<div id="bar"><div id="filters" role="group" aria-label="식물 무리"></div><input id="find" type="search" placeholder="식물 이름 찾기" aria-label="식물 이름 찾기"></div>
+<div id="rows"></div><p id="none" hidden>찾는 식물이 없어요. 다른 이름으로 찾아보세요.</p>
+<dialog><div class="head"><h3></h3><button id="close" aria-label="닫기">×</button></div>
+<div class="model"><canvas aria-label="끌어서 돌리고 휠로 확대하는 3D 화분"></canvas><img alt="" hidden><div id="note" hidden></div></div>
+<div class="tools"><button data-turn="left">왼쪽</button><button data-turn="right">오른쪽</button><button data-turn="far">축소</button><button data-turn="near">확대</button><button data-turn="spin" aria-pressed="false">계속 돌리기</button><button data-turn="reset">처음 각도</button><button data-turn="snap" hidden>덫 건드리기</button></div>
+<div class="rail"></div><div class="paths"></div><p id="hint"></p></dialog>
+<details><summary>식물 모형과 사진의 원작자, 사용 조건</summary><pre id="credits"></pre></details></main><!--코드--></body></html>
