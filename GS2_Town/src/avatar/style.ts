@@ -82,7 +82,9 @@ export const css=`
 .gsav[data-part=eyes] .gsav-grid,.gsav[data-part=brows] .gsav-grid,
 .gsav[data-part=mouth] .gsav-grid,.gsav[data-part=bottom] .gsav-grid,
 .gsav[data-part=shoes] .gsav-grid,.gsav[data-part=weapon] .gsav-grid {max-height:clamp(194px,29vh,258px)}
-.gsav:is([data-part=eyes],[data-part=brows],[data-part=mouth],[data-part=nose]) .gsav-grid img {flex:none;aspect-ratio:1;height:auto;max-height:calc(100% - 36px);border-radius:13px}
+.gsav:is([data-part=eyes],[data-part=brows],[data-part=mouth]) .gsav-grid {max-height:315px}
+.gsav[data-part=nose] .gsav-grid {max-height:186px}
+.gsav:is([data-part=eyes],[data-part=brows],[data-part=mouth],[data-part=nose]) .gsav-grid img {flex:none;width:auto;aspect-ratio:1;height:calc(100% - 34px);max-width:100%;border-radius:13px}
 .gsav[data-part=type] .gsav-grid {min-height:121px;max-height:227px}
 .gsav[data-part=hair] .gsav-grid,.gsav[data-part=top] .gsav-grid {min-height:223px}
 .gsav[data-part=bag] .gsav-grid {min-height:222px}
@@ -246,7 +248,13 @@ export const css=`
 
 .gsav .gsav-random{flex:none;min-height:43px;width:100%;border-radius:14px;background:#ffdf86;color:#443821;gap:8px;font:19px var(--title)}
 .gsav-random svg{width:21px}
-.gsav[data-part=hair] .gsav-label{padding:4px 0 6px}
+.gsav[data-step=face] .gsav-tabs button {position:relative;padding-inline:0;min-width:0;white-space:nowrap}
+.gsav-tabs .gsav-fixed:after{content:"";position:absolute;top:6px;right:4px;background:#1b926c;width:6px;height:6px;border-radius:50%}
+.gsav .gsav-eyeColor{grid-template-columns:74px repeat(6,minmax(0,1fr))}
+.gsav:is([data-part=face],[data-part=eyes],[data-part=brows],[data-part=mouth]) .gsav-options{min-height:249px}
+@media(max-width:580px){.gsav[data-step=face] .gsav-tabs button{font-size:11px}}
+.gsav[data-part=hair] .gsav-label{padding:2px 0 5px}
+.gsav[data-part=hair] .gsav-pick{padding-top:4px!important;border-radius:14px}
 @media (max-width:580px){.gsav[data-part=hair] .gsav-label{font-size:11px}}
 .gsav .gsav-dye,.gsav .gsav-dye label{display:flex;align-items:center;gap:10px}
 .gsav .gsav-dye{margin-top:5px;padding:5px 10px;border-radius:13px;background:#edf4e9;font-size:14px;font-weight:750;justify-content:space-between}
@@ -255,5 +263,10 @@ export const css=`
 .gsav-dye output{font-variant-numeric:tabular-nums}
 .gsav[data-part=hair] .gsav-options{min-height:270px}
 .gsav[data-part=hair] .gsav-grid{min-height:210px;gap:6px}
+.gsav[data-part=top] .gsav-grid{min-height:222px;gap:6px}
+.gsav[data-part=top] .gsav-options{min-height:222px}
+.gsav[data-part=top] .gsav-label{font-size:clamp(11px,1vw,14px);padding:3px 0 7px;letter-spacing:-.045em}
+.gsav[data-part=top] .gsav-pick{padding-inline:1px!important}
+.gsav .gsav-colors .gsav-random{font-size:16px;margin-bottom:6px}
 .gsav:is([data-part=bottom],[data-part=shoes]) .gsav-label{font-size:13px;padding-inline:0}
 `

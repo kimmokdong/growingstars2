@@ -7,21 +7,32 @@ const clamp=(x:number,a=0,b=1)=>Math.min(b,Math.max(a,x))
 const ease=(t:number)=>t*t*(3-2*t)
 type Contour = [y:number,rx:number,rz:number,center:number]
 
-// 귀와 광대가 만나는 곳이 가장 넓다. 턱끝을 목에서 앞으로 꺼내고
-// 턱 아래에서 입술, 코밑, 눈가까지 앞쪽 윤곽이 자연스럽게 이어지도록 한다.
-const chinY=-.016, faceHeight=.982
-function profile(kind:number) {
-  const round=kind===1, slim=kind===2
+// 턱끝부터 관자놀이까지 한 줄씩 폭을 정한다. 광대 아래가 잘록하게 꺾이지 않도록
+// 입 양옆의 볼륨을 남기고 눈높이까지 완만하게 넓힌다.
+const chinY=.011, faceHeight=.966-chinY
+// 저사양의 한정된 단면을 턱과 입, 코끝에 먼저 배치한다.
+const liteHeights=[chinY,.053,.095,.144,.208,.253,.34,.435,.54,.675,.824,.966]
+const outlines=[
+  // 턱끝  턱밑  턱선  입 아래  입가   볼    광대   눈가   관자놀이
+  [.082,.186,.304,.446,.555,.632,.682,.722,.758], // 달걀형
+  [.092,.214,.346,.492,.607,.676,.713,.745,.774], // 동그란형
+  [.073,.151,.256,.386,.495,.581,.644,.696,.742], // 갸름한형
+  [.074,.165,.278,.417,.542,.638,.692,.717,.753], // 복숭아형
+  [.075,.165,.281,.448,.576,.642,.673,.712,.753], // 부드러운 턱선
+  [.088,.201,.327,.48,.607,.693,.719,.729,.762],  // 통통한 볼
+]
+function profile(kind:number,girl:boolean) {
+  const w=outlines[kind]??outlines[0]
   const shape: Contour[] = [
-    [chinY,.083,.089,.463],
-    [-.007,round?.223:slim?.158:.206,.187,.505],
-    [.025,round?.349:slim?.264:.305,.318,.452],
-    [.072,round?.484:slim?.372:.425,.469,.319],
-    [.139,round?.619:slim?.498:.554,.599,.218],
-    [.217,round?.734:slim?.603:.668,.718,.124],
-    [.308,round?.804:slim?.7:.75,.774,.093],
-    [.411,round?.818:slim?.745:.784,.789,.072],
-    [.528,round?.825:slim?.769:.802,.79,.055],
+    [chinY,w[0],.089,.463],
+    [.02,w[1],.187,.505],
+    [.045,w[2],.318,.452],
+    [.085,w[3],.469,.319],
+    [.144,w[4],.599,.218],
+    [.217,w[5],.718,.124],
+    [.308,w[6],.774,.093],
+    [.411,w[7],.789,.072],
+    [.528,w[8],.79,.055],
     [.639,.808,.786,.032],[.776,.719,.69,.009],[.916,.413,.461,-.039],[.966,.035,.035,-.053],
   ]
   function ring(y:number) {
@@ -32,9 +43,8 @@ function profile(kind:number) {
     const value=(i:number)=>b[i]+(c[i]-b[i])*ease(t)
       + (c[i]-a[i])*(t2*t-2*t2+t)*dy/(c[0]-a[0])
       + (d[i]-b[i])*(t2*t-t2)*dy/(d[0]-b[0])
-    // 3~5번은 아래턱과 볼만 조절해 관자놀이와 머리카락 접합부를 유지한다.
-    const swell=kind===3?-.052*Math.exp(-sq((y-.12)/.105)):kind===4?.082*Math.exp(-sq((y-.084)/.073)):kind===5?.064*Math.exp(-sq((y-.238)/.095)):0
-    return [value(1)+swell,value(2),value(3)]
+    const jaw=(girl?-.011:.006)*Math.exp(-sq((y-.091)/.151))
+    return [value(1)+jaw,value(2),value(3)+.029*Math.exp(-sq((y-.118)/.144))]
   }
   return ring
 }
@@ -47,31 +57,32 @@ const poseValues: Record<Expression,[number,number,number]> = {
 export function makeFace(t: Tailor, look: Look) {
   const skin=skinTone, hair=pigment('hairColor',look.hairColor), iris=eyeColors[look.eyeColor]
   const edge=mixTone('#2b1c2b',hair,.106)
-  const blush=mixTone(skin,'#ec6268',look.type===1?.466:.34)
+  const girl=look.type===1
+  const blush=mixTone(skin,'#ff7185',girl?.347:.245)
   const brow=mixTone(tone(hair,.396),'#452635',.311)
-  const ring=profile(look.face)
+  const ring=profile(look.face,girl)
   const lite=t.low
   const length=[.132,.165,.123,.104][look.nose]
   const bulge=(x:number,y:number)=> {
     const side=Math.abs(x)
-    const arch=[.051,.079,.045,.038][look.nose]*Math.exp(-sq(x/.123)-sq((y-.325)/length))
-    const tip=[.071,.096,.093,.051][look.nose]*Math.exp(-sq(x/(look.nose===2?.153:.118))-sq((y-.252)/.048))
-    const wings=.03*Math.exp(-sq((side-.095)/.062)-sq((y-.235)/.03))
-    const socket=-.035*Math.exp(-sq((side-.335)/.217)-sq((y-.413)/.057))
-    const ridge=.021*Math.exp(-sq((side-.336)/.225)-sq((y-.491)/.044))
-    const cheek=.024*Math.exp(-sq((side-.477)/.229)-sq((y-.283)/.068))
-    const chin=.021*Math.exp(-sq(x/.275)-sq((y-.041)/.044))
-    const upper=.031*Math.exp(-sq(x/.212)-sq((y-.168)/.025))
-    const lower=.026*Math.exp(-sq(x/.185)-sq((y-.134)/.024))
-    const dimple=-.024*Math.exp(-sq((side-.272)/.069)-sq((y-.176)/.029))
+    const arch=[.017,.041,.014,.009][look.nose]*Math.exp(-sq(x/.105)-sq((y-.325)/length))
+    const tip=[.046,.069,.062,.032][look.nose]*Math.exp(-sq(x/(look.nose===2?.14:.087))-sq((y-.243)/.038))
+    const wings=.008*Math.exp(-sq((side-.075)/.061)-sq((y-.229)/.031))
+    const socket=-.004*Math.exp(-sq((side-.32)/.217)-sq((y-.413)/.057))
+    const ridge=.004*Math.exp(-sq((side-.336)/.225)-sq((y-.491)/.044))
+    const cheek=.018*Math.exp(-sq((side-.398)/.242)-sq((y-.225)/.113))
+    const chin=.006*Math.exp(-sq(x/.275)-sq((y-.041)/.044))
+    const upper=.01*Math.exp(-sq(x/.212)-sq((y-.168)/.025))
+    const lower=.009*Math.exp(-sq(x/.185)-sq((y-.134)/.024))
+    const dimple=-.006*Math.exp(-sq((side-.195)/.069)-sq((y-.176)/.029))
     return arch+tip+wings+socket+ridge+cheek+chin+upper+lower+dimple
   }
-  const segments=lite?20:t.studio?80:40,rows=lite?11:t.studio?42:23
+  const segments=lite?20:t.studio?80:40,rows=lite?liteHeights.length-1:t.studio?42:23
   const stride=(segments+1)*2
   const contour=new Float32Array(stride*(rows+1))
   // 단면 곡률과 각도를 행·열마다 한 번만 계산한다. 그린 좌표는 피부색과 표정에서도 재사용한다.
   const latitudes=Array.from({length:rows+1},(_,i)=>{
-    const v=i/rows,y=chinY+faceHeight*v*(.68+.32*v)
+    const v=i/rows,y=lite?liteHeights[i]:chinY+faceHeight*v*(.68+.32*v)
     const [width,depth,z]=ring(y)
     return {width,depth,z,y}
   })
@@ -82,10 +93,14 @@ export function makeFace(t: Tailor, look: Look) {
   // 얼굴을 수식으로 추정하는 대신 실제 그려진 삼각형에 표정 정점을 붙인다.
   // 좌우로 두 행 사이를 탐색하고 각 사각형의 대각선이 가르는 두 면 중 하나를 택한다.
   function surfaceZ(x:number,y:number) {
-    // 아래쪽에 더 촘촘하게 둔 행의 역함수. 표정의 모든 정점을 같은 면에 붙인다.
-    const v0=(Math.sqrt(.68*.68+1.28*(y-chinY)/faceHeight)-.68)/.64
-    const row=clamp(v0*rows,0,rows-.00001)
-    const j=Math.floor(row)*stride,v=row%1
+    // 실제 단면 사이의 비율로 투영해야 낮은 정밀도에서도 눈과 입이 피부에 붙는다.
+    let lo=0,hi=rows
+    while(hi-lo>1){
+      const mid=(lo+hi)>>1
+      if(latitudes[mid].y<=y)lo=mid
+      else hi=mid
+    }
+    const j=lo*stride,v=clamp((y-latitudes[lo].y)/(latitudes[hi].y-latitudes[lo].y))
     let left=segments/4,right=left*3
     while(right-left>1){
       const m=(left+right)>>1,i=j+m*2
@@ -113,32 +128,33 @@ export function makeFace(t: Tailor, look: Look) {
   function skinTint(u:number,v:number) {
     if(Math.abs(u-.5)>.26)return skin
     const i=Math.round(v*rows), x=contour[i*stride+Math.round(u*segments)*2],y=latitudes[i].y
-    const blush=Math.exp(-sq((Math.abs(x)-.504)/.243)-sq((y-.254)/.075))
-    const nose=.527*Math.exp(-sq(x/.12)-sq((y-.256)/.049))
+    const blush=.868*Math.exp(-sq((Math.abs(x)-.438)/.224)-sq((y-.235)/.085))
+    const nose=.234*Math.exp(-sq(x/.106)-sq((y-.246)/.038))
     const c=cheekColors[Math.round(20*clamp(blush+nose))]
-    const mouthShadow=.184*Math.exp(-sq((Math.abs(x)-.254)/.068)-sq((y-.169)/.019))
-    const lid=.219*Math.exp(-sq((Math.abs(x)-.34)/.242)-sq((y-.445)/.042))
-    const nostril=.231*Math.exp(-sq(x/.159)-sq((y-.213)/.021))
+    const mouthShadow=.046*Math.exp(-sq((Math.abs(x)-.181)/.068)-sq((y-.169)/.019))
+    const lid=.122*Math.exp(-sq((Math.abs(x)-.34)/.242)-sq((y-.445)/.042))
+    const nostril=.134*Math.exp(-sq(x/.088)-sq((y-.218)/.016))
     const noseLight=.099*Math.exp(-sq((x+.021)/.066)-sq((y-.263)/.026))
-    const bridge=.096*Math.exp(-sq((x+.02)/.061)-sq((y-.353)/.086))
+    const bridge=.021*Math.exp(-sq((x+.02)/.061)-sq((y-.353)/.086))
     const warm=.048*Math.exp(-sq((Math.abs(x)-.401)/.276)-sq((y-.259)/.078))
     const wave=.025*Math.cos(x*7+.31)+.011*Math.sin(x*14.7)
     const underHair=.291*ease(clamp((y-.498+wave)/.166))
     const chin=.168*ease(clamp((.062-y)/.083))
     const lowerLip=.084*Math.exp(-sq(x/.179)-sq((y-.108)/.018))
-    const jaw=.111*ease(clamp((Math.abs(x)-.44)/.284))*ease(clamp((.335-y)/.145))
+    const jaw=.039*ease(clamp((Math.abs(x)-.415)/.275))*ease(clamp((.305-y)/.177))
     return tone(c,1-.016*Math.round(62.5*(lid+nostril+underHair+chin+jaw+lowerLip+mouthShadow-noseLight-warm-bridge)))
   }
   t.surface(skinTint,segments,rows,head)
+  const templeWidth=ring(.357)[0]
   for (const side of [-1,1]) {
-    const x=side*(look.face===1?.821:look.face===2?.742:.784)
+    const x=side*templeWidth
     if(lite)t.oval(skin,[x,.357,.077],[.163,.098,.127],6,4)
     else {
       // 귓바퀴와 안쪽 주름을 같은 단면에 두어 고개를 돌려도 겹친 가장자리가 보이지 않는다.
       const earBase=side*.941,dx=Math.sin(earBase),dz=Math.cos(earBase)
       let earShade=0
       // 귀 바깥쪽에 정점을 모은 뒤 비스듬한 그릇처럼 파고 안쪽에 짧은 연골을 세운다.
-      t.surface(()=>mixTone(skin,'#8a3629',earShade),t.studio?30:14,t.studio?16:10,(u,v)=>{
+      t.surface(()=>mixTone(skin,'#8a3629',earShade),t.studio?24:14,t.studio?13:10,(u,v)=>{
         const lat=(v-.5)*Math.PI,lon=(u-.5)*tau,a=lon-.421*Math.sin(lon)
         const h=Math.sin(lat),d=Math.cos(lat)
         const back=Math.sin(a)*d*side,front=Math.cos(a)*d
@@ -152,17 +168,17 @@ export function makeFace(t: Tailor, look: Look) {
         return [x+.163*(dx*(front+relief)+dz*side*back)+side*.025*h,
           .357+.098*h,.077+.127*(dz*(front+relief)-dx*side*back)]
       })
-      const shadow=mixTone(skin,'#76392b',.59)
+      const shadow=mixTone(skin,'#8b4144',.51)
       t.material=INK
       t.surface(shadow,8,2,(u,v)=>{
         const a=(u*2-1)
-        return project(side*.071+a*.023,.222-.0025*a*side-.001*(a*side)**2+Math.sqrt(1-a*a)*(v-.5)*.006,.006)
+        return project(side*.018+a*.018,.228+.0031*a*side+Math.sqrt(1-a*a)*(v-.5)*.0045,.004)
       })
-      if(t.studio&&look.type===0){
-        // 둥근 볼의 햇빛 아래에 작은 주근깨 두 점. 눈빛보다 약한 농도로 찍는다.
-        for(const k of [0,1])t.surface(mixTone(skin,'#b2644a',k?.461:.337),5,2,(u,v)=>{
+      if(t.studio){
+        // 볼 위에만 짧고 옅은 빗금을 넣는다.
+        for(const k of [-1,0,1])t.surface(mixTone(skin,'#f37870',.53),4,1,(u,v)=>{
           const a=u*2-1
-          return project(side*(.451+.064*k)+a*.009,.268+.009*k+.006*side+(v-.5)*Math.sqrt(1-a*a)*.0076,.0045)
+          return project(side*(.449+.043*k)+a*.012,.261+.003*k+.009*a+(v-.5)*Math.sqrt(1-a*a)*.0034,.0045)
         })
       }
       t.material=SKIN
@@ -174,16 +190,16 @@ export function makeFace(t: Tailor, look: Look) {
   t.material=INK
   const steps=lite?8:t.studio?32:18
   const eyeType=look.eyes
-  const w=[.201,.22,.224,.213,.208,.193][eyeType]
-  const h=[.052,.047,.057,.039,.05,.062][eyeType]
+  const w=[.225,.239,.231,.217,.229,.215][eyeType]*.957
+  const h=[.075,.063,.071,.049,.065,.079][eyeType]*(girl?1.025:.97)
   for(const side of [-1,1]) {
-    const centerX=side*(look.face===1?.352:look.face===2?.317:.338)
-    const centerY=.381
+    const centerX=side*templeWidth*.464
+    const centerY=.359
     function center(u:number) {
       const tilt=([.008,.018,.015,-.005,.027,.003][eyeType]+.013*f.focus)*(1-.634*f.joy)
       return centerY+tilt*u*side+(.009+.003*f.smile+.002*f.joy)*(1-sq(u))+.009*f.smile+(.008-.015*u*u)*(1-f.open)
     }
-    const spread=(u:number)=>h*Math.pow(Math.max(0,1-sq(u)),eyeType===0?.707:.786)*(1+.066*u*side)*(1-.123*f.focus-.073*f.smile-.169*f.joy)*f.open
+    const spread=(u:number)=>h*Math.pow(Math.max(0,1-sq(u)),eyeType===0?.575:.643)*(1+.066*u*side)*(1-.168*f.focus-.087*f.smile-.983*f.joy)*f.open
     const round=(u:number,y:number)=>.0036+.0127*Math.max(0,1-sq(u)-sq((y-center(u))/h))
     function eyePoint(u:number,y:number,bias:number) {
       const x=centerX+w*u
@@ -191,7 +207,7 @@ export function makeFace(t: Tailor, look: Look) {
       return project(x,y,round(u,y)+inner+bias)
     }
     const eyeHeight=(a:number,v:number)=>center(a)+spread(a)*(2*v-1)
-    const rx=[.108,.106,.118,.101,.107,.114][eyeType],ry=[.057,.056,.064,.049,.059,.067][eyeType]
+    const rx=[.147,.134,.145,.129,.14,.154][eyeType]*.957,ry=[.081,.073,.082,.061,.077,.089][eyeType]*.97
     // 흰자부터 홍채 안쪽의 잔결, 반사광까지 하나의 볼록한 안구 위에 맺힌다.
     // 눈꺼풀이 닫혀도 홍채의 크기는 그대로 두고 드러난 부분만 표시한다.
     t.material=EYE
@@ -207,14 +223,14 @@ export function makeFace(t: Tailor, look: Look) {
     const lidTop=(a:number)=>center(a)+spread(a)
     t.surface((_u,v)=>mixTone(edge,'#563042',v*.256),steps,2,(u,v)=>{
       const a=2*u-1
-      const width=(1-sq(a))*.0105+.0038+.003*side*a+.0027*f.focus
+      const width=(1-sq(a))*(girl?.015:.012)+.0051+.0045*side*a+.0027*f.focus
       return eyePoint(a,lidTop(a)+(v-.483)*width,.0047)
     },1)
     if(!lite){
       t.surface(edge,8,2,(u,v)=>{
-        const k=side>0?u:1-u,a=(.91+k*.185)*side
-        const y=lidTop(.91*side)-.007*k+.002*k*k
-        return eyePoint(a,y+(v-.459)*(.013+.006*k)*(1-k),.005)
+        const k=side>0?u:1-u,a=(.86+k*(girl?.289:.216))*side
+        const y=lidTop(.86*side)-.013*k+.015*k*k
+        return eyePoint(a,y+(v-.459)*(.016+.006*k)*(1-k),.005)
       },1)
       t.surface(mixTone(edge,'#dca681',.923),steps,2,(u,v)=>{
         const a=2*u-1
@@ -228,23 +244,23 @@ export function makeFace(t: Tailor, look: Look) {
     // 두 눈썹은 표정에 따라 안쪽과 바깥쪽의 높이가 다르게 움직인다.
     t.surface(brow,steps,2,(u,v)=>{
       const a=2*u-1
-      const curve=[.024,.007,.016,.032,.011][look.brows]*(1-a*a)*(1-.149*a*side)
+      const curve=[.016,.006,.012,.025,.009][look.brows]*(1-a*a)*(1-.149*a*side)
       const tilt=([-.009,.005,.023,-.017,.012][look.brows]*(1-.36*f.joy)+f.focus*.025)*a*side
       const y=.466+curve+tilt-.012*f.focus+.013*f.joy+.008*f.smile
-      const ry=[.0133,.015,.0161,.010,.020][look.brows]*(1-.455*side*a)*Math.sqrt(Math.max(.01,1-a*a))
+      const ry=[.009,.011,.013,.007,.016][look.brows]*(girl?.792:1)*(1-.511*side*a)*Math.sqrt(Math.max(.01,1-a*a))
       return project(centerX+a*.191,y+ry*(2*v-1),.005)
     },2)
   }
 
   const lips=mixTone('#642432',skin,.081)
   const lower=mixTone(skin,'#cf695e',.485)
-  const mouthWidth=()=>[.251,.232,.268,.19,.281][look.mouth]+.018*f.smile+.013*f.joy-.043*f.focus
+  const mouthWidth=()=>[.156,.172,.199,.119,.218][look.mouth]+.037*f.smile+.03*f.joy-.023*f.focus
   function lipArc(a:number) {
     const corner=sq(a)*(.887+.113*sq(a))
     return .149 + ([.024,.004,.028,.018,.037][look.mouth]+.016*f.smile-.021*f.focus)*corner
       +.009*f.smile+.004*f.joy+.007*f.focus-.001*Math.cos(a*6)*(1-corner)
   }
-  const opening=(a:number)=>Math.pow(Math.max(0,1-a*a),.57)*(.012+.04*f.smile+.029*f.joy)
+  const opening=(a:number)=>Math.pow(Math.max(0,1-a*a),.57)*(.008+.036*f.smile+.037*f.joy)
   t.surface((_u,v)=>mixTone(skin,lower,v),steps,2,(u,v)=>{
     const a=2*u-1
     return project(a*mouthWidth(),lipArc(a)-opening(a)*.68-(1-v)*(1-a*a)*.013,.0035)

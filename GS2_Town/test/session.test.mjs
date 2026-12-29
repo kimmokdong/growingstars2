@@ -1,6 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {Classroom,ActionError,activities} from '../server/session.mjs'
+import {cards,ensembles} from '../src/avatar/options.ts'
 
 const look={type:0,face:2,eyes:1,brows:0,nose:0,mouth:0,hair:4,skin:4,hairColor:7,eyeColor:5,top:3,bottom:2,shoes:2,bag:3,weapon:2,topColor:7,bagColor:6}
 const fixture=()=>{
@@ -364,9 +365,28 @@ test('가상 위치는 같은 구역의 유한 좌표만 수신한다',()=>{
  assert.throws(()=>student('zone',{zone:'town'}),ActionError)
 })
 
+test('테마 복장으로 등교하거나 갈아입으면 내 모습과 친구 화면에 같은 옷이 보인다',()=>{
+ const {student,snap}=fixture()
+ for(let top=6;top<cards.top.length;top++){
+  const outfit={...look,...ensembles[top],skin:1,top}
+  student(top===6?'join':'look',{look:outfit})
+  assert.deepEqual(snap().me.look,outfit)
+  assert.deepEqual(snap('student','s06').seats[0].look,outfit)
+ }
+ assert.throws(()=>student('look',{look:{...look,top:cards.top.length}}),ActionError)
+})
+test('기존과 새 헤어 모두 내 화면과 친구 화면에서 유지되고 목록 밖 번호는 거부한다',()=>{
+ const {snap,student}=fixture()
+ for(const hair of cards.hair.keys()){
+  student(hair===0?'join':'look',{look:{...look,hair}})
+  assert.equal(snap().me.look.hair,hair)
+  assert.equal(snap('student','s06').seats[0].look.hair,hair)
+ }
+ for(const hair of [-1,cards.hair.length])assert.throws(()=>student('look',{look:{...look,hair}}),ActionError)
+})
 test('확장 외형과 RGB 양 끝을 보존하고 잘못된 색상은 거부한다',()=>{
  const {snap,student}=fixture()
- const custom={...look,hair:11,face:5,eyes:5,brows:4,mouth:4,nose:3,bottom:3,shoes:3,
+ const custom={...look,hair:15,face:5,eyes:5,brows:4,mouth:4,nose:3,bottom:3,shoes:3,
    hairColor:0x6755de+256,topColor:256,bottomColor:0xffffff+256,bagColor:7,shoesColor:0x12ab34+256}
  student('join',{look:custom})
  assert.deepEqual(snap().me.look,{...custom,skin:1})

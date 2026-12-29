@@ -14,7 +14,7 @@ const activityName={life:'곤충 관찰',explore:'동네 탐험',quest:'도구 �
 const itemName={life:'나비 장식',explore:'동네 엽서',quest:'완주 배지',battle:'방해꾼 모형',fish:'물결 유리병'}
 const locationName={class:'우리 교실',hall:'복도·현관',yard:'운동장',town:'동네',gallery:'반 전시관'}
 export {people}
-const avatarCounts={type:2,face:6,eyes:6,brows:5,nose:4,mouth:5,hair:12,skin:6,hairColor:8,eyeColor:6,top:6,bottom:4,shoes:4,bag:5,weapon:3,topColor:8,bagColor:8,bottomColor:8,shoesColor:8}
+const avatarCounts={type:2,face:6,eyes:6,brows:5,nose:4,mouth:5,hair:16,skin:6,hairColor:8,eyeColor:6,top:12,bottom:4,shoes:4,bag:5,weapon:3,topColor:8,bagColor:8,bottomColor:8,shoesColor:8}
 const choices=(v,list)=>{if(!list.includes(v))throw new ActionError('선택할 수 없는 값이에요.');return v}
 export class ActionError extends Error {}
 const need=(ok,reason)=>{if(!ok)throw new ActionError(reason)}

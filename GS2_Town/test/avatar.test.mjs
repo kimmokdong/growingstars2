@@ -113,16 +113,17 @@ function surfaceProbe(mesh) {
   }
 }
 
-test('F04 · 얼굴형 3 × 눈매 3 × 코 2 조합에서 네 표정과 깜빡임의 피부 깊이',t=>{
+test('F04 · 양쪽 유형의 모든 얼굴형과 눈매에서 네 표정과 깜빡임의 피부 깊이',t=>{
   let min=Infinity,max=-Infinity,which,total=0
-  for(const fidelity of [{studio:true},{},{lite:true}])for(let face=0;face<3;face++)for(let eyes=0;eyes<3;eyes++)for(let nose=0;nose<2;nose++){
-    const l={...defaultLook(),face,eyes,nose,brows:(eyes+face)%3,mouth:(eyes+nose)%3}
+  for(const fidelity of [{studio:true},{},{lite:true}])for(const type of [0,1])
+  for(const face of cards.face.keys())for(const eyes of cards.eyes.keys())for(const nose of cards.nose.keys()){
+    const l={...defaultLook(type),face,eyes,nose,brows:(eyes+face)%cards.brows.length,mouth:(eyes+nose)%cards.mouth.length}
     const a=createAvatar(l,fidelity),probe=surfaceProbe(a.root.children[0])
     for(const [expression,time] of [['neutral',0],['smile',1.47],['focus',2.11],['joy',3],['neutral',2.872]]){
       a.pose({...idle,expression,time})
       const r=probe()
       assert.equal(r.missed,0)
-      if(r.near<min){which={face,eyes,nose,expression,time,fidelity,...r};min=r.near}
+      if(r.near<min){which={type,face,eyes,nose,expression,time,fidelity,...r};min=r.near}
       max=Math.max(max,r.far)
       total++
     }
@@ -275,4 +276,32 @@ test('얼굴 섞기 한 번을 되돌릴 수 있고 이미 고른 옷과 머리,
  assert.deepEqual(draft.look,{...next,type:1})
  draft.undo();draft.undo()
  assert.deepEqual(draft.look,old)
+})
+
+test('유형별 추천, 직접 고른 얼굴 고정·해제와 세트 되돌리기',()=>{
+  for(const type of [0,1]){
+    const draft=new Draft(defaultLook(type),true)
+    for(const random of [.1,.54,.95]){
+      draft.shuffle(()=>random)
+      assert.ok((type?[1,2,3]:[0,4,5]).includes(draft.look.face))
+    }
+    for(const k of ['face','eyes','brows','mouth','nose','eyeColor'])draft.change(k,2)
+    const face=draft.look
+    assert.equal(draft.canShuffle,false)
+    assert.equal(draft.shuffle(),false)
+    draft.reset('nose')
+    assert.equal(draft.canShuffle,true)
+    draft.shuffle(()=>.999)
+    assert.deepEqual(draft.look,{...face,nose:3})
+    draft.undo();draft.undo()
+    assert.equal(draft.canShuffle,false)
+    for(let top=6;top<cards.top.length;top++){
+      draft.change('top',top)
+      const before=draft.look
+      assert.ok(draft.coordinate())
+      for(const k of ['hair','eyes','face','brows','eyeColor','nose','mouth','weapon'])assert.equal(draft.look[k],face[k])
+      draft.undo()
+      assert.deepEqual(draft.look,before)
+    }
+  }
 })

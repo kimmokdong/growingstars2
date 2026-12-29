@@ -1,5 +1,5 @@
 import { DirectionalLight, HemisphereLight, OrthographicCamera, Scene, SkinnedMesh, Vector3, WebGLRenderer } from 'three'
-import { SKIN } from './shape.ts'
+import { HARD,SKIN } from './shape.ts'
 import { createAvatar } from './model.ts'
 import { fixedLook, idle, type Look, type Part } from './options.ts'
 
@@ -29,10 +29,10 @@ const crops: Record<Format,Crop>={
   preset:[.649,1.178,0,.037],
   type:[.646,1.186,0,.034],
   face:[.548,1.253],
-  eyes:[.319,1.22],
-  brows:[.322,1.276],
-  nose:[.213,1.174,-1.248,.003,-.189],
-  mouth:[.187,1.15],
+  eyes:[.142,1.209,-.15,.001,.04],
+  brows:[.147,1.247,-.109,.001,.043],
+  nose:[.112,1.166,-1.39,.003,-.182],
+  mouth:[.111,1.134],
   hair:[.693,1.204,-.466],
   top:[.649,.769,-.192,.086],
   bottom:[.688,.377,-.259,.12],
@@ -49,12 +49,14 @@ const apparel:Partial<Record<Format,string[]>>={
 function isolate(mesh:SkinnedMesh,look:Look,names:string[],yaw:number,pitch:number):Crop{
   const g=mesh.geometry,index=g.index!
   const a=g.attributes
+  const head=names.includes('머리')
   const visible=mesh.skeleton.bones.map(b=>names.includes(b.name)&&(b.name!=='종아리'||(look.bottom===1||look.bottom===3)))
   const next:number[]=[],p=new Vector3()
   let left=Infinity,bottom=Infinity,right=-Infinity,top=-Infinity
   for(let i=0;i<index.count;i++){
     const vertex=index.getX(i),joint=a.skinIndex.getX(vertex)
-    if(!visible[joint]||a.finishType.getX(vertex)===SKIN)continue
+    const collar=mesh.skeleton.bones[joint].name==='종아리'&&a.finishType.getX(vertex)===HARD
+    if(!(collar?names.includes('운동화'):visible[joint])||(!head&&a.finishType.getX(vertex)===SKIN))continue
     next.push(vertex)
     p.fromBufferAttribute(a.position,vertex).applyMatrix4(mesh.skeleton.bones[joint].matrixWorld)
     const y=p.y*Math.cos(pitch)-p.z*Math.sin(pitch)
@@ -62,7 +64,7 @@ function isolate(mesh:SkinnedMesh,look:Look,names:string[],yaw:number,pitch:numb
     bottom=Math.min(bottom,y);top=Math.max(top,y)
   }
   g.setIndex(next)
-  return [Math.max(right-left,top-bottom)*1.138,(bottom+top)*.5/Math.cos(pitch),yaw,pitch,(left+right)*.5]
+  return [Math.max(right-left,top-bottom)*(head?1.025:1.138),(bottom+top)*.5/Math.cos(pitch),yaw,pitch,(left+right)*.5]
 }
 
 function photoBooth(){
@@ -76,14 +78,19 @@ function photoBooth(){
   const draw=(look:Look,format:Format)=>{
     const include=look.weapon===2&&format==='weapon'||look.bag===3&&format==='bag'
     const names=include?undefined:apparel[format]
-    const key=format+'|'+JSON.stringify(names?[look[format as Part],format==='top'?look.topColor:format==='bag'?look.bagColor:format==='bottom'?look.bottomColor:format==='shoes'?look.shoesColor:0]:look)
+    const key=format+'|'+JSON.stringify(names?[look[format as Part],format==='top'?look.topColor:format==='bag'?look.bagColor:format==='bottom'?[look.bottomColor,look.shoes]:format==='shoes'?look.shoesColor:0]:look)
     const cached=images.get(key)
     if(cached)return cached
     let [span,height,yaw=0,pitch=0,x=0]=crops[format]
-    if(look.hair===8&&(format==='type'||format==='hair'||format==='portrait'))span=.76
+    if([8,10,11].includes(look.top)&&['type','portrait','preset','face'].includes(format)){
+      span=Math.max(span,.724)
+      height=1.242
+    }
+    if(look.hair===8&&(format==='type'||format==='portrait'))span=.76
+    if(look.hair===4&&format==='hair')yaw=-1.037
     if(look.hair===6){
       if(format==='portrait')span=.711
-      if(format==='hair'){span=.751;yaw=-.244}
+      if(format==='hair')yaw=-.244
     }
     if(names&&format==='weapon'){yaw=-.764;pitch=.12}
     const actor=createAvatar(look,{studio:true})
@@ -91,9 +98,11 @@ function photoBooth(){
       actor.root.rotation.y=yaw
       actor.pose({...idle,armed:format==='weapon'&&look.weapon!==2})
       scene.add(actor.root)
-      if(names){
+      // 헤어 카드는 얼굴을 기준으로 확대하고 코스튬 모자와 어깨를 제외한다.
+      const parts=format==='hair'?['머리','묶음머리','긴 머리']:names
+      if(parts){
         actor.root.updateMatrixWorld(true)
-        ;[span,height,,,x=0]=isolate(actor.root.children[0] as SkinnedMesh,look,names,yaw,pitch)
+        ;[span,height,,,x=0]=isolate(actor.root.children[0] as SkinnedMesh,look,parts,yaw,pitch)
       }
       frame(camera,span,height,pitch,1,x)
       renderer.render(scene,camera)

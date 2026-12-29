@@ -2,6 +2,7 @@ import type { Bone } from 'three'
 import { CLOTH,HARD,METAL,RIB,SKIN,Tailor,mixTone,tone,type XYZ } from './shape.ts'
 import { cut,hill,lerp,piping,sat,stitch,tau } from './fabric.ts'
 import { tripSleeve,tripTorso } from './excursion.ts'
+import { costume, costumeSleeve, cuffDetail } from './costumes.ts'
 import { skinTone,pigment,type Look } from './options.ts'
 
 // 첫 GS2 실험의 B안에 맞춘 약 4등신 규격. 단위는 m.
@@ -101,6 +102,10 @@ export function torso(t:Tailor,look:Look){
       [H+.039,.136,.099,.003],[H+.059,.092,.086,.008],[H+.066,.072,.071,.009],[H+.065,.055,.063,.009]],m,.91)
     if(!t.low)t.rows(varsity?'#fffaea':trim,[[H+.047,.124,.098,.006],[H+.051,.115,.094,.007]],m,.91)
   }
+  if(look.top>=6){
+    costume(t,look.top,coat,body)
+    return
+  }
   if(t.low)return
   t.material=CLOTH
   if(hoodie||varsity){
@@ -131,8 +136,12 @@ export function torso(t:Tailor,look:Look){
         return [x,y,z+.0047]
       })
     }
-    if(hoodie||varsity){
-      const [x,y,z]=body.front(.071,.242,.008)
+    if(t.studio&&hoodie){
+      // 근거리에서 보이는 지퍼 이와 밑단의 접힌 선.
+      stitch(t,'#ffe9be',.038,.863,27,k=>body.front(.001,lerp(.039,height,k),.011),.0019)
+    }
+    {
+      const [x,y,z]=body.front(.063,.272,.009)
       t.oval(hoodie?'#286964':pearl,[x,y,z],[.029,.029,.011],14,7)
       t.star('#ffdc52',x,y,z+.013,.023,1)
     }
@@ -140,6 +149,16 @@ export function torso(t:Tailor,look:Look){
     const base=tee?'#235570':'#f9faf3'
     t.oval(base,[0,.26,.121],[.063,.062,.014],18,8)
     t.star(tee?'#fff1bc':'#fdae28',0,.26,.139,.048,1)
+    if(t.studio){
+      for(const s of [-1,1]){
+        const a=s*.074
+        const [x,y,z]=body.front(a,.268-.017*s,.01)
+        t.star(tee?base:pearl,x,y,z,.012,1)
+        const points=Array.from({length:12},(_,i)=>body.front(s*(.061+.006*i),.407-.012*i,.0025))
+        piping(t,hem,points,.0028)
+      }
+      for(const y of [.065,.081])t.surface(tee?navy:trim,38,1,(u,v)=>body.at((u-.5)*tau,y+v*.006,.0028))
+    }
   }
 }
 
@@ -180,7 +199,7 @@ export function arm(t:Tailor,look:Look,spine:Bone,side:number){
   const length=size.arm,forearm=size.lower
   const m=t.low?6:t.studio?20:10
   const coat=pigment('topColor',look.topColor),varsity=look.top===2,short=look.top===3
-  const sleeve=varsity?'#fff6e5':coat
+  const sleeve=varsity||look.top===6?'#fff6e5':look.top===7?'#f8dfae':look.top===9?'#394d77':coat
   const upper=t.joint('소매',spine,side*(size.torso+.018),H-.022)
   if(look.top===4||look.top===5){
     const lower=tripSleeve(t,coat,look.top===5,upper,side,length,forearm)
@@ -211,6 +230,8 @@ export function arm(t:Tailor,look:Look,spine:Bone,side:number){
     t.material=SKIN
     t.rows(skinTone,[[-length-.038,.026,.027],[-length-.023,.041,.041],
       [-length+.006,.054,.052],[-.127,.056,.057]],m)
+  }else if(look.top>=6){
+    costumeSleeve(t,look.top,coat,side,sleeveTop)
   }else if(!t.low){
     const stripe=mixTone(sleeve,varsity?coat:'#fffcea',varsity?.746:.681)
     for(const offset of [-.121,.121]){
@@ -220,8 +241,9 @@ export function arm(t:Tailor,look:Look,spine:Bone,side:number){
   const lower=t.joint('팔꿈치',upper,0,-length)
   if(short){
     t.material=SKIN
-    cut(t,skinTone,[[-forearm,.039,.04],[-forearm*.644,.043,.044],[-forearm*.371,.05,.05],
+    const wrist=cut(t,skinTone,[[-forearm,.039,.04],[-forearm*.644,.043,.044],[-forearm*.371,.05,.05],
       [-.015,.053,.053],[.019,.046,.046],[.039,.013,.011]],{n:m})
+    cuffDetail(t,look.top,side,wrist,coat)
   }else{
     t.material=CLOTH
     const fold=(a:number,y:number)=>{
@@ -229,17 +251,19 @@ export function arm(t:Tailor,look:Look,spine:Bone,side:number){
       const v=y+.051+.018*Math.cos(2*a+.633)
       return .005*hill(u,.019)-.0036*hill(u+.022,.016)+.003*hill(v,.016)-.004*hill(v+.012,.017)
     }
-    cut(t,sleeve,[
-      [-forearm+.027,.052,.052,0,0,.802],[-forearm+.04,.065,.064,0,0,.92],
+    const cuff=cut(t,sleeve,[
+      [-forearm+.03,.043,.044,0,0,.802],[-forearm+.052,.065,.064,0,0,.92],
       [-.138,.073,.071],[-.12,.074,.075],[-.098,.068,.072],[-.072,.07,.073],
       [-.046,.073,.071],[-.023,.071,.069],[-.004,.07,.068],[.018,.062,.061],
       [.032,.039,.039],[.043,.006,.006],
     ],{n:m,steps:t.studio?2:1,fold:t.low?undefined:fold,tint:(a,y)=>1-.12*hill(y+.138-.016*Math.sin(a),.017)})
+    cuffDetail(t,look.top,side,cuff,coat)
     t.material=RIB
-    t.rows(tone(coat,.752),[[-forearm+.001,.046,.048],[-forearm+.006,.052,.052],
-      [-forearm+.037,.057,.058],[-forearm+.045,.057,.057]],m)
+    t.rows(look.top===11?pearl:tone(coat,.752),[[-forearm+.001,.046,.048],[-forearm+.006,.052,.052],
+      [-forearm+.037,.059,.060],[-forearm+.046,.059,.06]],m)
     if(!t.low){
-      t.rows(varsity?'#fff7ec':tone(coat,.935),[[-forearm+.014,.054,.055],[-forearm+.021,.055,.056]],m)
+      const lift=t.studio?.0018:0
+      t.rows(varsity?'#fff7ec':tone(coat,.935),[[-forearm+.014,.054+lift,.055+lift],[-forearm+.021,.055+lift,.056+lift]],m)
       stitch(t,tone(coat,.619),-.911,1.372,8,a=>[.054*Math.sin(a),-forearm+.009,.054*Math.cos(a)])
     }
   }

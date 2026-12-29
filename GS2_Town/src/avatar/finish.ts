@@ -1,4 +1,39 @@
-import { DataTexture, LinearFilter, LinearMipmapLinearFilter, MeshLambertMaterial, RepeatWrapping } from 'three'
+import { DataTexture, DepthTexture, LinearFilter, LinearMipmapLinearFilter, MeshDepthMaterial,
+  MeshLambertMaterial, RepeatWrapping, SkinnedMesh, Vector2, Vector4, WebGLRenderTarget,
+  type Group, type OrthographicCamera, type Scene, type WebGLRenderer } from 'three'
+
+// 확대용 옷감 셰이더로 그리기 직전, 같은 포즈의 앞면 깊이만 기록한다.
+// 카드·월드에는 추가 렌더 타깃이 생기지 않으며 교실 배경이 접촉 그림자에 섞이지 않는다.
+const depthMap={value:null as DepthTexture|null},lens={value:new Vector4(0,0,0,0)}
+export function studioLight(){
+  const depth=new MeshDepthMaterial({colorWrite:false})
+  const buffer=new WebGLRenderTarget(1,1,{depthTexture:new DepthTexture(1,1)})
+  const screen=new Vector2()
+  function draw(g:WebGLRenderer,scene:Scene,camera:OrthographicCamera,root:Group){
+    const mesh=root.children[0] as SkinnedMesh
+    const surface=mesh.material
+    g.getDrawingBufferSize(screen)
+    const scale=Math.min(1,1280/Math.max(screen.x,screen.y))
+    buffer.setSize(Math.max(1,Math.round(screen.x*scale)),Math.max(1,Math.round(screen.y*scale)))
+    const previous=g.getRenderTarget()
+    try{
+      mesh.material=depth
+      g.setRenderTarget(buffer)
+      g.render(root,camera)
+      g.setRenderTarget(previous)
+      mesh.material=surface
+      depthMap.value=buffer.depthTexture
+      lens.value.set(1/screen.x,1/screen.y,camera.right-camera.left,camera.far-camera.near)
+      g.render(scene,camera)
+    }finally{
+      mesh.material=surface
+      if(g.getRenderTarget()!==previous)g.setRenderTarget(previous)
+      depthMap.value=null
+      lens.value.w=0
+    }
+  }
+  return {draw,dispose(){buffer.dispose();depth.dispose()}}
+}
 
 // 한 장의 256² 질감 지도에 직조 무늬, 방향성 머릿결, 미세 입자, 시보리를 따로 담는다.
 // 모든 학생이 공유하고 mipmap으로 축소하므로 쿼터뷰에서 무늬가 떨리지 않는다.
@@ -37,6 +72,29 @@ const varyings=`
 `
 const paint=`
   uniform sampler2D gsSwatch;
+  #ifdef GS_PORTRAIT
+    uniform sampler2D gsDepth;
+    uniform vec4 gsLens;
+    float gsContact(vec3 n){
+      if(gsLens.w<.01)return 1.;
+      vec2 uv=gl_FragCoord.xy*gsLens.xy;
+      vec2 pixel=gsLens.xy/(gsLens.z*gsLens.x);
+      float cover=0.;
+      vec2 axis=vec2(.813,.582);
+      for(int i=0;i<20;i++){
+        float t=(float(i)+.5)/20.;
+        float r=.002+.046*t*t;
+        vec2 off=r*axis;
+        float dz=(gl_FragCoord.z-texture2D(gsDepth,uv+off*pixel).r)*gsLens.w;
+        vec3 delta=vec3(off,dz);
+        float dist=length(delta);
+        float occ=clamp((dot(n,delta)-.0011)/dist-.07,0.,1.);
+        cover+=occ*(1.-smoothstep(.021,.094,dist))*(1.+.42*axis.y);
+        axis=mat2(-.73737,.67549,-.67549,-.73737)*axis;
+      }
+      return clamp(1.-.107*cover,.408,1.);
+    }
+  #endif
   float gsGlow(float d,float w){return exp(-(d*d)/(w*w));}
   float gsDisc(vec2 p,vec2 center,vec2 radius){
     float r=length((p-center)/radius);
@@ -60,13 +118,16 @@ const paint=`
     core+=gold*gsGlow(r-.731,.159)*lift*(.115+.14*radial);
     core=mix(limbus,core,1.-smoothstep(.815-aa*.5,.973+aa*.39,r));
     vec3 pupil=mix(vec3(.009,.006,.024),base,.037);
-    core=mix(core,pupil,gsDisc(p,vec2(0.,.061),vec2(.642,.763)));
+    core+=lift*lift*vec3(.119,.074,.035)+base*.53*lift;
+    core=mix(core,pupil,gsDisc(p,vec2(0.,.115),vec2(.476,.64)));
+    core=mix(core,limbus,.58*smoothstep(.16,.61,p.y));
     float arc=gsGlow(r-.778,.043)*smoothstep(.31,.737,-p.y)*smoothstep(-.73,.082,p.x);
     core+=vec3(.149,.092,.07)*arc;
     core+=vec3(.025,.019,.041)*gsGlow(p.y-.53+.269*p.x*p.x,.237)*(.826-.364*p.x);
     core+=vec3(.049,.034,.034)*gsGlow(length(p-vec2(-.371,.423)),.336);
-    float spark=gsDisc(p,vec2(-.348,.283),vec2(.186,.161));
-    spark+=gsDisc(p,vec2(.389,-.469),vec2(.061,.046))*.47;
+    float spark=gsDisc(p,vec2(-.414,.357),vec2(.208,.176));
+    spark+=gsDisc(p,vec2(.446,-.47),vec2(.094,.079))*.93;
+    spark+=gsDisc(p,vec2(-.161,.526),vec2(.054,.048))*.82;
     core=mix(core,vec3(1.,.993,.958),clamp(spark,0.,1.));
     return mix(white,core,inside);
   }
@@ -96,6 +157,20 @@ const paint=`
     vec3 colour=baseLight*(1.+thread);
     vec3 glint=mix(vec3(.083,.108,.174),vec3(.231,.165,.132),smoothstep(-.034,.086,base.r-base.b));
     colour+=glint*(sheen*(.776+1.047*streak+.919*grain)+.504*rim);
+    #ifdef GS_PORTRAIT
+      // 가닥 방향은 U가 같은 점들을 잇는 접선이다. 반사광이 머리의 회전을 따라 흐른다.
+      vec3 axis=normalize(cross(n,vec3(dFdx(gsBrush.x),dFdy(gsBrush.x),0.))+vec3(1e-7));
+      vec3 halfWay=normalize(vec3(-.29,.41,.84));
+      float strand=dot(axis,halfWay);
+      float tilt=dot(n,halfWay);
+      float silk=gsGlow(strand-.16*tilt+.041*grain,.19);
+      float halo=gsGlow(strand+.08*tilt,.33);
+      float bright=smoothstep(.31,.96,tilt)*smoothstep(.1,.61,n.z);
+      float light=(silk*.61+halo*.28)*bright*(.83+.73*grain+.48*streak);
+      colour+=mix(glint,vec3(.36,.37,.49),.33)*light*.57;
+      colour*=.812+.263*ridge+.181*grain+.112*streak;
+      colour+=glint*.51*rim;
+    #endif
     colour*=.753+.247*smoothstep(.011,.223,n.z);
     colour+=base*.062*facing;
     return max(vec3(.001),colour);
@@ -116,6 +191,21 @@ const paint=`
     if(vFinish>6.5&&vFinish<7.5)diffuse=fluff*.163+cloth*.273;
     if(vFinish>7.5||vFinish>3.5&&vFinish<4.5)diffuse=fluff*.049;
     colour*=1.+diffuse;
+    #ifdef GS_PORTRAIT
+      if(vFinish<.5||vFinish>5.5&&vFinish<7.5){
+        float nap=texture2D(gsSwatch,thread*vec2(3.91,4.86)).r-.5;
+        float seam=texture2D(gsSwatch,vec2(atan(gsLocal.x,gsLocal.z+.00001)*.318,gsLocal.y*3.)).a-.5;
+        float fuzz=vFinish>5.5&&vFinish<6.5?seam*.47:nap*.26;
+        float fleck=texture2D(gsSwatch,thread*.93).b-.5;
+        colour*=1.+fuzz+.21*fluff+.17*fleck;
+        colour+=vec3(.041,.04,.056)*pow(edge,3.)*(.8+nap);
+        colour*=mix(vec3(.759,.774,.837),vec3(1.04,1.018,1.),smoothstep(-.65,.66,n.y-.36*n.x));
+      }
+      if(vFinish>7.5){
+        float glint=max(0.,dot(n,vec3(-.27,.41,.87)));
+        colour+=vec3(.118,.137,.175)*pow(glint,18.)+vec3(.071,.074,.096)*rim;
+      }
+    #endif
     if(vFinish>3.5&&vFinish<4.5){
       float hs=clamp(dot(n,vec3(-.347,.558,.754)),0.,1.);
       colour+=vec3(.592,.526,.488)*(pow(hs,38.)+.24*pow(hs,6.));
@@ -124,15 +214,21 @@ const paint=`
   }
 `
 
-let sharedMaterial:MeshLambertMaterial|undefined
-export function skinMaterial(){
-  if(sharedMaterial)return sharedMaterial
-  const swatch=makeSwatch()
+let sharedSwatch:DataTexture|undefined
+const materials=new Map<boolean,MeshLambertMaterial>()
+export function skinMaterial(studio=false){
+  const existing=materials.get(studio)
+  if(existing)return existing
+  const swatch=sharedSwatch??=makeSwatch()
   const mat=new MeshLambertMaterial({vertexColors:true})
-  mat.name='학생 공용 셰이딩'
-  mat.customProgramCacheKey=()=> 'gs2-student-fabric'
+  mat.name=studio?'학생 확대 셰이딩':'학생 공용 셰이딩'
+  mat.customProgramCacheKey=()=>studio?'gs2-student-portrait':'gs2-student-fabric'
   mat.onBeforeCompile=shader=>{
     shader.uniforms.gsSwatch={value:swatch}
+    if(studio){
+      shader.uniforms.gsDepth=depthMap
+      shader.uniforms.gsLens=lens
+    }
     shader.vertexShader='attribute float finishType; attribute vec4 brush;'+varyings+shader.vertexShader
       .replace('#include <skinbase_vertex>',`
         vFinish=finishType;
@@ -151,14 +247,14 @@ export function skinMaterial(){
         objectNormal=axes*(objectNormal/max(sq,vec3(1e-9)));
       `)
       .replace('#include <skinning_vertex>', 'transformed=(joint*vec4(transformed,1.)).xyz;')
-    shader.fragmentShader=varyings+paint+shader.fragmentShader
+    shader.fragmentShader=(studio?'#define GS_PORTRAIT\n':'')+varyings+paint+shader.fragmentShader
       .replace('#include <opaque_fragment>',`
         float sun=dot(normal,vec3(-.537,.528,.658));
         float edge=1.-clamp(normal.z,0.,1.);
         float daylight=smoothstep(-.37,.746,sun);
         if(vFinish>.5&&vFinish<1.5){
           vec3 skin=diffuseColor.rgb*mix(vec3(.757,.537,.562),vec3(1.089,1.061,1.073),daylight);
-          outgoingLight=mix(outgoingLight,skin,.827);
+          outgoingLight=mix(outgoingLight,skin,.89);
           outgoingLight*=mix(.796,1.,smoothstep(.021,.348,normal.z));
           outgoingLight+=vec3(.092,.061,.048)*edge*edge*smoothstep(-.28,.41,normal.y);
         }else if(vFinish>1.5&&vFinish<2.5){
@@ -170,9 +266,14 @@ export function skinMaterial(){
         }else{
           outgoingLight=gsFabric(diffuseColor.rgb,outgoingLight,normal,daylight,edge);
         }
+        #ifdef GS_PORTRAIT
+          float shade=gsContact(normal);
+          if(vFinish>4.5&&vFinish<5.5)shade=mix(1.,shade,.29);
+          outgoingLight*=mix(vec3(shade),vec3(1.),vFinish>.5&&vFinish<1.5?vec3(.21,.047,.014):vec3(.022,.045,.14));
+        #endif
         #include <opaque_fragment>
       `)
   }
-  sharedMaterial=mat
+  materials.set(studio,mat)
   return mat
 }

@@ -1,4 +1,4 @@
-import { Bone, Vector3 } from 'three'
+import { Bone, CatmullRomCurve3, Vector3 } from 'three'
 import { pigment, type Look } from './options.ts'
 import { CANVAS,HARD,METAL,Tailor,mixTone,tone,type XYZ } from './shape.ts'
 import { piping,stitch,tau } from './fabric.ts'
@@ -61,18 +61,27 @@ function shoulder(t:Tailor,s:number,c:string,hood:boolean,compact:boolean){
   }
 }
 
-function sling(t:Tailor,c:string){
+function sling(t:Tailor,c:string,top:number){
   const edge=tone(c,.537)
+  const raised=top>=6
+  // 가슴 장식과 갑옷은 대각선 위로 솟아 있다. 버클을 바깥쪽으로 옮기고
+  // 보석 아래에서 허리까지 이어지는 끈을 같은 곡선 위에 붙인다.
+  const lift=top===8||top===9?.026:raised?.012:0
+  const x=raised?-.105:-.084,y=raised?.328:.365,z=raised?.148+lift:.151
   t.material=CANVAS
-  piping(t,edge,[[-.132,.373,-.157],[-.126,.439,-.071],[-.126,.455,.016],[-.121,.437,.074],
-    [-.104,.391,.112],[-.057,.343,.137],[.037,.254,.144],[.102,.197,.122],
-    [.153,.163,.083],[.177,.157,.013],[.177,.154,-.089],[.151,.155,-.159]],.022,[0,.75,.557],.537)
+  const strap:XYZ[]=[[-.132,.373,-.157],[-.126,.452,-.071],[-.126,.474,.016],[-.123,.448,.085+lift],
+    [-.113,.397,.138+lift],[x,y,z],[raised?-.076:-.011,raised?.249:.296,raised?.17:.164],
+    [raised?.012:.054,raised?.173:.239,raised?.182:.155],[.102,raised?.146:.198,raised?.151:.128],
+    [.153,.161,.083],[.177,.157,.013],[.177,.154,-.089],[.151,.155,-.159]]
+  const curve=t.studio?new CatmullRomCurve3(strap.map(p=>new Vector3(...p))):undefined
+  piping(t,edge,curve?curve.getPoints(44).map(p=>p.toArray()):strap,.022,[0,.75,.557],.537)
   piping(t,edge,[[-.132,.373,-.152],[-.058,.33,-.148],[.042,.275,-.163],[.116,.24,-.179]],.02)
   if(t.low)return
   t.material=HARD
-  t.link(navy,[-.086,.371,.136],[-.063,.346,.14],.026,.026,8)
+  const dx=raised?.006:.012
+  t.link(navy,[x-dx,y+.015,z],[x+dx,y-.015,z+.005],.027,.027,8)
   t.material=METAL
-  t.link(brass,[-.072,.33,.158],[-.054,.352,.159],.004,.004,6)
+  t.link(brass,[x+dx-.015,y-.016-dx,z+.025],[x+dx+.015,y-.016+dx,z+.025],.004,.004,6)
 }
 
 function starPocket(t:Tailor,c:string,l:number,w:number,m:number){
@@ -103,8 +112,8 @@ function starPocket(t:Tailor,c:string,l:number,w:number,m:number){
     t.rows(edge,[[-.296,.026,.047,-.056,w],[-.274,.051,.063,-.056,w],[-.179,.054,.064,-.056,w]],12)
     t.rows(lit,[[-.188,.054,.065,-.056,w],[-.169,.055,.066,-.056,w]],12)
     // 가방을 여는 금속 고리와 천 손잡이.
-    piping(t,edge,[[-.053,-.014,-.029],[-.046,.012,-.034],[-.033,.028,-.04],
-      [.033,.028,-.04],[.046,.012,-.034],[.053,-.014,-.029]],.011)
+    piping(t,edge,[[-.053,-.017,-.042],[-.046,.004,-.053],[-.033,.017,-.06],
+      [.033,.017,-.06],[.046,.004,-.053],[.053,-.017,-.042]],.009)
     t.material=HARD
     t.rows(cream,[[-.103,.057,.013,-.122],[-.068,.057,.013,-.122]],10,.227)
     t.rows('#267e75',[[-.09,.032,.006,-.13],[-.082,.032,.006,-.13]],8,.127)
@@ -208,7 +217,7 @@ export function bag(t:Tailor,look:Look,pelvis:Bone,spine:Bone){
   const hook=t.joint('의자 걸이',pack)
   if(look.bag===3)return {anchor,pack,hook,straps}
   t.at(straps)
-  if(small)sling(t,c)
+  if(small)sling(t,c,look.top)
   else for(const s of [-1,1])shoulder(t,s,c,look.top===0,look.bag===4)
   t.at(hook)
   t.material=CANVAS
@@ -221,8 +230,9 @@ export function bag(t:Tailor,look:Look,pelvis:Bone,spine:Bone){
   }
   const w=small?.126:flap?.181:.172,l=small?.191:flap?.299:.346
   const p=flap?.356:small?.597:.467
-  t.rows(edge,[[-l,w*.731,.051],[-l+.021,w*.951,.077],[-l+.061,w,.085],
-    [-.053,w,.082],[-.019,w*.897,.071],[.002,w*.621,.046]],m,p)
+  const inside=t.studio?w*.926:w
+  t.rows(t.studio?tone(c,.754):edge,[[-l,inside*.731,.051],[-l+.021,inside*.951,.077],[-l+.061,inside,.085],
+    [-.053,inside,.082],[-.019,inside*.897,.071],[.002,inside*.621,.046]],m,p)
   t.rows(c,[[-l+.004,w*.719,.054,-.037],[-l+.027,w*.964,.079,-.037],[-l+.047,w,.084,-.039],
     [-.064,w,.081,-.044],[-.036,w*.943,.079,-.041],[-.009,w*.817,.059,-.038],
     [.001,w*.58,.046,-.033]],m,p)

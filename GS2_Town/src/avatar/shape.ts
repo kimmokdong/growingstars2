@@ -54,6 +54,30 @@ export class Tailor {
     return b
   }
   at(b:Bone){this.active=this.bones.indexOf(b)}
+  // 부모와 항상 함께 움직이는 장식은 제작할 때만 좌표를 옮긴다.
+  fixedPart([x,y,z]:XYZ,yaw:number,draw:()=>void){
+    const start=this.positions.length,c=Math.cos(yaw),s=Math.sin(yaw)
+    draw()
+    for(let i=start;i<this.positions.length;i+=3){
+      const a=this.positions[i],b=this.positions[i+2]
+      this.positions[i]=x+c*a+s*b
+      this.positions[i+1]+=y
+      this.positions[i+2]=z-s*a+c*b
+    }
+  }
+  // 장식을 붙일 방향의 실제 머리카락 표면을 찾는다. 손이나 표정의 정점은 제외한다.
+  hairRadius(angle:number,height:number){
+    const dx=Math.sin(angle),dz=Math.cos(angle)
+    let radius=0
+    for(let i=0;i<this.finishType.length;i++){
+      if(this.finishType[i]!==HAIR||this.joints[i*4]!==this.active)continue
+      const x=this.positions[i*3],y=this.positions[i*3+1],z=this.positions[i*3+2]+.067
+      const side=x*dz-z*dx
+      const score=x*dx+z*dz-2*side*side-2.25*Math.abs(y-height)
+      if(score>radius)radius=score
+    }
+    return radius
+  }
   private vertex(x:number,y:number,z:number,c:string,light=1){
     const col=tint(c)
     const i=this.positions.length/3
@@ -235,7 +259,7 @@ export class Tailor {
       normals.setXYZ(a,norm.x,norm.y,norm.z)
       normals.setXYZ(b,norm.x,norm.y,norm.z)
     }
-    const mesh=new SkinnedMesh(geo,skinMaterial())
+    const mesh=new SkinnedMesh(geo,skinMaterial(this.studio&&!this.low))
     mesh.name='운정초 학생'
     mesh.castShadow=true
     mesh.receiveShadow=false

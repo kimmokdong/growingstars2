@@ -3,7 +3,7 @@ import fs from 'node:fs'
 import {chromium} from 'playwright'
 import {defaultLook,skinTone} from '../src/avatar/options.ts'
 
-const dest='evidence/avatar/'
+const dest=process.env.GS2_AVATAR_DIR||'evidence/avatar/'
 fs.mkdirSync(dest,{recursive:true})
 const url=(process.env.GS2_URL||'http://127.0.0.1:5303')+'/test/avatar-preview.html'
 const browser=await chromium.launch({channel:'chrome',headless:true})
@@ -57,21 +57,32 @@ try{
   await chosen('type',1)
   await tab('hair').click()
   assert.equal(await selected('[data-act=item]'),4)
+  await button('rear').click()
+  await facing(180)
+  await capture('F01-ponytail')
   await item(5).click()
   await sample('hairColor',5).click()
   await chosen('type',0)
+  await facing(0)
+  assert.equal(await button('rear').isVisible(),false)
   await tab('hair').click()
   assert.equal(await selected('[data-act=item]'),5)
   assert.equal(await selected('[data-paint=hairColor]'),5)
   await chosen('type',1)
   ok('F01 · 두 유형의 기본 제안과 직접 선택한 헤어·색 유지')
 
-  assert.deepEqual(await page.locator('[data-tab]').evaluateAll(el=>el.map(b=>b.dataset.tab)),['type','hair'])
-  await chosen('hair',10)
+  assert.deepEqual(await page.locator('[data-tab]').evaluateAll(el=>el.map(b=>b.dataset.tab)),['type','hair','face','eyes','brows','nose','mouth'])
+  const manual={face:3,eyes:4,brows:3,nose:3,mouth:2}
+  for(const [part,value] of Object.entries(manual)){
+    await chosen(part,value)
+    if(part==='nose'||part==='eyes')await capture('F02-'+part)
+  }
+  await capture('F02-mouth')
+  for(const hair of [12,13,14,15])await chosen('hair',hair)
   await button('shuffle').click()
-  assert.equal(await selected('[data-act=item]'),10)
+  assert.equal(await selected('[data-act=item]'),15)
   await capture('F02-hair')
-  ok('F02 · 얼굴 섞기와 헤어 보존')
+  ok('F02 · 새 짧은 머리 4종 선택과 얼굴 섞기 후 헤어 보존')
   assert.equal(skinTone,'#ffc79f')
   assert.equal(await page.locator('[data-paint=skin],[data-paint=skinColor],[data-tab=skin]').count(),0)
   await sample('hairColor',2).click()
@@ -104,6 +115,19 @@ try{
   ok('F04 · 정면과 좌우 45도 및 측면, Q/R·정면, 네 표정 전환')
 
   await button('next').click()
+  await chosen('top',8)
+  await button('coordinate').click()
+  await capture('F05-costume')
+  assert.ok(await page.locator('.gsav-scroll').evaluate(el=>el.scrollHeight<=el.clientHeight+1))
+  await button('undo').click()
+  await button('undo').click()
+  for(let top=6;top<12;top++){
+    await chosen('top',top)
+    await button('coordinate').click()
+    assert.equal(await selected('[data-act=item]'),top)
+    await button('undo').click()
+    await button('undo').click()
+  }
   const gear={top:2,bottom:1,shoes:1,bag:2,weapon:1,topColor:4,bagColor:5}
   for(const [k,v] of Object.entries(gear)){
     if(k.endsWith('Color')){await tab(k.slice(0,-5)).click();await sample(k,v).click()}
@@ -129,7 +153,7 @@ try{
   }
   await button('next').click()
   const first=await applied()
-  assert.deepEqual(first,{...first,...gear,type:1,hair:9,hairColor:2,skin:1})
+  assert.deepEqual(first,{...first,...manual,...gear,type:1,hair:9,hairColor:2,skin:1})
   const png=await page.evaluate(()=>window.check.api.portrait(window.applied))
   assert.ok(png.startsWith('data:image/png;base64,'))
   // 예전 외형의 피부 번호가 남아 있어도 카드와 학생증, 다시 적용한 외형에는 같은 기본색을 쓴다.
@@ -255,7 +279,7 @@ try{
   await button('front').tap()
   await facing(0)
   await page.keyboard.press('Escape')
-  ok('태블릿 터치·드래그·정면 복귀와 4개 해상도 × 7개 탭의 영역 검증')
+  ok('태블릿 터치·드래그·정면 복귀와 4개 해상도 × 12개 탭의 영역 검증')
   assert.deepEqual(errors,[])
 } catch(err){
   errors.push(err.stack)

@@ -309,7 +309,8 @@ export function createAvatar(input: Look, {lite=false,studio=false}={}): Avatar 
         const dig=action==='dig'
         const bend=smooth(0,dig?.28:.43,p)*(1-smooth(dig?.78:.55,1,p))
         const stroke=dig?Math.sin(tau*smooth(.25,.8,p))*bend:0
-        h-=bend*(dig?.245:.32)
+        // 무릎이 바닥을 파고들지 않도록 중심을 조금 높이고 뒤쪽 발은 바깥으로 뺀다.
+        h-=bend*(dig?.226:.232)
         lean+=bend*(dig?.64:.87)
         nod+=bend*.24
         turn+=bend*.19
@@ -319,7 +320,8 @@ export function createAvatar(input: Look, {lite=false,studio=false}={}): Avatar 
         offRaise+=bend*.37
         toolPitch+=bend*.81+stroke*.28
         steps[0].z+=bend*.19
-        steps[1].z-=bend*.14
+        steps[1].z-=bend*.102
+        spread+=bend*.072
         break
       }
       case 'pierce': {
@@ -444,8 +446,8 @@ export function createAvatar(input: Look, {lite=false,studio=false}={}): Avatar 
         if(lookData.hair===6)tail.rotation.x+=.33*greet
       }
     }
-    if(!sit&&(lookData.bag===4||lookData.hair>=6&&lookData.bag<2)){
-      // 고개를 과하게 젖히면 목덜미가 가방 손잡이와 닿는다.
+    if(!sit&&(lookData.bag!==3||lookData.hair===4||lookData.hair===5)){
+      // 가방을 벗어도 포니테일과 긴 머리는 고개를 젖힐 때 후드에 닿을 수 있다.
       // 손과 도구 궤적은 바꾸지 않고 한계에 가까워질수록 목의 회전만 완화한다.
       const max=lookData.hair===3||lookData.hair===9||lookData.hair===5?.468:lookData.bag===4?.737:.606
       const room=.091
@@ -453,12 +455,21 @@ export function createAvatar(input: Look, {lite=false,studio=false}={}): Avatar 
       if(excess>0)head.rotation.x=-max+room*Math.exp(-excess/room)
       if(lookData.hair===4)tail.rotation.x=.47*tail.rotation.x+Math.max(0,-head.rotation.x-.19)*1.014
     }
+    if(!sit&&lookData.hair===4&&lookData.bag<2){
+      // 발을 디딜 때 가방이 튀어 오르는 시점에도 아래쪽 머리끝을 배낭 바깥에 둔다.
+      tail.rotation.x+=.143+.056*Math.max(0,bagBounce)
+    }
+    if(lookData.hair===4&&studio){
+      tail.rotation.x+=.049+.033*Math.sin(3.42*t-.8)
+      tail.rotation.z=.072*Math.sin(tau*p-.9)*walk+.021*breath
+    }
     // 긴 머리의 뒷단은 가방 위를 따라 갈라지고 앉을 때는 등받이 앞에 가볍게 눌린다.
     if(lookData.hair===5){
-      const span=lookData.bag===3?.526:lookData.bag===2?.792:1
+      const span=lookData.bag===3?.426:lookData.bag===2?.842:1
       r.curtain.scale.z=sit?.464/span:1
       r.curtain.position.z=sit?-.124:-.152
-      r.curtain.rotation.set(.04*bagBounce+.135*Math.max(0,-lean)-(sit?.125:0),.111*sway,.053*tilt)
+      r.curtain.rotation.set(.04*bagBounce+.135*Math.max(0,-lean)-(sit?.125:0),.111*sway,
+        .053*tilt+(studio?.047*walk*Math.sin(tau*p-.71)+.015*breath:0))
     }
     const cloth=r.pleats(sit,Math.max(-r.legs[0].thigh.rotation.x,-r.legs[1].thigh.rotation.x))
     r.straps.scale.setScalar(sit?.00001:1)

@@ -1,6 +1,7 @@
 import { Mesh, OrthographicCamera, PlaneGeometry, Scene, ShaderMaterial, Vector2, WebGLRenderTarget, WebGLRenderer } from 'three'
 import { createAvatar } from './model.ts'
 import { sunlight } from './portrait.ts'
+import { studioLight } from './finish.ts'
 import { classroom, chair, shadow } from './set.ts'
 import type { Avatar, Expression, Look } from './options.ts'
 
@@ -44,7 +45,7 @@ function build(){
   soft.frustumCulled=false
   scene.add(soft,seat,base)
   sunlight(scene)
-  return {renderer,scene,camera,seat,base,target,windowView,soft}
+  return {renderer,scene,camera,seat,base,target,windowView,soft,light:studioLight()}
 }
 
 // 편집기마다 별도 WebGL 컨텍스트를 만들지 않는다. 빈 무대는 한 개만 유지한다.
@@ -60,7 +61,7 @@ export function stageStats(){
 export function openStage(host:HTMLElement,area:HTMLElement,initial:Look,step:Step){
   release?.()
   room??=build()
-  const {renderer,scene,camera,seat,base,target:background,windowView,soft}=room
+  const {renderer,scene,camera,seat,base,target:background,windowView,soft,light}=room
   const canvas=renderer.domElement
   canvas.setAttribute('aria-hidden','true')
   host.append(canvas)
@@ -135,15 +136,21 @@ export function openStage(host:HTMLElement,area:HTMLElement,initial:Look,step:St
     student.root.rotation.y=yaw
     seat.visible=active==='sit'
     seat.rotation.y=yaw
+    // 얼굴 확대 구도에서는 바닥이 보이지 않아 접촉 그림자도 그릴 필요가 없다.
+    base.visible=!face
     base.scale.setScalar(seat.visible?1.428:1)
     const wide=look.hair===4||look.hair===5
+    // 옆과 뒤에서는 포니테일 끝과 후드 사이까지 보인다.
+    const tailView=look.hair===4?Math.min(1,1-Math.cos(yaw)):0
     const faceWidth=look.hair===6?.738:.537+(wide?.24:.039)*Math.abs(Math.sin(yaw))
-    const faceSpan=Math.max(look.hair===8?.688:look.hair===10?.592:.548,faceWidth*ah/aw)
-    const outfitSpan=Math.max(1.658,(attack?2.535:look.weapon!==2?1.79:1.117)*ah/aw)
+    const hat=look.top===8||look.top===10||look.top===11
+    const faceSpan=Math.max(look.hair===8||hat?.688:[10,14,15].includes(look.hair)?.592:.548,
+      .548+.141*tailView,faceWidth*ah/aw)
+    const outfitSpan=Math.max(hat?1.721:1.658,(attack?2.535:look.weapon!==2?1.79:1.117)*ah/aw)
     const h=face?faceSpan:outfitSpan
     const blend=!span||attack&&span<h?1:1-Math.exp(-dt*12)
     span+=(h-span)*blend
-    focus+=((face?1.224:.735)-focus)*blend
+    focus+=((face?1.224-.051*tailView:.735)-focus)*blend
     pitch+=((face?.036:.144)-pitch)*blend
     const bias=wide&&face?-.069*Math.sin(yaw):0
     const m=span/ah
@@ -164,7 +171,7 @@ export function openStage(host:HTMLElement,area:HTMLElement,initial:Look,step:St
       const radius=face?3.11:1.71
       soft.material.uniforms.pixel.value.set(radius/width,radius/height)
     }
-    renderer.render(scene,camera)
+    light.draw(renderer,scene,camera,student.root)
   }
 
   function loop(now:number){

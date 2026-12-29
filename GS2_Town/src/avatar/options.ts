@@ -48,18 +48,29 @@ export const bagColors = ['#0faeac','#ef96b5','#72beec','#9f7acb','#2157b5','#ff
 
 export const cards = {
   type: ['남학생','여학생'],
-  face: ['달걀형','동그란형','갸름한형','복숭아형','네모난 턱','통통한 볼'],
+  face: ['달걀형','동그란형','갸름한형','복숭아형','부드러운 턱선','통통한 볼'],
   eyes: ['동그란 눈','또렷한 눈','순한 눈','반달눈','고양이 눈','초롱눈'],
   brows: ['부드러운 활','단정한 일자','힘찬 눈썹','가는 초승달','도톰한 눈썹'],
   nose: ['작은 코','오뚝한 코','둥근 코','짧은 코'],
   mouth: ['작은 미소','편안한 입','올라간 입꼬리','수줍은 미소','활짝 미소'],
-  hair: ['바람 숏컷','포근한 앞머리','구름 곱슬','가벼운 단발','높이 묶은 머리','긴 생머리','리본 양갈래','옆가르마 숏컷','사과 머리','물결 단발','양쪽 당고','쉼표 머리'],
-  top: ['별빛 후드','맨투맨','바시티 재킷','반팔 티셔츠','소풍 조끼','누빔 재킷'],
+  hair: ['바람 숏컷','포근한 앞머리','구름 곱슬','가벼운 단발','높이 묶은 머리','긴 생머리','리본 양갈래','옆가르마 숏컷','사과 머리','물결 단발','양쪽 당고','쉼표 머리',
+    '스포츠 컷','댄디 투블록','리젠트 컷','스파이키 컷'],
+  top: ['별빛 후드','맨투맨','바시티 재킷','반팔 티셔츠','소풍 조끼','누빔 재킷','해바라기 정원사','숲길 탐험가','별빛 마법사','은빛 기사','바다 선원','겨울 축제'],
   bottom: ['반바지','조거 팬츠','플리츠 치마','와이드 팬츠'],
   shoes: ['러닝화','하이탑','슬립온','레인 부츠'],
   bag: ['별 배낭','버클 가방','크로스백','벗기','현장학습 가방'],
   weapon: ['혜성 연필','파도 자','보관'],
 } as const
+
+// 기본 옷 0~5는 종전 번호를 유지한다. 테마 상의도 개별 착용할 수 있다.
+export const ensembles:Partial<Record<number,Partial<Look>>>={
+  6:{topColor:2,bottom:3,bottomColor:0,shoes:3,shoesColor:3,bag:3},
+  7:{topColor:256+0xc5874e,bottom:0,bottomColor:5,shoes:1,shoesColor:2,bag:4,bagColor:5},
+  8:{topColor:256+0x59489a,bottom:2,bottomColor:0,shoes:1,shoesColor:5,bag:3},
+  9:{topColor:256+0x334e81,bottom:1,bottomColor:7,shoes:3,shoesColor:1,bag:3},
+  10:{topColor:5,bottom:0,bottomColor:0,shoes:2,shoesColor:1,bag:3},
+  11:{topColor:256+0xd52e49,bottom:1,bottomColor:7,shoes:3,shoesColor:7,bag:3},
+}
 export const colors = { hairColor: hairColors, eyeColor: eyeColors, topColor: topColors, bagColor: bagColors,
   bottomColor:['#21355f','#4988b3','#b48b6a','#e0bb7d','#795387','#46755f','#fa8194','#353944'],
   shoesColor:['#fffef9','#314867','#ef576a','#f6ab32','#68c0aa','#9d7abb','#1b82cd','#393c46'] }

@@ -1,6 +1,6 @@
 import type { Object3D } from 'three'
 import { createAvatar } from './model.ts'
-import { cards, defaultLook, idle, labels, presets, type Look, type Part, type Pose } from './options.ts'
+import { cards, defaultLook, ensembles, idle, labels, presets, type Look, type Part, type Pose } from './options.ts'
 import { chair } from './set.ts'
 
 type Asset={
@@ -62,8 +62,8 @@ for(const [part,group,file,notes] of parts){
     // 벗기와 보관은 상태 전환이며 독립된 모델이 아니다.
     if(part==='bag'&&i===3||part==='weapon'&&i===2)continue
     const look={...base,[part]:i}
-    if(part==='top')look.bag=3
-    const source=part==='top'&&i>=4?'excursion':file
+    if(part==='top')Object.assign(look,{bag:3},ensembles[i])
+    const source=part==='top'&&i>=4?(i>=6?'costumes':'excursion'):file
     add(part+'-'+i,name,group,source,labels[part]+' · '+notes,look,{armed:part==='weapon'},part==='bag')
   }
 }

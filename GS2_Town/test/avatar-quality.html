@@ -1,14 +1,17 @@
 <!doctype html>
 <html lang="ko">
 <meta charset="UTF-8">
+<link rel="icon" href="/mark.svg">
 <title>학생 아바타 고정 조명 검수</title>
 <body style="margin:0">
 <canvas id="board"></canvas>
 <script type="module">
 import {WebGLRenderer,Scene,OrthographicCamera,Vector3} from 'three'
 import {createAvatar,defaultLook} from '/src/avatar/index.ts'
-import {idle} from '/src/avatar/options.ts'
+import {idle,ensembles} from '/src/avatar/options.ts'
 import {frame,sunlight} from '/src/avatar/portrait.ts'
+import {studioLight} from '/src/avatar/finish.ts'
+const light=studioLight()
 import {chair} from '/src/avatar/set.ts'
 const g=new WebGLRenderer({antialias:true,alpha:true})
 const scene=new Scene(),camera=new OrthographicCamera(-1,1,1,-1,.01,12)
@@ -34,7 +37,8 @@ function draw(l,props={}){
       a.root.getObjectByName('도구 손잡이').getWorldPosition(new Vector3()),.568)
     frame(camera,span,target.y-target.z*Math.tan(pitch),pitch,1,target.x)
   }else frame(camera,span,h,pitch,1,x)
-  g.render(scene,camera)
+  if(mode==='detail'&&!save)light.draw(g,scene,camera,a.root)
+  else g.render(scene,camera)
   const mesh=a.root.children[0]
   const record={mode,vertices:mesh.geometry.attributes.position.count,triangles:g.info.render.triangles,
     drawCalls:g.info.render.calls,geometries:g.info.memory.geometries,texturesIncludingRig:g.info.memory.textures,
@@ -46,7 +50,48 @@ function draw(l,props={}){
 }
 const sample=defaultLook(),girl=defaultLook(1),round=defaultLook(2)
 const body={span:1.713,h:.739,pitch:.129}
+const lilac={...girl,hair:4,hairColor:5,top:0,topColor:3,bag:2,bagColor:7,bottom:3,shoes:3,weapon:0}
+const looks=Array.from({length:12},(_,hair)=>({
+  ...[0,1,2,7,11].includes(hair)?sample:girl,hair,hairColor:[0,2,3,1,5,2,4,1,3,6,0,7][hair],
+  top:hair%6,topColor:[0,3,4,2,3,6][hair%6],bottom:hair%4,shoes:(hair+1)%4,bag:hair%5
+}))
+const shortCuts=[12,13,14,15].map((hair,i)=>({...sample,hair,hairColor:[0,1,2,3][i],bag:3}))
+const hairLooks=[...looks,...shortCuts]
+// 각 얼굴형은 동일한 표정과 헤어로 비교해 머리 볼륨에 가려지는 턱선을 판별한다.
+const contours=Array.from({length:12},(_,i)=>({
+  ...defaultLook(i<6?0:1),face:i%6,bag:3,eyes:0,mouth:0,hairColor:2
+}))
 const frames={
+  ponytail:[3,448,[-1.57,2.32,Math.PI].map(yaw=>[lilac,{yaw,h:1.165,span:.788,pitch:.05,x:-.098*Math.sin(yaw)}])],
+  shorts:[4,314,[0,-.92,1.63,2.89].flatMap(yaw=>shortCuts.map(l=>[l,{yaw,h:1.232,span:.581,pitch:.068}]))],
+  distance:[5,248,['detail','world','lite'].flatMap(mode=>[lilac,...shortCuts].map((l,i)=>[l,
+    {mode,span:mode==='detail'?.731:1.97,h:mode==='detail'?1.183:.733,pitch:mode==='detail'?.073:.687,
+      yaw:i?-.729:-1.96,pose:{action:'walk',phase:.371,time:.46,move:1}}]))],
+  fifth:[2,354,[contours[4],contours[10]].map(l=>[l,{span:.505,h:1.234,pitch:.018}])],
+  contours:[3,337,contours.map(l=>[l,{span:.532,h:1.23,pitch:.018}])],
+  quarter:[3,337,contours.map(l=>[l,{span:.548,h:1.23,pitch:.018,yaw:-.728}])],
+  jaw:[2,404,[contours[0],contours[7]].map(l=>[l,{span:.51,h:1.243,pitch:.018}])],
+  pins:[6,231,hairLooks.flatMap(l=>[6,7,8,9,10,11].map(i=>[{...l,top:i,...ensembles[i]}, {h:1.275,span:.672,yaw:-.353}]))],
+  duo:[2,620,[0,1].map(i=>[{...defaultLook(i),hair:i?4:0,hairColor:i?2:1,top:i?8:7,...ensembles[i?8:7],weapon:2},
+    {...body,span:1.681,yaw:i?-.28:.22,pose:i?{expression:'smile'}:{}}])],
+  sling:[4,344,looks.map((l,i)=>[{...l,top:i,...ensembles[i],bag:2,bagColor:7}, {h:.852,span:.638,yaw:-.12,pitch:.081}])],
+  themes:[3,456,looks.slice(6).map((l,i)=>[{...l,top:i+6,...ensembles[i+6]}, {...body,yaw:-.282,span:1.695}])],
+  tailoring:[3,432,looks.slice(6).map((l,i)=>[{...l,top:i+6,...ensembles[i+6]}, {h:.838,span:.692,yaw:.196,pitch:.08}])],
+  long:[3,510,[
+    ...[-1.57,-.49,2.59].map(yaw=>[{...lilac,hair:5},{...body,yaw,pose:{armed:true}}]),
+    ...[-1.57,-.49,2.59].map(yaw=>[{...lilac,hair:5},{span:.994,h:1.046,pitch:.05,yaw}])
+  ]],
+  profile:[3,512,[
+    ...[-1.57,-.49,2.59].map(yaw=>[lilac,{...body,yaw,pose:{armed:true}}]),
+    ...[-1.57,-.49,2.59].map(yaw=>[lilac,{span:.87,h:1.131,pitch:.05,yaw}])
+  ]],
+  styles:[4,376,hairLooks.map((l,i)=>[l,{span:i===8?.785:.69,h:1.217,yaw:i%2?.385:-.37}])],
+  clothes:[3,424,looks.slice(0,6).map(l=>[{...l,bag:3},{span:.775,h:.765,yaw:-.495,pitch:.162}])],
+  shoes:[4,352,Array.from({length:16},(_,i)=>[{...lilac,bottom:i>>2,shoes:i%4},{span:.516,h:.197,yaw:-.66,pitch:.22}])],
+  motion:[4,370,['walk','run','sit','attack','happy','dodge','skill','gather','pick','dig','pierce','tool'].map((action,i)=>
+    [{...lilac,hair:[4,5,6,9][i%4],bag:[2,0,1,4][i%4],bottom:i%2?2:3},
+      {...body,yaw:[-1.501,2.758,-.543,-.58][i%4],h:action==='sit'?.622:.767,span:1.899,
+        pose:{action,phase:i===1?.875:.424,move:1,time:.73,armed:action==='attack'}}])],
   hands:[3,362,[
     ...[{}, {armed:true},{action:'attack',phase:.363},{action:'gather',phase:.45}].flatMap(pose=>
       [-.712,.288,1.33].map(yaw=>[sample,{yaw,hand:true,span:.295,pitch:.182,pose}])
