@@ -55,7 +55,7 @@ export const lagoonGroups:FishGroup[]=[
       source:seriously+'chromobotia-macracanthus',
       mode:'school',move:'shoal',depth:.19,speed:.98,beat:8.4,count:3,action:'무리 따라잡기',active:'이웃과 함께 대열을 바꾸는 중'}
   ]},
-  {id:'lagoon5',name:'중앙아메리카의 물길',habitat:'river',fish:[
+  {id:'lagoon5',name:'중앙아메리카의 물길',habitat:'jungle',fish:[
     {id:'swordtail',name:'소드테일',latin:'Xiphophorus hellerii',asset:3391,sizeMm:78,measure:standard,
       habitat:'멕시코와 중앙아메리카의 개울과 샘',
       fact:'수컷은 꼬리 아래쪽이 칼처럼 길게 자라요. 짝을 고를 때 암컷은 꼬리 길이와 수컷의 동작을 살펴봐요.',

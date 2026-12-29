@@ -10,17 +10,17 @@ import {hatch} from './field/closed'
 import type {Area} from './field/shared/ground'
 import {closedPlace,openPlace,shadeDistricts,type DistrictState} from './districtGuide'
 import {districtAt} from './field/shared/districts'
-import {trailMarks} from './field/shared/outings'
+import {trailMarks,owlClearing} from './field/shared/outings'
 export type Geometry={walkable:(x:number,z:number,r?:number)=>boolean}
 export type RouteTo=Point&{label:string;key:string;range:number}
 export type Travel=Item|PlotSite|`P${number}`|`arena${number}`|`bus${number}`|`Lake${string}`|`trail-${string}`|'sap'|'water'|'garden'|'entrance'|'shelf'|'board'|'desk'|'lab'|'gym'|'aquarium'|'terrarium'|'exit'|'none'
-const destinations:Landmark[]=starsRoom?[...landmarks.map(p=>p.id==='battle'?{...p,name:'새암 북쪽 숲',x:-578,z:-362,stop:'bus1'}:p),...lakeStops,...lakeWalks]:landmarks
+const destinations:Landmark[]=starsRoom?[...landmarks.map(p=>p.id===owlClearing.id?owlClearing:p.id==='battle'?{...p,name:'새암 북쪽 숲',x:-578,z:-362,stop:'bus1'}:p),...lakeStops,...lakeWalks]:landmarks
 const trailStops:Landmark[]=starsRoom?[...trailMarks.map(p=>({...p,radius:2.35})),{id:'sap',name:'새암 수액 나무',x:-569,z:-163.65,radius:1.35,stop:'bus1'}]:[]
 const mapMarks=fullTown?[...destinations,brookDeck]:destinations
 export const place=(id:string):Landmark=>(destinations.find(p=>p.id===id)??trailStops.find(p=>p.id===id)??plotSites.find(p=>p.id===id))!
 export const stops=destinations.filter(p=>p.id.startsWith('bus')&&(!starsRoom||p.id!=='bus6'))
 const stopDistricts=new Map(stops.map(b=>[b,districtAt(b.x,b.z)]))
-export const badges=landmarks.filter(p=>p.id.startsWith('arena'))
+export const badges=destinations.filter(p=>p.id.startsWith('arena'))
 export const forActivity=(option:string):Item|undefined=>option==='garden'||option==='sap'||plotSites.some(p=>p.id===option)?'life':option==='water'?'fish':option.startsWith('arena')?'battle':option.startsWith('P')||option.startsWith('trail-')?'explore':
  ['life','quest','battle','explore','fish'].includes(option)?option as Item:undefined
 export function nearestBus(p:Point,s?:DistrictState){

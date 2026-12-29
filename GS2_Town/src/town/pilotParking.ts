@@ -11,12 +11,18 @@ export function parked(art:TownArt,x:number,z:number,vehicle:Vehicle){
  drawVehicle(art.brush(x,z,'building'),x,z,vehicle,art)
 }
 
-// 편집기 차종은 원점에서 한 번 구워 공유한다. 배치별 충돌과 그림자는 환경 레이어가 담당한다.
-export function drawVehicle(p:Paint,x:number,z:number,[type,paint,yaw]:Vehicle,art?:TownArt){
+// 차체와 주행 중 램프가 같은 폭·길이·어깨 높이를 쓴다. 앞쪽은 로컬 +Z이다.
+export function vehicleSize(type:Body){
  const suv=type==='suv',mini=type==='compact'
  const shuttle=type==='shuttle',truck=type==='truck',long=shuttle||truck||type==='van'
  const w=long?.908:suv?.901:mini?.782:.856,l=long?2.196:suv?2.157:mini?1.762:2.045
  const shoulder=truck?.864:long?1.042:suv?1.025:mini?.904:.862,top=truck?1.804:long?1.879:suv?1.654:mini?1.49:1.416
+ return {suv,mini,shuttle,truck,long,w,l,shoulder,top}
+}
+
+// 편집기 차종은 원점에서 한 번 구워 공유한다. 배치별 충돌과 그림자는 환경 레이어가 담당한다.
+export function drawVehicle(p:Paint,x:number,z:number,[type,paint,yaw]:Vehicle,art?:TownArt){
+ const {suv,mini,shuttle,truck,long,w,l,shoulder,top}=vehicleSize(type)
  const r=long?.316:suv?.334:mini?.269:.304,roof=mini?ivory:paint
  art?.shelters.push({x,z,rx:w+.298,rz:l+.107,top:top+.112})
  const xy=(a:number,b:number)=>offset(x,z,a,b,yaw)

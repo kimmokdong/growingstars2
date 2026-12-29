@@ -43,11 +43,20 @@ function surface({batch,key,name,mat}:Surface){
 /** 지면·식생·건물의 공유 재질, 정적 메시 병합과 카메라 가림을 한곳에서 관리한다. */
 export class TownArt {
   readonly sun?:Sunlight
-  readonly root = new THREE.Group()
+  readonly root = new THREE.Group();
+  // 가까운 상가의 창틀·차양은 별도 묶음으로 들어온다. 비와 그림자에 같은 외곽을 쓴다.
+  *lightBlockers(){
+    for(const obj of this.root.children){
+      if(!obj.visible)continue
+      if(obj.userData.sunCast)yield obj
+      if(obj.userData.fronts)for(const m of obj.children)if(m.visible&&m.userData.sunCast)yield m
+    }
+  }
   private bank?:Letters
   get letters():Letters{return this.parent?this.parent.letters:this.bank??=new Letters()}
   // 조경에서만 쓰는 포장 영역이다. 학생 보행과 길찾기를 막지 않는다.
   readonly shopPaving = new Space()
+  yardPaving?:Space
   readonly lobbies: {front:[number,number];sides:[number,number][]}[]=[]
   readonly parkDoors: {at:[number,number];width:number}[]=[]
   // 돌출 간판은 시야만 가린다. 보행용 장애물에는 등록하지 않는다.

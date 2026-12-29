@@ -14,12 +14,50 @@ import {wildPlants} from '../src/field/shared/plantTrail.ts'
 import {species} from '../src/field/shared/bugs.ts'
 import {souvenirs} from '../src/field/shared/finder.ts'
 import {canopyZones} from '../src/field/terrarium/canopy.ts'
+import {additions} from '../src/field/terrarium/meadowNew.ts'
 import {oceanZones} from '../src/field/terrarium/ocean.ts'
 import {botanyZones} from '../src/field/terrarium/botany.ts'
 import {lanes,stripes} from '../src/field/shared/traffic.ts'
 
 // 촬영 경로는 GS2_Town 기준이다. 다른 PC에서는 HTML에 이미 들어 있는 사진을 그대로 유지한다.
 const originals={
+ "qaCard":"output/playwright/round/school/profile.png",
+ "qaGym":"output/playwright/round/school/gym.png",
+ "qaLab":"output/playwright/round/school/lab.png",
+ "qaGreet":"output/playwright/round/school/cheer.png",
+ "qaExhibit":"output/playwright/round/natureWalk/shared.png",
+ "qaSeeds":"output/playwright/round/seeds/plant-book.png",
+ "qaOutside":"output/playwright/round/natureWalk/outside.png",
+ "qaFlower":"output/playwright/round/natureWalk/lens.png",
+ "qaBug":"output/playwright/round/natureWalk/net.png",
+ "qaMeal":"output/playwright/round/natureWalk/watch.png",
+ "qaBrook":"output/playwright/round/fishing/fish-caught.png",
+ "qaKoi":"output/playwright/round/fishing/water-caught.png",
+ "qaRain":"output/playwright/round/district/station.png",
+ "qaSnow":"output/playwright/round/district/winter.png",
+ "qaQuiz":"output/playwright/round/trace/light-quiz.png",
+ "qaTraces":"output/playwright/round/trace/trails.png",
+ "qaVictory":"output/playwright/round/arena/arena4-report.png",
+ "qaBell":"output/playwright/round/puzzle/13-card.png",
+ "qaBeat":"output/playwright/round/course/result.png",
+ "qaDig":"output/playwright/round/treasure/hot-s01.png",
+ "qaWrong":"output/playwright/round/treasure/wrong.png",
+ "qaRescue":"output/playwright/round/tag/rescue.png",
+ "qaWin":"output/playwright/round/tag/result-tv.png",
+ "qaSeat":"output/playwright/round/school/role.png",
+ "qaReply":"output/playwright/round/school/reply.png",
+ "qaClose":"output/playwright/round/district/close-preview.png",
+ "qaLock":"output/playwright/round/district/closed.png",
+ "airSchool":"output/playwright/open-air/after/class-rain.jpg",
+ "airRain":"output/playwright/open-air/after/shower.jpg",
+ "airNight":"output/playwright/open-air/after/night.jpg",
+ "airHeadlights":"output/playwright/open-air/after/headlights.jpg",
+ "airTrain":"output/playwright/open-air/after/tracks.jpg",
+ "airStation":"output/playwright/open-air/after/station.jpg",
+ "airLake":"output/playwright/open-air/after/lake.jpg",
+ "airAutumn":"output/playwright/open-air/after/autumn.jpg",
+ "airSnow":"output/playwright/open-air/after/snowWalk.jpg",
+ "airCrowd":"output/playwright/open-air/after/crowd-rain.jpg",
  "plotOutdoor":"evidence/school-plot/outdoor.jpg",
  "plotLeaf":"evidence/school-plot/my-plant.jpg",
  "seedCatalog":"output/playwright/wiki-connect/catalog.jpg",
@@ -27,6 +65,9 @@ const originals={
  "seedHeld":"output/playwright/wiki-connect/seed.jpg",
  "seedSow":"output/playwright/wiki-connect/plan.jpg",
  "guideTabs":"output/playwright/wiki-connect/guide.jpg",
+ "habitatGuide":"output/playwright/wiki-connect/habitats.jpg",
+ "owlArrival":"output/playwright/wiki-connect/before-owl.jpg",
+ "owlAttack":"output/playwright/wiki-connect/owl-skill.jpg",
  "fieldProgress":"output/playwright/wiki-connect/journal.jpg",
  "plotTap":"output/playwright/wiki-connect/tap.jpg",
  "plotFriends":"output/playwright/wiki-connect/friends.jpg",
@@ -75,14 +116,20 @@ const originals={
  "exhibitFish": "evidence/gallery-art/detail-fish.png",
  "exhibitBattle": "evidence/gallery-art/detail-battle.png",
  "exhibitQuest": "evidence/gallery-art/detail-quest.png",
- "allBugs": "evidence/nature/곤충_35종_한눈에.png",
+ "allBugs": "public/insects/portraits.webp",
  "allFish": "evidence/nature/물고기_56종_한눈에.png",
  "wall": "evidence/gallery/photo-wall.png",
  "splash": "output/playwright/wiki-final/splash.jpg",
  "tv": "output/playwright/wiki-final/tv.jpg",
  "album": "output/playwright/wiki-final/album.jpg",
- "fishBook": "evidence/nature/check-fishbook.jpg",
- "bugBook": "evidence/nature/check-book.jpg",
+ "fishBook": "evidence/nature/insect-review/aquariumBook.jpg",
+ "bugBook": "evidence/nature/insect-review/terrariumBook.jpg",
+ "bugHomes":"evidence/nature/insect-review/terrariumMenu.jpg",
+ "fishHomes":"evidence/nature/insect-review/aquariumMenu.jpg",
+ "habitatMarsh":"evidence/nature/insect-review/marsh.jpg",
+ "habitatRoots":"evidence/nature/insect-review/jungle.jpg",
+ "habitatButterfly":"evidence/nature/insect-review/close-ff-ed5b0587.jpg",
+ "habitatStag":"evidence/nature/insect-review/close-ff-b4edbf44.jpg",
  "gold": "evidence/nature/check-goldfishnote.jpg",
  "horse": "evidence/nature/check-horse.jpg",
  "whale": "evidence/nature/check-shark.jpg",
@@ -92,7 +139,7 @@ const originals={
  "desk": "output/playwright/wiki-final/desk-menu.jpg",
  "labTrap": "output/playwright/wiki-final/flytrap-grown.jpg",
  "labGroup": "output/playwright/wiki-final/carnivores.jpg",
- "arena": "output/playwright/wiki-now/hunts.jpg",
+ "arena": "output/playwright/wiki-connect/hunts.jpg",
  "map": "output/playwright/wiki-now/map.jpg",
  "trail": "output/playwright/wiki-now/scenes.jpg",
  "lab": "output/playwright/wiki-review/lab89.jpg",
@@ -156,7 +203,7 @@ const [mode,...pick]=process.argv.slice(2)
 if(!['--update','--check'].includes(mode))throw Error('node tools/wiki.mjs --check 또는 --update [교체할 사진 키 ...]')
 for(const key of pick)if(!Object.hasOwn(originals,key))throw Error('등록되지 않은 사진 '+key)
 const stale=Object.keys(next).filter(k=>JSON.stringify(stats.value[k])!==JSON.stringify(next[k]))
-const needed=Object.keys(originals).filter(k=>!photos[k]||pick.includes(k))
+const needed=Object.keys(originals).filter(k=>!photos[k]||pick.includes(k)||k==='allBugs'&&stale.includes('bio'))
 if(mode==='--check'&&(stale.length||needed.length))throw Error('위키 갱신 필요 · '+[...stale,...needed].join(', '))
 const browser=await chromium.launch({channel:'chrome',headless:true})
 try{
@@ -164,7 +211,30 @@ try{
  for(const k of needed){
   const path=new URL(originals[k],base)
   const bytes=readFileSync(path)
-  const uri='data:image/'+(path.pathname.endsWith('.png')?'png':'jpeg')+';base64,'+bytes.toString('base64')
+  const uri='data:image/'+(path.pathname.endsWith('.png')?'png':path.pathname.endsWith('.webp')?'webp':'jpeg')+';base64,'+bytes.toString('base64')
+  if(k==='allBugs'){
+   // 도감의 초상화 순서와 이름을 그대로 사용한다. 종이 늘어도 별도의 사진판이 필요 없다.
+   const list=names(canopyZones.flatMap(z=>z.cards))
+   photos[k]=await page.evaluate(async({uri,list,fresh})=>{
+    const im=new Image()
+    im.src=uri;await im.decode()
+    const cv=document.createElement('canvas'),ctx=cv.getContext('2d')
+    const w=im.width/10,h=im.height/Math.ceil(list.length/10)
+    cv.width=1330;cv.height=60+Math.ceil(list.length/10)*145
+    ctx.fillStyle='#eaf3ef';ctx.fillRect(0,0,cv.width,cv.height)
+    ctx.fillStyle='#195d51';ctx.font='bold 23px "Malgun Gothic", sans-serif'
+    ctx.fillText('생물도감   /   곤충 '+list.length+'종',19,35)
+    ctx.textAlign='center';ctx.font='bold 15px "Malgun Gothic", sans-serif'
+    list.forEach((name,i)=>{
+     const col=i%10,row=Math.floor(i/10),x=10+col*132,y=50+row*145
+     ctx.fillStyle=fresh.includes(name)?'#d4ecd8':'white';ctx.fillRect(x,y,122,136)
+     ctx.drawImage(im,col*w,row*h,w,h,x+3,y+26,116,116*h/w)
+     ctx.fillStyle='#173b32';ctx.fillText(name,x+61,y+126,116)
+    })
+    return cv.toDataURL('image/webp',.92)
+   },{uri,list,fresh:names(additions)})
+   continue
+  }
   // 기존 화면 전체를 유지하고 웹용으로 인코딩한다.
   photos[k]=await page.evaluate(async src=>{
    const im=new Image()
@@ -186,6 +256,16 @@ try{
  const info=await page.evaluate(async()=>{
   const all=s=>Array.from(document.querySelectorAll(s))
   const ids=all('[id]').map(el=>el.id)
+  const axes=['에셋 제작','기능 구현','본게임 연결','플레이 검증']
+  const rows=all('#list [data-item]')
+  if(rows.length!==all('article[data-key]').length)throw Error('본문과 검수표의 항목 수가 달라요.')
+  for(const row of rows){
+   const key=row.dataset.item
+   const labels=Array.from(row.querySelectorAll('[data-step]'))
+   const badges=document.getElementById(key)?.querySelectorAll('.stages .pill')
+   if(labels.length!==4||badges?.length!==4||axes.some((a,i)=>labels[i].dataset.step!==a||
+    !labels[i].textContent.trim()||labels[i].textContent!==badges[i].textContent))throw Error('위키 진행 단계 누락 · '+key)
+  }
   if(new Set(ids).size!==ids.length)throw Error('항목 ID 중복')
   for(const a of all('a[href^="#"]'))if(!ids.includes(a.hash.slice(1)))throw Error('문서 내부 링크 '+a.href)
   const shots=all('img[data-photo]')

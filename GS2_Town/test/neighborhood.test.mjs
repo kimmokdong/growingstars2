@@ -89,12 +89,26 @@ function setup(send){
  const hero={...garden,live:false,pointAt(){},play(action){this.action=action},stop(){this.action='idle'}}
  const stage={scene,active:'town',town:world,screen(){return {inside:false}},sparks:{burst(){}}}
  const journal={level:1,tended:false},messages=[]
- const game={stage,s,hero,unlocked:true,me:{journal},fx:{play(){}},float(){},link:{now:()=>2100,send}}
+ const nav={target:null}
+ const game={stage,s,hero,nav,unlocked:true,me:{journal},fx:{play(){}},float(){},link:{now:()=>2100,send}}
  const field={town:true,tool:'weapon',card(card){messages.push(card)}}
  const m=create(game,field)
  m.frame(.016)
- return {m,hero,s,field,scene,journal,messages}
+ return {m,hero,s,nav,field,scene,journal,messages}
 }
+
+test('꽃밭에서 곤충을 안내할 때만 정원사 대화를 뒤로 보내고 진행 중인 물 주기는 유지한다',()=>{
+ const {s,nav,m}=setup(()=>true)
+ s.persistent=true
+ nav.target={key:'garden'}
+ assert.ok(m.prompt().range<8)
+ nav.target={key:'life'}
+ assert.ok(m.prompt().range>8)
+ m.use();m.frame(.016)
+ assert.equal(m.prompt().text,'정원에 물 주기')
+ assert.ok(m.prompt().range<0)
+ m.dispose()
+})
 
 test('정원사에게 먼저 말을 걸고 물을 다 준 뒤에 한 번만 돌봄을 요청한다',async()=>{
  const calls=[]

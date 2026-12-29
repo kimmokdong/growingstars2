@@ -72,6 +72,7 @@ export function breeze(art:TownArt,plants:Iterable<{mat:Material;motion?:Motion}
   for(const {mat,motion=pine?'pine':'garden'} of plants){
     if(installed.has(mat))continue
     installed.add(mat)
+    art.sun?.surfaces.foliage(mat)
     let wind=fields.get(art)
     if(!wind)fields.set(art,wind=air(art))
     const before=mat.onBeforeCompile,key=mat.customProgramCacheKey(),code=sway(motion)

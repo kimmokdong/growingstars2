@@ -1,5 +1,8 @@
 import type {Habitat,Layout} from './ground.ts'
 
+// 덕이 방면이 빠진 저장 학급에서는 한빛공원 공터에서 같은 도전에 입장한다.
+export const owlClearing={id:'arena4',name:'한빛공원 책숲',x:-536,z:-567,radius:6,stop:'bus2'} as const
+
 // 운정 저장 학급의 기본 배치. 교사가 저장한 항목은 이 위에 덮어쓴다.
 export function unjeongField(base:Layout):Layout{
  return {...base,closedDistricts:[],areas:base.areas.map(a=>({...a,open:true})),

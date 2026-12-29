@@ -1,0 +1,56 @@
+.bio .bio-hud:has(.bio-destinations:not([hidden])){background:#031b2059}
+.bio .bio-hud:has(.bio-destinations:not([hidden])) :is(.bio-bottom,.bio-study,.bio-pad,.bio-stop,.bio-habitat,[role=status]){display:none}
+.bio .bio-library button{flex:none}
+.bio .bio-stop{appearance:auto;width:auto;max-width:clamp(144px,17vw,252px);min-width:0;margin:0 6px 0 0;
+ background:transparent;color:white;border:none;padding:5px 3px;font:inherit;text-overflow:ellipsis}
+.bio .bio-stop option{background:#fafbef;color:#173c38;font:600 15px sans-serif}
+.bio .bio-library [aria-expanded=true]{color:var(--ink);background:var(--accent)}
+.bio .bio-destinations{position:absolute;pointer-events:auto;inset:0;margin:auto;width:min(880px,94vw);height:fit-content;
+ max-height:calc(100% - 228px);overflow:auto;overscroll-behavior:contain;z-index:3;padding:12px 20px 10px;
+ border-radius:26px;background:var(--surface);border:1px solid #ffffff42;backdrop-filter:blur(18px);
+ box-shadow:0 22px 76px #03131a61;scrollbar-width:thin}
+.bio .bio-destinations :is(header,footer){display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.bio .bio-destinations strong{font:400 clamp(20px,2.2vw,29px) Jua,sans-serif}
+.bio .bio-destinations button.bio-class{color:var(--accent);background:#ffffff12}
+.bio .bio-destinations .bio-class:hover{background:#ffffff21}
+.bio .bio-destinations :is(.bio-skip,.bio-class){font-size:14px;min-height:38px}
+.bio .bio-destinations footer small{opacity:.82}
+.bio .bio-destinations footer:has(.bio-seeds){flex-wrap:wrap}
+.bio .bio-destinations .bio-seeds{background:#c9ef93;color:#183829;font-weight:700;font-size:14px;min-height:38px}
+.bio .bio-destinations .bio-seeds:hover{background:#e4ffbc;color:#183829}
+.bio .bio-trips{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:9px 0 12px}
+.bio .bio-trips button{position:relative;isolation:isolate;overflow:hidden;border-radius:17px;padding:13px;
+ justify-content:start;align-items:end;text-align:left;height:clamp(112px,calc(50dvh - 207px),182px);background:#09222a}
+.bio.grove .bio-trips button{height:clamp(142px,25dvh,212px)}
+.bio .bio-trips button[aria-current=true]{outline:2px solid var(--accent);outline-offset:1px}
+.bio .bio-trips button:focus-visible{outline:3px solid #fdbb4e}
+.bio .bio-trips img,.bio .bio-trips button::before{position:absolute;z-index:-2;inset:0;width:100%;height:100%;object-fit:cover;transition:transform .35s}
+.bio .bio-trips button:hover img{transform:scale(1.06)}
+.bio .bio-trips button::before{content:'';z-index:-1;background:linear-gradient(transparent 19%,#06141830 36%,#051319eb)}
+.bio .bio-trips b,.bio .bio-trips small{display:block;color:white;text-shadow:0 1px 6px #041820}
+.bio .bio-trips b{font:400 clamp(19px,2vw,25px)/1.2 Jua,sans-serif}
+.bio .bio-trips em{position:absolute;right:10px;top:10px;font:700 12px/1.4 sans-serif;background:#06191ccd;padding:4px 9px;border-radius:14px}
+@media(max-width:850px){
+ .bio .bio-library .gs-icon{display:none}
+ .bio .bio-stop{max-width:128px}
+ .bio .bio-trips{gap:8px}
+}
+@media(min-width:591px) and (max-width:730px){
+ .bio .bio-library{max-width:50vw}
+}
+@media(max-width:680px){
+ .bio .bio-trips{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .bio .bio-trips button,.bio.grove .bio-trips button{height:clamp(98px,calc(33dvh - 133px),152px);padding:9px}
+ .bio .bio-destinations{max-height:calc(100% - 176px);padding:9px 12px;top:72px}
+ .bio.grove .bio-trips button:last-child{grid-column:1/-1}
+ .bio .bio-destinations .bio-seeds{font-size:12px;padding-inline:4px}
+ .bio .bio-destinations footer small{display:none}
+ .bio .bio-trips small{font-size:11px;white-space:normal;word-break:keep-all}
+ .bio .bio-destinations :is(.bio-skip,.bio-class){font-size:12px;padding:5px}
+ .bio .bio-library{max-width:94vw}
+}
+@media(max-height:640px){
+ .bio .bio-destinations{max-height:calc(100% - 84px);top:68px;bottom:8px}
+ .bio .bio-hud:has(.bio-destinations:not([hidden])) :is(.bio-bottom,.bio-study,.bio-library){visibility:hidden}
+}
+@media(prefers-reduced-motion:reduce){.bio .bio-trips img{transition:none}}

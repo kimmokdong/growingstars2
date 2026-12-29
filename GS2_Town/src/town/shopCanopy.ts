@@ -20,6 +20,8 @@ export function shopCanopy(w:Wall,x:number,y:number,width:number,type:string,tin
   const hem=rigid?.135:curved?.176:.149
   const reach=Math.max(.132,Math.min(cap,(y-height-hem-(featured?1.59:1.46))*.88))*(1-key%3*.036)
   const front=.204+reach
+  const sunLight=w.art.sun??w.art.parent?.sun
+  sunLight?.awning(...w.xy(x,front/2),width,front,w.yaw)
   const lip=y-height
   const at=(u:number,t:number,h=0)=>w.at(x+u,y-height*t+h,.204+reach*t)
   const r=width*.5

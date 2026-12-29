@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict'
 import {harness,quick,choose,follow,waitState,press} from './driver.mjs'
+import {insectPlaces,fishPlaces} from '../src/field/terrarium/habitatMenu.ts'
 
 // 격리된 로컬 학급에서 길 안내부터 닫기까지 실제 학생 조작으로 확인한다.
 const h=await harness('habitats',{hasTouch:true})
@@ -18,6 +19,25 @@ try{
   await p.locator('dialog.bio[data-ready]').waitFor({timeout:20000})
   console.log(id,'첫 화면')
   await h.shot(p,id,700)
+  const menu=obs.locator('.bio-destinations')
+  assert.equal(await menu.locator('.bio-trips button').count(),id==='terrarium'?3:6)
+  for(const location of id==='terrarium'?insectPlaces:fishPlaces){
+   const card=menu.locator('[data-place="'+location.id+'"]')
+   await card.locator('img').evaluate(img=>img.decode())
+   await card.click()
+   assert.equal(await obs.getAttribute('data-place'),location.id)
+   const stop=obs.locator('.bio-stop')
+   assert.deepEqual(await stop.locator('option').evaluateAll(rows=>rows.map(o=>o.value)),location.stops)
+   for(const zone of location.stops){
+    if(await stop.inputValue()!==zone)await stop.selectOption(zone)
+    assert.equal(await obs.getAttribute('data-habitat'),zone)
+    await p.locator('dialog.bio[data-models="ready"]').waitFor({timeout:25000})
+   }
+   await button('places').click()
+  }
+  await menu.locator('.bio-class').click()
+  assert.equal(await obs.getAttribute('data-habitat'),id==='terrarium'?'grove':'stream')
+  await p.locator('dialog.bio[data-models="ready"]').waitFor({timeout:25000})
   if(id==='terrarium'){
    // 중심이 고정된 줄기를 따라 움직이는 사슴벌레를 화면에서 직접 선택한다.
    const canvas=obs.locator('canvas')
@@ -26,14 +46,14 @@ try{
     await canvas.click({position:{x:1035,y}})
    }
    await check('follow')
-   assert.equal(await obs.locator('select').inputValue(),'sample-stag')
+   assert.equal(await obs.locator('.bio-pick select').inputValue(),'sample-stag')
    await button('home').click()
-   await obs.locator('select').selectOption({index:0})
+   await obs.locator('.bio-pick select').selectOption({index:0})
    await check('follow')
    await button('home').click()
   }
   const n=id==='aquarium'?4:3
-  const select=obs.locator('select')
+  const select=obs.locator('.bio-pick select')
   assert.equal(await select.locator('option').count(),n)
   await button('follow').click()
   await check('follow')

@@ -127,6 +127,8 @@ export class Wall {
 function schoolDoor(w:Wall,photo=false) {
   const u=(29-w.x)/Math.cos(w.yaw)
   const {p,art}=w
+  const [frontX,frontZ]=w.xy(u,.387)
+  art.sun?.display({x:frontX,z:frontZ,width:4.24,yaw:w.yaw,height:2.47,tint:0xffda91})
   w.box(u,1.59,.036,5.76,3.24,.24,0xf3d7ad)
   w.panel(u,1.27,.18,4.18,2.54,0x365461)
   w.glass(u,2.46,.198,4.017,.225,7,0xc7e5ec)

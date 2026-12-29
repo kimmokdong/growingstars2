@@ -70,10 +70,22 @@ export function insectPerch(layer:T.Object3D,site:'leaf'|'flower'|'trunk'|'soil'
   if(site==='leaf')platform(s,[x,y,z],.12,1-.06*index)
   if(site==='flower')aster(s,x,y,z,1.84,(index%4) as 0|1|2|3,true)
   if(site!=='trunk')return
-  const at=(d:number)=>v(x+cos(tilt)*d+.23*sin(tilt),y+sin(tilt)*d-.23*cos(tilt),z)
-  const base=at(-1.12),tip=at(1.18)
-  branch(s.bark,[v(base.x-.15,.14,z-.62),base,at(-.58),at(0),at(.64),tip],.32,.16,{steps:40,sides:18,moss:.15,cover:.33,rough:.05})
-  branch(s.bark,[at(.66),v(tip.x,tip.y+.12,z-.46),v(tip.x-.06,tip.y+.39,z-.81)],.09,.025)
+  // 넓적한 등에 비해 옆으로 뻗은 발이 긴 딱정벌레를 위해 가지가 갈라지기 전의 굵은 마디를 쓴다.
+  const at=(d:number)=>v(x+cos(tilt)*d+.35*sin(tilt),y+sin(tilt)*d-.35*cos(tilt),z)
+  const base=at(-1.1),tip=at(1.13)
+  const low=v(base.x-.27,.22,z-.93-index*.12)
+  branch(s.bark,[low,base,at(-.62),at(0),at(.64),tip],.48,.32,{steps:40,sides:24,moss:.19,cover:.35,rough:.041})
+  const fork=tip.clone().add(v(.33,.16,-.68))
+  branch(s.bark,[at(.91),tip,fork,fork.clone().add(v(.18,.36,-.54))],.33,.011,{moss:.21,cover:.31})
+  branch(s.bark,[tip,fork.clone().add(v(-.28,.17,.18)),fork.clone().add(v(-.5,.46,-.31))],.16,.008)
+  for(let j=0;j<7;j++){
+   const a=j*2.4,r=.29+s.rnd()*.17
+   blade(plants(s,z),cells.green[j%4],fork.clone().add(v(.09,.22,-.27)),turn(a,r,.22*s.rnd()),turn(a+PI/2),r*.56,{tint:rgb(.48,.64,.37),sway:.24})
+  }
+  for(const q of [base,tip])for(let j=0;j<5;j++){
+   const a=j*2.4,n=v(.28*cos(a),.76+.15*sin(a),.5*sin(a)).normalize()
+   add(s,'moss1',q.clone().addScaledVector(n,q===base?.35:.29),a,3.1+s.rnd()*1.6,{tint:rgb(1.36,1.52,.86),sway:.04},n,false)
+  }
  },997+index*177)
 }
 function mossy(patch:Patch,base:number,cover:number){

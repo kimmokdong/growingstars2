@@ -2,6 +2,7 @@ import {civicBuilding,civicFront} from './civic'
 import {parkFacade,parkHouse,publicPlaque} from './parkHouses'
 import {detailPilot} from './map.ts'
 import {roofDetails,roofing} from './roofscape'
+import {stationEnd,stationRoof} from './railScenery'
 import {apartmentApproach,apartmentTrim} from './apartments'
 import * as THREE from 'three'
 import {TownArt} from './art'
@@ -26,6 +27,7 @@ function shell(art:TownArt,wall:Front) {
   const {feature:b,a,b:d,index:i}=wall
   const w=new Wall(art,a,d),h=b.height,story=h/b.levels
   const apt=b.kind==='apartments',station=b.kind==='train_station'
+  if(art.data.boundary&&station&&b.id===603742883&&(i===12||i===25))return stationEnd(w,h)
   const brick=['school','library','church','kindergarten'].includes(b.kind)
   const style=blockStyle(b)
   const local=!!art.data.boundary&&(style.home||style.shop)&&!civicFront(b,i)
@@ -85,6 +87,7 @@ function shell(art:TownArt,wall:Front) {
 /** 카메라에 닿을 때만 만드는 창턱, 문손잡이, 난간, 상가 차양. 충돌은 고정 외곽을 사용한다. */
 function nearFront(art:TownArt,front:Front){
   const {feature:b,index:i}=front
+  if(art.data.boundary&&b.id===603742883&&(i===12||i===25))return
   const w=new Wall(art,front.a,front.b),width=w.width
   const style=blockStyle(b)
   const c=art.data.boundary&&(style.home||style.shop)?style.ink:accent(b),h=b.height/b.levels
@@ -173,6 +176,7 @@ function nearby(art:TownArt,lots:Chunk[]){
     lot.signs=detail.hangingSigns
     art.hangingSigns.push(...lot.signs)
     detail.root.name='주변 건물 가까운 층'
+    detail.root.userData.fronts=true
     lot.group=detail.root
     art.root.add(detail.root)
     active.add(lot)
@@ -254,7 +258,10 @@ export function* makeDistrict(art:TownArt,features:Feature[]){
     const roof=art.brush(x,z,'solid',80)
     const [x1,z1,x2,z2]=b.bounds
     const cx=(x1+x2)/2,cz=(z1+z2)/2
-    if(art.data.boundary)roofDetails(art,b,b.height,tint,true)
+    if(art.data.boundary){
+      roofDetails(art,b,b.height,tint,true)
+      if(b.kind==='train_station'&&b.id===603742883)stationRoof(art,b.height)
+    }
     else if(inside(contour,cx,cz)&&!b.holes&&Math.min(x2-x1,z2-z1)>9){
       roof.box(cx,b.height+.23,cz,3.78,.45,2.11,0xd2ccba)
       roof.box(cx,b.height+.493,cz,3.86,.12,2.17,0xe4e6d9)

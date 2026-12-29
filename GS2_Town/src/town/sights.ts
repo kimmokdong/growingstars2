@@ -1,6 +1,7 @@
 import {Mesh,MeshLambertMaterial,DoubleSide,MathUtils} from 'three'
 import type {TownArt} from './art'
 import {deckEnd,deckTop,railPromenade,roadStart} from './railDeck'
+import {eastRamp,roadHeight} from '../field/shared/roadDeck'
 import {TAU,feature,segments,underpasses,type MapData} from './map'
 import {Paint,corners,point,ring,shade,sun,type V} from './paint'
 import {frame} from './scenery'
@@ -272,16 +273,24 @@ function coveredWalk(art:TownArt,data:MapData){
   }
   slots.sort((a,b)=>a-b)
   const lo=roadStart(data),hi=deckEnd
-  const h=(x:number)=>deckTop*Math.min(1,(x-lo)/14,(hi-x)/11.32)
+  const ramp=data.boundary?eastRamp:11.32
+  const h=(x:number)=>roadHeight(x,lo,hi,deckTop,ramp)
   const side=over.width*.5
   const point=(x:number,d:number,y=0):V=>[x,h(x)+y,z(x)+d]
   const segments=[lo,...slots.flatMap(x=>[x-1.872,x+1.872]),hi]
   for(let j=0;j<segments.length-1;j++){
     const from=segments[j],to=segments[j+1]
-    const n=Math.ceil((to-from)/2.18),step=(to-from)/n
+    // 상판 마지막 두 정점이 선로 위에서부터 기울어지지 않게 경사 시작점을 포함한다.
+    const cuts=[from,...[lo+14,hi-ramp].filter(x=>x>from&&x<to),to]
+    const samples=[from]
+    for(let i=1;i<cuts.length;i++){
+      const a=cuts[i-1],b=cuts[i],steps=Math.ceil((b-a)/2.18)
+      for(let k=1;k<=steps;k++)samples.push(a+(b-a)*k/steps)
+    }
+    const n=samples.length-1
     const lid=j%2===1?new Paint():undefined
     for(let k=0;k<n;k++){
-      const a=from+k*step,b=a+step,m=(a+b)/2,p=lid??art.brush(m,z(m))
+      const a=samples[k],b=samples[k+1],m=(a+b)/2,p=lid??art.brush(m,z(m))
       const strip=(l:number,r:number,y:number,col:number)=>p.quad(point(a,r,y),point(b,r,y),point(b,l,y),point(a,l,y),col)
       strip(-side,side,0,0x7b8b9b)
       strip(-.074,.074,.011,0xe5ae54)

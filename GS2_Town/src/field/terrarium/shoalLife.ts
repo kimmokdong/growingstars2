@@ -231,7 +231,18 @@ export function shoalLife(scene:T.Scene,group:FishGroup,seed:number):Life{
  fish.forEach((f,i)=>{
   for(let j=1;j<f.count;j++)all.push(agent(f,i,fish.length,j,false,seed))
   // 안쪽 통로에도 같은 서식지의 개체를 배치하되 전경과는 독립적으로 행동한다.
-  for(let j=0;j<Math.min(2,f.count);j++)all.push(agent(f,i,fish.length,j,true,seed))
+  // 고등어 떼는 통로 뒤에서 넓게 선회한다. 모두 실제로 선택하고 따라갈 수 있는 같은 종의 개체다.
+  const school=f.id==='chubMackerel'
+  for(let j=0;j<(school?12:Math.min(2,f.count));j++){
+   const a=agent(f,i,fish.length,j,true,seed)
+   if(school){
+    a.length*=.67;a.radius*=.67;a.floor*=.67
+    a.root.scale.setScalar(a.length)
+    a.h+=.58+Math.sin(j*2.4)*.56
+    a.root.position.set((j%4-1.5)*.87+(a.r()-.5)*.3,a.h,a.home+(Math.floor(j/4)-1)*.84)
+   }
+   all.push(a)
+  }
  })
  for(const a of all){
   scene.add(a.root);choose(a,false,true)

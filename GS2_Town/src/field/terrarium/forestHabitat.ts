@@ -1,12 +1,14 @@
 import * as T from 'three'
+import {clearing} from './forestClearing.ts'
 import {Patch,ambient,createAir,crustMaterial,groundMaterial,leafMaterial,loadForest,modest,placed,scanMaterial,waterMaterial,type Kit,type Look} from './forestKit.ts'
 import {add,aster,blade,branch,cells,clamp,ground,rgb,scan,seed,slim,slope,smooth,spot,stem,tau,tufts,turn,up,v,zoneOf,type P,type Stage} from './forestParts.ts'
 
 // 한 장면에서 쓰는 모든 배치는 같은 시드로 재현한다. 곤충이 딛는 지점은 바람에 움직이지 않는다.
 const {sin,cos,PI,pow,abs,sqrt,exp,max,min,round,hypot}=Math
 // 낮게 비행해도 나무 안쪽이나 이끼 아래로 파고들지 않도록 근접 면의 여유를 남긴다.
-export function limitForestCamera(p:T.Vector3){
+export function limitForestCamera(p:T.Vector3,open=false){
  const trunk=(x:number,z:number,r:number)=>{
+  if(open)return
   const dx=p.x-x,dz=p.z-z,d=Math.hypot(dx,dz)
   if(d<r){
    p.x=x+(d?dx/d:0)*r
@@ -329,7 +331,7 @@ function undergrowth(s:Stage){
 }
 
 // 초점 밖의 먼 숲. 실제 사진 대신 잎무리와 줄기를 흐리게 겹쳐 그린다.
-function distance(scene:T.Scene,fog:T.Color,air:ReturnType<typeof createAir>,reveal:{value:number}){
+function distance(scene:T.Scene,fog:T.Color,air:ReturnType<typeof createAir>,reveal:{value:number},open:{value:number}){
  let map:T.Texture|null=null
  if(typeof document!=='undefined'){
   const w=1024,h=512,canvas=document.createElement('canvas'),rnd=seed(8123)
@@ -355,14 +357,17 @@ function distance(scene:T.Scene,fog:T.Color,air:ReturnType<typeof createAir>,rev
   map=new T.CanvasTexture(canvas);map.colorSpace=T.SRGBColorSpace;map.wrapS=T.RepeatWrapping
  }
  const dome=new T.Mesh(new T.SphereGeometry(46,40,24),new T.ShaderMaterial({side:T.BackSide,depthWrite:false,
-  uniforms:{map:{value:map},haze:{value:fog},gsDir:air.gsDir,gsDay:air.gsDay,reveal},
+  uniforms:{map:{value:map},haze:{value:fog},gsDir:air.gsDir,gsDay:air.gsDay,reveal,open},
   vertexShader:'varying vec2 st;varying vec3 d;void main(){st=uv;d=(modelMatrix*vec4(position,1.)).xyz-cameraPosition;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
-  fragmentShader:`varying vec2 st;varying vec3 d;uniform sampler2D map;uniform vec3 haze,gsDir;uniform float gsDay,reveal;
+  fragmentShader:`varying vec2 st;varying vec3 d;uniform sampler2D map;uniform vec3 haze,gsDir;uniform float gsDay,reveal,open;
    void main(){
     vec3 far=texture2D(map,st).rgb*mix(vec3(.22,.36,.62)*.5,vec3(1.),smoothstep(.29,1.,gsDay));
     float glow=pow(max(dot(normalize(d),gsDir)*.5+.5,0.),4.);
     vec3 mist=haze*(.9+.3*glow),c=mix(far*(1.05+glow*.9),mist,.36);
-    c=mix(c,mist,smoothstep(.44,.07,normalize(d).y));
+    float y=normalize(d).y;
+    c=mix(mist,c,smoothstep(.07,.44,y));
+    vec3 sky=mix(vec3(.76,.88,.91),vec3(.17,.49,.83),smoothstep(.04,.8,y));
+    c=mix(c,sky+vec3(1.,.85,.55)*pow(glow,13.)*.7,open*smoothstep(-.025,.19,y));
     gl_FragColor=vec4(mix(mist,c,reveal),1.);
     #include <colorspace_fragment>
    }`}))
@@ -553,14 +558,16 @@ export function furnish(layer:T.Object3D,make:(s:Stage)=>void,salt=317){
 }
 
 // 빛과 안개를 먼저 펼치고, 숲은 재료가 도착하는 대로 안개 속에서 드러낸다.
-export function forestHabitat(scene:T.Scene):((seconds:number)=>void)&{ready:Promise<void>}{
+export function forestHabitat(scene:T.Scene){
  const {sun,drift}=sunlight(scene,seed(20516))
  const air=createAir(sun.position),fog=scene.fog as T.Fog,far=fog.far,near=fog.near,reveal={value:0}
  const pace=steady(scene,sun)
  const root=new T.Group()
  root.name='숲 바닥과 나무'
  scene.add(root)
- distance(scene,fog.color,air,reveal)
+ const open={value:0},woods=new T.Group()
+ root.add(woods)
+ distance(scene,fog.color,air,reveal,open)
  const still=typeof matchMedia!=='undefined'&&matchMedia('(prefers-reduced-motion: reduce)').matches
  let born=-1,last=0
  async function grow(){
@@ -575,13 +582,38 @@ export function forestHabitat(scene:T.Scene):((seconds:number)=>void)&{ready:Pro
   const stuff:Stuff={leaf:leafMaterial(air,maps,env),ground:groundMaterial(air,maps,env),bark:crustMaterial(air,maps,env,'bark'),rock:crustMaterial(air,maps,env,'rock'),log:crustMaterial(air,maps,env,'log'),scan:scanMaterial(air,maps,env),water:waterMaterial(air,env)}
   // 섞어 쓰는 무늬는 재질의 속성이 아니라서 따로 비운다.
   stuff.ground.addEventListener('dispose',()=>{for(const m of [env,air.gsCookie.value,...Object.values(maps)])m?.dispose()})
-  settle(root,s,stuff)
+  settle(woods,s,stuff)
   born=last
   return {root,kit,stuff}
  }
  const stock=grow().catch(e=>{console.warn('숲을 만들지 못했어요.',e);born=last;return undefined})
  stores.set(scene,stock)
  const ready=stock.then(()=>{})
+ let active='oak',requested='oak',extra:T.Group|undefined
+ function setPlace(id?:string){
+  const next=id==='marsh'||id==='meadow'?id:'oak'
+  if(next===requested)return
+  requested=next
+  void stock.then(k=>{
+   if(!k?.root.parent||requested!==next||active===next)return
+   let group:T.Group|undefined
+   if(next!=='oak'){
+    const s=stage(k.kit,next==='marsh'?1736:4891)
+    clearing(s,next==='marsh')
+    soil(s)
+    group=new T.Group()
+    group.name=next==='marsh'?'갈대 연못':'햇살 꽃밭'
+    settle(group,s,k.stuff)
+    root.add(group)
+   }
+   extra?.removeFromParent()
+   extra?.traverse(o=>{if(o instanceof T.Mesh)o.geometry.dispose()})
+   extra=group;active=next
+   woods.visible=next==='oak'
+   open.value=woods.visible?0:1
+   sun.shadow.needsUpdate=true
+  }).catch(e=>console.warn('서식지 풍경을 만들지 못했어요.',e))
+ }
  fog.near=.4;fog.far=4.5
  const tick=(seconds:number)=>{
   last=seconds
@@ -593,5 +625,5 @@ export function forestHabitat(scene:T.Scene):((seconds:number)=>void)&{ready:Pro
    fog.near=.4+(near-.4)*k;fog.far=4.5+(far-4.5)*k
   }
  }
- return Object.assign(tick,{ready})
+ return Object.assign(tick,{ready,setPlace})
 }

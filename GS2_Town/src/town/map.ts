@@ -1,5 +1,6 @@
 import {gameCrossings,districtCrossings,gateWalks} from './crossings.ts'
 import {lakeSpots} from './lakePlan.ts'
+import {owlClearing} from '../field/shared/outings.ts'
 
 /** 수평 좌표 1칸 = 1m. X는 동쪽, Z는 남쪽. 관찰 좌표를 등록 시설점과 구분한다. */
 export type Point = { x: number; z: number }
@@ -339,7 +340,7 @@ export function drawMap(c:CanvasRenderingContext2D,p:Point,size:number,meters:nu
     if(f.holes)for(const ring of f.holes)line(ring,'#597086',.47,true,'#eee5c5')
   }
   for(const id of ['life','quest','battle','arena1','arena2','arena3','arena4','arena5']) {
-    const a=at(id)
+    const a=starsRoom&&id===owlClearing.id?owlClearing:at(id)
     disk(a.x,a.z,a.radius,'#89bd81')
   }
   fenceSegments(data,(a,b)=>line([a,b],'#797f78',.5))

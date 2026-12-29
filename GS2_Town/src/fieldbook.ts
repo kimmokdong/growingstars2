@@ -36,7 +36,10 @@ function pages(s:Student){
   ['햇살무늬 나비','꽃 위에 살짝 내려앉아 노란 날개를 천천히 펴고 접어요. 날개 끝에 어떤 무늬가 있나요?'],
   ['하늘빛 날개나비','짧게 날고 자주 쉬어요. 푸른 날개 가장자리에 있는 작은 점들을 세어 보세요.']
  ]
- insects.forEach(([title,note],i)=>book.push({id:'action-butterfly-'+i,title,family:'life',location:place('life').name,route:'life',note,record:me.samples.life?.includes(String(i))?'꽃밭에서 관찰했어요':''}))
+ // 현재는 꽃밭에서 별도 나비 활동을 시작하지 않는다. 기존 두 장식은 나비 채집 기록과 연결한다.
+ const butterfly=s.persistent&&me.field?.bugs?.book?.butterfly?.count
+ insects.forEach(([title,note],i)=>book.push({id:'action-butterfly-'+i,title,family:'life',location:place('life').name,route:'life',note,
+  record:me.samples.life?.includes(String(i))?'꽃밭에서 관찰했어요':butterfly?'배추흰나비 채집 · 장식 모형':''}))
  book.push({id:'action-crumple',title:'구깃이',family:'battle',location:place('battle').name,route:'battle',note:'구겨진 종이 사이에 눈이 숨어 있어요. 종이가 불쑥 솟아오르기 전에 바닥의 표시를 살펴보세요.',record:me.samples.battle?.includes('battle')?'기본 도전 성공':''})
  const trips=openTrips()
  for(const k of Object.keys(creatureNames) as Kind[]){

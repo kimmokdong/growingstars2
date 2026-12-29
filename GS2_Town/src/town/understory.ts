@@ -2,6 +2,7 @@ import {banks,brookDeck,discoveryPaths,inside,lakeStops,landmarks,random,segment
 import type {TownArt} from './art'
 import {lakeSpots} from './lakePlan.ts'
 import {openGarden,onLilyDeck,patch} from './planting.ts'
+import {entryIslands} from './estateDrive.ts'
 import {inPlaySite} from './playSites.ts'
 import {Space,type Walking} from './walk.ts'
 
@@ -9,7 +10,7 @@ export const drifts=['azalea','aster','buttercup','woodruff','sedge'] as const
 export type Drift=typeof drifts[number]
 type Habitat='school'|'yard'|'park'|'verge'|'bank'
 type Sow=(kind:Drift,x:number,z:number,size:number,yaw:number,height:number,tint:number)=>void
-type Fixtures=Pick<TownArt,'shelters'|'lobbies'|'parkDoors'>
+type Fixtures=Pick<TownArt,'shelters'|'lobbies'|'parkDoors'|'yardPaving'>
 const colors=[0xffefcf,0xfffde8,0xf4ffef,0xe5fcfa]
 
 // 같은 구간에는 주된 꽃색 하나를 이어 심고 풀숲이 덜 자란 틈에 다른 종이 섞인다.
@@ -23,7 +24,7 @@ const beds:Record<Habitat,Drift[]>={
 
 // 교통과 시설의 충돌 자료에는 쓰지 않는 식재 전용 공간. 보도·자전거길과
 // 수업·관찰 지점은 중심이 아니라 군락의 바깥 잎까지 닿지 않게 비운다.
-function preserve(data:MapData,features:Feature[],fixtures?:Fixtures){
+export function plantingClearance(data:MapData,features:Feature[],fixtures?:Fixtures){
   const clear=new Space()
   for(const f of features){
     // 차도에서 보행 안길로 전환된 단지도 양쪽 보도 폭을 남긴다.
@@ -40,6 +41,7 @@ function preserve(data:MapData,features:Feature[],fixtures?:Fixtures){
   for(const {front,sides} of fixtures?.lobbies??[])for(const p of sides)clear.segment(front,p,.84)
   for(const {at,width} of fixtures?.parkDoors??[])clear.dot(...at,width)
   for(const pad of data.pads)clear.polygon(pad.xy,.4)
+  for(const [x,z,w,d] of entryIslands)clear.box(x,z,w,d)
   for(const m of lakeSpots)clear.dot(m.x,m.z,m.radius+.7)
   for(const m of [...landmarks,...lakeStops,brookDeck]){
     clear.dot(m.x,m.z,Math.max(m.id.startsWith('bus')?3.5:2,m.radius+.95))
@@ -64,7 +66,7 @@ function preserve(data:MapData,features:Feature[],fixtures?:Fixtures){
  * 사람이 다닐 수 있는 지점이나 조경 편집본의 좌표가 달라지지 않는다. */
 export function* understory(data:MapData,outer:Feature[],walk:Walking,paving:Space,sow:Sow,fixtures?:Fixtures){
   const features=data.features.concat(outer)
-  const clear=preserve(data,features,fixtures),spacing=new Space()
+  const clear=plantingClearance(data,features,fixtures),spacing=new Space()
   const wet=walk.solid.water
   const bunch=(habitat:Habitat,x:number,z:number,yaw:number,rng:()=>number)=>{
     const dense=patch(x,z,12,6159)
@@ -83,7 +85,7 @@ export function* understory(data:MapData,outer:Feature[],walk:Walking,paving:Spa
       const height=.8+.35*rng(),angle=TAU*rng()
       const radius=size*.99
       const tone=patch(u,v,7,9627)*.67+rng()*.33
-      if(clear.contains(u,v,radius)||paving.contains(u,v,radius)||walk.preferred.contains(u,v,radius+.54)||
+      if(clear.contains(u,v,radius)||paving.contains(u,v,radius)||fixtures?.yardPaving?.contains(u,v,radius)||walk.preferred.contains(u,v,radius+.54)||
         spacing.contains(u,v,radius*.55)||!walk.walkable(u,v,radius)||wet.contains(u,v,radius)||
         openGarden(u,v,radius+.43)||inPlaySite(u,v,radius)||onLilyDeck(u,v,radius))continue
       spacing.dot(u,v,radius*.55)

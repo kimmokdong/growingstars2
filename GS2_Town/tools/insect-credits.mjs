@@ -8,6 +8,9 @@ const notes=[
  '그로잉스타즈 2 곤충 모형 · 3D model credits',
  '원본의 크기와 방향을 관찰 화면에 맞추고 눈금, 받침 등 부속물을 제거했습니다.',
  '일부 메시와 텍스처를 경량화하고 재질을 변환했습니다. 동작과 도감 미리보기는 게임에서 적용합니다.',
+ 'Blender에서 일부 표본의 촬영 바닥과 중복 개체를 제거하고 더듬이·다리를 복원했습니다. 무지개사슴벌레의 색과 광택은 재구성했습니다.',
+ 'Blender edits include isolating specimens, rebuilding appendages and recreating rainbow stag beetle materials.',
+ '난초사마귀 · Mint · https://mint.gg/free-3d-models/orchid-mantis',
  'Adapted for real-time viewing. Changes include scale, orientation, removal of reference geometry, compression, material conversion, animation and thumbnails.',
  'Sketchfab 공개 모델의 배포본 · Objaverse 1.0 · https://huggingface.co/datasets/allenai/objaverse',
  '크기는 도감의 대표 예시이며, 모델 자체가 실측 표본이라는 뜻은 아닙니다.',''

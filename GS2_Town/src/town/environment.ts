@@ -13,7 +13,7 @@ import {inParking,drivewayEstates} from './parkingPlan'
 import {courtyardParts} from './courtyards'
 import {inLakePlot} from './lakePlan.ts'
 import {parkGardenParts} from './parkGardens'
-import {inDrive} from './estateDrive'
+import {inDrive,reserveEstatePaving} from './estateDrive'
 import {lotusFits} from './waterBridges'
 import {Space} from './walk'
 import {estateYardParts,type Estate} from './estateYards'
@@ -134,6 +134,8 @@ export function* plantTownParts(g:Garden,neighborhood:(g:Garden,omit:Set<string>
   stats.total++
   if(user)stats.custom.push(row)
   if(coveredKinds.has(name)){
+   if(name==='tea'||name==='shade')art.sun?.roofs.dot(x,z,k*(name==='tea'?1.38:2.37))
+   if(name==='market')art.sun?.awning(x,z,2.24*k,1.39*k,a)
    const half=(name==='arch'?.69:extent?radius/k:pad)
    const wide=name==='arch'?2.02:pad
    const c=Math.abs(Math.cos(a)),s=Math.abs(Math.sin(a))
@@ -210,6 +212,13 @@ export function* plantTownParts(g:Garden,neighborhood:(g:Garden,omit:Set<string>
  for(const [name,list] of groups){
   if(['hydrangea','rose','border','reed','stone','pine'].includes(name))yield* retainPlants(list,([id,,x,z])=>custom.has(id)||!paving.contains(x,z,.38)||!walk.walkable(x,z,.16))
  }
+ // 원본과 편집본의 화단을 남겨 두고 지면에서 자라는 풀만 보도 밖에 둔다.
+ reserveEstatePaving(paving,estates)
+ art.yardPaving=paving
+ for(const kind of ['grass','ferns'] as const){
+  const list=g.plants.get(kind)
+  if(list)yield* retainPlants(list,p=>!paving.contains(p.x,p.z,.12)||p.y>riseAt(p.x,p.z)+.05)
+ }
  art.root.userData.environment=stats
  // 그림자를 위한 임시 행렬과 화면에 남는 배치 자료를 분리한다.
  const matrix=new THREE.Matrix4(),scale=new THREE.Vector3()
@@ -249,6 +258,7 @@ export function* plantTownParts(g:Garden,neighborhood:(g:Garden,omit:Set<string>
  }
  showGarden(art,batches)
  if(wind)breeze(art,[{mat:wind}])
+ if(still)art.sun?.surfaces.foliage(still)
  if(!canopy.length)return
  const petal=new THREE.CircleGeometry(.042,5)
  petal.scale(1.51,1,1)
@@ -280,8 +290,10 @@ export function* plantTownParts(g:Garden,neighborhood:(g:Garden,omit:Set<string>
     return frame.intersectsSphere(petalsArea)
    }):trees
   }
+  const sky=art.sun?.sky
+  const bloom=!sky||sky.season==='spring'&&!sky.snow&&!sky.rain
   const current=frame?visible:blossomCells.get(gardenCell(p.x,p.z))
-  if(current&&!reduced.matches&&(frame||art.range<2.7))for(const {x,z,base} of current){
+  if(bloom&&current&&!reduced.matches&&(frame||art.range<2.7))for(const {x,z,base} of current){
    if(!frame&&n>=112)break
    if(!frame&&Math.hypot(p.x-x,p.z-z)>13)continue
    for(let i=0;i<16&&(art.inspection||n<112);i++){

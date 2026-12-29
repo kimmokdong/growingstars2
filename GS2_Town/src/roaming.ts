@@ -2,6 +2,7 @@ import * as T from 'three'
 import {makeCreature,type Creature} from './creatures'
 import {expeditions,type Expedition} from './expeditions'
 import {place} from './navigation'
+import {riseAt} from './town/terrain.ts'
 import {distance,heading,difference} from './activities/life'
 import {disk,disposeAll} from './activities/art'
 import {decorate} from './encounters/arena'
@@ -81,6 +82,8 @@ export class Roaming{
    if(e!==this.active){
      this.clear()
      this.active=e
+     // 운정 지도는 공원마다 지표 높이가 다르다. 좌표와 판정은 계속 X/Z를 쓴다.
+     this.root.position.y=this.props.position.y=riseAt(p.x,p.z)
      decorate(this.props,p,Number(e.id.slice(-1)))
    }
    const delay=this.last===e.id?this.cool-stage.time:-1

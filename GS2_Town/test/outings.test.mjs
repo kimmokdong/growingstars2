@@ -8,11 +8,14 @@ import {at,brookDeck} from '../src/town/map.ts'
 import {position} from '../src/field/shared/bugs.ts'
 import {trails,fishIndex,trailRound,clawMarks,insectRest} from '../src/field/shared/outings.ts'
 import {riverFish} from '../server/session.mjs'
+import {owlClearing} from '../src/field/shared/outings.ts'
 import {crops,count} from '../src/field/shared/crops.ts'
 import {TERRARIUM} from '../src/field/shared/terrarium.ts'
 import {plotApproach} from '../src/field/shared/plotSites.ts'
 import {speciesCount,discoveryNames} from '../src/field/shared/discovery.ts'
 import {validStudy} from '../src/field/shared/study.ts'
+import {HeightField} from '../src/town/terrain.ts'
+import relief from '../src/town/relief.json' with {type:'json'}
 
 const noon=Date.UTC(2026,11,29,3)
 function setup(t,count=2){
@@ -89,6 +92,27 @@ test('89종의 성장 관찰은 장소·단계·시간을 검사하고 내 밭�
  const back=new StarsRoom(file,now()).pupil(p.id)
  assert.deepEqual(back.field.study,own)
  assert.deepEqual(back.journal.plot,p.journal.plot)
+})
+
+test('책장 올빼미는 한빛공원 정류장에서 갈 수 있고 구역이 닫히면 도전도 끝난다',t=>{
+ const {room,p,q,move,event,teach}=setup(t)
+ const world=room.field.world,site=owlClearing.id
+ assert.ok(world.route(at('bus2'),owlClearing).length)
+ assert.ok(world.walkable(owlClearing.x,owlClearing.z,8))
+ const heights=new HeightField(relief),{x,z}=owlClearing
+ for(let dx=-8;dx<=8;dx++)for(let dz=-8;dz<=8;dz++){
+  assert.ok(Math.abs(heights.at(x+dx,z+dz)-heights.at(x,z))<.06,'공격 경고가 땅 밑에 가려지지 않는 공터')
+ }
+ const start=who=>event(who,'start',{item:'battle',site})
+ move(p,at('gate'));assert.throws(()=>start(p))
+ move(p,owlClearing);start(p)
+ event(p,'finish',{run:p.activity.id,arena:site,seconds:52,flawless:false,dodges:1,retries:0})
+ assert.equal(p.battleLog[site].wins,1)
+ move(q,owlClearing);start(q)
+ teach('district-access',{closed:['saeam'],revision:world.revision})
+ assert.equal(q.activity,null)
+ assert.equal(q.zone,'class')
+ assert.throws(()=>start(q))
 })
 
 test('저장 학급의 새암 북쪽 숲은 먼저 공격한 사람만 맞서고 교문에는 적이 없다',t=>{

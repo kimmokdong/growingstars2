@@ -102,9 +102,10 @@ function makeCitizen(id:number){
   if(rain){
    umbrella??=cityUmbrella(avatar.root,id)
    umbrella.carry(alpha,pose.time,view)
-  }
+  }else umbrella?.fold()
   mat.opacity=alpha
-  shade.material.opacity=.22*alpha
+  root.userData.opacity=alpha
+  shade.material.opacity=.149*alpha
   props.draw(moment,alpha,pose.time?.085*Math.sin(step*2*Math.PI)*pose.move:0)
   root.userData.moment=moment?.kind
   root.userData.phase=moment?.phase
@@ -264,7 +265,8 @@ export function cityLife(art:TownArt,data:MapData){
        pose.expression='joy'
       }
      }
-     actor.draw(at,pose,face,moment?0:gaze,moment?0:bob,alpha,member.alpha<=dt*4.81?0:dt,rain,view,moment)
+     const open=rain&&!art.sun?.roofs?.contains(at.x,at.z)
+     actor.draw(at,pose,face,moment?0:gaze,moment?0:bob,alpha,member.alpha<=dt*4.81?0:dt,open,view,moment)
     }
    }
    if(!row.active&&row.members.every(m=>m.alpha===0))release(row)
@@ -275,4 +277,5 @@ export function cityLife(art:TownArt,data:MapData){
   for(const actor of pool.values())actor.dispose()
   pool.clear();live.clear();group.removeFromParent()
  })
+ return group
 }

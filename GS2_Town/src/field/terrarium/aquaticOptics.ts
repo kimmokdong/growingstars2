@@ -6,7 +6,7 @@ export type Biome='river'|'lake'|'jungle'|'reef'|'sand'|'coast'|'blue'|'kelp'
 type Tone={absorb:number[];low:number[];mid:number[];high:number[];sun:number[];rays:number;net:number}
 // absorb는 1m마다 사라지는 빛의 비율, low·mid·high는 아래·수평·위를 볼 때의 물빛, sun은 물을 지나온 햇빛의 색이다.
 const tones:Record<Biome,Tone>={
- river:{absorb:[.098,.040,.062],low:[.007,.036,.030],mid:[.018,.112,.094],high:[.140,.400,.310],sun:[1.10,1.12,.92],rays:.50,net:.85},
+ river:{absorb:[.098,.041,.043],low:[.007,.036,.040],mid:[.018,.123,.132],high:[.140,.424,.437],sun:[1.06,1.12,1.01],rays:.50,net:.91},
  lake:{absorb:[.092,.042,.070],low:[.010,.034,.024],mid:[.030,.112,.074],high:[.230,.450,.280],sun:[1.12,1.10,.86],rays:.52,net:.75},
  jungle:{absorb:[.046,.064,.112],low:[.020,.015,.006],mid:[.070,.056,.020],high:[.380,.300,.120],sun:[1.18,1.04,.76],rays:.70,net:.70},
  reef:{absorb:[.060,.027,.021],low:[.004,.050,.105],mid:[.010,.160,.320],high:[.060,.460,.660],sun:[1.12,1.13,1.06],rays:.42,net:1.05},

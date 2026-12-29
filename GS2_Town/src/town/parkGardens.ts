@@ -121,6 +121,7 @@ export function* parkGardenParts(g:Garden){
   }
   const sail=(u:number,v:number,c:number)=>{
    const peak=point(u-.32,4.16,v-.13)
+   a.sun?.roofs.polygon([0,1,2].map(i=>at(u+Math.cos(i*TAU/3)*3.36,v+Math.sin(i*TAU/3)*3.36)))
    for(let i=0;i<3;i++){
     const vertex=(n:number):V=>point(u+Math.cos(n*TAU/3)*3.36,n%3===1?3.56:2.58,v+Math.sin(n*TAU/3)*3.36)
     const a1=vertex(i),a2=vertex(i+1)

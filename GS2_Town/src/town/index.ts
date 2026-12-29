@@ -84,13 +84,25 @@ export async function createTown(options:TownPreparation={}) {
     art.root.userData.serverCheck=await answer.json()
   }
   const traffic=trafficPilot?(await import('./traffic')).streetTraffic(art):undefined
-  if(fullTown)(await import('./cityLife')).cityLife(art,data)
+  const [people,rainGear,steps]=await Promise.all([
+    fullTown?import('./cityLife'):undefined,art.sun?import('./cityUmbrella'):undefined,art.sun?import('./footfalls'):undefined
+  ])
+  const neighbors=people?.cityLife(art,data)
+  const umbrellas=rainGear?.studentUmbrellas(art)
+  const footprints=art.sun?steps?.footfalls(art,data,art.sun,neighbors):undefined
+  let ambience:ReturnType<typeof import('./ambience').townAmbience>|undefined
   if(art.sun){
-    const [{lanterns,drift},{lakeBirds},{cityBirds}]=await Promise.all([import('./cityAir'),import('./lakeBirds'),import('./cityBirds')])
+    const [{lanterns,drift},{lakeBirds},{cityBirds},{commuter},{lawnDetails},{townAmbience},{shoals}]=await Promise.all([
+      import('./cityAir'),import('./lakeBirds'),import('./cityBirds'),import('./commuter'),import('./lawnDetails'),import('./ambience'),import('./shoal')
+    ])
     lanterns(art,art.sun)
     drift(art,art.sun)
     lakeBirds(art)
+    shoals(art,data)
     cityBirds(art,data)
+    const trains=commuter(art,data.features)
+    const grove=lawnDetails(art,data)
+    ambience=townAmbience(art,grove,traffic,trains)
   }
   mark('nature')
   await prep.run(options.renderer ? .914 : .98,'표면과 그림자',art.bakeParts(data.features))
@@ -107,7 +119,7 @@ export async function createTown(options:TownPreparation={}) {
     if(import.meta.env.DEV)art.root.userData.hangingSigns=art.hangingSigns
   }
   return {
-    oak,silhouette,traffic,sun:art.sun,crossings:traffic?.crossings??data.crossings,
+    oak,silhouette,traffic,footprints,umbrellas,ambience,sun:art.sun,crossings:traffic?.crossings??data.crossings,
     setSeason:seasons(art.root,art.lawns),
     root:art.root, tick:art.tick, walkable:walk.walkable, inYard:walk.inYard,
     roadAt:(x:number,z:number)=>walk.solid.road.contains(x,z,.2)&&!walk.solid.crossing.contains(x,z,-.2),

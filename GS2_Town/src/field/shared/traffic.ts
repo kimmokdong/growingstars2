@@ -1,11 +1,12 @@
 import raw from './roads.json' with {type:'json'}
 import type {Crossing} from '../../town/crossings.ts'
+import {roadHeight} from './roadDeck.ts'
 
 type Point={x:number,z:number}
 export const stripes=raw.stripes as Crossing[],lanes=raw.lanes,heads=raw.heads
 const clamp=(x:number)=>Math.min(1,Math.max(0,x))
 const [west,east,top]=raw.bridge
-export const deck=(x:number)=>top*clamp(Math.min((x-west)/14,(east-x)/11.32))
+export const deck=(x:number)=>roadHeight(x,west,east,top)
 // 충돌은 원본 중심선, 차의 진행은 각 차선의 바깥쪽으로 이동시킨 경로를 사용한다.
 const cell=(v:number)=>Math.floor(v/64)
 const key=(x:number,z:number)=>x*1024+z
@@ -126,7 +127,7 @@ function pose(line:number,d:number){
  const px=x+t*(u-x),y=ids.includes(402146075)?deck(px):0
  return {x:px,z:z+t*(v-z),dx:(u-x)/l,dz:(v-z)/l,y}
 }
-export type Car=ReturnType<typeof pose>&{model:number;speed:number;line:number;slot:number}
+export type Car=ReturnType<typeof pose>&{model:number;speed:number;braking:boolean;line:number;slot:number}
 const all=lanes.map((_,i)=>i)
 export function fleet(time:number,states:Clock['lanes']={},focus?:Point,range=25):Car[]{
  const cars:Car[]=[]
@@ -140,7 +141,8 @@ export function fleet(time:number,states:Clock['lanes']={},focus?:Point,range=25
    if(focus&&(Math.abs(p.x-focus.x)>range||Math.abs(p.z-focus.z)>range))continue
    const model=((i-cycle+line*3)%6+6)%6
    if(!(raw.dispatch[line] & (1<<model)))continue
-   cars.push({...p,speed:rate*delta*Math.min(t/k,(1-t)/k,1)/(10*(1-k)),model,line,slot:i})
+   const braking=rate===0||t===0||t>=1-k
+   cars.push({...p,speed:rate*delta*Math.min(t/k,(1-t)/k,1)/(10*(1-k)),braking,model,line,slot:i})
   }
  }
  return cars

@@ -8,7 +8,9 @@ import {expandArea} from '../src/town/pilotDistrict.ts'
 import {photoPlan} from '../src/town/pilotSchoolPlan.ts'
 import {inPlaySite,revisePlaygrounds} from '../src/town/playSites.ts'
 import {openGarden,onLilyDeck} from '../src/town/planting.ts'
-import {drifts,understory} from '../src/town/understory.ts'
+import {drifts,plantingClearance,understory} from '../src/town/understory.ts'
+import {reserveEstatePaving} from '../src/town/estateDrive.ts'
+import {drivewayEstates} from '../src/town/parkingPlan.ts'
 
 const read=name=>JSON.parse(readFileSync(new URL('../public/map/'+name+'.json',import.meta.url),'utf8'))
 const core=read('town'),outer=read('outer'),{area,packet}=read('unjeong')
@@ -68,16 +70,35 @@ test('교문 앞은 낮은 초화, 물가는 이삭과 풀숲, 공원과 단지�
   }
 })
 
-test('상점 포장과 쉼터 추가 시 바깥 꽃밭의 위치는 흔들리지 않는다',()=>{
-  const clear=new Space(),after=new Set()
+test('8단지 정문 양쪽 포장의 끝까지 지피식물과 풀잎을 비운다',()=>{
+  const clear=plantingClearance({...core,pads:[]},[])
+  for(const [x,z] of [[77,-104],[96.4,-98.9],[110.1,-106.2],[119.55,-98.52]])assert.ok(clear.contains(x,z))
+})
+
+test('열두 단지의 안길은 벽돌 보도 끝까지, 부속 시설은 마당까지 비운다',()=>{
+  const {estates}=JSON.parse(readFileSync(new URL('../src/town/environment.json',import.meta.url),'utf8'))
+  const yards=drivewayEstates(estates),space=new Space()
+  reserveEstatePaving(space,yards)
+  assert.equal(yards.length,12)
+  for(const {lots} of yards)for(const [,x,z,w,d] of lots)for(const s of [-1,1]){
+    assert.ok(space.contains(x+s*(w-.01),z-s*(d-.01)))
+  }
+  for(const [x,z] of [[39.186,-92.192],[43.99,-85.801],[43.951,-90.974]])assert.ok(space.contains(x,z))
+})
+
+test('상점과 단지 포장, 쉼터 추가 시 바깥 꽃밭의 위치는 흔들리지 않는다',()=>{
+  const clear=new Space(),yardPaving=new Space(),after=new Set()
   const [a,b]=[rows[1],rows.at(-2)]
   paving.dot(a[1],a[2],3.2)
   clear.dot(a[1],a[2],3.2)
   clear.box(b[1],b[2],4,4)
+  const [,cx,cz]=rows[Math.floor(rows.length/2)]
+  yardPaving.box(cx,cz,4,6)
+  clear.box(cx,cz,4,6)
   generate((_,x,z,k)=>{
     assert.ok(!clear.contains(x,z,k*.9))
     after.add(x+','+z)
-  },{shelters:[{x:b[1],z:b[2],rx:2,rz:2}],lobbies:[],parkDoors:[]})
+  },{shelters:[{x:b[1],z:b[2],rx:2,rz:2}],lobbies:[],parkDoors:[],yardPaving})
   assert.ok(after.size<rows.length)
   for(const [,x,z] of rows)if(!clear.contains(x,z,12))assert.ok(after.has(x+','+z))
 })

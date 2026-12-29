@@ -95,6 +95,15 @@ async function play(id){
  assert.ok(last.combos>0&&last.skills>0)
  if(id==='arena5')assert.equal(waves.size,2)
  await mark('report',260)
+ assert.equal(await p.locator('#s-overlay.s-reward').evaluate(panel=>{
+   const toast=document.getElementById('toast')
+   if(!toast||toast.hidden)return false
+   const box=toast.getBoundingClientRect()
+   return [...panel.querySelectorAll('button')].some(button=>{
+     const b=button.getBoundingClientRect()
+     return b.left<box.right&&b.right>box.left&&b.top<box.bottom&&b.bottom>box.top
+   })
+ }),false,'경험치 안내가 전투 결과 버튼을 가리지 않는다')
  if(stopClip){await delay(1100);await stopClip();stopClip=null}
  const report={id,attempts,seconds:log.fastest,damage:last.damage,flawless:log.clean,skills:last.skills,combos:last.combos,hits:last.hits,dodges:last.dodges,evades:last.evades,retries:last.retries,patterns:[...patterns],waves:[...waves]}
  results.push(report)
@@ -103,7 +112,8 @@ async function play(id){
 }
 
 try{
- t=await open('teacher');await reset(t)
+ t=await open('teacher')
+ if(process.env.GS2_ROOM!=='stars')await reset(t)
  tv=await open('tv');p=await open('student')
  await quick(p)
  for(const id of areas){

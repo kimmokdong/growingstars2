@@ -4,7 +4,7 @@ import {modest,Stage,type Relief,type Bed,type Kit,type Maps,type Stuff} from '.
 import {anemone,blades,bush,card,kelp,pad,stem} from './aquaticPlants.ts'
 
 const {sin,abs,max}=Math
-export type Stock={kit:Kit;maps:Maps;stuff:Stuff;bed:Bed;root:T.Group;cover:T.Texture;relief:Relief}
+export type Stock={kit:Kit;maps:Maps;stuff:Stuff;bed:Bed;root:T.Group;arch:T.Group;cover:T.Texture;relief:Relief}
 export type Shore={scene:T.Object3D;bed:Bed;stock:Promise<Stock|null>}
 const shores=new WeakMap<T.Object3D,Shore>()
 export const launch=(shore:Shore)=>{shores.set(shore.scene,shore)}
@@ -25,7 +25,7 @@ export function settle(bed:Bed,maps:Maps,biome:Biome,cover:T.Texture|null){
  const f=floors[biome],bright=biome==='reef'||biome==='sand'||biome==='blue'?3.1:biome==='coast'||biome==='river'?1.9:1.55
  bed.bedA.value=maps[f.a];bed.bedAN.value=maps.sandN;bed.bedB.value=maps[f.b];bed.bedBN.value=f.b==='pebble'?maps.pebbleN:maps.rubbleN
  bed.bedWave.value=maps.rippleN;bed.bedTint.value.setHex(f.tint).multiplyScalar(bright);bed.bedTintB.value.setHex(f.tintB).multiplyScalar(f.b==='pebble'?1.25:2.2)
- bed.bedLook.value.set(maps.sand?1:0,f.wave,f.tile,0)
+ bed.bedLook.value.set(maps.sand?1:0,f.wave,f.tile,biome==='blue'?1:0)
  if(cover)bed.seaCover.value=cover
 }
 
@@ -41,11 +41,16 @@ export function dress(layer:T.Object3D,biome:Biome,make?:(s:Stage)=>void,salt=1)
   group?.removeFromParent()
   group?.traverse(o=>{if(o instanceof T.Mesh)o.geometry.dispose();if(o instanceof T.InstancedMesh)o.dispose()})
   cover?.dispose()
-  void shore.stock.then(k=>{if(k&&shore.bed.seaCover.value===(cover??k.cover))settle(k.bed,k.maps,'river',k.cover)})
+  void shore.stock.then(k=>{
+   if(!k)return
+   k.arch.visible=true
+   if(shore.bed.seaCover.value===(cover??k.cover))settle(k.bed,k.maps,'river',k.cover)
+  })
  })
  void shore.stock.then(k=>{
   if(gone||!k?.root.parent)return
   const salty=!['river','lake','jungle'].includes(biome)
+  k.arch.visible=biome==='river'
   if(!make){settle(k.bed,k.maps,biome,k.cover);return}
   const s=new Stage(k.kit,salt)
   if(!salty)s.relief=k.relief
@@ -304,9 +309,57 @@ export function kelpScene(s:Stage){
  scatter(s,reefSpecies.filter(q=>/violet|mound/.test(q[0])),160,reefArea(s),{rock:true,scale:.5})
  stars(s,[['goniaster',-1.8,1.4,.32],['goniaster',2.8,.4,.28],['goniaster',1.5,-7.9,.4]]);shells(s,8)
 }
+// 우기에 잠긴 숲. 굵은 버팀뿌리에서 갈라져 내린 잔뿌리는 물살 쪽으로 휜다.
+function floodedForest(s:Stage){
+ const root=(path:T.CatmullRomCurve3,r:number)=>{
+  const phase=s.rng()*6,c=new T.Color(s.pick([0xc39463,0xa17453,0xb38c67]))
+  s.wood.tube(path,r>.1?22:9,r>.1?12:5,(t,u)=>
+   r*(.09+.91*(1-t)**.72)*(1+.16*sin(18.85*u+t*6+phase)+.08*sin(31.42*u-t*3)),
+   (t,u)=>({c,ao:.77+.14*sin(18.85*u+t*6+phase)+.08*t}),phase,[1,path.getLength()*.76])
+ }
+ for(const side of [-1,1])for(let i=0;i<6;i++){
+  const x=side*s.between(3.9,5.8),z=1.5-i*2.76+s.between(-.36,.36),bend=s.between(1.01,2.15)
+  const p=(dx:number,h:number,dz:number)=>new T.Vector3(x-dx*side,h,z+dz)
+  const path=new T.CatmullRomCurve3([p(.1,6.42,0),p(.62,5.46,.32),p(bend,4.63,.69),p(bend+.29,3.9,.38),p(bend-.14,2.73,.42),p(.45,1.45,.84),p(.02,-.12,.92)])
+  root(path,s.between(.21,.46))
+  for(let j=0;j<(modest?6:12);j++){
+   const t=s.between(.14,.69),from=path.getPointAt(t),d=s.between(.58,from.y-.19)
+   const dz=s.between(-.48,.41),dx=s.between(-.45,.59)
+   const q=(u:number)=>from.clone().add(new T.Vector3(dx*u+.1*sin(8*u),-d*u,dz*u-u*u*.42))
+   root(new T.CatmullRomCurve3([from,q(.25),q(.54),q(.8),q(1)]),s.between(.018,.068))
+  }
+  for(let j=0;j<6;j++){
+   const a=side*s.between(2.82,4.21),b=z+s.between(-.75,.74)
+   stem(s,['ludw0','ludw1','rotala0'],a,b,s.between(.57,1.66),s.pick([0xe09b66,0xf4cb96,0xffb27a]))
+  }
+ }
+}
+
+function lilyMargins(s:Stage){
+ for(let i=0;i<36;i++){
+  const x=s.pick([-1,1])*s.between(1.69,3.15),z=s.between(-11.4,-2.9)
+  stem(s,['hyd0','hyd1','egeria'],x,z,s.between(.72,2.2),0xcadd84,1.25)
+  if(i%4===0)pad(s,x,z,s.between(.59,1.03),0x91ad48)
+ }
+ // 수면 밑의 잎자루는 서너 가닥씩 묶여 자란다.
+ for(const side of [-1,1])for(let i=0;i<5;i++){
+  const z=.43-i*3.12,x=side*s.between(3.26,4.47)
+  for(let j=0;j<3;j++){
+   const a=j*2.4+i
+   pad(s,x+.79*sin(a),z+.83*Math.cos(a),s.between(.49,.81),s.pick([0x99ac39,0xc1ac49,0x6d9942]))
+  }
+  for(let j=0;j<9;j++){
+   const q=x+s.between(-.6,.62),r=z+s.between(-1.1,1.1)
+   blades(s,['val0','val1','val2'],q,r,s.between(1.26,3.14),6,0x9eb553,.083,{lean:.27,sway:.27})
+  }
+ }
+}
+
 // 연못과 정글 수조에는 수면을 덮은 연잎과 그 아래 줄기, 넓은 잎의 풀을 더한다.
 export function pondScene(jungle:boolean){
  return (s:Stage)=>{
+  if(jungle)floodedForest(s)
+  else lilyMargins(s)
   for(let i=0;i<(jungle?12:17);i++){
    const z=s.between(-11,2.4),x=s.pick([-1,1])*((z>-3?2.5:1.5)+4.2*s.rng())
    if(!s.free(x,z,.55))continue

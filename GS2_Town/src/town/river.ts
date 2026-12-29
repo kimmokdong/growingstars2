@@ -42,9 +42,10 @@ export function makeWater(art:TownArt,features:Feature[]) {
   if(shore)art.disposeCallbacks.push(()=>shore.tex.dispose())
   const clock={value:0}
   const rain={value:0}
+  const surfaces=art.sun?.surfaces
   const water=new THREE.ShaderMaterial({
     side:THREE.DoubleSide,
-    uniforms:{clock,rain,coast:{value:shore?.tex??null},bounds:{value:shore?.box??null},
+    uniforms:{clock,rain,...surfaces?.uniforms,coast:{value:shore?.tex??null},bounds:{value:shore?.box??null},
       deep:{value:new THREE.Color(0x409fb5)},edge:{value:new THREE.Color(0x79cbb8)},sun:{value:new THREE.Color(0xe2fff7)}},
     vertexShader:[
       'varying vec2 flow;',
@@ -56,6 +57,7 @@ export function makeWater(art:TownArt,features:Feature[]) {
       '}'
     ].join('\n'),
     fragmentShader:[
+      surfaces?.reflection??'',
       'varying vec2 flow;',
       'varying float bank;',
       'uniform float clock,rain;',
@@ -86,12 +88,38 @@ export function makeWater(art:TownArt,features:Feature[]) {
       'float bankLight=smoothstep(.26,.96,side+tide*.16-.1);',
       'vec3 color=mix(deep,edge,bankLight*.91);',
       'color*=.9+.19*tide+(.17*rip-.05)*fade;',
-      'color=mix(color,sun,fade*(smoothstep(.78,.93,rip)*.39+smoothstep(.82,.95,streak)*.51));',
+      ...(surfaces?[
+       // 같은 물가의 나무·정자가 잔물결에 따라 조각나고 바람이 센 곳일수록 하늘빛이 넓게 번진다.
+       `vec3 surfacePoint=vec3(p.x,bank<0.?${lakeLevel}:${WATER_LEVEL},p.y);`,
+       'vec2 bend=(vec2(rip+.57*streak,streak-.68*rip)-vec2(.785,.16))*(.08+.75*fade);',
+       'vec3 skyLight=mix(deep,sun,.22+.29*tide);',
+       'vec3 reflection=reflectedCity(surfacePoint,bend,skyLight);',
+       'color=mix(color,reflection,(.23+.24*side+.11*streak)*(1.-.44*rain));',
+       'color*=.82+.19*noise(p*.25+vec2(.033,.046)*clock);',
+       // 물결이 움직여도 작은 자갈의 터는 고정한다. 가장자리 얕은 물 너머로만 보인다.
+       'if(side>.46 && fade>.02){',
+       ' vec2 bed=(p+vec2(rip,streak)*.045)*vec2(5.7,6.8);',
+       ' vec2 cell=floor(bed);',
+       ' float seed=hash(cell);',
+       ' vec2 offset=vec2(seed,hash(cell+8.32))-.5;',
+       ' vec2 pebble=(fract(bed)-.5-.27*offset)*vec2(.97,1.24);',
+       ' float mask=1.-smoothstep(.12+.191*seed,.24+.15*seed,length(pebble));',
+       ' float margin=fade*smoothstep(.54,.89,side)*smoothstep(.23,.74,seed+.31*tide);',
+       ' vec3 stone=mix(edge*vec3(.68,.54,.45),sun*vec3(.69,.71,.62),.56+.32*seed-.98*pebble.x+.65*pebble.y);',
+       ' color=mix(color,stone,.49*mask*margin);',
+       ' float web=1.-smoothstep(.0,.046,abs(rip*.52+streak*.34+tide*.14-.54));',
+       ' color+=.096*sun*margin*web;',
+       '}',
+       'color=mix(color,sun,fade*(smoothstep(.82,.947,rip)*.35+smoothstep(.83,.96,streak)*.56)*(1.-.54*rain));'
+      ]:['color=mix(color,sun,fade*(smoothstep(.78,.93,rip)*.39+smoothstep(.82,.95,streak)*.51));']),
       'if(rain>.5 && fade>.02){',
-      ' vec2 grid=p*1.4;',
-      ' float phase=fract(clock*1.6+hash(floor(grid))*7.);',
-      ' float circle=abs(length(fract(grid)-.5)-phase*.44);',
-      ' color=mix(color,sun,.45*fade*(1.-smoothstep(.01,.052,circle))*(1.-phase));',
+      ' vec2 grid=p*1.66;',
+      ' vec2 seed=vec2(hash(floor(grid)),hash(floor(grid)+17.));',
+      ' float phase=fract(clock*(1.23+seed.y*.64)+seed.x*7.);',
+      ' float span=length(fract(grid)-.5-(seed-.5)*.42);',
+      ' float circle=abs(span-phase*.32);',
+      ' float second=abs(span-phase*.32+.09);',
+      ' color=mix(color,sun,.45*fade*(1.-smoothstep(.004,.042,min(circle,second*1.86)))*(1.-phase));',
       '}',
       'float shore=smoothstep(.937,.986,side+.025*rip-.025*tide);',
       'color=mix(color,vec3(.099,.315,.25),shore*.43);',

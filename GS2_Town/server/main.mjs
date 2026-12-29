@@ -113,7 +113,7 @@ const beat=setInterval(()=>{
 beat.unref()
 setInterval(()=>{for(const c of clients)c.res.write(': heartbeat\n\n')},10000).unref()
 const pages=new Set(['/','/student','/teacher','/tv','/assets-lab'])
-const mime={'.html':'text/html; charset=utf-8','.css':'text/css; charset=utf-8','.js':'text/javascript; charset=utf-8','.mjs':'text/javascript; charset=utf-8','.woff2':'font/woff2','.woff':'font/woff','.json':'application/json; charset=utf-8','.glb':'model/gltf-binary','.webp':'image/webp','.png':'image/png','.jpg':'image/jpeg','.svg':'image/svg+xml','.txt':'text/plain; charset=utf-8','.webm':'video/webm','.geojson':'application/geo+json'}
+const mime={'.html':'text/html; charset=utf-8','.css':'text/css; charset=utf-8','.js':'text/javascript; charset=utf-8','.mjs':'text/javascript; charset=utf-8','.woff2':'font/woff2','.woff':'font/woff','.json':'application/json; charset=utf-8','.glb':'model/gltf-binary','.webp':'image/webp','.png':'image/png','.jpg':'image/jpeg','.svg':'image/svg+xml','.txt':'text/plain; charset=utf-8','.webm':'video/webm','.mp3':'audio/mpeg','.geojson':'application/geo+json'}
 async function payload(req,limit=170000){
  const parts=[];let size=0
  for await(const buf of req){size+=buf.length;if(size>limit)throw new ActionError('요청 크기를 줄여 주세요.');parts.push(buf)}

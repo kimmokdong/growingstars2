@@ -254,8 +254,11 @@ export function create(game:Game,field:FieldPlay):FieldModule & {replay(id:strin
    if(!l||!l.model)return null
    const ready=l.n===pathStart&&close()&&inviting&&!game.me.journal.tended
    const point=l.n===pathStart&&close()?garden:l.model.pos
+   // 같은 꽃밭에 도착하더라도 곤충 관찰을 골랐다면 탐사를 먼저 제안한다.
+   // Tab으로 봄이와 대화를 시작한 뒤에는 물 주기를 이어갈 수 있다.
+   const observing=l.n===pathStart&&close()&&game.nav.target?.key==='life'&&game.s.persistent
    return {module:this,key:l.n.id,icon:ready?'flower':'wave',text:ready?'정원에 물 주기':l.n.name+(l.n.id==='post'?'과 대화':'와 대화'),
-    point,range:distance(point,hero)+(ready?-5:.7)}
+    point,range:distance(point,hero)+(ready?-5:observing?12:.7)}
   },
   tick(dt){
    if(!elapsed)return

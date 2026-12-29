@@ -274,6 +274,9 @@ export function groundMaterial(bed:Bed){
   float fine=dot(texture2D(bedA,gq*2.3).rgb,vec3(.33));
   a*=.80+1.1*fine;
   vec3 c=mix(a*bedTint,b*bedTintB,gm);
+   // 먼바다는 얕은 암붕 뒤쪽에서 수심이 깊어져 푸른빛만 남는다.
+   float shelf=bedLook.w*smoothstep(-1.,10.,-gq.y+.83*sin(1.4*gq.x));
+   c*=mix(vec3(1.),vec3(.046,.16,.32),shelf);
   diffuseColor.rgb=mix(plain,c,bedLook.x);
   seaAo=cover.r;`,normal:`
   {

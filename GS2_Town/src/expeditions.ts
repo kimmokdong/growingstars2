@@ -1,6 +1,6 @@
 import {creatureNames,type Kind} from './creatures'
 import {place} from './navigation'
-import {reachable} from './town/map'
+import {reachable,starsRoom} from './town/map'
 export type Expedition={id:string;title:string;grade:string;foes:Kind[];tip:string}
 export const expeditions:Expedition[]=[
  {id:'arena1',title:'통통 뛰는 발자국',grade:'첫걸음',foes:['eraser'],tip:'주황색 원 밖으로 나간 뒤 지우개가 착지하면 다가가요.'},
@@ -16,7 +16,7 @@ export const stopFor=(id:string)=>place(place(id)?.stop??'bus0')
 export const stopNotes:Record<string,string>={
  bus0:'학교 · 꽃밭 · 한빛 숲길',
  bus1:'시비길 · 새암 숲터',
- bus2:'공원 쉼터 엽서',
+ bus2:starsRoom?'공원 쉼터 엽서 · 책장 올빼미':'공원 쉼터 엽서',
  bus3:'바람개비 · 오름 마당',
  bus4:'체험 낚시 · 연속전',
  bus5:'보행교와 역 앞 엽서',

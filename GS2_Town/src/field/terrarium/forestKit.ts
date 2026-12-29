@@ -338,7 +338,8 @@ export function waterMaterial(air:Air,env:T.Texture|null){
  const m=new T.MeshStandardMaterial({color:0x1d2a1c,envMap:env,envMapIntensity:1.05,roughness:.06,transparent:true,depthWrite:false,side:T.DoubleSide})
  return natural(air,m,{key:'water',color:'gsAo=1.;',normal:`
   vec2 wp=gsWorld.xz;
-  vec3 ripple=vec3(sin(wp.x*7.3+gsTime*1.1+sin(wp.y*5.1))+.6*sin(wp.y*13.+gsTime*1.7),0.,cos(wp.y*8.1-gsTime*.9+sin(wp.x*4.3))+.6*cos(wp.x*12.-gsTime*1.3))*.022;
+   vec2 current=wp+.085*vec2(sin(wp.y*3.3+gsTime*.4),cos(wp.x*2.8+gsTime*.66));
+   vec3 ripple=vec3(sin(current.x*7.3+gsTime*1.1+sin(wp.y*5.1))+.6*sin(current.y*13.+gsTime*1.7),0.,cos(current.y*8.1-gsTime*.9+sin(wp.x*4.3))+.6*cos(current.x*12.-gsTime*1.3))*.021;
   normal=normalize(normal+(viewMatrix*vec4(ripple,0.)).xyz);
   diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.021,.22,.32),gsKind.w);
   diffuseColor.a=mix(mix(.50,.93,gsKind.z),.98,pow(1.-saturate(abs(dot(normal,normalize(vViewPosition)))),2.2))*gsColor.a;`})

@@ -51,6 +51,7 @@ ${css}
  yield* embed('portraits','public/fish/portraits.webp')
  for(const name of insects)yield* embed('insect-'+name.slice(0,-4),'public/insects/'+name)
  yield* embed('insect-portraits','public/insects/portraits.webp')
+ for(const name of await readdir('public/habitats'))if(name.endsWith('.webp'))yield* embed('place-'+name.slice(0,-5),'public/habitats/'+name)
  yield `<script>${script.replaceAll('</script','<\\/script')}</script></body></html>`
 }
 

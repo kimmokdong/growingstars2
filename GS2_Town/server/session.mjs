@@ -10,7 +10,7 @@ import {closedDistrict,districts} from '../src/field/shared/districts.ts'
 import {makeGround} from '../src/field/shared/ground.ts'
 import {at,brookDeck,dist} from '../src/town/map.ts'
 import {book as outing} from './field/outings.mjs'
-import {arenaRest,deckKey,minutes,minuteText,fishIndex} from '../src/field/shared/outings.ts'
+import {arenaRest,deckKey,minutes,minuteText,fishIndex,owlClearing} from '../src/field/shared/outings.ts'
 
 export const activities=['life','explore','quest','battle','fish']
 export const arenas=['arena1','arena2','arena3','arena4','arena5']
@@ -72,9 +72,9 @@ function initial(now,lab=false){
  }
 }
 const owns=(p,item)=>p.bag.includes(item)
-// 두 낚시터의 도감 ID는 모두 water다. 시작할 때 서버가 본 데크를 끝까지 사용한다.
-const decks=new WeakMap()
-const activitySite=run=>decks.get(run)??at(run.site)
+// 같은 도감 ID에 여러 장소가 있는 경우 시작한 지점을 소집·구역 폐쇄·완료까지 유지한다.
+const sites=new WeakMap()
+const activitySite=run=>sites.get(run)??at(run.site)
 function allowSite(room,p,point){
  if(!room.persistent)return
  need(point?.stop!=='bus6','운정 지도 안의 활동 지점을 골라 주세요.')
@@ -376,7 +376,8 @@ export class Classroom {
     const site=item==='battle'?choices(d.site,arenas)
       :item==='fish'?choices(d.site??'water',['water'])
       :item==='explore'&&d.site?choices(d.site,views):item
-    const point=item==='fish'&&p.position&&dist(p.position,brookDeck)<=brookDeck.radius+.45?brookDeck:at(site)
+    const point=item==='fish'&&p.position&&dist(p.position,brookDeck)<=brookDeck.radius+.45?brookDeck:
+     this.persistent&&this.field.world.boundary&&site===owlClearing.id?owlClearing:at(site)
     allowSite(this,p,point)
     let shoal
     if(this.field.world.boundary&&(item==='fish'||item==='battle')){
@@ -394,7 +395,7 @@ export class Classroom {
     }
     p.activity={item,id,site,started:this.now}
     if(shoal)p.activity.shoal=shoal
-    if(item==='fish')decks.set(p.activity,point)
+    sites.set(p.activity,point)
     this.log(p,activityName[item]+' 시작',item);break
    }
    case 'cancel':

@@ -1,6 +1,7 @@
 import type { Wall } from './buildings'
 import { mix, shade, sun } from './paint'
 import {shopCanopy} from './shopCanopy'
+import {windowBox} from './windowBox'
 
 const ivory=0xfff3d5, paper=0xfffff2, brass=0xf4bc65, ink=0x334a50, honey=0xe8a06a
 const jade=0x438474, red=0xe77261, green=0x95b960, blue=0x6aacbf, lilac=0xb697c4
@@ -787,6 +788,14 @@ export function storefront(w:Wall, u:number, width:number, height:number, label:
   const divider=door-side*(leaf/2+.067)
   const size=width-leaf-.552
   const windowAt=u-side*(leaf+.12)/2
+  const light=w.art.sun??w.art.parent?.sun
+  if(light){
+    const [x,z]=w.xy(windowAt,.322)
+    const tint=['pharmacy','glasses','unmanned'].includes(type)?0xc0f4ea:
+      ['flowers','salon','frost'].includes(type)?0xffbe90:0xffb963
+    const steam=detailed&&size>2.26?windowBox(w,windowAt,side,size,type,k):undefined
+    light.display({x,z,width:size,yaw:w.yaw,height:top,tint,steam})
+  }
   w.box(u,top/2,.1,width-.041,top,.039,0x815837,0x4a4642)
   if(detailed){
     showWindow(w,windowAt,size,top,type,k,frame)
@@ -806,6 +815,7 @@ export function storefront(w:Wall, u:number, width:number, height:number, label:
     // 문옆 장식등은 손이 닿지 않는 문설주 위쪽에 붙인다.
     const lampY=Math.min(1.933,top-.395)
     if(profile!==3){
+      light?.lamp(...w.xy(divider,.469),lampY)
       w.box(divider,lampY,.305,.078,.186,.147,shade(frame,.358))
       w.box(divider,lampY,.397,.122,.184,.109,0xfff8ca,0xf7bf67)
       for(const t of [-1,1])w.box(divider,lampY+t*.094,.39,.148,.037,.137,shade(frame,.436))

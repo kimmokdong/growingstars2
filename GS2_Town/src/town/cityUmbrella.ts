@@ -1,6 +1,8 @@
 import {BufferGeometry,CylinderGeometry,Float32BufferAttribute,Quaternion,TorusGeometry,Vector3,type Group} from 'three'
 import {Painted,tau} from '../activities/art.ts'
 import type {Point} from './map.ts'
+import type {Pose} from '../avatar/options.ts'
+import type {TownArt} from './art'
 
 const fabric=[
  [0x448dd2,0x8cdbec],[0xf58090,0xffc7a8],[0xffb327,0xffdc65],
@@ -73,10 +75,12 @@ export function cityUmbrella(avatar:Group,id:number){
  const lower=arm.getObjectByName('팔꿈치')!,hand=lower.getObjectByName('손')!
  const mesh=canopy(id).build(hand)
  mesh.name='동네 우산'
+ mesh.userData.cloth=fabric[id][0]
  mesh.material.transparent=true
  mesh.material.forceSinglePass=true
  const facing=new Quaternion(),camera=new Vector3()
  function carry(alpha:number,time:number,view:Point){
+  mesh.visible=true
   arm.quaternion.copy(elbow)
   lower.quaternion.copy(bend)
   hand.quaternion.copy(wrist)
@@ -88,5 +92,53 @@ export function cityUmbrella(avatar:Group,id:number){
   mesh.rotateZ(.096+.108*camera.x+.013*Math.sin(time*1.36+id))
   mesh.material.opacity=alpha
  }
- return {carry,dispose(){mesh.removeFromParent();mesh.geometry.dispose();mesh.material.dispose()}}
+ return {carry,fold(){mesh.visible=false},dispose(){mesh.removeFromParent();mesh.geometry.dispose();mesh.material.dispose()}}
+}
+
+// 한 손에 드는 기본 연필은 유지한다. 수업·인사·양손 동작은 원래의 자세를 그대로 쓴다.
+export function handFree(pose:Pose){
+ return !pose.armed&&!pose.fishing&&!pose.greeting&&!pose.photo&&(!pose.tool||pose.tool==='weapon')
+   &&(pose.action==='idle'||pose.action==='walk'||pose.action==='run')
+}
+export function studentUmbrellas(art:TownArt){
+ const active=new Map<Group,{prop:ReturnType<typeof cityUmbrella>;frame:number}>()
+ const reduced=globalThis.matchMedia?.('(prefers-reduced-motion: reduce)')
+ let turn=0,raining=false
+ function clear(){
+  raining=false
+  for(const item of active.values())item.prop.dispose()
+  active.clear()
+ }
+ art.disposeCallbacks.push(clear)
+ return {
+  clear,
+  begin(free:boolean){
+   turn++
+   raining=free&&!!art.sun?.sky.rain
+   if(!raining&&active.size)clear()
+  },
+  wear(root:Group,pose:Pose,seat:number,hero:Point,view:Point,own=false){
+   if(!raining||!root.visible)return
+   const {x,z}=root.position
+   const distance=Math.hypot(x-hero.x,z-hero.z)
+   if(!own&&distance>22*art.range)return
+   let item=active.get(root)
+   if(item)item.frame=turn
+   if(!handFree(pose)||art.sun?.roofs.contains(x,z)){
+    item?.prop.fold()
+    return
+   }
+   if(!item){
+    item={prop:cityUmbrella(root,Math.max(0,seat)%fabric.length),frame:turn}
+    active.set(root,item)
+   }
+   const alpha=own?.81:Math.min(.93,.32+.54*distance)
+   item.prop.carry(alpha,reduced?.matches?0:pose.time,view)
+  },
+  end(){
+   for(const [root,item] of active)if(item.frame!==turn){
+    item.prop.dispose();active.delete(root)
+   }
+  }
+ }
 }

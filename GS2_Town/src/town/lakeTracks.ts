@@ -60,6 +60,7 @@ export function* lakeTrackParts(g:Garden,outer:Feature[]){
      q.box(u-side*1.356,2.31,b,.094,.203,.387,j%2?cream:main)
     }
     a.shelters.push({x:u,z:v,rx:1.44,rz:1.77,top:2.78})
+    a.sun?.roofs.box(u-side*.3,v,2.18,3.48)
     a.shadow(u,v,1.37,1.84)
     g.bloom(u+.65*side,v+1.64,1.08,2)
    }

@@ -13,6 +13,7 @@ import {garden} from '../src/field/shared/garden.ts'
 import {brookDeck,landmarks} from '../src/town/map.ts'
 import {botanyZones} from '../src/field/terrarium/botany.ts'
 import {canopyZones} from '../src/field/terrarium/canopy.ts'
+import {insectPlaces,fishPlaces} from '../src/field/terrarium/habitatMenu.ts'
 import {specimenFiles} from '../src/field/terrarium/meadowSources.ts'
 import {oceanZones} from '../src/field/terrarium/ocean.ts'
 import {reefPassage} from '../src/field/terrarium/reefPassage.ts'
@@ -22,7 +23,18 @@ import {samples,schoolFish} from '../src/field/terrarium/subjects.ts'
 import {metric,scaleFor} from '../src/field/terrarium/journal.ts'
 
 const groups={곤충:canopyZones,식물:botanyZones,물고기:oceanZones}
-const zoneCounts={곤충:12,식물:6,물고기:22}
+const zoneCounts={곤충:17,식물:6,물고기:22}
+test('교실 서식지에서 관찰 지점을 빠짐없이 한 번씩 찾아갈 수 있다',()=>{
+ for(const [places,list,n] of [[insectPlaces,canopyZones,3],[fishPlaces,oceanZones,6]]){
+  assert.equal(new Set(places.map(p=>p.id)).size,n)
+  assert.deepEqual(places.flatMap(p=>p.stops).sort(),list.map(z=>z.id).sort())
+  for(const place of places){
+   assert.ok(place.stops.length&&place.name&&place.hint)
+   const photo=readFileSync(new URL('../public/habitats/'+place.id+'.webp',import.meta.url))
+   assert.equal(photo.toString('ascii',8,12),'WEBP')
+  }
+ }
+})
 const meadowZones=canopyZones.filter(z=>z.id.startsWith('meadow-'))
 test('도감 전 표본은 학명과 측정 부위, 표본 치수, 서식지, 관찰 근거를 갖는다',()=>{
  const ids=new Set(),zones=new Set()
@@ -40,12 +52,12 @@ test('도감 전 표본은 학명과 측정 부위, 표본 치수, 서식지, �
    }
   }
  }
- assert.equal(ids.size,110)
- assert.equal(zones.size,40)
+ assert.equal(ids.size,125)
+ assert.equal(zones.size,45)
  const insects=canopyZones.flatMap(z=>z.cards)
- assert.equal(insects.length,35)
- assert.equal(new Set(insects.map(c=>c.latin)).size,35)
- assert.equal(new Set(insects.map(c=>c.name)).size,35)
+ assert.equal(insects.length,50)
+ assert.equal(new Set(insects.map(c=>c.latin)).size,50)
+ assert.equal(new Set(insects.map(c=>c.name)).size,50)
  const fish=oceanZones.flatMap(z=>z.cards)
  assert.equal(new Set(fish.map(c=>c.latin)).size,56)
  assert.deepEqual(fish.filter(c=>c.latin==='Carassius auratus').map(c=>c.name),['붕어','금붕어'])
@@ -55,10 +67,12 @@ test('도감 전 표본은 학명과 측정 부위, 표본 치수, 서식지, �
  assert.equal(familyOf('가시복'),undefined)
  assert.equal(familyOf('복어(복섬)'),'물고기')
  for(const key of ['고등어','다랑어','아로와나','넙치'])assert.equal(fish.filter(c=>c.name.includes(key)).length,1,key)
- assert.ok(validDiscoveries([...all,'집귀뚜라미','물자라','왕사슴벌레']))
- assert.equal(familyOf('왕사슴벌레'),undefined)
+ assert.ok(validDiscoveries([...all,'집귀뚜라미','물자라']))
+ assert.ok(!validDiscoveries([...all,'왕사슴벌레']))
+ assert.equal(familyOf('왕사슴벌레'),'곤충')
  assert.equal(familyOf('사슴벌레'),'곤충')
- assert.equal(insects.filter(c=>c.name.includes('사슴벌레')).length,1)
+ assert.deepEqual(insects.filter(c=>c.name.includes('사슴벌레')).map(c=>c.name).sort(),
+  ['사슴벌레','넓적사슴벌레','왕사슴벌레','톱사슴벌레','무지개사슴벌레'].sort())
  assert.equal(insects.filter(c=>c.name.includes('메뚜기')).length,1)
  assert.equal(insects.filter(c=>c.latin.startsWith('Trypoxylus ')).length,1)
  assert.ok(validDiscoveries(['집귀뚜라미','귀뚜라미','물자라','물방개','애물방개']))
@@ -73,16 +87,20 @@ test('기증함을 포함한 곤충은 모두 다운로드 원본과 개별 출�
  const dir=new URL('../public/insects/',import.meta.url)
  const files=readdirSync(dir).filter(f=>f.endsWith('.glb'))
  const cards=canopyZones.flatMap(z=>z.cards)
- assert.equal(meadowZones.length,11)
- assert.equal(cards.length,35)
+ assert.equal(meadowZones.length,16)
+ assert.equal(cards.length,50)
  assert.deepEqual(Object.keys(specimenFiles).sort(),cards.map(c=>c.id).sort())
  assert.deepEqual(files.sort(),cards.map(c=>specimenFiles[c.id]+'.glb').sort())
  const sources=new Set()
  await MeshoptDecoder.ready
  for(const card of cards){
   const id=card.id,stem=specimenFiles[id]
-  assert.match(stem,/^[a-f0-9]{32}$/)
-  assert.equal(id,'ff-'+stem.slice(0,8))
+  const mint=id==='orchid-mantis'
+  if(mint)assert.equal(stem,id)
+  else{
+   assert.match(stem,/^[a-f0-9]{32}$/)
+   assert.equal(id,'ff-'+stem.slice(0,8))
+  }
   assert.ok(card.action&&card.active&&card.move&&card.kind,id)
   assert.ok(card.pace>0&&card.beat>=0&&typeof card.example==='boolean',id)
   const data=readFileSync(new URL(stem+'.glb',dir))
@@ -100,7 +118,11 @@ test('기증함을 포함한 곤충은 모두 다운로드 원본과 개별 출�
   sources.add(source)
   const url=new URL(source)
   assert.equal(url.protocol,'https:',id)
-  assert.equal(url.hostname,'sketchfab.com',id)
+  if(mint){
+   assert.equal(author,'Mint')
+   assert.equal(source,'https://mint.gg/free-3d-models/orchid-mantis')
+   assert.match(license,/^CC0 1\.0 /)
+  }else assert.equal(url.hostname,'sketchfab.com',id)
   assert.ok(url.pathname.endsWith(stem),id)
   assert.match(license,/^(CC-BY-4\.0|CC0[ -]1\.0)\b/,id)
   // 이 전시본의 정점과 삼각형은 각각 별도의 Meshopt 버퍼에 저장된다.

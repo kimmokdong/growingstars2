@@ -2,6 +2,7 @@ import raw from './estateStreets.json' with {type:'json'}
 import {random,type Pair} from './map.ts'
 import {Space} from './walk.ts'
 import type {Bay} from './parkingPlan.ts'
+import type {Estate} from './estateYards.ts'
 
 export type Drive=[a:Pair,b:Pair,width:number]
 export type Row={link:number;yaw:number;points:Pair[]}
@@ -22,6 +23,16 @@ function playgroundAccess(plan:StreetPlan):StreetPlan{
 }
 export const streetPlans=(raw as StreetPlan[]).map(plan=>plan.links.some(([a])=>a[0]===337&&a[1]===-79)?playgroundAccess(plan):plan)
 export const driveSpace=new Space(),stallSpace=new Space()
+// 8단지 문주·경비실 및 지하 주차장 앞의 포장. 바닥과 식재 제외선이 같은 경계를 쓴다.
+export const entryIslands=[[86.67,-101.426,19.77,5.264],[114.81,-102.358,9.703,7.804]] as const
+export const estateSidewalk=1.62
+
+// 시설 배치와 보행로 탐색이 끝난 다음, 실제 그려진 보도까지 식재 제외 영역을 넓힌다.
+export function reserveEstatePaving(paving:Space,estates:Estate[]){
+ for(const {lots} of estates)for(const [,x,z,w,d] of lots)paving.box(x,z,w*2,d*2)
+ for(const {links} of streetPlans)for(const [p,q,w] of links)paving.segment(p,q,w/2+estateSidewalk)
+}
+
 export const extraBays:Bay[]=[]
 const pitch=2.72
 

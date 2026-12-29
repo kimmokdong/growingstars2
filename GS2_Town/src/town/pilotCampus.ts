@@ -22,6 +22,7 @@ function canopy(a:TownArt,x:number,z:number,n:number,west=false){
   return point(center(u,r*2*t),2.274+.614*Math.cos(t*Math.PI)+lift)
  }
  const len=n*pitch
+ a.sun?.awning(x,z,len,r*2,yaw)
  a.shelters.push({x,z,rx:west?r:len/2,rz:west?len/2:r,top:2.97})
  for(let k=0;k<=n;k++){
   const u=(k-n/2)*pitch
@@ -156,6 +157,7 @@ function courtyard(g:Garden){
  for(const v of [4.29,12.03]){
   const u=-22.82,p=a.brush(u,v,'building')
   a.shelters.push({x:u,z:v,rx:1.86,rz:1.86,top:2.99})
+  a.sun?.roofs.dot(u,v,1.81)
   p.post(u,v,0,.187,.441,0x917061)
   p.post(u,v,.155,2.49,.059,iron)
   p.post(u,v,.811,.105,.938,0xf4c780,16)

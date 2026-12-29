@@ -12,6 +12,8 @@ const keys=['KeyW','KeyS','KeyA','KeyD','KeyQ','KeyE','ArrowLeft','ArrowRight','
 export function observationLens(canvas:HTMLCanvasElement,kind:Habitat,actors:Actor[],pick:(index:number)=>void,onMode:(mode:LensMode)=>void){
  const camera=new PerspectiveCamera(40,1,.023,70)
  const water=kind==='aquarium'
+ const habitat=canvas.closest<HTMLElement>('.bio')
+ const clearing=()=>['meadow','marsh'].includes(habitat?.dataset.place??'')
  const normal=new Vector3(0,water?2.38:2.03,0)
  const pivot=normal.clone(),goal=normal.clone(),dest=new Vector3(),offset=new Vector3()
  const ray=new Raycaster(),mouse=new Vector2(),ball=new Sphere()
@@ -49,7 +51,10 @@ export function observationLens(canvas:HTMLCanvasElement,kind:Habitat,actors:Act
    yaw=facing+side
    if(reduced)side=undefined
   }
-  pitch=next==='follow'?(actors[index].root.userData.pitch??(water?.093:.22)):.035
+  const marsh=habitat?.dataset.place==='marsh'
+  normal.set(0,water?2.38:marsh?1.75:2.03,marsh?2.38:0)
+  const raised=habitat?.dataset.place==='oak'&&habitat.dataset.habitat!=='grove'
+  pitch=next==='follow'?(actors[index].root.userData.pitch??(water?.093:.22)):marsh?.41:raised?.16:.035
   change(next)
  }
  function bounds(){
@@ -58,7 +63,7 @@ export function observationLens(canvas:HTMLCanvasElement,kind:Habitat,actors:Act
   p.z=clamp(p.z,-8.6,10.5)
   const shore=p.z< -3?.48+Math.max(0,Math.abs(p.x)-1.6)*.2:.43
   p.y=clamp(p.y,water?shore:.68,5.32)
-  if(!water)limitForestCamera(p)
+  if(!water)limitForestCamera(p,clearing())
  }
  function turn(dx:number,dy:number){
   if(mode==='tour'||mode==='home')free()
@@ -175,7 +180,7 @@ export function observationLens(canvas:HTMLCanvasElement,kind:Habitat,actors:Act
    if(tight){
     dest.z=Math.max(dest.z,goal.z< -4?-11.05:water&&actor.radius>2?-8.6:-2.66)
     if(!water&&actor.root.userData.trunk)dest.z=Math.max(1.05,dest.z)
-    if(!water)limitForestCamera(dest)
+    if(!water)limitForestCamera(dest,clearing())
    }
    camera.position.lerp(dest,transition<1&&!first&&!reduced?f:1)
    camera.lookAt(pivot)

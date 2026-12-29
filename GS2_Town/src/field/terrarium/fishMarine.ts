@@ -24,7 +24,7 @@ export const marineGroups:FishGroup[]=[
    source:fishBase+'Oncorhynchus-mykiss.html',
    mode:'roam',move:'rise',depth:.65,speed:1.27,beat:8.9,count:1,action:'수면 먹이 찾기',active:'물 위에 떨어진 먹이를 찾아 떠오르는 중'}
  ]},
- {id:'marine3',name:'은빛 물고기 떼',habitat:'coast',fish:[
+ {id:'marine3',name:'은빛 물고기 떼',habitat:'blue',fish:[
   {id:'chubMackerel',name:'고등어',latin:'Scomber japonicus',asset:3398,sizeMm:330,
    habitat:'태평양의 연안과 그 주변 바다',
    fact:'큰 물고기의 공격을 피하려고 무리를 지어요. 때로는 정어리나 전갱이 무리와 섞여 헤엄쳐요.',

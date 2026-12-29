@@ -1,4 +1,4 @@
-import {streetPlans,inDrive,stallSpace,extraBays} from './estateDrive'
+import {streetPlans,inDrive,stallSpace,extraBays,estateSidewalk} from './estateDrive'
 import {estateLots,inParking} from './parkingPlan'
 import {inside,segments,type Pair,type MapData} from './map'
 import {offset} from './paint'
@@ -80,7 +80,7 @@ export function* estatePavingParts(g:Garden,data:MapData,walks:[Pair,Pair,number
     const [x,z]=at((k+.5)*len/parts)
     const road=a.brush(x,z,'road',68),trim=a.brush(x,z,'concrete',68),tile=a.brush(x,z,'brick',68)
     const edge=w/2
-    tile.stripe(start,end,-.0318,w+3.24,i%3===1?0xe3caa8:0xdcd4bd,.14)
+    tile.stripe(start,end,-.0318,w+2*estateSidewalk,i%3===1?0xe3caa8:0xdcd4bd,.14)
     trim.stripe(start,end,-.0274,w+.51,0xd8d1ba,.07)
     road.stripe(start,end,-.022,w,color,.12)
     for(const [u,v] of [start,end]){

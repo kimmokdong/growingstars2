@@ -172,6 +172,10 @@ function* roseGarden(g:Garden){
  }
  p.ellipsoid(pavilionX,5.79,z,.24,.34,.24,brass)
  a.shelters.push({x:pavilionX,z,rx:4.23,rz:4.23,top:5.91})
+ a.sun?.roofs.polygon(Array.from({length:8},(_,i)=>{
+  const [b,,d]=crown(i,4.38,3.56)
+  return [b,d]
+ }))
  a.shadow(pavilionX,z,4,3.86)
  tile.disk(x,-.015,z+15.75,2.81,2.81,stone,32)
  for(const [b,d,r] of [[386,-1134.72,1.5],[408,-1154.43,1.02],[408,-1149.57,1.02]]){

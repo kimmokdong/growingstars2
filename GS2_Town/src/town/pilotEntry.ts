@@ -1,6 +1,7 @@
 import type {TownArt} from './art'
 import type {Garden} from './foliage'
 import {detailPilot,type Pair} from './map.ts'
+import {entryIslands} from './estateDrive.ts'
 import {shade,sun,type V} from './paint'
 
 // 단지 안길 북쪽의 빈 땅을 활용한 게임용 배치. 경비실, 문주, 주차장 출입구는 실측 위치가 아니다.
@@ -248,7 +249,7 @@ export function garage(g:Garden,x=114.81,z=-101.803){
 export function estateEntry(g:Garden){
  if(!detailPilot)return
  const art=g.art
- const islands=[[86.67,-101.426,19.77,5.264],[114.81,-102.358,9.703,7.804]]
+ const islands=entryIslands
  // 기존 잔디와 꽃만 포장 바깥에 남긴다. 기존 나무, 충돌, 경로는 그대로 유지한다.
  for(const name of ['grass','ferns','low','pink','white','lilac','lemon'] as const){
   const seeds=g.plants.get(name)

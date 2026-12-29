@@ -418,6 +418,8 @@ export class Game{
   const closed=closedGoal(this.s,target)
   if(closed){this.say(closed.name+' 구역은 지금 닫혀 있어요.');return}
   this.clearCrossing()
+  // 같은 장소라도 목적지를 다시 고르면 Tab으로 고정해 둔 이전 행동을 해제한다.
+  this.field.targets.clear()
   if(this.zone==='gallery'){
     this.galleryGoal=this.stage.gallery?.spots.some(p=>p.id===target)?target:'exit'
     this.nav.set('none')
@@ -631,7 +633,13 @@ export class Game{
   }
   const delta=distance(h,start)
   h.gait(dt,delta)
-  if(Math.floor(h.step*2)!==this.lastWalk&&delta>0&&!h.live&&!this.me.sit){this.lastWalk=Math.floor(h.step*2);this.fx.play('step')}
+  if(Math.floor(h.step*2)!==this.lastWalk&&delta>0&&!h.live&&!this.me.sit){
+   this.lastWalk=Math.floor(h.step*2)
+   const sun=this.outdoors&&!this.active?this.stage.town?.sun:undefined
+   const sky=sun&&!sun.roofs.contains(h.x,h.z)?sun.sky:undefined
+   const heard=sky&&(sky.rain||sky.snow)&&this.stage.town?.ambience?.step(this.fx.context,sky.snow)
+   if(!heard)this.fx.play('step')
+  }
  }
  private transmit(force=false){
    if(!this.playing||this.zone==='puzzle'||this.busy&&!force)return
@@ -653,6 +661,11 @@ export class Game{
  loop=()=>{
    requestAnimationFrame(this.loop)
    const now=performance.now()
+  const ambience=this.stage.town?.ambience
+  if(ambience){
+   const outside=this.unlocked&&this.outdoors&&!this.stage.forceStop&&!this.observing&&!this.active&&this.s.mode==='free'&&!this.flightFrame
+   ambience.update(outside?this.fx.context:undefined,this.hero,this.stage.viewDirection)
+  }
    if(document.hidden||this.stage.forceStop){this.lastFrame=0;return}
    // 현관에서 입장을 기다릴 때만 배경 그리기를 줄인다. 수업 중 미리 준비할 때는 입력을 계속 처리한다.
    if(this.busy&&this.progress&&!this.stage.town&&!this.stage.needsFrame){

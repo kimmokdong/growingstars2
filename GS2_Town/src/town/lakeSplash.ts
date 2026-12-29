@@ -190,6 +190,7 @@ export function* lakeSplashParts(g:Garden){
   p.post(x+u,z+v,.83,.15,1.32,wood,16)
   a.shadow(x+u,z+v,3.43,3.43)
   a.shelters.push({x:x+u,z:z+v,rx:3.56,rz:3.56,top:4.6})
+  a.sun?.roofs.dot(x+u,z+v,3.53)
   dot(u,v,1.27)
   for(const s of [-1,1]){
    p.box(x+u,.476,z+v+s*1.77,2.45,.16,.62,wood)

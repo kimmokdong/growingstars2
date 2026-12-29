@@ -40,6 +40,7 @@ export function stops(art:TownArt){
     const yaw=schoolBay ? .92 : [0,1.12,.51,.08,.49,.32,.31][seq]
     const [x,z]=seq===5?[582.17,-525.46]:offset(stop.x,stop.z,0,-2.56,yaw)
     const w=frame(art,x,z,yaw,3.72),p=w.p
+    art.sun?.awning(x,z,4.08,1.81,yaw)
     const tile=art.brush(x,z,'tile')
     if(schoolBay){
       // 대각선 대기선에서 보도 안쪽 경계까지 같은 바닥으로 연결한다.

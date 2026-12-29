@@ -5,6 +5,11 @@ import {skyAt} from './daylight.ts'
 import type {Season} from './seasons'
 import type {Point} from './map'
 import {riseAt} from './terrain'
+import type {SightLine} from './cover'
+import {quarterView} from './compass'
+import {Space} from './walk'
+import {corners} from './paint'
+import {SurfaceWeather,weatherKind,weatherUniforms,surfaceResponse} from './surfaceWeather'
 
 // 기존 바닥 그림자와 같은 방향. 집과 고정 시설만 별도 깊이 맵으로 만들어
 // 차양 아래의 창, 베란다와 옥탑 표면에도 햇빛이 닿는지를 계산한다.
@@ -17,12 +22,32 @@ const colors={
 }
 const caster=new Set(['solid','building','masonry','stonework','schoolwood','roof','windows','glass','timber'])
 const glass=new Set(['windows','glass'])
+export type Display=Point & {yaw:number;width:number;height:number;tint:number;steam?:Point}
 export class Sunlight {
+ readonly surfaces:SurfaceWeather
+ now=Date.now()
  readonly lamps=new Map<number,Array<Point & {height:number}>>()
+ readonly displays=new Map<number,Display>()
+ // 시야를 가리는 시설에는 그네·나무·표지판도 있다. 실제로 비를 막는 지붕은 따로 기록한다.
+ readonly roofs=new Space()
+ private awnings=new Set<number>()
+ awning(x:number,z:number,width:number,depth:number,yaw:number){
+  const key=Math.round(x*100)+Math.round(z*100)*1000000
+  if(this.awnings.has(key))return
+  this.awnings.add(key)
+  this.roofs.polygon(corners(x,z,width,depth,yaw))
+ }
+ // 가까이 갈 때 다시 조립하는 가게도 창 하나당 한 번만 등록한다.
+ display(f:Display){
+  const key=Math.round(f.x*100)+Math.round(f.z*100)*1000000
+  this.displays.set(key,f)
+ }
  lamp(x:number,z:number,height:number){
   const key=Math.floor(x/32)+Math.floor(z/32)*256
   const list=this.lamps.get(key)
-  if(list)list.push({x,z,height})
+  if(list){
+   if(!list.some(l=>l.x===x&&l.z===z&&l.height===height))list.push({x,z,height})
+  }
   else this.lamps.set(key,[{x,z,height}])
  }
  private camera=new T.OrthographicCamera(-16,16,16,-16,.2,240)
@@ -35,7 +60,7 @@ export class Sunlight {
  private center=new T.Vector3(Infinity,0,0)
  private plane=0
  private renderer?:T.WebGLRenderer
- private clear=()=>{this.plane=0}
+ private clear=()=>{this.plane=0;this.surfaces.invalidate()}
  private visible={value:0}
  private space={value:new T.Vector4()}
  private phase={value:new T.Vector4()}
@@ -44,6 +69,7 @@ export class Sunlight {
  private reduced=globalThis.matchMedia?.('(prefers-reduced-motion: reduce)')
  sky=skyAt(Date.now(),'','spring')
  constructor(private art:TownArt){
+  this.surfaces=new SurfaceWeather(art)
   this.depth.compareFunction=T.LessEqualCompare
   this.depth.magFilter=this.depth.minFilter=T.LinearFilter
   this.target.texture.name='운정 · 고정 시설 그늘'
@@ -53,6 +79,7 @@ export class Sunlight {
   })
  }
  prepare(t:number,now:number,weather:string,season:Season,sun:T.DirectionalLight,fill:T.HemisphereLight){
+  this.now=now
   const minute=Math.floor(now/60000)
   if(this.minute!==minute||this.prev!==weather+season){
    this.minute=minute;this.prev=weather+season
@@ -65,14 +92,16 @@ export class Sunlight {
   fill.groundColor.copy(colors.soil).lerp(colors.cool,Math.min(1,s.dark+.22*s.mist))
   fill.intensity=s.fill
   this.phase.value.set(this.reduced?.matches?0:t,s.lamps,s.shade,s.rain?1:0)
+  this.surfaces.prepare(s,!!this.reduced?.matches)
  }
  // 보행 중 매 프레임 깊이 패스를 다시 그리지 않는다. 사방에 여유를 두고 4m 간격으로 이동한다.
- render(r:T.WebGLRenderer,p:Point){
+ render(r:T.WebGLRenderer,p:Point,view:SightLine=quarterView){
   if(r.getContext().isContextLost())return
   if(!this.renderer){
    this.renderer=r
    r.domElement.addEventListener('webglcontextrestored',this.clear)
   }
+  this.surfaces.render(r,p,view,this.sky)
   const scale=this.art.range
   if(scale>9){this.visible.value=0;this.plane=0;return}
   const half=scale<=1.1?18:scale<2.6?36:scale<4.5?68:104
@@ -88,8 +117,8 @@ export class Sunlight {
   c.updateProjectionMatrix();c.updateMatrixWorld()
   this.sunMatrix.multiplyMatrices(c.projectionMatrix,c.matrixWorldInverse)
   this.space.value.set(1/size,half/size,x,z)
-  for(const obj of this.art.root.children){
-   if(!(obj instanceof T.Mesh)||!obj.visible||obj.matrixAutoUpdate||!obj.userData.sunCast)continue
+  for(const obj of this.art.lightBlockers()){
+   if(!(obj instanceof T.Mesh)||obj.matrixAutoUpdate)continue
    const geo=obj.geometry as T.BufferGeometry
    let proxy=this.pool.get(geo)
    if(!proxy){
@@ -114,9 +143,11 @@ export class Sunlight {
   if(!(mat instanceof T.MeshLambertMaterial))return
   const was=mat.onBeforeCompile,source=mat.customProgramCacheKey()
   const pane=glass.has(key),wall=caster.has(key)
-  mat.customProgramCacheKey=()=>source+'-gs2-sun-v2-'+(pane?key:wall?'wall':'floor')
+  const kind=weatherKind(key)
+  mat.customProgramCacheKey=()=>source+'-gs2-sun-v3-'+(pane?key:wall?'wall':'floor')+kind
   mat.onBeforeCompile=(shader,r)=>{
    was.call(mat,shader,r)
+   if(kind)Object.assign(shader.uniforms,this.surfaces.uniforms)
    Object.assign(shader.uniforms,{citySun:{value:this.depth},cityLightMatrix:{value:this.sunMatrix},
     cityPhase:this.phase,cityEnabled:this.visible,cityGrid:this.space})
    const varying='varying vec3 cityPos;\n'+(pane?'varying float cityLot;\n':'')
@@ -130,6 +161,7 @@ export class Sunlight {
     ${pane?'cityLot=townLot;':''}
    `)
    shader.fragmentShader=varying+`
+    ${kind?weatherUniforms:''}
     uniform highp sampler2DShadow citySun;
     uniform mat4 cityLightMatrix;
     uniform vec4 cityPhase,cityGrid;
@@ -153,10 +185,7 @@ export class Sunlight {
     vec2 cloud=cityPos.xz*vec2(.117,.081)-cityPhase.x*vec2(.076,.038);
     float haze=smoothstep(.58,1.98,sin(cloud.x+cloud.y*.45)+sin(cloud.y-cloud.x*.31)+.4*sin(2.23*cloud.x));
     outgoingLight*=1.-cityPhase.z*(.115*haze+dim*${wall?'vec3(.45,.385,.286)':'vec3(.26,.214,.145)'});
-    ${!wall?`
-    float sheen=pow(max(0.,1.-abs(normal.z)),3.);
-    outgoingLight=mix(outgoingLight,outgoingLight*.78+vec3(.08,.13,.17)*sheen,cityPhase.w*skyFacing);
-    `:''}
+    ${surfaceResponse(kind)}
     ${pane?`
     float band=sin(dot(cityPos,vec3(.42,.68,-.45))+sin(cityPos.y*.87)*.48+cityPhase.x*.058);
     float skyTint=smoothstep(-.35,.93,band)*(.72+.28*skyFacing);

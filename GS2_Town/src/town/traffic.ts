@@ -1,7 +1,8 @@
 import * as T from 'three'
 import type {TownArt} from './art'
 import {Paint} from './paint'
-import {drawVehicle} from './pilotParking'
+import {drawVehicle,vehicleSize} from './pilotParking'
+import {motorLights} from './motorLights'
 import {riseAt} from './terrain'
 import {lanes,fleet,light,roadTime,stripeAt,stripes,touches,trafficRoad,heads as signals,onLane,deck,
  crossingSignal,signalAt,signals as plan,type Car,type Clock} from '../field/shared/traffic'
@@ -28,8 +29,8 @@ export function streetTraffic(art:TownArt){
  const bodies=models.map(([type,c])=>{
   const p=new Paint();drawVehicle(p,0,0,[type,c,0]);return batch(p,Math.max(128,Math.ceil(capacity/6)+lanes.length))
  })
- const shade=new Paint();shade.disk(0,.012,0,1.21,2.38,0x142a34,18)
- const shadow=batch(shade,Math.max(256,capacity),new T.MeshBasicMaterial({vertexColors:true,transparent:true,opacity:.29,depthWrite:false}))
+ const optics=motorLights(capacity,models.map(([type])=>vehicleSize(type)))
+ group.add(optics.mesh)
  const luminous=new T.MeshBasicMaterial({vertexColors:true})
  const lamp=(c:number)=>{
   const p=new Paint()
@@ -81,7 +82,7 @@ export function streetTraffic(art:TownArt){
    if(u||y||v)offset.makeTranslation(u,y,v).premultiply(matrix)
    mesh.setMatrixAt(mesh.count++,u||y||v?offset:matrix)
  }
- const all=[...bodies,shadow,poles,arms,...people,...lights]
+ const all=[...bodies,optics.mesh,poles,arms,...people,...lights]
  let cars:Car[]=[],time=0,clock:Clock|undefined,focus={x:0,z:0}
  const api={
   crossings:stripes,
@@ -128,8 +129,9 @@ export function streetTraffic(art:TownArt){
    matrix.makeRotationY(Math.atan2(dx,dz))
    if(car.y)matrix.multiply(offset.makeRotationX(-Math.atan((deck(x+dx)-deck(x-dx))*.5)))
    matrix.setPosition(x,riseAt(x,z)+car.y,z)
-   put(bodies[car.model]);put(shadow)
+   put(bodies[car.model]);optics.put(car,matrix)
   }
+  if(art.sun)optics.light(art.sun.sky,time/1000)
   for(const post of signs){
    if(!close(post))continue
    const sig=light(time,post.signal),go=sig.walk

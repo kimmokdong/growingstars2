@@ -1,4 +1,5 @@
 import * as T from 'three'
+import {riseAt} from '../town/terrain.ts'
 import type { Avatar } from '../avatar'
 import type { Intent } from '../controls'
 import type { Game, Trial, Drive } from '../game'
@@ -54,6 +55,7 @@ class Challenge implements Trial {
   constructor(private game:Game, private id:string, private center:Point) {
     this.ruler=game.stage.currentLook?.weapon===1
     this.root.name='학용품 도전 · '+id
+    this.root.position.y=riseAt(center.x,center.z)
     this.effects=new Effects(this.ruler,this.reduced)
     this.root.add(this.effects.root)
     this.group=new Opponents(game,center,id,this.root,this.effects,(e,p,r)=>this.contact(e,p,r),this.reduced)

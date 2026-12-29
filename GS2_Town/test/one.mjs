@@ -21,8 +21,9 @@ if(source){
   await copyServer(cwd)
   await build({logLevel:'error',build:{outDir:resolve(cwd,'dist'),emptyOutDir:false}})
 }
-// 권역을 실제로 닫았다 여는 검사는 항상 빈 저장 학급을 사용한다.
-const temp=key==='district-map'?await mkdtemp(join(tmpdir(),'gs2-district-map-')):undefined
+// 저장 학급에서 활동하거나 촬영하는 검사는 기존 학급을 열지 않는다.
+const saved=flags.includes('--stars')
+const temp=saved||['district-map','open-air'].includes(key)?await mkdtemp(join(tmpdir(),'gs2-'+key+'-')):undefined
 if(temp)process.env.GS2_STARS_FILE=join(temp,'class.json')
 const server=spawn(process.execPath,['server/main.mjs'],{cwd,env:{...process.env,GS2_FIELD_FILE:cwd+'/evidence/field-test-'+process.pid+'.json',GS2_PORT:'0',GS2_LOAD:['class24','class-pages'].includes(key)?'1':'0'},windowsHide:true,stdio:['ignore','pipe','inherit']})
 try{
@@ -35,7 +36,7 @@ try{
  assert.equal(health.app,'gs2-town')
  assert.equal(health.dev,false)
  const run=spawn(process.execPath,['test/'+key+'.mjs',...flags],{
-   env:{...process.env,GS2_URL:base,GS2_ROOM:key==='recall'?'test2':'test'},stdio:'inherit',windowsHide:true})
+   env:{...process.env,GS2_URL:base,GS2_ROOM:saved?'stars':key==='recall'?'test2':'test'},stdio:'inherit',windowsHide:true})
  const [code]=await once(run,'close')
  process.exitCode=code??1
 }finally{

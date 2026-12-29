@@ -75,7 +75,7 @@ function driftwood(s:Stage){
 }
 
 // 강 구역의 풍경. 뒤쪽은 긴 잎, 중간은 마디 줄기와 넓은 잎, 앞쪽은 낮은 풀로 깊이를 만든다.
-function riverbed(s:Stage){
+function riverbed(s:Stage,arch:Stage){
  const {rng}=s
  const big=['rock0','rock2','rock4','rock5','rock3','rock1'] as const
  const beds:[number,number,number,number,number][]=[[-4.75,-1.34,3.1,1.1,0],[-3.52,-2.55,2.5,1.05,2],[-4.61,1.04,2.7,.8,3],[-3.56,1.46,1.35,.9,1],[-2.78,-2.12,1.8,.7,4],[4.82,.37,2.6,1.05,2],
@@ -84,7 +84,7 @@ function riverbed(s:Stage){
   [-3.84,-12.1,2.8,1.4,2],[3.84,-12.1,2.8,1.1,0],[-2.34,-12.2,2.0,.9,3],[2.34,-12.2,2.0,.9,1],[-1.2,-13.3,2.4,.5,4],[1.5,-13.3,2.4,.5,4],[-5.6,-15.2,4.2,1.1,0],[-2.6,-15.8,3.6,.8,2],[.4,-16,3.8,.6,0],[3.0,-15.6,3.6,.9,3],[6.0,-15.2,4.2,1.1,2],[-5.0,13.2,3.2,1,0],[-1.6,14,2.6,.6,3],[1.9,13.7,2.4,.7,4],[5.2,13.1,3.4,1,2]]
  for(const [x,z,size,flat,kind] of beds)s.rock(big[kind],x,z,size*s.between(.92,1.08),{flat,sink:.14})
  for(const q of [-1,1]){s.rock('rock2',q*3.9,6.9,2.7,{sink:.12});s.rock('rock3',q*2.9,6.6,1.7,{sink:.12});s.rock('rock4',q*4.95,7.3,2.8,{sink:.12})}
- driftwood(s)
+ driftwood(arch)
  // 자갈은 물살이 느린 바위 곁에 모이고 가운데에는 모래길이 남는다.
  for(let i=0;i<64;i++){
   const x=s.between(-7,7),z=s.between(-14.5,9),bend=x+.5*sin(z*1.1)
@@ -129,8 +129,8 @@ function riverbed(s:Stage){
  // 나무와 바위에 붙어 사는 물고사리와 이끼.
  for(const [x,y,z,r] of [[-3.65,1.94,-1.36,1.0],[-2.92,2.80,-1.86,.75],[-3.1,.69,.94,.55],[3.49,1.62,-1.62,1.0],[2.4,1.60,-1.77,.6],[3.83,.83,1.54,.6],[-2.2,3.02,-4.6,1.3],[-1.52,3.98,-4.75,1.2],[-.68,4.40,-4.73,1.0],[.23,4.46,-4.70,.9],
   [1.34,4.15,-4.62,1.2],[1.92,3.70,-4.71,1.3],[-2.12,1.2,-11.8,.9],[2.48,2.45,-11.87,.7]] as [number,number,number,number][]){
-  s.put(s.pick(['fern0','fern1','fern2','fern3']),x,y,z,r,{a:s.pick([0xffffff,0xd6f0b0])})
-  for(let i=0;i<5;i++)bush(s,['java'],x+s.between(-.25,.25),z+s.between(-.12,.12),r*s.between(.35,.6),0xffffff,{y:y-.05,sway:.15,gain:1.3})
+  arch.put(s.pick(['fern0','fern1','fern2','fern3']),x,y,z,r,{a:s.pick([0xffffff,0xd6f0b0])})
+  for(let i=0;i<5;i++)bush(arch,['java'],x+s.between(-.25,.25),z+s.between(-.12,.12),r*s.between(.35,.6),0xffffff,{y:y-.05,sway:.15,gain:1.3})
  }
  for(let i=0;i<58*thick;i++)blades(s,vallis,s.between(-7.5,7.5),s.between(11.4,14.6),s.between(1.6,4.6),5,0xc4d29a,.105,{lean:.14})
  for(let i=0;i<34*thick;i++)stem(s,i%4?feather:red,s.between(-6,6),s.between(11.4,13.4),s.between(.9,2.6),0xffffff)
@@ -248,11 +248,16 @@ export function aquaticHabitat(scene:T.Scene){
   water.seaCaustic.value=maps.caustic
   const stuff=materials(maps),s=new Stage(kit,48594)
   stuff.plant.addEventListener('dispose',drop)
-  riverbed(s)
+  const wood=new Stage(kit,48594),arch=new T.Group()
+  wood.rng=s.rng
+  arch.name='여울의 유목과 물고사리'
+  riverbed(s,wood)
   s.build(root,stuff,'rock')
+  wood.build(arch,stuff,'rock')
+  root.add(arch)
   const cover=s.cover()
   stuff.plant.addEventListener('dispose',()=>cover.dispose())
-  const stock={kit,maps,stuff,bed,root,cover,relief:s.relief}
+  const stock={kit,maps,stuff,bed,root,arch,cover,relief:s.relief}
   settle(bed,maps,'river',cover)
   warm(scene,kit,stuff,()=>!!root.parent)
   return stock

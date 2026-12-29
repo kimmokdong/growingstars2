@@ -4,6 +4,7 @@ import {barkCards} from './meadowBark.ts'
 import {grassCards} from './meadowGrass.ts'
 import {atlasCards} from './meadowAtlas.ts'
 import {meadowLife} from './meadowLife.ts'
+import {additions} from './meadowNew.ts'
 
 // 기증함의 세 자리는 채집 순서와 일치한다. 개체 기록과 표본 ID는 서로 분리한다.
 export const groveCards:MeadowCard[]=[
@@ -36,23 +37,28 @@ const familiar:MeadowCard[]=[
   example:true,kind:'beetle',move:'trail',pace:.91,beat:0,action:'잎사귀 살피기',active:'진딧물을 찾아 잎 가장자리를 살피는 중'}
 ]
 
-const library=new Map([...familiar,...barkCards,...grassCards,...atlasCards].map(c=>[c.id,c]))
+const library=new Map([...familiar,...barkCards,...grassCards,...atlasCards,...additions].map(c=>[c.id,c]))
 const exhibits:[string,string,boolean?][]=[
  ['햇살 꽃밭','4119ac29 20a41658 dcd767af'],
  ['꽃을 찾는 벌','242c1dd3 83a27b2b 420c247c'],
  ['텃밭의 작은 이웃','9b46e546 24e49a42'],
  ['풀숲의 위장술','3630fcff eccb69c4 d5b278d3'],
  ['한여름 숲길','a2b49d21 188f61a1 6f651650'],
- ['연못 위와 아래','64e742a4 95c3db9b 42541e22'],
+ ['연못 위와 아래','64e742a4 95c3db9b 42541e22 b8b1543c'],
  ['수초 틈의 사냥꾼','fadf83bb 3f386921 aa71ef89'],
  ['밤의 풍뎅이 숲','27c5c17d 94294868 7b2b1df0',true],
  ['하늘소의 더듬이','07215be5 c682154a f2d648e6'],
  ['햇빛에 빛나는 날개','e6cf4080 83be3dfb 92d86ba2'],
- ['낙엽 밑의 보행자','b13a625c 19b10fb1 a9bffd4e']
+ ['낙엽 밑의 보행자','b13a625c 19b10fb1 a9bffd4e'],
+ ['참나무의 큰턱','b4edbf44 3a983905 70592e28'],
+ ['숲 가장자리의 빛깔','ed5b0587 2671fc15 f40560b6'],
+ ['꽃과 잎의 줄무늬','215c74ff 59fa1690 15790094'],
+ ['흙과 낙엽 사이','b6bdf2f7 c21d4ecd 21dfbdeb'],
+ ['매복하는 사마귀','8b3a11d9 orchid-mantis']
 ]
 export const meadowZones:Zone[]=exhibits.map(([name,ids,night])=>{
  const cards=ids.split(' ').map(key=>{
-  const entry=library.get('ff-'+key)
+  const entry=library.get('ff-'+key)??library.get(key)
   if(!entry)throw Error('연결되지 않은 곤충 표본 '+key)
   return entry
  })

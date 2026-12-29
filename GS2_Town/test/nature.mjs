@@ -26,7 +26,7 @@ try{
  const openBook=async family=>{
   await button('book').click()
   await obs.locator('.bio-pages').waitFor()
-  const tab=obs.locator('.bio-tabs button').filter({hasText:family})
+  const tab=obs.locator('.bio-tabs button').filter({hasText:family==='식물'?/반응 실험|식물 18종/:family})
   if(await tab.getAttribute('aria-pressed')!=='true')await tab.click()
  }
  const shoot=async(name,wait=0)=>{
@@ -40,6 +40,7 @@ try{
   await press(p,'e')
   await p.locator('dialog.bio[data-ready]').waitFor({timeout:30000})
   await modelsReady()
+  await obs.locator('.bio-class').click()
   if(id==='terrarium'){
    await button('next').click()
    await button('next').click()
@@ -98,9 +99,9 @@ try{
   await obs.waitFor({state:'detached'})
   await waitState(p,s=>s.unlocked)
  }
- assert.equal(seen.size,110)
- assert.equal(zones.size,40)
- assert.equal([...zones].filter(zone=>zone.startsWith('meadow-')).length,11)
+ assert.equal(seen.size,125)
+ assert.equal(zones.size,45)
+ assert.equal([...zones].filter(zone=>zone.startsWith('meadow-')).length,16)
  assert.deepEqual(h.errors,[])
  console.log(seen.size+'개 표본 관찰과 '+zones.size+'개 구역, 모바일 도감 검증 통과')
 }finally{await h.close()}

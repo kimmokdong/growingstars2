@@ -1,8 +1,8 @@
 // 퍼즐 네 구간을 실제 키 입력만으로 완주. 사용: puzzle.mjs 폴더 출력 left|right
 import { start, wait } from './lib.mjs'
-const [,, cwd, out, way = 'left'] = process.argv; process.chdir(cwd)
-const g = await start(cwd, out)
-try {
+import {pathToFileURL} from 'node:url'
+import assert from 'node:assert/strict'
+export async function solvePuzzle(g, way='left'){
   const p = await g.open('student', 's01'); await g.enter(p); const Z = async () => (await g.read(p)).puzzle
   await p.keyboard.press('m'); await wait(500); await g.shot(p, '0-map'); await p.locator('[data-pick="paths"]:visible').first().click()
   await g.until(p, s => s.zone === 'puzzle' && s.puzzle, 15000, '입장'); await wait(1400); await g.shot(p, '1-s1')
@@ -24,4 +24,12 @@ try {
   if (way === 'left') { await go(-1, 1); await put('3', -1, 2); await go(-1, 3); await put('1', -1, 5, false); await go(-1, 8) } else { await go(1, 1); await put('2', 1, 2); await go(1, 3); await put('1', 1, 5, false); await go(1, 8) }
   await g.shot(p, '11-mid'); await go(0, 9); await wait(700); await g.shot(p, '12-bell'); await g.until(p, s => s.zone !== 'puzzle', 9000, '완료'); await wait(900); await g.shot(p, '13-card')
   const s = await g.read(p); console.log('완료 뒤', s.zone, '걸린 시간', ((Date.now() - t0) / 1000).toFixed(1), JSON.stringify((await g.state('student')).me.field.puzzle).slice(0, 400))
-} catch (e) { console.log('실패', e.message.slice(0, 600)) } finally { await g.close() }
+  assert.equal(s.zone,'class')
+  assert.ok((await g.state('student')).me.field.puzzle.record?.seconds>0)
+}
+if(import.meta.url===pathToFileURL(process.argv[1]).href){
+  const [,,cwd,out,way]=process.argv
+  process.chdir(cwd)
+  const g=await start(cwd,out)
+  try{await solvePuzzle(g,way)}finally{await g.close()}
+}

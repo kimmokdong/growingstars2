@@ -7,7 +7,7 @@ import type {MeadowCard} from './meadowTypes.ts'
 
 const {abs,cos,sin,PI,min,max,exp,sqrt}=Math
 const {smoothstep,lerp}=T.MathUtils
-const flowers=new Set(['ff-f2d648e6','ff-83be3dfb'])
+const flowers=new Set(['ff-f2d648e6','ff-83be3dfb','orchid-mantis'])
 const waterMoves=new Set(['skate','swim','submerge'])
 function create(scene:T.Scene,c:MeadowCard,i:number,count:number,n:number){
  const {id,move,kind,pace,beat}=c
@@ -18,15 +18,16 @@ function create(scene:T.Scene,c:MeadowCard,i:number,count:number,n:number){
  const flies=beat>0&&kind!=='cicada'
  const site=water?'pond':move==='nectar'||flowers.has(id)||butterfly?'flower':
   move==='climb'||kind==='cicada'||move==='sip'||move==='hide'&&kind==='beetle'?'trunk':
-  move==='dig'||move==='prowl'||kind==='roach'||id==='ff-24e49a42'?'soil':'leaf'
+  move==='dig'||move==='prowl'||kind==='roach'||kind==='cricket'||id==='ff-24e49a42'?'soil':'leaf'
  const twig=site==='trunk',bloom=site==='flower'
- const x0=(i-(count-1)/2)*(water?2.17:count===4?2.12:2.57)
- const y0=water?1.77:site==='soil'?.88:[2.28,1.68,2.48,1.58][i]
- const z0=water?[3.41,3.76,3.12][i]:[1.08,1.95,1.28,2.4][i]
- const tilt=twig?(i%2?.56:.4):0
+ const dragonfly=id==='ff-b8b1543c'
+ const x0=dragonfly?1.42:water?(i-1)*2.17:(i-(count-1)/2)*2.57
+ const y0=water?1.77:dragonfly?2.76:site==='soil'?.88:[2.28,1.68,2.48,1.58][i]
+ const z0=water?[3.41,3.76,3.12][i]:dragonfly?1.66:[1.08,1.95,1.28,2.4][i]
+ const tilt=twig?[.36,.52,.22][i%3]:0
  insectPerch(scene,site,x0,y0,z0,tilt,i)
  const root=new T.Group(),rig=joints(c)
- const size=(.62+min(1.18,sqrt(c.sizeMm/65))*.5)*(water?.94:1)
+ const size=(.62+min(1.18,sqrt(c.sizeMm/65))*.5)*(water?.94:kind==='cricket'?1.36:1)
  root.name=c.name
  root.scale.setScalar(size)
  root.userData={asset:id,joints:rig,pitch:water?1.02:butterfly||kind==='dragon'?.88:twig?.44:.53}
@@ -121,7 +122,7 @@ function create(scene:T.Scene,c:MeadowCard,i:number,count:number,n:number){
   const bob=.0035*sin(phase*2.33)+walk*.009*abs(push)
   const surface=water?skater?-.018:swimmer?-.44+.13*sin(phase)+.084*arc:
    kind==='dragon'||id==='ff-aa71ef89'?-.826:-.55+.052*sniff:0
-  const depth=site==='leaf'?-.12*z-.13*along*along:twig?-.061*along-.04*z*z:0
+  const depth=site==='leaf'?-.12*z-.13*along*along:twig?-.046*along-.043-1.4*z*z:move==='dig'?-.039:0
   const normal=restHeight+depth+bob+liftNow+surface-(dig?.03*abs(push):0)
   root.position.set(x0+cos(tilt)*along-sin(tilt)*normal,y0+sin(tilt)*along+cos(tilt)*normal,z0+z)
   const stalk=move==='submerge'&&id==='ff-fadf83bb'?-.48-.14*sniff:0

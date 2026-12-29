@@ -1,6 +1,6 @@
 import * as THREE from 'three'
 import type {TownArt} from './art'
-import {random,TAU,type Feature} from './map.ts'
+import {random,starsRoom,TAU,type Feature} from './map.ts'
 import {mix,shade,sun,type V} from './paint.ts'
 import {PlantPaint,plantMaterial} from './plantCards.ts'
 import {breeze} from './pilotWind.ts'
@@ -77,10 +77,13 @@ export function* plantGroundcover(art:TownArt,outer:Feature[]){
   art.root.userData.groundcover=totals
   const mat=plantMaterial(art),still=plantMaterial(art)
   breeze(art,[{mat,motion:'herb'}])
+  art.sun?.surfaces.foliage(still)
   const color=new THREE.Color(),m=new THREE.Matrix4(),bounds=new THREE.Sphere(undefined,1.8)
   const kinds={azalea:'pink',aster:'lilac',woodruff:'white',buttercup:'lemon',sedge:'grass'}
   const layer=(far:boolean)=>Object.fromEntries(drifts.map(kind=>{
-    const mesh=new THREE.InstancedMesh(groundcover(kind,far),far?still:mat,far?3072:360)
+    // 자유 카메라가 있는 시범판만 화면 안의 정밀 군락을 모두 받을 공간을 둔다.
+    const capacity=far?3072:starsRoom?360:Math.max(1,totals[kind])
+    const mesh=new THREE.InstancedMesh(groundcover(kind,far),far?still:mat,capacity)
     mesh.name='운정 지피식물 · '+kind
     mesh.userData.flora=kinds[kind]
     mesh.userData.far=far
@@ -101,7 +104,7 @@ export function* plantGroundcover(art:TownArt,outer:Feature[]){
     const frame=art.inspection
     if(frame===previous&&range===art.range&&Math.hypot(p.x-x,p.z-z)<.54)return
     previous=frame;range=art.range;x=p.x;z=p.z
-    const meshes=range>3.34?wide:close
+    const meshes=!frame&&range>3.34?wide:close
     for(const kind of drifts){
       wide[kind].visible=close[kind].visible=false
       meshes[kind].count=0

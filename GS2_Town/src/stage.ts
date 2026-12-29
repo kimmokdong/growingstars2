@@ -487,7 +487,9 @@ export class Stage{
    pose.greeting=undefined;pose.tool=undefined
    const action=this.greetPose(id,peerPose(pose,remote,now))
    // 얼음땡은 얼린 자세를 다음 프레임까지 보관하므로 임시 버퍼를 넘기지 않는다.
-   p.avatar.pose(this.tagPose?.(id,{...action})??action)
+   const motion=this.tagPose?.(id,{...action})??action
+   p.avatar.pose(motion)
+   if(inTown)this.town?.umbrellas?.wear(root,motion,n,this.hero,this.viewDirection)
   }
   this.peerShadows.finish()
  }
@@ -538,6 +540,8 @@ export class Stage{
   }
   if(this.town)this.town.root.visible=kind==='town'
   if(old==='town'&&kind!=='town'){
+   this.town?.footprints?.clear()
+   this.town?.umbrellas?.clear()
    if(this.town)approachPlot(this.town.root)
    this.closed.clearDistricts()
   }
@@ -774,7 +778,9 @@ export class Stage{
   this.edge.scale.setScalar(1+.025*Math.sin(t*2.35));this.circle.scale.copy(this.edge.scale)
   const action:Pose=this.intro?{action:'idle',time:t,phase:0,move:0,combo:0,expression:'smile'}:this.greetPose(this.data.me.id,h.pose(t,sit))
   if(sit&&t-this.wakeAt<2.3)action.wake=Math.max(0,Math.min(1,(2.3-t+this.wakeAt)/1.37))
-  this.avatar.pose(this.tagPose?.(this.data.me.id,action)??action)
+  const motion=this.tagPose?.(this.data.me.id,action)??action
+  this.avatar.pose(motion)
+  if(this.active==='town')this.town?.umbrellas?.wear(o,motion,this.at,h,this.viewDirection,true)
  }
  illuminate(){
   this.town?.sun?.prepare(this.time,this.serverNow(),this.data?.weather??'',this.data?.season??'spring',this.light,this.skyLight)
@@ -782,6 +788,10 @@ export class Stage{
  draw(dt:number,nav:Navigator,span?:number,afterPose?:()=>void){
   const started=this.firstDraw?performance.now():0
   const t=this.time,h=this.hero
+  if(this.active==='town'&&this.town){
+   this.illuminate()
+   this.town.umbrellas?.begin(!this.tagPose&&this.data.mode==='free'&&!this.data.me.activity)
+  }
   this.subject(t)
   this.peersFrame(dt,t)
   this.school?.tick(t,{x:h.x,z:h.z,seated:!this.intro&&this.data.me.sit,seatedIndex:this.at})
@@ -793,11 +803,12 @@ export class Stage{
       const radius=Math.hypot(half*this.aspect,half/Math.sin(elevation))+.68*Math.hypot(view.from.x-view.x,view.from.z-view.z)
       this.town.setRange(Math.min(5.4,(radius+16)/20))
     }
-    this.illuminate()
+    this.town.umbrellas?.end()
     if(this.districtKey&&this.ground)this.closed.approach(h,this.ground,this.town)
     approachPlot(this.town.root,h)
     this.town.tick(t,h,this.viewDirection)
-    this.town.sun?.render(this.renderer,h)
+    this.town.footprints?.frame(this.avatar.root,this.peers.values())
+    this.town.sun?.render(this.renderer,h,this.viewDirection)
   }
   this.gallery?.tick(t,h)
   this.puzzle?.tick(t,h)

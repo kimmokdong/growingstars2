@@ -12,9 +12,9 @@ type Joints=ReturnType<typeof joints>
 const loader=new GLTFLoader().setMeshoptDecoder(MeshoptDecoder)
 const {PI,abs,max}=Math
 // --axes의 위·옆 정투영을 기준으로 원본마다 다른 축을 머리 +X, 등 +Y로 맞춘다.
-const right=new Set('07215be5 24e49a42 7b2b1df0 b13a625c f2d648e6'.split(' '))
-const back=new Set('20a41658 94294868 e6cf4080 e658ed42'.split(' '))
-const high=new Set('4119ac29 dcd767af'.split(' '))
+const right=new Set('07215be5 24e49a42 7b2b1df0 b13a625c f2d648e6 15790094'.split(' '))
+const back=new Set('20a41658 94294868 e6cf4080 e658ed42 c21d4ecd'.split(' '))
+const high=new Set('4119ac29 dcd767af 2671fc15'.split(' '))
 const front=new Set(['242c1dd3','9b46e546'])
 function align(card:MeadowCard,model:T.Group){
  const key=card.id.replace(/^ff-/,'')
@@ -101,7 +101,29 @@ function attach(mesh:T.Mesh,rig:Joints,size:T.Vector3){
   m.roughness=.69
  }
  m.metalness=Math.min(.25,m.metalness)
+ if(rig.card.id==='orchid-mantis'){
+  // 흰 꽃잎과 겹쳐도 넓적한 다리와 마디가 구별되도록 직사광선의 흰색 포화를 줄인다.
+  m.color.multiply(new T.Color(.68,.45,.49))
+  m.roughness=.65
+ }
+ if(rig.card.id==='ff-215c74ff'&&m.name==='Fluegel'){
+  m.transparent=true;m.depthWrite=false;m.opacity=.53
+  m.color.multiply(new T.Color(.51,.55,.58))
+ }
+ if(rig.card.id==='ff-21dfbdeb'){
+  m.color.multiplyScalar(.74)
+  m.roughness=.47;m.metalness=.13
+ }
+ if(rig.card.id==='ff-f40560b6'||rig.card.id==='ff-ed5b0587'){
+  const shell=rig.card.kind==='beetle'
+  m.roughness=shell?.31:.57
+  m.metalness=shell?.41:.14
+ }
+ const sheen=rig.card.id==='ff-ed5b0587'?'morpho':rig.card.id==='ff-f40560b6'?'rainbow':''
  m.onBeforeCompile=s=>{
+  if(sheen)s.fragmentShader=s.fragmentShader.replace('#include <normal_fragment_maps>',`#include <normal_fragment_maps>
+   float glancing=pow(saturate(1.-abs(dot(normal,normalize(vViewPosition)))),1.4);
+   diffuseColor.rgb*=mix(vec3(1.),${sheen==='morpho'?'vec3(1.23,.54,.85)':'vec3(1.42,.68,1.16)'},glancing);`)
   Object.assign(s.uniforms,{flap:{value:rig.wings},strides:{value:rig.legs},senses:{value:rig.feelers},sizeOfBug:{value:size}})
   s.vertexShader='attribute vec4 limb; uniform vec4 flap,strides,senses; uniform vec3 sizeOfBug;\n'+s.vertexShader
    .replace('#include <beginnormal_vertex>',`#include <beginnormal_vertex>
@@ -109,9 +131,16 @@ function attach(mesh:T.Mesh,rig:Joints,size:T.Vector3){
     objectNormal.yz=mat2(cos(angle),sin(angle),-sin(angle),cos(angle))*objectNormal.yz;`)
    .replace('#include <begin_vertex>','#include <begin_vertex>\n'+transform)
  }
- m.customProgramCacheKey=()=>'meadow-v1'
+ m.customProgramCacheKey=()=>'meadow-v2'+sheen
  mesh.frustumCulled=false
  mesh.receiveShadow=true
+ // 햇빛을 받는 다리와 날개가 움직인 위치에 그대로 그림자를 드리운다.
+ const depth=new T.MeshDepthMaterial({depthPacking:T.RGBADepthPacking,map:m.map,alphaTest:Math.max(.26,m.alphaTest),side:m.side})
+ depth.onBeforeCompile=m.onBeforeCompile
+ depth.customProgramCacheKey=()=>'meadow-shadow'
+ mesh.customDepthMaterial=depth
+ mesh.castShadow=true
+ m.addEventListener('dispose',()=>depth.dispose())
 }
 async function read(file:string,signal:AbortSignal){
  const embedded=document.getElementById('insect-'+file)?.textContent

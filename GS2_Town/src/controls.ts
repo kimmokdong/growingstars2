@@ -96,10 +96,11 @@ export class Controls{
  }
 }
 
-// 짧은 조작 효과음만 합성한다. 사용자 동작 뒤 오디오를 활성화하며 음량은 앱 안에서만 제어한다.
+// 사용자 동작 뒤에만 오디오를 연다. 조작음과 주변 소리는 같은 효과음 스위치를 따른다.
 export class Effects{
  private audio?:AudioContext
  public enabled=true
+ get context(){return this.enabled&&this.audio?.state==='running'?this.audio:undefined}
  constructor(){
   const unlock=()=>{
    if(!this.enabled||!window.AudioContext)return

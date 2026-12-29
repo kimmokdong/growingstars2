@@ -360,7 +360,11 @@ export class Garden {
         return window
       }
       const near=instances(asset.geometry,asset.mat)
-      const far=asset.far&&instances(asset.far,distant??=plantMaterial(art),true)
+      if(asset.far&&!distant){
+        distant=plantMaterial(art)
+        art.sun?.surfaces.foliage(distant)
+      }
+      const far=asset.far&&distant&&instances(asset.far,distant,true)
       const radius=trees.includes(name as Tree)?14.5:12.1
       batches.push({near,far,cells,radius})
     }

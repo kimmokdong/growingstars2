@@ -3,6 +3,7 @@ import {environmentPilot,TAU,TOWN_RADIUS, hypot, segments, type MapData,type Fea
 import {makeWater} from './river'
 import {paintWaterBridges} from './waterBridges'
 import {deckStart,deckEnd,railLanes,laneZ,roadStart} from './railDeck'
+import {crossings} from './railMotion'
 import retail from './retail.json'
 import { Paint, mix, point, sun, corners } from './paint'
 import type { TownArt } from './art'
@@ -176,10 +177,11 @@ function shopLane(art:TownArt,b:Feature,roads:Feature[]){
       rect(gap,curb-depth+1,(curb+depth)/2,-.03695,0xe3d8c6)
       for(const side of [-1,1])rect(.16,curb-depth+.34,(depth+curb)/2,-.0365,0xc3b399,side*(gap-.16)/2)
     }
-    for(const side of [-1,1]){
-      rect(.16,depth-edge,(depth+edge)/2,-.03648,0xc3b399,side*(length-.16)/2)
-      rect((length-gap)/2,.16,depth-.08,-.03648,0xc3b399,side*(length+gap)*.25)
-    }
+    // 인접한 포장판 안으로 테두리가 삐져나오지 않게 바탕 아래로 보낸다.
+    if(depth-edge>.02)for(const side of [-1,1])
+      rect(.125,depth-edge,(depth+edge)/2,-.03701,0xb6aa92,side*(length+.125)/2)
+    for(const side of [-1,1])
+      rect((length-gap)/2,.138,depth+.069,-.03701,0xb6aa92,side*(length+gap)*.25)
     // 목재 쇼윈도 앞에는 얇은 적갈색 테두리와 보도블록 무늬를 넣는다.
     rect(span,.23,2.923,-.03568,0xc39270)
     rect(span,.044,2.854,-.03528,0xffedce)
@@ -231,19 +233,39 @@ function pitch(art:TownArt,f:Feature) {
 function track(art:TownArt,f:Feature){
   const [x,z]=f.xy[0]
   const base=art.brush(x,z,'concrete',86),steel=art.brush(x,z,'bare',86)
-  ribbon(base,f.xy,3.95,-.034,0x978b85)
-  for(const side of [-1,1]){
-    ribbon(steel,f.xy,.165,-.014,0x45535a,side*.728)
-    ribbon(steel,f.xy,.065,-.010,0xc8c9bc,side*.728)
+  const paired=!!art.data.boundary&&(f.id===402146071||f.id===402156758)
+  // 복선의 덮개 사이에서는 원래의 지상 도로와 보도만 남긴다.
+  const hidden=(z:number)=>paired&&crossings.some(([center,w])=>Math.abs(z-center)<w+10)
+  const pieces:Pair[][]=[[f.xy[0]]]
+  segments(f.xy,false,(a,b)=>{
+    if(paired){
+      const breaks=crossings.flatMap(([z,w])=>[z-w-10,z+w+10])
+        .filter(z=>(z-a[1])*(z-b[1])<0).sort((u,v)=>(u-v)*(b[1]-a[1]))
+      for(const z of breaks){
+        const p:Pair=[a[0]+(z-a[1])*(b[0]-a[0])/(b[1]-a[1]),z]
+        pieces.at(-1)!.push(p)
+        pieces.push([p])
+      }
+    }
+    pieces.at(-1)!.push(b)
+  })
+  for(const line of pieces){
+    if(hidden((line[0][1]+line.at(-1)![1])/2))continue
+    ribbon(base,line,paired?4.75:3.95,-.034,0x978b85)
+    for(const side of [-1,1]){
+      ribbon(steel,line,.165,-.014,0x45535a,side*.728)
+      ribbon(steel,line,.065,-.010,0xc8c9bc,side*.728)
+    }
   }
   segments(f.xy,false,(a,b)=>{
     const dx=b[0]-a[0],dz=b[1]-a[1],d=hypot(dx,dz)
     for(let i=.41;i<d;i+=.84){
       const u=a[0]+dx*i/d,v=a[1]+dz*i/d
+      if(hidden(v))continue
       if(!art.data.boundary&&hypot(u,v)>TOWN_RADIUS+32)continue
       const p=art.brush(u,v,'bare',40)
       p.floor(u,-.018,v,.225,2.63,0x6c5347,Math.atan2(-dz,dx))
-      if(f.id===402146071&&i%28<.84&&(v< -252||v> -230)){
+      if(!art.data.boundary&&f.id===402146071&&i%28<.84&&(v< -252||v> -230)){
         const x=u+3.56
         p.box(x,2.952,v,.183,5.92,.177,0x64727b)
         p.box(x-3.56,5.757,v,7.467,.223,.193,0x64727b)
