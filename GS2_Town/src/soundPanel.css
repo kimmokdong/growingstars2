@@ -1,0 +1,17 @@
+.gs-audio{padding:.34em .8em;border:1.5px solid #b8d9c4;border-radius:1.14em;background:#eef7ec;color:#174e45;display:grid;gap:.06em}
+.gs-audio-row{display:grid;align-items:center;grid-template-columns:8.25em minmax(4.4em,1fr) 2.8em;gap:.58em;min-height:3em;--tone:#138466}
+.gs-audio-row[data-bus=music]{--tone:#326eb2}
+.gs-audio-row+.gs-audio-row{border-top:1px dashed #c6dbc9}
+.gs-audio-row button{padding:0 .12em;min-height:2.78em;border:0;background:none;display:flex;align-items:center;gap:.36em;font:inherit;color:#1f4b42;cursor:pointer}
+.gs-audio-row button>svg{width:1.26em;height:1.26em;color:var(--tone);flex:none}
+.gs-audio-row button span{font-weight:800;letter-spacing:-.04em;white-space:nowrap}
+.gs-audio-row button b{margin-left:auto;min-width:2.9em;background:var(--tone);color:white;border-radius:1em;padding:.27em .45em .22em;font-size:.79em;line-height:1.2}
+.gs-audio-row button[aria-pressed=false] b{background:#65786e}
+.gs-audio-row:has([aria-pressed=false]){--tone:#65786e}
+.gs-audio-row input[type=range]{width:100%;min-width:0;height:2.5em;cursor:pointer;accent-color:var(--tone);padding:0;margin:0;touch-action:none}
+.gs-audio-row :focus-visible{outline:3px solid #dd8e1b;outline-offset:2px;border-radius:.55em}
+.gs-audio-row output{font-size:.95em;font-variant-numeric:tabular-nums;font-weight:800;text-align:right;color:var(--tone)}
+@media(max-width:420px){
+ .gs-audio{padding:.15em .55em}
+ .gs-audio-row{font-size:.91em;gap:.32em;grid-template-columns:7.95em minmax(3em,1fr) 2.6em}
+}

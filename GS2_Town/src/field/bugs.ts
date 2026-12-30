@@ -59,7 +59,7 @@ export function create(game:Game,field:FieldPlay):FieldModule{
   const title=info.name+' · '+info.patterns[bug.pattern]+(fresh?' · 무늬 '+patterns+'/4':'')
   const body=[record,habits[bug.habit]+' · '+bug.place,first?info.note:''].filter(Boolean).join('\n')
   field.card({key:bug.id,bug,title,body,art:bugArt(bug),actions:bugChoices(bug,!!field.modules.terrarium.donate)})
-  fx.play('catch')
+  fx.play(first||fresh?'star':'stamp')
   const tip=mouth(hero)
   stage.sparks.burst(tip,1,'gold',22,.78)
   game.float(bug.mm>previous&&previous?'새 기록! '+size:size,tip)
@@ -77,7 +77,7 @@ export function create(game:Game,field:FieldPlay):FieldModule{
   swing=at
   const {x,z,yaw}=hero
   hero.play('gather',.7)
-  fx.play('swing')
+  fx.play('net')
   stage.sparks.burst(mouth(hero),.8,'leaf',5,.35)
   void field.act('swing',{x,z,yaw,at}).then(result=>{
    if(swing===at&&!result.ok)failed(result.reason??'한 번 더 휘둘러 봐요.')

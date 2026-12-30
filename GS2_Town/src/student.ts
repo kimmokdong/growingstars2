@@ -32,6 +32,7 @@ import {guide,atlasCanvas,isAtlas,record} from './atlas'
 import {trip,stopNotes} from './expeditions'
 import {encounter} from './encounters'
 import {Link} from './sync'
+import {soundPanel,updateSound} from './soundPanel'
 import {Stage,crowd} from './stage'
 import {Controls,Effects,type Intent} from './controls'
 import {Game,fields,type Prompt,type Prize} from './game'
@@ -110,10 +111,18 @@ export async function start(){
  }
  panel.addEventListener('input',e=>{
   const area=e.target
+  if(area instanceof HTMLInputElement&&(area.dataset.volume==='music'||area.dataset.volume==='effects')){
+   const key=area.dataset.volume
+   fx.change(key,area.valueAsNumber)
+   updateSound(area,fx.levels,key)
+  }
   if(area instanceof HTMLTextAreaElement&&area.id==='cp-text'){
    noteDraft(state()).text=area.value
    byId('cp-count').textContent=area.value.length+' / 180'
   }
+ })
+ panel.addEventListener('change',e=>{
+  if(e.target instanceof HTMLInputElement&&e.target.dataset.volume==='effects')fx.play('select')
  })
  const game=new Game(link,stage,fx,{
   plot:()=>menu('school-plot'),
@@ -210,7 +219,7 @@ export async function start(){
     if(epoch!==state().epoch)return
     if(first){await attend(next,true);return}
     if(await link.send('look',{look:next})){
-      updateFace();fx.play('catch');toast('새 모습을 적용했어요.')
+      updateFace();fx.play('star');toast('새 모습을 적용했어요.')
     }
    }})
  }
@@ -222,7 +231,7 @@ export async function start(){
    const target=panel.querySelector<HTMLCanvasElement>('[data-shot-view]')!
    void stage.readyTown().then(()=>{
      if(!target.isConnected)return
-     shooting=attachCamera(target,stage,state(),id,()=>fx.play('shutter'))
+     shooting=attachCamera(target,stage,state(),id,()=>fx.play('camera'))
    }).catch(()=>{
      if(target.isConnected){dismiss();toast('풍경을 불러오지 못했어요. 다시 열어 주세요.')}
    })
@@ -270,7 +279,7 @@ export async function start(){
  function dismiss(){
   stopPage()
   input.clear();screen='';stack=[]
-  game.paused=false;overlay.hidden=true;panel.innerHTML='';stage.deskFocus=-1;stage.galleryFocus=undefined
+  game.soundPanel='';game.paused=false;overlay.hidden=true;panel.innerHTML='';stage.deskFocus=-1;stage.galleryFocus=undefined
   if(game.playing)canvas.focus({preventScroll:true})
   else if(focusBack?.isConnected)focusBack.focus({preventScroll:true})
  }
@@ -283,7 +292,11 @@ export async function start(){
   const scroll=keep?panel.querySelector('.s-body')?.scrollTop??0:0
   if(!keep&&old&&old!==key&&!(isAtlas(key)&&isAtlas(old))&&!['result','desk','first'].includes(old))stack.push(old)
   if(!keep&&old&&old!==key&&['result','desk','first'].includes(old))stack=[]
-  game.paused=true;input.clear();screen=key
+  game.paused=true;input.clear();game.soundPanel=screen=key
+  if(!keep&&old!==key){
+   if(key==='bag')fx.play('bag')
+   else if(['journal','album','notebook','lake-album','lake-select','lake-view','flora','specimen','treasures'].includes(key))fx.play('page')
+  }
   overlay.hidden=false;overlay.className=variant
   if(key!=='decorate')stage.previewDesk(undefined)
   stage.deskFocus=key==='desk'||key==='decorate'?selected:-1
@@ -301,7 +314,11 @@ export async function start(){
    case 'first':
     view('우리 반 확인','student',`<div class="s-intro-id"><img src="/mark.svg" alt=""><div><span>운정초 · 가상 학급</span><h3>${className}　${s.me.name}</h3></div></div><p>얼굴과 머리를 먼저 고르고, 다음에 옷과 가방을 맞춰요. 등교 후에도 다시 바꿀 수 있어요.</p>${action('setup','내 모습 만들기','arrow','s-major')+action('close','뒤로','back')}`)
     break
-   case 'menu':view('잠깐 쉬기','menu',game.field.modules.tag.active()?tagMenu(fx.enabled,!!s.me.field?.tag?.watching):menuHTML(fx.enabled,!!game.active,!game.active&&s.mode==='free'));break
+   case 'menu':{
+    const options=game.field.modules.tag.active()?tagMenu(!!s.me.field?.tag?.watching):menuHTML(!!game.active,!game.active&&s.mode==='free')
+    view('잠깐 쉬기','menu',soundPanel(fx.levels)+options)
+    break
+   }
    case 'greet':{
     if(s.mode!=='free'||game.active){toast('자유 활동 때 잠깐 멈춰서 인사해요.');return}
     view('친구에게 인사하기','wave',greetPanel())
@@ -312,7 +329,7 @@ export async function start(){
    case 'typing':
     if(s.me.zone==='class'&&s.mode==='free'&&!game.active){
      view('별빛 타자','keyboard','<section id="cp-type"></section>','cp-panel')
-     stopTyping=startTyping(byId('cp-type'),link,()=>menu('campus',true))
+     stopTyping=startTyping(byId('cp-type'),link,()=>menu('campus',true),()=>fx.play('stamp'))
     }
     break
    case 'school-plot':{
@@ -320,7 +337,7 @@ export async function start(){
     view('학교 텃밭','leaf','<section id="school-plot" aria-label="학교 텃밭">텃밭을 준비하고 있어요…</section>','plot-panel')
     const target=byId('school-plot')
     void import('./schoolPlot').then(({openPlot})=>{
-     if(target.isConnected)plot=openPlot(target,link,game.hero,id=>game.choose(id),()=>fx.play('magic'))
+     if(target.isConnected)plot=openPlot(target,link,game.hero,id=>game.choose(id),cue=>fx.play(cue))
     }).catch(()=>{if(target.isConnected)target.textContent='텃밭을 열지 못했어요. 다시 열어 주세요.'})
     break
    }
@@ -330,7 +347,7 @@ export async function start(){
     const target=byId('my-nursery')
     game.observing=true
     void import('./nursery').then(({openNursery})=>{
-     if(target.isConnected)nursery=openNursery(target,link,()=>fx.play('magic'))
+     if(target.isConnected)nursery=openNursery(target,link,()=>fx.play('leaf'))
     }).catch(()=>{if(target.isConnected)target.textContent='식물도감을 열지 못했어요. 창을 닫고 다시 열어 주세요.'})
     break
    }
@@ -450,7 +467,8 @@ export async function start(){
   const item=a as Item
   const s=state()
   if(game.busy)return
-  if(cmd!=='close'&&cmd!=='tool')fx.play('tap')
+  if(cmd==='lake-next'||cmd==='lake-find'||cmd==='backbook')fx.play('page')
+  else if(!['close','tool','music','sound','bag','journal','album','notebook','lake-album','lake-select','lake-open','flora','specimen','treasures','go','salute','submit-note','share','put','ride','lake-save','continue','setup'].includes(cmd))fx.play('select')
   switch(cmd){
    case 'decorate':
     if(s.mode==='free'&&screen==='desk'&&selected===currentDesk())menu('decorate')
@@ -460,7 +478,7 @@ export async function start(){
     if(a==='back'){menu('desk');return}
     if(a==='save'){
      if(stage.deskDraft&&await link.send('decorate',{decor:stage.deskDraft})&&screen==='decorate'){
-      menu('desk');fx.play('catch');toast('내 책상을 꾸몄어요.')
+      menu('desk');fx.play('block');toast('내 책상을 꾸몄어요.')
      }
     }else{stage.previewDesk(changeDeskStyle(s,stage.deskDraft,a,b));menu('decorate',true)}
     return
@@ -493,7 +511,7 @@ export async function start(){
     if(screen!=='lake-view'||!inField||!picked||picked!==a||!game.field.town)return
     if(await link.send('lake-card',{card:picked})&&screen==='lake-view'&&inField&&picked===a){
      if(!state().me.journal?.cards?.some(c=>c.id===a))return
-     fx.play('catch')
+     fx.play('star')
      display('lake-view','그림엽서 만들기','album',cardScene(state(),link.now(),site,picked,true,true),'lk-panel',true)
     }
     return
@@ -516,7 +534,7 @@ export async function start(){
     if(screen!=='notebook'||!area)return
     const {day,question,id}=area.dataset
     if(await link.send('diary',{text:area.value,day,question,id:id||null,card:noteDraft(s).card??null})){
-     draft=undefined
+     draft=undefined;fx.play('stamp')
      if(screen==='notebook'){menu('campus',true);toast('선생님께 하루 기록을 보냈어요.')}
     }
     return
@@ -581,7 +599,11 @@ export async function start(){
    }
    case 'setup':return editor('face',true)
    case 'outfit':case 'face':return editor(cmd,false)
-   case 'sound':fx.enabled=!fx.enabled;fx.play('tap');menu('menu',true);return
+   case 'sound':case 'music':
+    fx.change(cmd==='music'?'music':'effects')
+    if(cmd==='sound')fx.play('select')
+    menu('menu',true)
+    return
    case 'end':case 'return':
     if(cmd==='end'&&game.zone==='puzzle'){dismiss();game.field.modules.puzzle.intent('cancel');return}
     return game.cancel(cmd==='return')
@@ -597,7 +619,7 @@ export async function start(){
      if(await link.send('display',{item:cmd==='put'?item:null,point:item==='explore'?b:undefined,variant:item==='explore'?undefined:b})){
        if(screen==='desk')menu('desk',true)
        else if(screen==='bug'){selected=currentDesk();menu('desk')}
-       if(cmd==='put'){fx.play('catch');stage.hero.play('happy',.85)}
+       if(cmd==='put'){fx.play('block');stage.hero.play('happy',.85)}
        toast(cmd==='put'?items[item]+'을 책상에 놓았어요.':'가방으로 옮겼어요.')
      }
      return
@@ -606,7 +628,7 @@ export async function start(){
      if(!s.me.display||s.me.shared.includes(s.me.display as Item))return
      if(await link.send('share',{item:s.me.display})){
        if(screen==='desk')menu('desk',true)
-       fx.play('catch');stage.hero.play('happy',.9);toast('우리 반 전시대와 TV에 올라갔어요.')
+       fx.play('star');stage.hero.play('happy',.9);toast('우리 반 전시대와 TV에 올라갔어요.')
      }
      return
    }
@@ -624,6 +646,10 @@ export async function start(){
  window.addEventListener('keyup',e=>{if(e.code==='KeyR')game.field.modules.puzzle.key(false)})
  window.addEventListener('blur',()=>game.field.modules.puzzle.key(false))
  window.addEventListener('keydown',e=>{
+   if(screen==='menu'&&e.target instanceof HTMLInputElement&&e.target.type==='range'){
+    if(e.code==='Escape'){e.preventDefault();dismiss()}
+    return
+   }
    if(screen==='notebook'&&e.target instanceof HTMLTextAreaElement&&e.code==='Escape'&&!e.isComposing&&!e.repeat){
     e.preventDefault();menu('campus',true);return
    }
@@ -925,7 +951,7 @@ export async function start(){
     dismiss();showTitle();toast(s.persistent?'저장된 학급에 다시 연결했어요.':'선생님이 시연을 처음부터 시작했어요.')
   }
   if(s.me.online&&game.playing)updateFace()
-  if(prev&&s.broadcast&&s.broadcast.at!==prev.broadcast?.at)fx.play('alert')
+  if(prev&&s.broadcast&&s.broadcast.at!==prev.broadcast?.at)fx.play('notice')
   status()
   if(!prev||!game.playing)return
   if(screen==='campus'&&(changedDistricts||s.mode!==prev.mode||s.enabled.life!==prev.enabled.life||s.me.checked!==prev.me.checked||s.me.role!==prev.me.role||s.me.journal?.xp!==prev.me.journal?.xp||s.campus?.points!==prev.campus?.points||s.campus?.day!==prev.campus?.day))menu('campus',true)

@@ -2,9 +2,8 @@ import {action} from '../../student-action.ts'
 import {icon} from '../../icons.ts'
 import {ability,clock,counts,seconds,type Mine,type Round,type Player} from './state.ts'
 
-export function menu(sound:boolean,watching:boolean){
- return action('sound',sound?'효과음 켜짐':'효과음 꺼짐',sound?'audio':'mute')+
-  action('tag-leave',watching?'관전 그만하기':'경기에서 나가기','close','s-warn')+
+export function menu(watching:boolean){
+ return action('tag-leave',watching?'관전 그만하기':'경기에서 나가기','close','s-warn')+
   action('close','계속하기','play','s-major')
 }
 export function hud(){

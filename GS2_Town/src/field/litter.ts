@@ -27,7 +27,7 @@ export function guideToBin(game:Game){
  if(!point){game.say('지금은 갈 수 있는 분리함이 없어요.');return}
  nav.set('none')
  nav.target={...point,key:'litter',label:'분리함',range:.3}
- game.fx.play('tap')
+ game.fx.play('select')
  game.say('길을 따라 분리함으로 가요.')
 }
 
@@ -159,7 +159,6 @@ export function create(game:Game,field:FieldPlay):FieldModule{
   pickup=move
   hero.pointAt(piece)
   hero.play('pick',.45)
-  fx.play('tap')
   stage.sparks.burst(piece,.15,'paper',5,.37)
   const result=await field.act('litter-pick',{id:piece.id})
   if(pickup!==move)return
@@ -189,7 +188,7 @@ export function create(game:Game,field:FieldPlay):FieldModule{
   if(t<1||!move.count)return
   disposeAll(object)
   pickup=undefined
-  fx.play('catch')
+  fx.play('pickup')
   stage.sparks.burst(hero,1,'gold',9,.54)
   game.float('가방에 쏙! '+move.count+'/'+capacity)
  }
@@ -241,7 +240,7 @@ export function create(game:Game,field:FieldPlay):FieldModule{
   else if(e.code==='KeyJ'||e.code==='KeyE'||e.code==='Enter'){void toss();return}
   else return
   ui!.slots[s.index].focus({preventScroll:true})
-  fx.play('tap')
+  fx.play('select')
  }
  async function toss(){
   const s=sorting!,piece=s.bag[0],slot=bins[s.index]
@@ -249,7 +248,6 @@ export function create(game:Game,field:FieldPlay):FieldModule{
   s.flight=flight
   ui!.display.style.visibility='hidden'
   ui!.line.textContent=slot.name+' 칸으로 던져요!'
-  fx.play('swing')
   const result=await field.act('litter-sort',{id:piece.id,bin:s.station.bin.id,slot:slot.id})
   if(sorting!==s)return
   flight.result=result
@@ -281,7 +279,7 @@ export function create(game:Game,field:FieldPlay):FieldModule{
   s.bag.shift()
   const done=!s.bag.length
   if(done)s.finish=now+1050
-  fx.play(done&&s.streak>=3?'magic':'catch')
+  fx.play('sort')
   stage.sparks.burst(end,1.04,'gold',done&&s.streak>=3?25:9,.7)
   show()
   ui!.count.textContent='가방 '+s.bag.length+'개 · 우리 반 '+f.result.total+'개'

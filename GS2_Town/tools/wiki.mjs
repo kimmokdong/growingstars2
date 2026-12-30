@@ -21,6 +21,8 @@ import {lanes,stripes} from '../src/field/shared/traffic.ts'
 
 // 촬영 경로는 GS2_Town 기준이다. 다른 PC에서는 HTML에 이미 들어 있는 사진을 그대로 유지한다.
 const originals={
+ "audio": "output/playwright/wiki-sound/audio.jpg",
+ "audioTouch": "output/playwright/wiki-sound/touch.jpg",
  "qaCard":"output/playwright/round/school/profile.png",
  "qaGym":"output/playwright/round/school/gym.png",
  "qaLab":"output/playwright/round/school/lab.png",

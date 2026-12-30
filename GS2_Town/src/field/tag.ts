@@ -122,7 +122,7 @@ export function create(game:Game,field:FieldPlay){
    const friend=nearest(hero,people(),p=>p.id!==game.me.id&&p.state==='ice'&&p.role==='runner')
    if(!friend||distance(hero,friend)>TAG.rescueReach){tell('얼음 친구에게 더 가까이 가요.');return}
    target=friend.id
-   fx.play('tap')
+   fx.play('select')
    hero.play('tool',.36)
    stage.sparks.burst(friend,.65,'blue',8,.55)
    void send('rescue',{to:target,on:true},'친구에게 가까이 가서 다시 눌러요.').then(result=>{
@@ -140,7 +140,7 @@ export function create(game:Game,field:FieldPlay){
   if(saved&&byMe)boost=last.at+1000
   if(saved&&target===friend?.id)target=''
   if(last.to===game.me.name||byMe)stop=time()+85
-  fx.play(saved?'catch':'impact')
+  if(last.to===game.me.name||byMe)fx.play(saved?'rescue':'ice')
   if(!friend)return
   stage.sparks.burst(friend,.85,saved?'blue':'paper',saved?28:15,.9)
   if(saved)stage.sparks.burst(friend,1.1,'gold',16,.75)
@@ -217,7 +217,7 @@ export function create(game:Game,field:FieldPlay){
   }
   if(previous!==round.phase){
    if(round.phase==='ready'||round.phase==='result')game.controls?.clear()
-   if(round.phase==='play'&&previous==='ready'){fx.play('arrive');game.float('출발!')}
+   if(round.phase==='play'&&previous==='ready'){fx.play('arrival');game.float('출발!')}
    if(round.phase==='result')game.ui.clear()
   }
   if(old&&(old.me.field?.tag?.role!==mine.role||old.me.field?.tag?.state!==mine.state))wait=0
@@ -227,7 +227,7 @@ export function create(game:Game,field:FieldPlay){
    const score=mine.score
    field.card({key:'tag-'+shown,title:title(round),body:'우리 반 구출 '+(round.rescues??0)+'번 · 내가 구한 친구 '+(score?.rescues??0)+'번 · 함께 버틴 시간 '+clock(score?.ms??0)})
    if(round.winner!=='void'){
-    fx.play('catch')
+    fx.play('star')
     stage.sparks.burst(hero,1,'gold',32)
    }
   }
@@ -324,7 +324,7 @@ export function create(game:Game,field:FieldPlay){
   return '얼음 친구 곁에서 땡!을 1초 꾹 눌러요.'
  }
  return {
-  active,command,sync,live:receive,frame,tick,note,clear,
+  active,playingHere,command,sync,live:receive,frame,tick,note,clear,
   intent(a:Intent){if(!active())return false;use(a);return true},
   speed:()=>active()?pace(own(),boost>time()):undefined,
   lock:locked,

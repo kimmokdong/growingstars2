@@ -88,7 +88,7 @@ export function create(game:Game,field:FieldPlay):FieldModule{
    input.value=names[Math.floor(Math.random()*names.length)]
    status.textContent=''
    input.focus()
-   fx.play('tap')
+   fx.play('select')
   }
   form.onsubmit=async e=>{
    e.preventDefault()
@@ -109,7 +109,7 @@ export function create(game:Game,field:FieldPlay):FieldModule{
    if(result.ok){
     close()
     field.hud.clear()
-    fx.play('catch')
+    fx.play('star')
     game.say(result.replaced?'기증했어요! 먼저 있던 친구는 내 곤충통에 있어요.':'우리 반에 기증했어요!')
     return
    }
@@ -126,7 +126,7 @@ export function create(game:Game,field:FieldPlay):FieldModule{
   if(panel!==dialog)return
   pending=false
   view?.say(result.ok?'친구들이 먹이 쪽을 봐요.':result.reason??'먹이를 다시 골라 주세요.')
-  fx.play(result.ok?'magic':'tap')
+  fx.play(result.ok?'leaf':'select')
  }
  function gift(){
   if(alreadyDonated())return
@@ -183,7 +183,7 @@ export function create(game:Game,field:FieldPlay):FieldModule{
    if(b.id!==view?.watched?.id)return
    if(!r.seen)return
    view.say((r.seen==='rest'?'쉬는 모습':'먹이 먹는 모습')+'을 도감에 적었어요.')
-   fx.play('catch')
+   fx.play('stamp')
   })
  }
  return {

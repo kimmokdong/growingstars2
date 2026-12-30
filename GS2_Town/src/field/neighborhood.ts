@@ -141,7 +141,7 @@ export function create(game:Game,field:FieldPlay):FieldModule & {replay(id:strin
   if(!ok||!walks?.includes(spot.id)||byLake()!==spot)return
   look(spot)
   const count=walks.length+' / '+lakeSpots.length
-  fx.play('catch')
+  fx.play(!revisit&&walks.length===lakeSpots.length?'star':'stamp')
   stage.sparks.burst(hero,1,'leaf',16,.54)
   game.float(revisit?'오늘의 호수 산책':walks.length===lakeSpots.length?'산책 수첩 완성!':'산책 도장 '+count)
   field.card({key:'lake-'+spot.id,title:spot.name+' · '+count,body:spot.question})
@@ -162,7 +162,7 @@ export function create(game:Game,field:FieldPlay):FieldModule & {replay(id:strin
   if(!place||!c||!j||elapsed)return
   const {n,model}=place
   if(n===pathStart&&!close()){
-   fx.play('tap')
+   fx.play('select')
    say(n,'바람개비 옆 꽃밭으로 한 걸음 더 와 봐!')
    return
   }
@@ -176,7 +176,7 @@ export function create(game:Game,field:FieldPlay):FieldModule & {replay(id:strin
    return
   }
   if(model)hero.pointAt(model.pos)
-  fx.play('tap')
+  fx.play('select')
   inviting=n===pathStart&&!j.tended
   say(n,dialogue(n,shiftAt(link.now()),game.s.season,c,j.tended,j.level,game.s.persistent?(j.cards??[]):undefined),inviting?12:6)
  }
@@ -194,7 +194,7 @@ export function create(game:Game,field:FieldPlay):FieldModule & {replay(id:strin
   say(pathStart,'오늘 물 주기 완료! '+message)
   game.float('정원 돌봄 완료',bed,'#ffef91',1.19)
   stage.sparks.burst(bed,.32,'leaf',16,.54)
-  fx.play('catch')
+  fx.play('star')
   if(field.tool==='weapon')field.card({key:'tend-'+c.day,title:stageName+' · 물 주기 완료',body:message})
  }
  function frame(dt:number){
@@ -264,7 +264,7 @@ export function create(game:Game,field:FieldPlay):FieldModule & {replay(id:strin
    if(!elapsed)return
    if(!available()||!close()||!game.s.enabled.life||!locals[0].open||hero.action!=='tool'&&elapsed<watering-.08){clear();return}
    hero.tool=undefined
-   if(elapsed<.27&&elapsed+dt>=.27)fx.play('splash')
+   if(elapsed<.27&&elapsed+dt>=.27)fx.play('water')
    elapsed+=dt
    if(elapsed>=watering){
     elapsed=0

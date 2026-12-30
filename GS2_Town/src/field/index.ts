@@ -19,6 +19,7 @@ import * as outings from './outings.ts'
 
 export type {FieldPrompt,FieldCard}
 export interface FieldModule{
+ combat?():boolean
  donate?(bug:Bug):void
  inspect?():unknown
  live?(data:any,t:number):void
@@ -104,7 +105,7 @@ export class FieldPlay{
   if(tool===this.tool)return
   this.tool=tool
   this.refresh()
-  g.fx.play('tap')
+  g.fx.play('select')
   if(this.town)g.stage.sparks.burst(g.hero,1,'gold',7,.5)
   const epoch=g.s.epoch
   this.pending++
@@ -142,7 +143,7 @@ export class FieldPlay{
    if(a==='slow'&&this.tool==='net'){
     g.controls.slow=!g.controls.slow
     this.refresh()
-    g.fx.play('tap')
+    g.fx.play('select')
     return true
    }
   }
@@ -152,7 +153,7 @@ export class FieldPlay{
   if(a==='attack'&&!g.hero.live){
    const net=this.tool==='net'
    g.hero.play(net?'gather':'tool',net?.7:.42)
-   g.fx.play(net?'swing':'signal')
+   g.fx.play(net?'net':'signal')
    g.stage.sparks.burst(g.hero,1,net?'leaf':'blue',10,.55)
    if(!net)g.float('신호 확인!',g.hero,'#cbffff')
   }

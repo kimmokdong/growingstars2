@@ -80,15 +80,15 @@ export class Fishing implements Trial{
   this.cast=new Cast(signal=>{
    const c=this.cast
    switch(signal){
-    case 'flick':g.fx.play('swing');this.flying=false;break
+    case 'flick':g.fx.play('cast');this.flying=false;break
     case 'drop':g.fx.play('splash');this.ripples.splash(this.sea,.88);this.wiggle=.31;break
     case 'bite':g.fx.play('bite');this.ripples.splash(this.sea,.73);break
-    case 'hook':g.fx.play('swing');this.ripples.splash(this.sea,.93);break
+    case 'hook':g.fx.play('reel');this.ripples.splash(this.sea,.93);break
     case 'resist':g.fx.play('signal');this.ripples.splash(this.sea,1.05);break
-    case 'rest':g.fx.play('tap');break
-    case 'snap':g.fx.play('hit');this.ripples.splash(this.sea,.75);break
+    case 'rest':g.fx.play('select');break
+    case 'snap':g.fx.play('hurt');this.ripples.splash(this.sea,.75);break
     case 'land':
-     g.fx.play('catch')
+     g.fx.play('star')
      this.fish=makeFish(c.species)
      this.root.add(this.fish.root)
      this.landing.copy(this.sea)
@@ -141,16 +141,16 @@ export class Fishing implements Trial{
    if(c.phase!=='aim'||!g.unlocked){water.value=c.waterway;return}
    c.waterway=water.value
    c.select(c.shoal?.pool??0);c.chooseBait(c.shoal?.bait??0)
-   g.fx.play('tap');water.blur();this.update()
+   g.fx.play('select');water.blur();this.update()
   }
   this.locations=Array.from(this.gauge.querySelectorAll<HTMLButtonElement>('[data-pool]'))
   this.baitTray=this.gauge.querySelector('.river-baits')!
   this.baitButtons=Array.from(this.baitTray.querySelectorAll('button'))
   this.baitButtons.forEach((b,i)=>b.onclick=()=>{
-    if(g.unlocked){this.cast.chooseBait(i);g.fx.play('tap');b.blur()}
+    if(g.unlocked){this.cast.chooseBait(i);g.fx.play('select');b.blur()}
   })
   this.locations.forEach((b,i)=>b.onclick=()=>{
-    if(g.unlocked){this.cast.select(i);g.fx.play('tap');b.blur()}
+    if(g.unlocked){this.cast.select(i);g.fx.play('select');b.blur()}
   })
   this.dial=this.gauge.querySelector('nav')!
   this.status=this.gauge.querySelector('header b')!
@@ -171,7 +171,7 @@ export class Fishing implements Trial{
  key(k:Intent){
     if(this.cast.phase==='aim'&&(k==='tool1'||k==='tool2'||k==='tool3')){
      this.cast.chooseBait(Number(k[4])-1)
-     this.game.fx.play('tap')
+     this.game.fx.play('select')
      return
     }
     if(k!=='interact')return

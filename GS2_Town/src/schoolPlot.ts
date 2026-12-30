@@ -20,7 +20,7 @@ const planView=(c:Crop,path:number,n=0)=>{
 }
 type Page='mine'|'seeds'|'preview'|'class'|'visit'|'album'|'tap'|'toolshed'|'harvest'
 type Destination=PlotSite|'garden'|'terrarium'
-export function openPlot(root:HTMLElement,link:Link<Student>,pos:{x:number;z:number},travel:(id:Destination)=>void,magic:()=>void){
+export function openPlot(root:HTMLElement,link:Link<Student>,pos:{x:number;z:number},travel:(id:Destination)=>void,sound:(cue:'seed'|'water'|'waterLong'|'stamp'|'pickup'|'leaf')=>void){
  const me=link.state.me.id,no=plotNumber(me)
  const here=link.state.me.zone==='yard'?atPlotSite(pos)?.id:undefined
  const home:Page=here==='tap'||here==='toolshed'?here:'mine'
@@ -148,7 +148,7 @@ export function openPlot(root:HTMLElement,link:Link<Student>,pos:{x:number;z:num
  function viewPlant(plant:PlotLook){
   root.innerHTML='<section id="my-nursery" aria-label="텃밭 식물 관찰"></section>'
   root.parentElement!.scrollTop=0
-  viewer=openNursery(root.querySelector<HTMLElement>('#my-nursery')!,link,magic,plant,render)
+  viewer=openNursery(root.querySelector<HTMLElement>('#my-nursery')!,link,()=>sound('leaf'),plant,render)
  }
  function version(){
   const friends=page==='class'||page==='visit'?JSON.stringify(link.state.plots):''
@@ -216,7 +216,8 @@ export function openPlot(root:HTMLElement,link:Link<Student>,pos:{x:number;z:num
     ({fill:'물뿌리개에 세 칸을 채웠어요.',take:id+' 챙겼어요.',sow:crop.name+' 심기 성공! 첫 모습이 일지에 담겼어요.',water:'오늘 물 준 날을 기록했어요.',apply:'재료를 사용했어요.',finish:'수확했어요! 성장 일지에서 다시 볼 수 있어요.',note:'나만의 관찰 기록을 저장했어요.'} as Record<string,string>)[cmd]
    if(link.state.me.journal!.xp>xp)feedback+='　+'+(link.state.me.journal!.xp-xp)+' XP'
    if(grew||cmd==='sow'||cmd==='finish'||cmd==='note')draft=undefined
-   magic()
+   sound(cmd==='sow'?'seed':cmd==='water'?'waterLong':cmd==='fill'?'water':
+    cmd==='note'?'stamp':cmd==='take'?'pickup':'leaf')
    show(cmd==='take'||cmd==='fill'?home:'mine')
   }finally{pending=false}
  }

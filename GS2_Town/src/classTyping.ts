@@ -37,7 +37,7 @@ const player = `<div class="ct-tabs" role="group" aria-label="편지 고르기">
   </div>
   <div class="ct-actions">${button('close','교실로','back')}${button('next','다음 줄','arrow',true)}</div>`
 
-export function startTyping(root: HTMLElement, link: Link<Student>, close: () => void): () => void {
+export function startTyping(root: HTMLElement, link: Link<Student>, close: () => void, sent: () => void): () => void {
   const abort = new AbortController(), options = { signal: abort.signal }
   const epoch = link.state.epoch, returnNo = link.state.me.returnNo
   const usable = (s: Student) => s.epoch === epoch && s.me.online && s.me.zone === 'class' &&
@@ -169,6 +169,7 @@ export function startTyping(root: HTMLElement, link: Link<Student>, close: () =>
     const ok = link.connected && await link.send('typing-finish', { run, lines: [...completed] }, true, receipt)
     if (!live()) return
     if (!ok) { failed(); return }
+    sent()
     result()
   }
   function advance() {

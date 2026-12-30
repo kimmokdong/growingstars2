@@ -58,7 +58,7 @@ export function create(g:Game,field:FieldPlay):FieldModule{
   const body='맞은 횟수 '+stats.received+'번 · 회피 성공 '+stats.evades+'번\n'+time.toFixed(1)+'초 · 최고 기록 '+best+'번'
   field.card({title,body,key:r.id,art:'<span class="gs-foe-result">★</span>'})
   art?.reward(r)
-  g.fx.play('catch')
+  g.fx.play('star')
   g.stage.sparks.burst(r,.68,'paper',24,.86)
   start=0
  }
@@ -100,7 +100,7 @@ export function create(g:Game,field:FieldPlay):FieldModule{
     boost=event.at+2200
     wait.skill-=1000
     wait.pierce-=1000
-    g.fx.play('catch')
+    g.fx.play('star')
     g.float('회피 성공!',h,'#a4fff6')
     stage.sparks.burst(h,.68,'blue',15,.64)
    }else if(event.at>=immune&&!down){
@@ -108,7 +108,7 @@ export function create(g:Game,field:FieldPlay):FieldModule{
     stats.received++
     stats.damage+=event.damage
     immune=event.at+1100
-    g.fx.play('hit')
+    g.fx.play('hurt')
     g.float('−'+event.damage,h,'#ffb297')
     stage.sparks.burst(h,.63,'paper',12,.78)
     stage.bounce(.076)
@@ -359,7 +359,7 @@ export function create(g:Game,field:FieldPlay):FieldModule{
   if(clip?.ready&&clip.ready>now())return '클립 대장이 숲으로 돌아오기까지 '+minuteText(clip.ready,now())
   return enemies.some(e=>e.hp)?'먼저 공격한 상대만 맞서요 · J 공격 · K 회피':'숲이 조용해요. 새암 숲터에서 수액 나무를 찾아봐요.'
  }
- return {sync,live:receive,inspect,frame,tick,intent,
+ return {sync,live:receive,inspect,frame,tick,intent,combat,
   lock:()=>!!down||!!stop||enabled()&&h.live&&['attack','skill','pierce','dodge','hurt'].includes(h.action),
   note:()=>down?'잠깐 쉬어요':enabled()&&until>now()?cue:forestTip(),
   after:avatar=>{if(enabled())art?.draw(enemies,now(),boost>now()&&armed(),avatar)},

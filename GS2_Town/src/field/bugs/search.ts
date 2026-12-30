@@ -57,7 +57,7 @@ export function search(game:Game,field:FieldPlay){
   const clue=spot.kind<3?'메뚜기의 착지 위치가 보여요.':'나비가 앉을 꽃이 보여요.'
   field.card({key:'plant-'+spot.home+'-'+spot.index+'-'+link.now(),title:plant.name+(already?' · 다시 관찰':' · 첫 발견'),
    body:plant.hint+'\n잠자리채를 들면 '+clue,art:icon('leaf'),plant:true})
-  fx.play(already?'tap':'catch')
+  fx.play(already?'select':'star')
   stage.sparks.burst(spot,plant.h,'leaf',14,.6)
   game.float(already?'다시 관찰':'도감에 기록!',hero,'#d8ffba')
  }
@@ -83,7 +83,7 @@ export function search(game:Game,field:FieldPlay){
    return
   }
   current.start=performance.now()
-  fx.play('shutter')
+  fx.play('camera')
  }
  async function finish(current:Shot){
   current.sent=true

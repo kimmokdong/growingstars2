@@ -101,7 +101,7 @@ export function create(game:Game,field:FieldPlay){
   if(view)view.section(index)
   warp(sections[index].start)
   draw()
-  game.fx.play('arrive')
+  game.fx.play('arrival')
   game.stage.sparks.burst(game.hero,game.hero.y+.4,'gold',18,.68)
   game.float((index+1)+'구간',game.hero,'#fff6a0',game.hero.y+1.7)
   freeze=.13
@@ -153,8 +153,7 @@ export function create(game:Game,field:FieldPlay){
   finish=now()+celebration
   problem=''
   game.controls.clear()
-  game.fx.play('arrive')
-  game.fx.play('catch')
+  game.fx.play('star')
   game.stage.sparks.burst(view!.position(sections[3].end),level()+1.7,'gold',38)
   game.float('완주했어요!',h,'#ffed80',level()+2.6)
  }
@@ -180,20 +179,20 @@ export function create(game:Game,field:FieldPlay){
   held=''
   resetAt=0
   reset.style.removeProperty('--hold')
-  game.fx.play('tap')
+  game.fx.play('select')
   draw()
  }
  function turn(){
   if(cursor?.tool!=='ruler')return
   cursor={...cursor,across:!cursor.across}
   problem=''
-  game.fx.play('tap')
+  game.fx.play('select')
   draw()
  }
  function cancel(){
   stop()
   draw()
-  game.fx.play('tap')
+  game.fx.play('select')
  }
  function place(erased=false){
   if(!cursor)return
@@ -202,14 +201,14 @@ export function create(game:Game,field:FieldPlay){
   const why=reason(index,pieces,p)
   if(why){
    tell(why)
-   game.fx.play('alert')
+   game.fx.play('signal')
    return
   }
   if(!old&&p.tool==='eraser'&&!erased){
    erase=.6
    problem=''
    game.hero.play('tool',.6)
-   game.fx.play('swing')
+   game.fx.play('pencil')
    return
   }
   pieces=change(index,pieces,p)
@@ -218,7 +217,7 @@ export function create(game:Game,field:FieldPlay){
   const y=Math.max(0,height(index,pieces,old??p)*.5)
   game.stage.sparks.burst(target,y+.14,old?'paper':p.tool==='eraser'?'dust':'gold',23,.72)
   game.float(old?'회수했어요!':p.tool==='eraser'?'말끔해요!':p.tool==='pencil'?'쓱쓱!':'철컥!',target,'#fff6a0',y+1)
-  game.fx.play(old?'open':p.tool==='pencil'?'magic':'impact')
+  if(old||p.tool!=='eraser')game.fx.play(old?'pickup':p.tool==='pencil'?'pencil':'block')
   if(old&&at([old],cell))warp(last)
   if(!old&&at([p],last))last=sections[index].start
   age=0
@@ -282,7 +281,7 @@ export function create(game:Game,field:FieldPlay){
   aimed=true
   problem=''
   draw()
-  game.fx.play('tap')
+  game.fx.play('select')
  }
  game.stage.canvas?.addEventListener('pointerdown',pick)
  function aim(d:Cell,dt:number){
@@ -298,7 +297,7 @@ export function create(game:Game,field:FieldPlay){
   aimed=true
   problem=''
   draw()
-  game.fx.play('tap')
+  game.fx.play('select')
  }
  function move(dt:number,drive:Drive){
   const h=game.hero,d=grid(drive.x,drive.z)
@@ -317,7 +316,7 @@ export function create(game:Game,field:FieldPlay){
    if(next.fall){
     fall=.78
     h.play('hurt',.4)
-    game.fx.play('alert')
+    game.fx.play('signal')
     game.controls.clear()
    }else if(cell.z===sections[index].end.z&&(index<3||cell.x===0)){
     if(index<3)enter(index+1)
@@ -331,9 +330,7 @@ export function create(game:Game,field:FieldPlay){
   if(!active()||!view)return
   const h=game.hero
   clock.textContent=seconds(time())
-  const beforeAge=age
   age+=dt
-  if(beforeAge<.13&&age>=.13&&pieces.at(-1)?.tool==='ruler')game.fx.play('tap')
   view.animate(dt,age,erase)
   if(resetAt){
    const u=(now()-resetAt)/600

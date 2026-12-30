@@ -68,10 +68,10 @@ export const hudHTML=(s:Student)=>`
  <div id="s-credit" hidden>© OpenStreetMap contributors · 게임용 재구성</div>
  <div id="s-crowd" hidden>24명 그래픽 부하 확인</div>
  <div id="s-flash"></div>`
-export function menuHTML(sound:boolean,active:boolean,canGreet:boolean){
+export function menuHTML(active:boolean,canGreet:boolean){
  return `<div class="s-grid">
- ${action('bag','가방 열기','bag')+action('profile','내 학생증　P','student')+action('map','길 찾기','map')+action('home','내 자리로','home')+action('help','조작 방법','keyboard')+action('sound',sound?'효과음 켜짐':'효과음 꺼짐',sound?'audio':'mute')}
- </div>${canGreet?action('greet','친구에게 인사하기　G','wave'):''}${active?action('cancel','활동 그만하기','close','s-warn'):''}${action('close','계속하기','play','s-major')}`
+ ${action('bag','가방 열기','bag')+action('profile','내 학생증　P','student')+action('map','길 찾기','map')+action('home','내 자리로','home')+action('help','조작 방법','keyboard')+(canGreet?action('greet','친구에게 인사하기　G','wave'):'')}
+ </div>${active?action('cancel','활동 그만하기','close','s-warn'):''}${action('close','계속하기','play','s-major')}`
 }
 export function controlsHTML(){
  return `<div class="s-guide">${[['WASD · 방향키','화면 방향으로 이동'],['Shift','천천히 걷기'],['Space','누르는 동안 길 따라 걷기'],['E','상호작용 · 채집 · 도구 사용'],['M','길 찾기 · 목적지 변경'],['1 · 2 · 3 · 4','무기 · 잠자리채 · 보물 탐지기 · 돋보기'],['J','손에 든 도구 쓰기'],['K · U · I','회피 · 첫 번째 비법 · 두 번째 비법'],['Tab','다른 대상 고르기'],['R','기록이나 카드 자세히 보기'],['B · P','가방 · 학생증'],['G','친구에게 인사하기'],['Home','내 자리로'],['Esc','메뉴 · 뒤로']].map(([k,msg])=>`<div>${hotkey(k)}<span>${msg}</span></div>`).join('')}</div><p>태블릿은 왼쪽 스틱으로 움직이며 오른쪽 버튼을 눌러요. 같은 도구를 한 번 더 고르면 무기로 돌아와요. 잠자리채를 들고 살금살금 걸어 봐요. 활동 장소를 벗어나면 다시 산책할 수 있어요.</p>${action('close','확인','check','s-major')}`

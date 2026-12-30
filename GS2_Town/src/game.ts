@@ -1,3 +1,4 @@
+import {sceneMusic} from './sound.ts'
 import {Stage,crowd,sceneKey} from './stage'
 import {Navigator,indoorRoute,nearestSpot,place,explorePlaces,badges,stops,forActivity,closedGoal,type Travel} from './navigation'
 import {closedPlace} from './districtGuide'
@@ -38,6 +39,7 @@ export type GameUI={
  sound:(s:string,x:number,y:number,z:number,color?:string)=>void
 }
 export interface Trial{
+ rhythmStage?:boolean
  victory?:number
  span?:number
  hint:string
@@ -112,6 +114,7 @@ export class Game{
  paused=false
  editor=false
  observing=false
+ soundPanel=''
  progress=''
  onStarted=0
  constructor(readonly link:Link<Student>,readonly stage:Stage,readonly fx:Effects,readonly ui:GameUI){
@@ -132,7 +135,11 @@ export class Game{
    this.stage.remotes.set(p.id,p)
   }
   link.onGesture=g=>{
-    if(this.playing&&this.me.online&&!this.active&&this.zone===g.zone&&this.s.epoch===g.epoch&&this.s.mode==='free'&&link.now()-g.ts<2400)this.stage.greet(g.id,g.kind)
+    if(this.playing&&this.me.online&&!this.active&&this.zone===g.zone&&this.s.epoch===g.epoch&&this.s.mode==='free'&&link.now()-g.ts<2400){
+     this.stage.greet(g.id,g.kind)
+     const friend=this.stage.remotes.get(g.id)
+     if(g.id===this.me.id||friend&&distance(friend,this.hero)<7)this.fx.play('hello')
+    }
   }
   link.onReopen=()=>{
    if(this.playing&&!this.me.online)void this.join()
@@ -264,7 +271,7 @@ export class Game{
        this.busy=false
       }).catch(()=>void this.link.send('home'))
      }else this.stage.enter(s.me.zone,this.portal)
-     this.fx.play('open')
+     this.fx.play(!warped&&(s.me.zone==='hall'||old.me.zone==='hall')?'door':'open')
      if(this.nav.option==='entrance'&&s.me.zone==='class')this.nav.set('desk')
      if(s.me.zone==='gym'||s.me.zone==='lab')this.nav.set('none')
      this.portal=s.me.zone==='hall'?2:0
@@ -288,7 +295,7 @@ export class Game{
     this.clearCrossing()
     if(s.mode==='free'&&this.nav.option==='board')this.nav.set('life')
     if(s.mode==='recall'){
-      this.fx.play('alert');this.controls.clear()
+      this.fx.play('notice');this.controls.clear()
       if(this.zone==='gallery'){this.ui.clear();this.galleryGoal='exit'}
     }
     this.nav.reset()
@@ -427,7 +434,7 @@ export class Game{
   this.ui.clear();this.controls.clear()
   if(target==='desk'&&this.me.sit)return
   if(this.me.sit)void this.link.send('sit',{value:false})
-  this.fx.play('tap')
+  this.fx.play('select')
  }
  ride(from:string,id:string){
    const here=stops.find(p=>p.id===from),there=stops.find(p=>p.id===id)
@@ -439,7 +446,7 @@ export class Game{
    this.hero.stop();this.stage.arrive(there,there.face??Math.PI*.25)
    this.stage.refocus();this.stage.sparks.clear();this.sent='';this.sentAt=0
    this.prompt=null;this.announce(there.name+' 정류장')
-   this.fx.play('arrive')
+   this.fx.play('arrival')
    this.stage.town?.tick(this.stage.time,this.hero,this.stage.viewDirection)
    this.transmit()
  }
@@ -480,7 +487,7 @@ export class Game{
      this.nav.target=bin
    }
    if(this.crossingPoint&&distance(this.hero,this.crossingPoint)<.46){
-     this.clearCrossing();this.nav.reset();this.fx.play('arrive')
+     this.clearCrossing();this.nav.reset();this.fx.play('arrival')
    }
    const bin=this.nav.target?.key==='litter'?this.nav.target:null
    const d=this.crossingPoint?{...this.crossingPoint,label:'횡단보도 건너기',key:'cross',range:.4}:bin??this.nav.outdoor(this.hero,this.s,st.town)
@@ -557,7 +564,7 @@ export class Game{
    if(action==='next'){
     this.prompt=this.context(1)
     this.ui.prompt(this.prompt)
-    this.fx.play('tap')
+    this.fx.play('select')
     return
    }
    const drive=this.controls.read(this.stage.viewDirection)
@@ -574,7 +581,7 @@ export class Game{
    if(p.module){p.module.use?.();return}
    if(p.id==='crosswalk'&&this.curb){
      const [x,z]=this.curb.to
-     this.crossingPoint={x,z};this.nav.reset();this.fx.play('tap');return
+     this.crossingPoint={x,z};this.nav.reset();this.fx.play('select');return
    }
    const o=p.spot
    if(o){
@@ -637,8 +644,8 @@ export class Game{
    this.lastWalk=Math.floor(h.step*2)
    const sun=this.outdoors&&!this.active?this.stage.town?.sun:undefined
    const sky=sun&&!sun.roofs.contains(h.x,h.z)?sun.sky:undefined
-   const heard=sky&&(sky.rain||sky.snow)&&this.stage.town?.ambience?.step(this.fx.context,sky.snow)
-   if(!heard)this.fx.play('step')
+   const heard=sky&&(sky.rain||sky.snow)&&this.stage.town?.ambience?.step(this.fx.bus,sky.snow)
+   if(!heard)this.fx.play(this.zone==='yard'||this.zone==='tag'?'dirt':'hardstep')
   }
  }
  private transmit(force=false){
@@ -661,10 +668,17 @@ export class Game{
  loop=()=>{
    requestAnimationFrame(this.loop)
    const now=performance.now()
+  const connected=this.link.connected!==false
+  const soundLive=this.playing&&this.me.online&&connected&&!this.stage.forceStop&&!this.flightFrame
+  this.fx.score(soundLive?sceneMusic({
+   free:this.s.mode==='free',outside:this.outdoors,activity:this.active,
+   playingTag:this.field.modules.tag.playingHere(),fighting:!!this.field.modules.foes.combat?.(),
+   rhythm:!!this.trial?.rhythmStage,observing:this.observing&&this.soundPanel!=='souvenir',panel:this.soundPanel
+  }):null,this.soundPanel==='typing'||this.soundPanel==='notebook')
   const ambience=this.stage.town?.ambience
   if(ambience){
-   const outside=this.unlocked&&this.outdoors&&!this.stage.forceStop&&!this.observing&&!this.active&&this.s.mode==='free'&&!this.flightFrame
-   ambience.update(outside?this.fx.context:undefined,this.hero,this.stage.viewDirection)
+   const outside=soundLive&&this.unlocked&&this.outdoors&&!this.stage.forceStop&&!this.observing&&!this.active&&this.s.mode==='free'&&!this.flightFrame
+   ambience.update(outside?this.fx.bus:undefined,this.hero,this.stage.viewDirection)
   }
    if(document.hidden||this.stage.forceStop){this.lastFrame=0;return}
    // 현관에서 입장을 기다릴 때만 배경 그리기를 줄인다. 수업 중 미리 준비할 때는 입력을 계속 처리한다.
@@ -696,7 +710,7 @@ export class Game{
         if(this.trial?.victory!==undefined)this.endTrial()
         this.hero.play('happy',.88)
         this.stage.sparks.burst(this.hero,.88,'gold',36)
-        this.fx.play('catch')
+        this.fx.play('star')
         this.afterTimer=0
        }
        if((this.afterTimer-=dt)<=0){
@@ -709,7 +723,7 @@ export class Game{
       this.walk(dt,drive)
       this.crossingCheck()
       if(this.lookTimer>0&&(this.lookTimer-=dt)<=0){
-       this.fx.play('shutter')
+       this.fx.play('camera')
        const photo=stage.snapshot(this.focus)
        void this.finish({item:'explore',point:this.focus,photo})
       }

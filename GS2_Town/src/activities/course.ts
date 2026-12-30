@@ -45,6 +45,7 @@ export class Course implements Trial{
  private prevPhase:Phase='approach'
  private code=''
  private mode=0
+ get rhythmStage(){return this.mode===2}
  span=8.35
  lock=false
  speed=1.65
@@ -82,7 +83,7 @@ export class Course implements Trial{
  }
  private showSuccess(p:Point){
   this.g.stage.sparks.burst(world(p),.35,'gold',17,.72)
-  this.g.fx.play('catch')
+  this.g.fx.play('star')
  }
  private fail(reason:string){
   this.retries++
@@ -164,7 +165,7 @@ export class Course implements Trial{
    this.wipes++
    this.cooldown=.235
    this.g.hero.play('tool',.39)
-   this.g.fx.play('swing')
+   this.g.fx.play('pencil')
    const debris=world({x:1.27,z:this.target.z})
    this.g.stage.sparks.burst(debris,.22,'blue',9,.5)
  }
@@ -208,7 +209,7 @@ export class Course implements Trial{
     if(this.age>=.68)this.resetCheckpoint()
   }else if(this.phase==='direction'){
     // 방향을 짧게 고른다. 길게 누르면 고정이 풀려 어느 방향으로든 걸어 나갈 수 있다.
-    if(dir!==-1&&dir!==this.aim){this.g.fx.play('tap');this.aim=dir;this.held=0}
+    if(dir!==-1&&dir!==this.aim){this.g.fx.play('select');this.aim=dir;this.held=0}
     this.held=dir<0?0:this.held+dt
     this.lock=this.held<.365
     if(this.aim>=0)h.yaw=forward+this.aim*(-Math.PI/2)
@@ -217,7 +218,7 @@ export class Course implements Trial{
     const p=clamp((this.age-.076)/1.11)
     rulers[this.index].setOpen(p*p*(3-2*p))
     if(p===1){
-     this.g.fx.play('signal');this.transition('crossing')
+     this.g.fx.play('block');this.transition('crossing')
     }
   }else if(this.phase==='crossing')this.checkBridge(dt)
   else if(this.phase==='scrub'){
@@ -269,7 +270,7 @@ export class Course implements Trial{
      b.needle.position.set(.638*Math.sin(angle),.111,.638*Math.cos(angle))
      b.needle.material.color.set(this.onBeat?0xfffbbe:0xff6b48)
      b.arc.material.color.set(this.onBeat?0x1db966:0xffbf40)
-     if(!this.cue&&this.onBeat&&this.phase==='waitBeat'&&distance(cur,loc(h))<.55)this.g.fx.play('tap')
+     if(!this.cue&&this.onBeat&&this.phase==='waitBeat'&&distance(cur,loc(h))<.55)this.g.fx.play('beat')
      this.cue=this.onBeat
     }else if(!cleared){
      const angle=t*(1.12+i*.136)+i*2.06

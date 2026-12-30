@@ -49,9 +49,11 @@ try{
  const sources=new Set()
  if(monitor){
   p.on('response',r=>{
-   if(/\.mp3$/.test(r.url())&&r.ok()&&r.headers()['content-type']==='audio/mpeg')sources.add(r.url().split('/').pop().split('-')[0])
+   if(!r.url().includes('/sound/')&&/\.mp3$/.test(r.url())&&r.ok()&&r.headers()['content-type']==='audio/mpeg')sources.add(r.url().split('/').pop().split('-')[0])
   })
   await p.addInitScript(film=>{
+   // 이 검사는 날씨·교통 환경음만 측정한다. 배경음악은 별도의 소리 설정 검사에서 확인한다.
+   localStorage.setItem('gs2.audio.v1',JSON.stringify({musicMuted:true}))
    // 출력으로 가는 오디오 노드 옆에만 측정기를 붙인다. 시스템 음량·마이크에는 접근하지 않는다.
    const connect=AudioNode.prototype.connect,active=new Set(),edges=[],steps=[]
    let meter,mix,calls=0
@@ -350,7 +352,7 @@ try{
  if(monitor&&!film){
   console.log('환경음 응답',[...sources])
   if(!selection.length){
-   assert.deepEqual([...sources].sort(),['brook','leaves','rail','rain','road','sparrow','steps'])
+   assert.deepEqual([...sources].sort(),['brook','leaves','motor','rail','rain','road','sparrow','steps'])
    assert.ok(views.at(-1).sound.calls>0,'새소리 재생')
   }
  }

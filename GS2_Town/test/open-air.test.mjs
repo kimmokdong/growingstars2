@@ -4,7 +4,7 @@ import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
 import {coachStep,railLines,railPeriod,trainLength,trainTravel,railBed,crossings} from '../src/town/railMotion.ts'
 import {fleet,deck} from '../src/field/shared/traffic.ts'
-import {joinedLoop,nearby,stereo,treeSounds} from '../src/town/ambience.ts'
+import {joinedLoop,nearby,stereo,treeSounds,vehicleSound} from '../src/town/ambience.ts'
 import {skyAt} from '../src/town/daylight.ts'
 import {handFree} from '../src/town/cityUmbrella.ts'
 
@@ -66,6 +66,24 @@ test('환경음은 거리 경계에서 사라지며 화면을 돌리면 좌우�
  assert.ok(stereo(2,1,side)>0)
  assert.equal(stereo(2,1,side),-stereo(2,1,{x:0,z:-1}))
  assert.ok(Math.abs(stereo(1700,50,side))<.8)
+})
+
+test('승용차와 큰 차는 하나만 들리고 시선·속도·거리에 따라 방향과 세기가 달라진다',()=>{
+ const p={x:0,z:0},view={x:0,z:1}
+ const car={x:5,z:0,model:1,speed:8,dx:-1,dz:0}
+ const sound=(cars,last)=>vehicleSound(cars,p,view,last)
+ const s=sound([car])
+ assert.equal(s.name,'motor')
+ assert.equal(sound([{...car,model:0}]).name,'motor')
+ for(const model of [2,3,4,5])assert.equal(sound([{...car,model}]).name,'road')
+ assert.ok(s.gain>0&&s.side>0)
+ assert.equal(s.side,-vehicleSound([car],p,{x:0,z:-1}).side)
+ assert.ok(s.pitch>sound([{...car,dx:1}]).pitch)
+ for(const cars of [[],[{...car,speed:0}],[{...car,x:20}]])assert.equal(sound(cars).gain,0)
+ const van={...car,model:5,x:-4.9}
+ assert.equal(sound([car,van]).name,'road')
+ assert.equal(sound([car,van],'motor').name,'motor')
+ assert.equal(sound([van,{...car,x:13}],'motor').name,'road')
 })
 
 test('서로 다른 재생 장치의 샘플 주파수에서도 무음 여백을 넘겨 환경음이 이어진다',()=>{

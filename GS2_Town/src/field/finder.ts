@@ -141,7 +141,7 @@ export function create(game:Game,field:FieldPlay):FieldModule{
    if(!opened){
     opened=true
     if(beam)beam.visible=true
-    fx.play(special?'magic':'open')
+    fx.play(special||count===1?'star':'pickup')
     stage.sparks.burst(point,.56,'gold',special?40:22,.84)
     if(special)stage.sparks.burst(point,.68,'paper',36,1.15)
     game.float(countText(count),point,'#fff4ad',2.15)
@@ -164,7 +164,7 @@ export function create(game:Game,field:FieldPlay):FieldModule{
   const id=++request
   pending=true
   hero.play('dig',1.1)
-  fx.play('swing')
+  fx.play('dig')
   stage.sparks.burst(hero,.18,'dust',10,.55)
   const result=await field.act('finder-dig',{})
   if(id!==request)return

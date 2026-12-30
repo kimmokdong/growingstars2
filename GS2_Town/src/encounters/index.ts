@@ -236,7 +236,7 @@ class Challenge implements Trial {
         this.boost=2.18
         this.cooldown=Math.max(0,this.cooldown-.96)
         g.float('회피 성공!',h,'#b8ffef')
-        g.fx.play('catch')
+        g.fx.play('star')
         g.stage.sparks.burst(h,.52,'blue',12,.78)
       }
       return true
@@ -253,7 +253,7 @@ class Challenge implements Trial {
     this.nextSwing=false
     this.previousSwing=-3
     g.stage.bounce(this.reduced?0:.079)
-    g.fx.play('hit')
+    g.fx.play('hurt')
     this.readout.damage(g,h.x,1.47,h.z,-amount,'#ffbfa1')
     g.stage.sparks.burst(h,.63,'paper',11,.7)
     if (h.action!=='skill'||!h.hp) {
@@ -307,7 +307,7 @@ class Challenge implements Trial {
       h.hp+=heal
       this.cooldown=0
       this.game.float(heal?'체력 +'+heal:'준비 완료!',h,'#b8ffe2')
-      this.game.fx.play('catch')
+      this.game.fx.play('star')
     } else {
       // 마지막 무리를 쓰러뜨린 시점에 즉시 한 번 기록한다. 연출 중 교실로 복귀해도 기록은 남는다.
       this.victory=.83

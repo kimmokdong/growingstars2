@@ -91,7 +91,7 @@ export function create(game:Game,field:FieldPlay):FieldModule{
    if(v!==version)return
    if(!result.ok){game.say(result.reason??'다시 살펴봐요.');return}
    stage.sparks.burst(q.point,.56,'gold',14,.6)
-   game.fx.play('catch')
+   game.fx.play(result.done?'star':q.t||q.claw?'stamp':'leaf')
    if(q.claw){
     game.say(result.next?'숲 남쪽 가장자리에서 '+result.next+'도 찾아봐요.':'두 흔적이 이어졌어요! 숲 안쪽에서 클립 대장을 찾아요.')
     return
