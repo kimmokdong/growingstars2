@@ -1,7 +1,7 @@
 import { DirectionalLight, HemisphereLight, OrthographicCamera, Scene, SkinnedMesh, Vector3, WebGLRenderer } from 'three'
 import { HARD,SKIN } from './shape.ts'
 import { createAvatar } from './model.ts'
-import { fixedLook, idle, type Look, type Part } from './options.ts'
+import { fixedLook, idle, type Look, type Part, type Tool } from './options.ts'
 
 // 미리보기, 학생증, 카드에 같은 광원을 쓴다. 게임 월드의 조명·카메라는 만지지 않는다.
 export function sunlight(scene:Scene){
@@ -117,13 +117,43 @@ function photoBooth(){
   }
   const stats=()=>({geometry:renderer.info.memory.geometries,textures:renderer.info.memory.textures,
     students:scene.children.filter(o=>o.type==='Group').length,cached:images.size})
-  return {draw,stats}
+  // 가방과 학생증도 같은 촬영실을 빌린다. 전신은 현재 차림의 다섯 자세까지만 둔다.
+  let outfit=''
+  const poses=new Map<Tool|'wave',string>()
+  function cutout(look:Look,pose:Tool|'wave'){
+    const key=JSON.stringify(look)
+    if(key!==outfit){poses.clear();outfit=key}
+    const saved=poses.get(pose)
+    if(saved)return saved
+    const actor=createAvatar(look,{studio:true})
+    try {
+      const wave=pose==='wave',net=pose==='net'
+      actor.root.rotation.y=wave?.33:.49
+      actor.pose({...idle,expression:'smile',...(wave?{photo:'wave' as const}:{tool:pose})})
+      scene.add(actor.root)
+      renderer.setSize(550,500,false)
+      frame(camera,net?2.29:wave?1.72:1.83,net?1.035:.76,.109,1.1)
+      renderer.render(scene,camera)
+      const png=renderer.domElement.toDataURL('image/png')
+      poses.set(pose,png)
+      return png
+    } finally {
+      actor.dispose()
+      renderer.renderLists.dispose()
+      renderer.setSize(288,288,false)
+    }
+  }
+  return {draw,stats,cutout}
 }
 
 let booth:ReturnType<typeof photoBooth>|undefined
 export function cardImage(look:Look,format:Format){
   booth??=photoBooth()
   return booth.draw(fixedLook(look),format)
+}
+export function studentCutout(look:Look,pose:Tool|'wave'){
+  booth??=photoBooth()
+  return booth.cutout(fixedLook(look),pose)
 }
 export function boothStats(){return booth?.stats()}
 export async function portrait(look:Look):Promise<string>{

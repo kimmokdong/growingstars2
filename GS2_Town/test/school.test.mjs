@@ -197,13 +197,13 @@ test('자리 교환, 착석과 이탈, 개인 전시, 공동 선반의 변경을
   scene.update(data)
   assert.equal(scene.spots, spots)
   assert.equal(spots.find(s => s.label === '내 책상').index, 5)
-  close(distance(get('s01 · 나비 장식').position, displayPoint(seatsFor('pairs')[5])), 0)
+  close(distance(get('s01 · 곤충 장식').position, displayPoint(seatsFor('pairs')[5])), 0)
   assert.equal(get('오늘의 학급 소식'), news)
   assert.equal(get('우리 반 공동 전시'), shelf)
   data.shares = types.map(item => ({ item }))
   data.seats[5].display = null
   scene.update(data)
-  assert.equal(get('s01 · 나비 장식'), undefined)
+  assert.equal(get('s01 · 곤충 장식'), undefined)
   assert.equal(get('우리 반 공동 전시').children.length, 4)
   data.layout = 'groups'
   data.board = '이번에는 모둠 활동!'
@@ -389,7 +389,7 @@ test('한 학생이 종류별로 한 점씩 공유한다. 다른 학생의 같�
   assert.equal(new Set(displays().map(d => d.position.y)).size, 2)
   const colors = new Set()
   for (const holder of displays()) {
-    const mesh = holder.getObjectByName('나비 장식 · 조형')
+    const mesh = holder.getObjectByName('곤충 장식 · 조형')
     assert.ok(mesh.isMesh)
     colors.add(mesh.geometry.getAttribute('color').array.join(','))
   }

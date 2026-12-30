@@ -168,8 +168,15 @@ export function create(ctx){
   const visible=list.map(publicFriend)
   return {list:visible,feed,recent:visible.at(-1)??null}
  }
- return {reset,leave,open,mine:p=>({slot:slot(p)?.id,found:p.field.discoveries??[],shared:[...new Set(room.s.pupils.flatMap(a=>a.field.discoveries??[]))],
-  study:p.field.study,sharedPlants:[...new Set(room.s.pupils.flatMap(a=>a.field.study?.plants??[]))]}),desk:()=>({list:list.map(b=>({...b}))}),
+ function mine(p){
+  const {discoveries=[],study}=p.field
+  // 저장된 발견을 지우지 않고 개인 수첩과 반 누적 목록 양쪽에서 현재 종만 보여 준다.
+  return {slot:slot(p)?.id,found:discoveries.filter(familyOf),
+   shared:[...new Set(room.s.pupils.flatMap(a=>a.field.discoveries??[]))].filter(familyOf),
+   study:study&&{...study,field:study.field.filter(familyOf)},
+   sharedPlants:[...new Set(room.s.pupils.flatMap(a=>a.field.study?.plants??[]))]}
+ }
+ return {reset,leave,open,mine,desk:()=>({list:list.map(b=>({...b}))}),
   syncDistricts(){
    for(const [p,shot] of seeking)if(p.zone==='town'&&room.closedDistrict(shot.point))seeking.delete(p)
   },

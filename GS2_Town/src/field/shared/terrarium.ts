@@ -1,10 +1,11 @@
-import {species,type Bug,type Species} from './bugs.ts'
+import {classic,species,type Bug,type Species} from './bugs.ts'
 
 export type Friend=Pick<Bug,'id'|'species'|'mm'|'habit'|'pattern'|'at'> & {name:string;giver:string;hidden?:boolean}
 export const food={flowers:'꽃꿀',grass:'풀잎',oak:'수액'}
 export type Zone=keyof typeof food
 export const zones:Record<Species,Zone>=Object.fromEntries(Object.entries(species).map(([id,s])=>[id,s.home==='water'?'grass':s.home])) as Record<Species,Zone>
 export type Feed={zone:Zone;at:number;previous?:{zone:Zone;at:number}}
+export const acceptsFood=(bug:Pick<Friend,'species'>)=>classic.some(id=>id===bug.species)
 export type Tank={list:Friend[];feed:Feed|null;recent:Friend|null}
 export const cooldown=10000
 export const observeTime=1200
@@ -64,28 +65,34 @@ export const targets={flowers:{x:-.51,y:.19,z:.09},grass:{x:0,y:.049,z:.11},oak:
 // 먹이로 다가가는 순간과 먹는 동안을 한 가지 모습으로 관찰한다.
 export const scene=(mode:string)=>mode==='rest'?'rest':mode==='feed'||mode==='eat'?'feed':undefined
 
+// 같은 학급 시각과 개체 ID로 교실·관찰실·서버가 같은 행동 구간을 선택한다.
+export function motionRoll(seed:number,step:number,channel:number){
+ let n=seed^Math.imul(step,0x9e3779b1)^Math.imul(channel,0x45d9f3b)
+ n=Math.imul(n^n>>>16,0x7feb352d)
+ n=Math.imul(n^n>>>15,0x846ca68b)
+ return ((n^n>>>16)>>>0)/4294967296
+}
+
 export function pose(bug:Pick<Friend,'id'|'species'|'habit'>,t:number,feed?:Feed|null){
+ // 교실 먹이 세 종류에 반응하는 친구만 식사 기록을 남긴다. 물속 곤충은 풀잎을 따라 나오지 않는다.
+ if(feed&&!acceptsFood(bug))feed=null
  let seed=0
  for(const c of bug.id)seed=(Math.imul(seed,31)+c.charCodeAt(0))>>>0
  seed=Math.imul(seed^seed>>>16,2654435761)>>>0
  const zone=zones[bug.species],target=targets[zone]
  const wing=zone==='flowers',jump=zone==='grass'
- // 같은 학급 시계와 개체 ID에서는 학생·TV·서버가 같은 동작을 보되 매 구간마다
- // 목적지, 출발 시각, 비행 높이와 머무르는 시간을 새로 정한다.
- function rand(step:number,channel:number){
-  let a=seed^Math.imul(step,0x9e3779b1)^Math.imul(channel,0x45d9f3b)
-  a=Math.imul(a^a>>>16,0x7feb352d)
-  a=Math.imul(a^a>>>15,0x846ca68b)
-  return ((a^a>>>16)>>>0)/4294967296
- }
- const stepMs=(wing?3920:jump?3120:5350)*[1.15,.91,1,1.07][bug.habit]
+ const rand=(step:number,channel:number)=>motionRoll(seed,step,channel)
+ const motion=species[bug.species].motion
+ const stepMs=(wing?4440:jump?motion==='jump'?3510:4890:5690)*[1.24,.84,.98,1.13][bug.habit]*(.92+.18*rand(0,17))
  const local=t/stepMs+seed/4294967296
- const start=(i:number)=>i+.14*rand(i,1)
+ const start=(i:number)=>i+.32*rand(i,1)
  let n=Math.floor(local)
  if(local<start(n))n--
  const elapsed=(local-start(n))*stepMs
  const interval=(start(n+1)-start(n))*stepMs
- const duration=(wing?1390:jump?566:1900)*(1+rand(n,2)*.42)
+ // 짧은 이동 뒤 오래 쉬기도 하고, 가끔 긴 휴식 없이 탐색을 이어 간다.
+ const base=wing?1850:jump?motion==='jump'?650:1940:2270
+ const duration=Math.min(interval*.91,base*(.79+rand(n,2)*.88))
  const phase=Math.min(1,elapsed/duration),u=smooth(phase)
  const rise=Math.sin(Math.PI*phase)
  const span=wing?.097:jump?.128:.023
@@ -119,5 +126,5 @@ export function pose(bug:Pick<Friend,'id'|'species'|'habit'>,t:number,feed?:Feed
   else if(amount>.99)mode='eat'
   else if(amount>0)mode=wing?'fly':jump?'walk':'climb'
  }
- return {x,y,z,yaw,phase,mode}
+ return {x,y,z,yaw,phase,mode,step:n,duration,elapsed,interval,amount}
 }

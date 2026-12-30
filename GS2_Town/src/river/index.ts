@@ -3,7 +3,7 @@ import {byId} from '../data'
 import type {Avatar} from '../avatar'
 import type {Game,Trial,Drive} from '../game'
 import type {Intent} from '../controls'
-import {icon} from '../icons'
+import {baitArt,supplySticker} from '../student-art.ts'
 import {place} from '../navigation'
 import {Painted,clamp,ring,disk,disposeAll} from '../activities/art'
 import {fishingDeck,brookDeck,WATER_LEVEL as water} from '../town/map'
@@ -120,10 +120,10 @@ export class Fishing implements Trial{
   this.root.visible=this.pick.visible=this.shadow.visible=false
   this.gauge.hidden=true
   this.gauge.className='trial-widget river-gauge'
-  this.gauge.innerHTML=`<header>${icon('fish')}<b></b><span>${site}</span></header>
+  this.gauge.innerHTML=`<header>${supplySticker('rod')}<b></b><span>${site}</span></header>
    <label class="river-water"><span>도감 물길</span><select aria-label="낚시 물길"></select></label>
    <nav>${pools.map((p,i)=>`<button type="button" data-pool="${i}">${p.name}</button>`).join('')}</nav>
-   <div class="river-baits" role="group" aria-label="미끼 고르기"><span>미끼</span>${baits.map((b,i)=>`<button type="button" data-bait="${i}" title="${b.hint}"><kbd>${i+1}</kbd>${b.name}</button>`).join('')}</div>
+   <div class="river-baits" role="group" aria-label="미끼 고르기"><span>미끼</span>${baits.map((b,i)=>`<button type="button" data-bait="${i}" title="${b.hint}"><kbd>${i+1}</kbd>${supplySticker(baitArt[i])}${b.name}</button>`).join('')}</div>
    <section class="river-gauges">
     <div><span>감은 줄</span><div><i></i></div><b></b></div>
     <div><span>팽팽함</span><div><i></i></div><b></b></div>

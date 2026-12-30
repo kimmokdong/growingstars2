@@ -60,6 +60,8 @@
  .fb-modal #s-panel>header{padding:.42em 1.11em;font-size:.92em}
  .fb-modal .s-body{padding:.64em .9em .77em}
  .fb-sheet{gap:.88em}
+ /* 짧은 곤충 설명을 열어도 무늬를 관찰할 공간을 남긴다. */
+ .fb-scene{min-height:clamp(128px,44dvh,206px)}
  .fb-notes{gap:.44em;min-height:0}
  .fb-notes p{padding:0}
  .fb-log{padding:.44em .6em}

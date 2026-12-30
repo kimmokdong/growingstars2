@@ -1,5 +1,6 @@
 @import '@fontsource-variable/nunito/index.css';
 @import '@fontsource/jua/korean-400.css';
+@import './student-art/sprites.css';
 :root{font:15px/1.5 'Nunito Variable','Malgun Gothic','Apple SD Gothic Neo',sans-serif;background:#f7f7ef;color:#183e38;--ink:#183e38;--green:#16745b;--accent:#ffd767;--cream:#fffdf5;--round:Jua,'Nunito Variable','Malgun Gothic',sans-serif;--border:#d6e3d9;--sub:#62756d;--float:0 4px 22px #12373124,0 1px 4px #1237311a;font-synthesis:weight;letter-spacing:-.025em;word-break:keep-all}
 *{box-sizing:border-box}body,h1,h2,h3,h4,p,ul,ol,figure,fieldset,button{margin:0}body{min-height:100dvh}img,svg{vertical-align:middle}a{color:inherit}button,input,select,textarea{font:inherit;letter-spacing:inherit;color:inherit}
 button,a{touch-action:manipulation}button{cursor:pointer;border:0;background:none;line-height:1.3}button:disabled{cursor:default;opacity:.55}

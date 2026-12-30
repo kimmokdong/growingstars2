@@ -35,7 +35,7 @@
 .lk-cut>span{position:absolute;width:363.636%;height:181.818%;display:block}
 .lk-cut>span>svg{display:block;width:100%!important;height:100%!important}
 .lk-unlocked{gap:.28em;font-size:.89em;color:#834a1f}
-.lk-unlocked>svg{width:1.7em;height:1.7em}
+.lk-unlocked>:is(svg,.s-sticker){width:1.7em;height:1.7em}
 .lk-saved{background:#ffeecc}
 #s-panel .lk-hint{margin:0;font-size:.95em;line-height:1.45;color:#29534a;padding:0 .3em}
 .lk-hint b{display:inline-block;border-radius:.67em;padding:.08em .54em;background:#d7ecdd;font-weight:inherit;margin-right:.25em}

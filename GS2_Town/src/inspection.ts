@@ -204,7 +204,7 @@ export class Inspector{
    const pixels=sample()
    // 전시판에서 한 점으로 크게 보는 12종은 제작 시에만 원본 모델을 3배로 렌더한다.
    // 네 방향 면적·비용 검사는 모든 견본에 동일한 252×218 기준을 쓴다.
-   const large=/^(action-(butterfly-[01]|crumple)|creature-.+|fish-.+)$/.test(this.metrics.info.id)
+   const large=/^(action-(net-(butterfly|stag)|crumple)|creature-.+|fish-.+)$/.test(this.metrics.info.id)
    if(large){this.gfx.setPixelRatio(3);this.draw()}
    const thumb=this.canvas.toDataURL('image/webp',.9)
    if(large)this.gfx.setPixelRatio(1)

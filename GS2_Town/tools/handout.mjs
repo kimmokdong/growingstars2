@@ -17,23 +17,23 @@ const data=async(file,type)=>{
 }
 const font=await data(release.files.find(f=>/jua-korean.*woff2$/.test(f.name)).name,'font/woff2')
 const picture=async(s)=>data('catalog/'+s+'.webp','image/webp')
-const [fly,fish,owl]=await Promise.all(['action-butterfly-0','fish-koi','creature-owl'].map(picture))
+const [fly,fish,owl]=await Promise.all(['action-net-butterfly','fish-koi','creature-owl'].map(picture))
 const badge=`<svg viewBox="0 0 40 40" aria-hidden="true"><rect x="1" y="1" width="38" height="38" rx="11" fill="#126956"/><path d="M20 14C12 14 8 8 8 6c8 0 12 2 12 8m1 0c0-6 4-8 12-8-1 5-5 8-12 8" fill="white"/><path d="m20 10 4 8 9 1-7 6 2 9-8-5-8 5 2-9-7-6 9-1Z" fill="#ffcf63" stroke="white" stroke-width="1.7" stroke-linejoin="round"/></svg>`
 const head=(subtitle)=>`<div class="brand">${badge}<b>그로잉스타즈 2</b><span>운정초 동네</span><strong>${subtitle}</strong></div>`
 const student=`<article>
 ${head('학생용　·　처음 등교')}
-<header><h1>꽃밭에서 만난 나비, 내 책상에 놓아 볼까?</h1><img src="${fly}" alt="햇살무늬 나비"></header>
+<header><h1>꽃밭에서 만난 나비, 내 책상에 놓아 볼까?</h1><img src="${fly}" alt="배추흰나비"></header>
 <div class="split">
 <section>
 <ol>
 <li><h2>내 모습으로 등교해요</h2><p><strong>처음 등교</strong>를 고르고 얼굴과 옷을 골라요.<br>준비가 끝나면 <strong>이 모습으로 등교</strong>를 눌러요.</p></li>
 <li><h2>꽃밭으로 길을 찾아요</h2><p><kbd>M</kbd>에서 <strong>곤충 관찰</strong>을 골라요. <kbd>Space</kbd>를 꾹 누르면 길을 따라가요. 문 앞에서는 <kbd>E</kbd>로 나간 뒤 다시 <kbd>Space</kbd>를 눌러요.</p></li>
-<li><h2>멈춘 다음, 포충망을 살짝!</h2><p>꽃밭에서 <kbd>E</kbd>로 시작해요. 나비가 앉으면 <kbd>Shift</kbd>와 방향키로 살살 다가가요. 나비를 보고 멈춘 뒤 <kbd>E</kbd>를 눌러요.</p></li>
+<li><h2>멈춘 다음, 잠자리채를 살짝!</h2><p>꽃밭에서 <kbd>2</kbd>로 잠자리채를 들어요. 나비가 앉으면 <kbd>Shift</kbd>와 방향키로 살살 다가가요. ‘지금!’이 보이면 <kbd>J</kbd>를 눌러요.</p></li>
 </ol>
 </section>
 <section>
 <ol start="4">
-<li><h2>내 책상에만 둘 수도 있어요</h2><p>결과창에서 <strong>내 자리로</strong> 또는 <kbd>Home</kbd>을 눌러요. 책상 앞에서 <kbd>E</kbd>를 누르고 나비 그림을 골라요.</p></li>
+<li><h2>내 책상에만 둘 수도 있어요</h2><p><kbd>B</kbd> 가방의 <strong>기념품</strong>에서 잡은 무늬를 확인해요. 가방을 닫고 <kbd>Home</kbd>으로 돌아가 책상 앞에서 <kbd>E</kbd>를 눌러 같은 나비를 골라요.</p></li>
 <li><h2>친구에게도 보여 주고 싶다면</h2><p><strong>반에 공유</strong>를 고르면 교실 TV에 작품이 떠요.<br>키보드로는 <kbd>Tab</kbd>으로 고르고 <kbd>Enter</kbd>로 정해요.</p></li>
 </ol>
 <div class="tiny"><div><h3>다음에는 어디로 갈까?</h3><p><b>소리천 낚시</b>　입질이 오면 <kbd>E</kbd>를 눌러요. 초록색일 때만 꾹 눌러 감아요.</p><p><b>방해꾼 전투</b>　<kbd>J</kbd> 공격　<kbd>K</kbd> 회피　<kbd>U</kbd> 비법</p></div><img src="${fish}" alt="잉어"></div>

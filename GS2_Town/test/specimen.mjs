@@ -4,9 +4,10 @@ import {fileURLToPath} from 'node:url'
 import assert from 'node:assert/strict'
 
 // 학급에 접속하지 않는 3D 모형 전용 검수 페이지. 미리보기에는 공개·개인 기록이 없다.
-const base='http://127.0.0.1:5304'
+const base=process.env.GS2_URL||'http://127.0.0.1:5304'
+assert.match(base,/^http:\/\/127\.0\.0\.1:\d+$/)
 const health=await (await fetch(base+'/api/health',{redirect:'error'})).json()
-assert.ok(health.port===5304&&health.dev&&health.app==='gs2-town')
+assert.ok(health.port===Number(new URL(base).port)&&health.dev&&health.app==='gs2-town')
 const dir=fileURLToPath(new URL('../evidence/specimen/',import.meta.url))
 await mkdir(dir,{recursive:true})
 const mode=process.argv[2]??'look'
@@ -129,7 +130,7 @@ async function repeat(keys){
   data.visibility=[a,b,c]
   await call('remove');await sleep(205)
   assert.equal(await status(),null)
-  await call('open','action-butterfly-0',true);await ready()
+  await call('open','bug-butterfly-0-42',true);await ready()
   await p.click('#play');await sleep(173);await call('abort')
   assert.equal(await status(),null)
   await sleep(686)
@@ -236,6 +237,86 @@ async function fit(keys){
   assert.ok(data.bounds.every(b=>b.width<.981&&b.height<.981))
 }
 // 학생 서버에 접속하지 않고 본편 상세 양식과 글꼴 크기를 가져와 실제 남는 렌더 영역을 검사한다.
+// 동작 줄이기에서 임시 모형이 그려진 뒤에야 실제 파일이 도착하는 상황을 재현한다.
+async function delayed(){
+  await p.emulateMedia({reducedMotion:'reduce'})
+  for(const [file,key] of [['ff-4119ac29','bug-ff-4119ac29-0-110'],['betta','fish-betta']]){
+    let release
+    const gate=new Promise(resolve=>{release=resolve})
+    await p.route('**/wild/'+file+'.bin',async r=>{await gate;await r.continue()},{times:1})
+    try{
+      await call('open',key)
+      await p.waitForFunction(()=>{const s=window.__specimen?.status();return s?.frame>0&&!s.running},null,{timeout:8000})
+      const before=await status()
+      release()
+      await p.waitForFunction(n=>{const s=window.__specimen?.status();return s?.triangles>n&&!s.running},before.triangles,{timeout:12000})
+      const after=await status()
+      assert.equal(after.key,key)
+      await sleep(160)
+      assert.equal((await status()).frame,after.frame)
+      await capture(file)
+    }finally{release()}
+  }
+}
+// 서버의 학생 자료 없이 본게임의 전체 채집 목록을 가방 → 관찰 기록 → 화면까지 따라간다.
+async function collection(){
+  await p.emulateMedia({reducedMotion:'reduce'})
+  data.collection=await p.evaluate(async()=>{
+    const {species,variant}=await import('/src/field/shared/bugs.ts')
+    const {allFish,fishName}=await import('/src/river/species.ts')
+    const {sampleAction}=await import('/src/artworks.ts')
+    const {detail}=await import('/src/fieldbook.ts')
+    const {specimen}=await import('/src/specimen/models.ts')
+    const book={},catchBook={},samples={life:[],fish:[],battle:[]}
+    const queue=[]
+    for(const [id,info] of Object.entries(species)){
+      const patterns=info.patterns.map((_,i)=>i)
+      book[id]={best:info.mm,patterns,count:patterns.length}
+      for(const pattern of patterns){
+        const value=variant({species:id,pattern})
+        samples.life.push(value)
+        queue.push(['life',value,'bug-'+value+'-'+info.mm,info.name,info.model])
+      }
+    }
+    for(const fish of allFish){
+      catchBook[fish.id]={count:1,best:23}
+      samples.fish.push(fish.id)
+      queue.push(['fish',fish.id,'fish-'+fish.id,fishName(fish.id),fish.waterway&&fish.id])
+    }
+    const me={bag:['life','fish'],samples,field:{bugs:{book,box:[]}},catchBook,battleLog:{}}
+    const student={mode:'free',enabled:{life:true,fish:true,battle:true},me}
+    const view=window.__specimen,panel=document.createElement('div'),rows=[]
+    for(const [type,value,key,name,file] of queue){
+      if(sampleAction(me,type,value)!=='specimen:'+key)throw Error('가방에서 열 수 없음 '+key)
+      panel.innerHTML=detail(student,key)
+      if(panel.querySelector('canvas')?.dataset.specimen!==key||!panel.textContent.includes(name))throw Error('관찰 기록 불일치 '+key)
+      // 파일의 모형이 준비된 뒤 그린 면 수와 비교해 임시 모형으로 끝난 경우를 찾는다.
+      const model=specimen(key)
+      let faces=0
+      try{
+        await model.ready
+        if(file&&model.root.userData.loaded!==file)throw Error('모형 파일 불일치 '+key)
+        model.root.traverseVisible(part=>{
+          if(part.isMesh)faces+=(part.geometry.index?.count??part.geometry.attributes.position.count)/3
+        })
+      }finally{model.dispose()}
+      view.open(key)
+      const until=performance.now()+8000
+      while(!view.status()?.frame||view.status().running){
+        if(performance.now()>until)throw Error('관찰 모형 대기 시간 초과 '+key)
+        await new Promise(requestAnimationFrame)
+      }
+      const s=view.status()
+      if(s.key!==key||!faces||s.triangles<faces*.92)throw Error('완성된 모형이 보이지 않음 '+key)
+      rows.push({key,name,faces,triangles:s.triangles})
+    }
+    view.close()
+    return rows
+  })
+  assert.equal(new Set(data.collection.map(row=>row.key)).size,257)
+  assert.equal(new Set(data.collection.map(row=>row.name)).size,107)
+  console.log('가방의 곤충 무늬 200개와 물고기 57종 관찰 기록 및 모형 확인')
+}
 async function details(keys){
   await p.evaluate(async()=>{
     window.__specimen.close()
@@ -244,18 +325,23 @@ async function details(keys){
     await import('/src/student.css?import')
     const {detail}=await import('/src/fieldbook.ts')
     const {icon}=await import('/src/icons.ts')
+    const {coverArt,skinFor,sticker}=await import('/src/student-art.ts')
+    await import('/src/student-art/theme.css?import')
+    await import('/src/student-art/windows.css?import')
+    await import('/src/student-art/studio.css?import')
     const {mountSpecimen,specimenMeter}=await import('/src/specimen/index.ts')
     const mock={mode:'free',enabled:{fish:true,life:true,battle:true},me:{
-      samples:{life:['0','1'],battle:['battle']},
+      samples:{life:['butterfly-0','stag-0'],battle:['battle']},
+      field:{bugs:{book:{butterfly:{patterns:[0],best:42},stag:{patterns:[0],best:52}}}},
       catchBook:Object.fromEntries(['koi','silver','loach','sunny'].map(id=>[id,{count:8,best:25}])),
       battleLog:Object.fromEntries([1,2,3,4,5].map(id=>['arena'+id,{wins:2,fastest:38.9,clean:0}]))
     }}
-    document.body.innerHTML='<main id="app" class="student"><div id="s-overlay" class="fb-modal"><section id="s-panel"></section></div></main>'
+    document.body.innerHTML='<main id="app" class="student"><div id="s-overlay" class="fb-modal" data-page="specimen" data-skin="'+skinFor('specimen')+'"><section id="s-panel"></section></div></main>'
     const panel=document.querySelector('#s-panel')
     let handle
     window.__layout=key=>{
       handle?.dispose()
-      panel.innerHTML='<header><h2 id="s-panel-title">'+icon('book')+'내 관찰 수첩</h2><button class="s-cross" aria-label="닫기">'+icon('close')+'</button></header><div class="s-body">'+detail(mock,key)+'</div>'
+      panel.innerHTML='<header><h2 id="s-panel-title">'+coverArt('specimen','book')+'내 관찰 수첩</h2><span class="s-charm" aria-hidden="true">'+sticker('charm')+'</span><button class="s-cross" aria-label="닫기">'+icon('close')+'</button></header><div class="s-body">'+detail(mock,key)+'</div>'
       const subject=panel.querySelector('canvas')
       subject.focus({preventScroll:true})
       handle=mountSpecimen(subject,key)
@@ -263,7 +349,7 @@ async function details(keys){
     }
   })
   data.layout=[]
-  for(const [width,height,shot] of [[1366,768,'creature-owl'],[1024,768,'fish-koi'],[768,1024,'action-butterfly-0'],[844,390,'creature-ruler']]) {
+  for(const [width,height,shot] of [[1366,768,'creature-owl'],[1024,768,'fish-koi'],[768,1024,'bug-butterfly-0-42'],[844,390,'creature-ruler'],[667,375,'bug-stag-0-52'],[390,844,'bug-butterfly-0-42']]) {
     await p.setViewportSize({width,height})
     for(const key of keys){
       await p.evaluate(id=>window.__layout(id),key)
@@ -289,6 +375,8 @@ try {
   const keys=await p.evaluate(()=>window.__specimen.keys)
   assert.equal(new Set(keys).size,12)
   if(mode==='panel')await details(keys)
+  else if(mode==='delayed')await delayed()
+  else if(mode==='collection'){await delayed();await collection()}
   else if(mode==='fit')await fit(keys)
   else if(mode==='repeat')await repeat(keys)
   else if(mode==='touch'||mode==='mouse')await interact()

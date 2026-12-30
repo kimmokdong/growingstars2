@@ -3,55 +3,17 @@ import {garden} from './garden.ts'
 import {TERRARIUM} from './terrarium.ts'
 import type {Habitat} from './ground.ts'
 
-// 도감 수집은 실제 낚시 기록이나 기증한 개체와 별도로 보관한다.
+import {bugCards,fishCards} from './wildCards.ts'
+
+// 실제 채집·낚시에서 쓰는 종만 수집한다. 별도 전시의 이름은 저장 호환에만 사용한다.
 export const discoveryNames={
- 곤충:[
-  '배추흰나비','메뚜기','사슴벌레',
-  '북미동부호랑나비','봄어리표범나비','연푸른부전나비',
-  '꿀벌','어리호박벌','말벌',
-  '칠성무당벌레','쌀바구미',
-  '방아깨비','넓적배사마귀','일본가시대벌레',
-  '장수잠자리','유지매미','애매미',
-  '소금쟁이','애물방개','물장군',
-  '게아재비','밀잠자리 유충','장구애비',
-  '장수풍뎅이','미노타우로스금풍뎅이','유럽수염풍뎅이',
-  '알락하늘소','하늘소','검정노랑꽃하늘소',
-  '여섯점알락나방','유럽꽃비단벌레','풍이',
-  '유럽초록길앞잡이','곤봉딱정벌레','검정송장벌레',
-  '넓적사슴벌레','왕사슴벌레','톱사슴벌레',
-  '모르포나비','북미큰호랑나비','무지개사슴벌레',
-  '좀넓적꽃등에','유럽줄무늬노린재','집파리',
-  '왕귀뚜라미','유럽집게벌레','황소뿔소똥풍뎅이',
-  '왕사마귀','난초사마귀','나비잠자리'
- ],
+ 곤충:bugCards.map<string>(card=>card[1]),
  식물:['민들레','토끼풀','강아지풀','나팔꽃','봉선화','해바라기','강낭콩','딸기','방울토마토','부들','연꽃','수련','선인장','미모사','파리지옥','벌레잡이통풀','빅토리아수련','라플레시아'],
- 물고기:[
-  '잉어','붕어','피라미','미꾸리',
-  '베타','메기',
-  '금붕어','구피',
-  '네온테트라','피라냐',
-  '흰동가리','블루탱','해마','복어(복섬)',
-  '가오리','고래상어',
-  '쏘가리','가물치','버들붕어',
-  '블루길','큰입배스',
-  '제브라피시','아시아아로와나','크라운로치',
-  '소드테일','블랙몰리',
-  '엔젤피시','디스커스',
-  '오스카','세일핀플레코',
-  '블루뎀셀','깃대돔',
-  '청줄청소놀래기','표문쥐치','블루패럿피시',
-  '돌돔','점쏠배감펭','파랑쥐치',
-  '배주름쥐치','옐로워치맨고비',
-  '연어','홍연어','무지개송어',
-  '고등어','방어',
-  '만새기','날치','돛새치','참다랑어',
-  '넙치(광어)','대구',
-  '참돔','농어','조피볼락(우럭)',
-  '붉바리','오리엔탈 스위트립스','스트라이피 스내퍼'
- ]
+ 물고기:fishCards.map<string>(card=>card[1])
 }
 export type Family=keyof typeof discoveryNames
-export const familyOf=(name:string)=>(Object.keys(discoveryNames) as Family[]).find(f=>discoveryNames[f].includes(name))
+const families=new Map((Object.keys(discoveryNames) as Family[]).flatMap(f=>discoveryNames[f].map(name=>[name,f] as const)))
+export const familyOf=(name:string)=>families.get(name)
 export const AQUARIUM={x:-5.14,z:-3.33,w:.56,d:2.1}
 const deck=landmarks.find(l=>l.id==='water')!
 export const discoveryTime=1200

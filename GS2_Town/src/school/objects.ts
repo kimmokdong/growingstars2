@@ -6,7 +6,7 @@ import { allFish as fishBook, type FishInfo } from '../river/species.ts'
 import { art, panel, Parts, tau, text, type V } from './craft.ts'
 
 export const souvenirLabels: Record<string, string> = {
-  life: '나비 장식', explore: '동네 엽서', quest: '완주 배지', battle: '방해꾼 모형', fish: '물결 유리병',
+  life: '곤충 장식', explore: '동네 엽서', quest: '완주 배지', battle: '방해꾼 모형', fish: '물결 유리병',
   plant: '작은 화분', books: '문고본', star: '별 트로피',
 }
 
@@ -83,45 +83,6 @@ function tinyEyes(p: Parts, gap: number, y: number, z: number, radius: number, x
     p.post(navy, [cx, y, z], radius, .005, 10, front)
     p.gem(0xfffcf1, [cx - radius * .26, y + radius * .286, z + .0032], [radius * .336, radius * .35, .0019])
   }
-}
-
-function butterflyPin(p: Parts, blue: boolean) {
-  p.rod(0xc28c44, [0, .032, 0], [0, .155, 0], .006)
-  const dark = 0x3b3447, dots = blue ? 0xddfff5 : 0xfff7b7
-  for (const s of [-1, 1]) {
-    for (const k of [1, -1]) {
-      const top = k === 1
-      const hue = blue ? top ? 0x5ecdf3 : 0x4d91dd : top ? 0xffb53c : 0xff8a37
-      const w = (top ? .083 : .064) * (blue ? .942 : 1)
-      const h = (top ? .052 : .048) * (blue ? .786 : 1)
-      const x = top ? .068 : .054, y = top ? .193 : .119
-      const a = top ? .561 : -.418, c = Math.cos(a), d = Math.sin(a)
-      const point = (u: number, v: number, depth: number): V => {
-        const dx = x + w * c * u - h * d * v, dy = y + w * d * u + h * c * v
-        return [s * dx, dy, depth + .013 + k * .002 - .244 * dx - .126 * (dy - .148)]
-      }
-      const ring = (i: number, r: number, z: number) => point(r * Math.cos(i * tau / 14), r * Math.sin(i * tau / 14), z)
-      for (let i = 0; i < 14; i++) {
-        const a = s * i, b = a + s
-        p.face(hue, point(0, 0, .006), ring(a, .802, .006), ring(b, .802, .006))
-        p.face(dark, ring(a, .802, .006), ring(a, 1, .002), ring(b, 1, .002), ring(b, .802, .006))
-        p.face(dark, ring(a, 1, .002), ring(a, .953, -.006), ring(b, .953, -.006), ring(b, 1, .002))
-        p.face(dark, ring(a, .953, -.006), ring(a, .795, -.007), ring(b, .795, -.007), ring(b, .953, -.006))
-        p.face(hue, point(0, 0, -.007), ring(b, .795, -.007), ring(a, .795, -.007))
-      }
-      for (const v of [-.426, 0, .426]) {
-        p.gem(dots, point(.657 - Math.abs(v) * .4, v, .0075), [.0074, .007, .003])
-      }
-      p.orb(0x4a3c51, point(.09, 0, .007), [.01, .011, .003], [0, s * .23, 0])
-      p.gem(dots, point(.36, 0, -.008), [.01, .011, .004])
-      for (const v of [-.579, .579]) p.rod(dark, point(-.771, 0, .007), point(.022, v, .007), .0013, 4)
-    }
-    p.rod(0x241f32, [0, .196, .019], [s * .03, .255, .02], .0024, 4)
-    p.gem(0x46333c, [s * .03, .255, .02], [.006, .006, .006])
-  }
-  p.orb(0x433032, [0, .149, .016], [.014, blue ? .066 : .057, .014])
-  p.orb(0x352c33, [0, .201, .017], [.018, .018, .017])
-  if (blue) for (let j = 0; j < 3; j++) p.post(0x8ee5cf, [0, .113 + .014 * j, .017], .014, .005, 8)
 }
 
 // 유색 유리의 수면 한 줄만 구부리고 나머지는 불투명 면으로 이어 저렴하게 반짝임을 표현한다.
@@ -396,12 +357,10 @@ export function souvenir(item: string, photo?: string, variant = 0, featured?: s
       const model = createBug(bug.species, bug.pattern, species[bug.species].mm)
       p.rod(0xd59d4d, [0,.045,0], [0,.145,0], .007)
       model.root.position.y = .15
-      model.root.rotation.x = -.95
+      model.root.rotation.set(.68, Math.PI, 0)
       model.root.scale.setScalar(.55)
       model.pose({t:0,mode:'rest'})
       root.add(model.root)
-    } else if (item === 'life' && (featured === '0' || featured === '1')) {
-      butterflyPin(p, featured === '1')
     } else if (item === 'life') {
       p.rod(0xc28c44, [0, .025, 0], [0, .153, 0], .007)
       for (const side of [-1, 1]) {

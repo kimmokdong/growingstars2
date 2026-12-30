@@ -1,6 +1,10 @@
 import {test} from 'node:test'
 import assert from 'node:assert/strict'
 import {collect, walkable, entry, extent, cases, gallerySpots} from '../src/gallery/layout.ts'
+import {garden} from '../src/gallery/garden.ts'
+import {release} from '../src/school/craft.ts'
+import {species} from '../src/field/shared/bugs.ts'
+import {Box3,Vector3} from 'three'
 
 const spots=gallerySpots()
 const near=(a,b)=>Math.hypot(b.x-a.x,b.z-a.z)
@@ -48,10 +52,10 @@ test('공개작 120점에서 모형은 분류별로 하나만, 모든 사진과 
   const items=['life','fish','quest','battle','explore']
   const rows=items.flatMap(item=>Array.from({length:24},(_,i)=>({item,ts:225500+i,
     name:'가상 학생',owner:'비공개 식별자',point:'P'+(i%12),photo,
-    kind:i%2,arena:['battle','arena1','arena2','arena3','arena4','arena5'][i%6],
+    variant:i%2?'stag-0':'butterfly-3',arena:['battle','arena1','arena2','arena3','arena4','arena5'][i%6],
     fish:['koi','loach','silver','sunny'][i%4]})))
   const shown=collect(rows)
-  assert.deepEqual(shown.life,[0,1])
+  assert.deepEqual(shown.life,['butterfly-3','stag-0'])
   assert.deepEqual(shown.fish,['koi','loach','silver','sunny'])
   assert.deepEqual(shown.battle,['clip','eraser','ink','owl','paper','ruler'])
   assert.equal(shown.quest,24)
@@ -64,7 +68,35 @@ test('기존 공개본과 각 도전 장소의 모형 대응',()=>{
   const map={battle:'paper',arena1:'eraser',arena2:'ink',arena3:'clip',arena4:'owl',arena5:'ruler'}
   for(const [arena,kind] of Object.entries(map))assert.deepEqual(collect([{item:'battle',arena}]).battle,[kind])
   const old=collect(['battle','fish','explore','life','quest'].map(item=>({item})))
-  assert.deepEqual(old,{battle:['paper'],fish:['sunny'],explore:[],life:[0],quest:1})
+  assert.deepEqual(old,{battle:['paper'],fish:[],explore:[],life:[],quest:1})
+  const retired=collect([{item:'life',kind:1},{item:'life',variant:'0'},{item:'fish',fish:'retired'}])
+  assert.deepEqual(retired,collect([]))
+})
+test('온실에는 잡은 무늬만 전시하고 1~24개일 때도 꽃과 간판 사이에서 등이 앞을 향한다',()=>{
+  const room=garden()
+  const frame=new Set(room.root.children)
+  const keys=Object.keys(species).flatMap(id=>species[id].patterns.map((_,i)=>id+'-'+i))
+  const pins=()=>room.root.children.filter(node=>!frame.has(node))
+  try{
+    for(let n=1;n<=24;n++){
+      const shared=keys.slice(0,n).map(variant=>({item:'life',variant}))
+      room.update(collect([...shared,shared[0]]))
+      const models=pins()
+      assert.equal(models.length,n)
+      const boxes=[]
+      for(const node of models){
+        const box=new Box3().setFromObject(node,true)
+        assert.ok(box.min.x> -1.3&&box.max.x<1.3&&box.min.y>1.31&&box.max.y<2.23,node.name+' '+n)
+        assert.ok(new Vector3(0,1,0).applyQuaternion(node.quaternion).z>.95)
+        assert.ok(new Vector3(0,0,1).applyQuaternion(node.quaternion).y>.95)
+        assert.ok(boxes.every(other=>!box.intersectsBox(other)),node.name+' '+n)
+        boxes.push(box)
+      }
+      if(n===1)assert.equal(models[0].position.x,0)
+    }
+    room.update(collect([]))
+    assert.equal(pins().length,0)
+  }finally{room.dispose();release(room.root)}
 })
 test('외부 주소와 잘못된 사진·위치 코드는 전시하지 않음',()=>{
   const samples=['https://example.invalid/test.jpg','data:image/svg+xml;base64,QUJDRA==',

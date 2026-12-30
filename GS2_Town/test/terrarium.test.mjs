@@ -7,7 +7,7 @@ import {createTank} from '../src/field/terrarium/model.ts'
 import {subjects,schoolFish} from '../src/field/terrarium/subjects.ts'
 import {AQUARIUM} from '../src/school/layout.ts'
 import {activitySpots,collision,seatsFor,TERRARIUM} from '../src/school/layout.ts'
-import {distance} from '../src/field/shared/bugs.ts'
+import {classic,distance} from '../src/field/shared/bugs.ts'
 
 const insect=(id,species='butterfly')=>({id,species,pattern:2,habit:0,mm:45,place:'꽃밭',at:100})
 test('관찰용 생물은 기증이나 도감으로 계산하지 않고 수족관은 반의 공개 전시만 센다',()=>{
@@ -247,8 +247,13 @@ test('세 종은 먹이가 겹치는 시간에도 16ms마다 2cm 이내로 움�
   const bug=insect('한별-123',species),feed={zone,at:2000}
   const next={zone,at:12000,previous:feed}
   assert.deepEqual(pose(bug,2399,feed),pose(bug,2399))
-  assert.equal(pose(bug,2400,feed).mode,'feed')
-  assert.equal(pose(bug,4500,feed).mode,'eat')
+  if(classic.includes(species)){
+   assert.equal(pose(bug,2400,feed).mode,'feed')
+   assert.equal(pose(bug,4500,feed).mode,'eat')
+  }else{
+   assert.deepEqual(pose(bug,2400,feed),pose(bug,2400))
+   assert.deepEqual(pose(bug,4500,feed),pose(bug,4500))
+  }
   assert.deepEqual(pose(bug,24000,next),pose(bug,24000))
   let old=pose(bug,0)
   for(let t=16;t<=24000;t+=16){

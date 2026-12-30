@@ -1,3 +1,4 @@
+import {sticker} from '../student-art.ts'
 import {distance} from '../activities/life.ts'
 import {bed,classGarden} from '../town/classGarden.ts'
 import {neighbors,resident,shiftAt,wateringCan,type Neighbor,type Shift} from '../town/neighbors.ts'
@@ -52,21 +53,44 @@ function dialogue(n:Neighbor,shift:Shift,season:Season,c:Campus,tended:boolean,l
 }
 
 // 교실 모달이나 최근 채집 결과를 덮어쓰지 않는 현장 대화.
-function caption(){
+type Speech={n:Neighbor;line:string;until:number;growth?:Pick<Campus,'points'|'stage'> & {message:string}}
+function caption(dismiss:()=>void){
  const host=globalThis.document?.getElementById?.('s-world-text')
  if(!host)return
  const el=document.createElement('div'),name=document.createElement('b'),message=document.createElement('span')
+ const close=document.createElement('button'),meter=document.createElement('div')
  el.className='garden-chat';el.hidden=true
  el.setAttribute('role','status')
- el.append(name,message);host.append(el)
+ el.dataset.scene=''
+ close.type='button';close.addEventListener('click',dismiss)
+ meter.className='garden-growth'
+ el.append(name,message,meter,close);host.append(el)
+ let last:Speech|undefined
  return {
-  show(title:string,line:string,x:number,y:number){
+  show(title:string,speech:Speech|undefined,inviting:boolean,watering:boolean,x:number,y:number){
    if(name.textContent!==title)name.textContent=title
-   if(message.textContent!==line)message.textContent=line
-   const pad=Math.min(innerWidth*.34,line?164:93)
-   x=Math.round(Math.max(pad,Math.min(innerWidth-pad,x)))
-   y=Math.round(Math.max(line?126:74,y))
-   el.style.transform='translate(-50%,-100%) translate('+x+'px,'+y+'px)'
+   if(speech!==last){
+    last=speech
+    message.textContent=speech?.growth?.message??speech?.line??''
+    el.dataset.speaker=speech?.n.id??''
+    el.dataset.scene=speech?.growth?'reward':speech?inviting?'invite':'talk':''
+    close.hidden=watering
+    close.textContent=speech?.growth?'동네로':inviting?'다음에':'대화 닫기'
+    meter.replaceChildren()
+    if(speech?.growth){
+     const {points,stage}=speech.growth,next=steps[stage+1]
+     const cells=next?Array.from({length:next-steps[stage]},(_,i)=>
+      `<i class="${i<points-steps[stage]?'filled':''}"></i>`).join(''):''
+     meter.innerHTML=`${sticker('water')}<em>오늘 물 주기 완료!</em><strong>우리 반 정원</strong>
+      <div>${gardenNames[stage]}${cells}${next?gardenNames[stage+1]:'완성!'}</div>`
+    }
+   }
+   if(!speech){
+    const pad=Math.min(innerWidth*.34,93)
+    x=Math.round(Math.max(pad,Math.min(innerWidth-pad,x)))
+    y=Math.round(Math.max(74,y))
+    el.style.transform='translate(-50%,-100%) translate('+x+'px,'+y+'px)'
+   }else if(el.style.transform)el.style.transform=''
    el.hidden=false
   },
   hide(){el.hidden=true},
@@ -80,9 +104,9 @@ export function create(game:Game,field:FieldPlay):FieldModule & {replay(id:strin
  const {stage,hero,link,fx}=game
  const locals:Local[]=neighbors.map(n=>({n}))
  const still=typeof matchMedia==='function'&&matchMedia('(prefers-reduced-motion: reduce)').matches
- const bubble=caption()
+ const bubble=caption(()=>{if(!elapsed&&!pending){speech=undefined;inviting=false;bubble?.hide()}})
  let plants:ReturnType<typeof classGarden>|undefined,can:ReturnType<typeof wateringCan>|undefined
- let speech:{n:Neighbor;line:string;until:number}|undefined
+ let speech:Speech|undefined
  let inviting=false,elapsed=0,pending=false,version=0
  let layout:number|undefined
  const available=()=>field.town&&stage.active==='town'&&!stage.frameAnchor&&!!game.s.campus
@@ -119,8 +143,8 @@ export function create(game:Game,field:FieldPlay):FieldModule & {replay(id:strin
    if(n===pathStart&&close()||distance(hero,model.pos)<2.15)return place
   }
  }
- function say(n:Neighbor,line:string,seconds=5){
-  speech={n,line,until:link.now()+seconds*1000}
+ function say(n:Neighbor,line:string,seconds=5,growth?:Speech['growth']){
+  speech={n,line,until:link.now()+seconds*1000,growth}
  }
  function byLake(){
   if(!game.s.persistent||!available()||!game.s.enabled.explore||hero.z> -1070)return
@@ -191,11 +215,10 @@ export function create(game:Game,field:FieldPlay):FieldModule & {replay(id:strin
   if(!ok){speech=undefined;return}
   const stageName=gardenNames[c.stage],next=steps[c.stage+1]
   const message=next?'우리 반 '+c.points+'점 · '+gardenNames[c.stage+1]+'까지 '+(next-c.points)+'점':'우리 반이 나비 정원을 완성했어!'
-  say(pathStart,'오늘 물 주기 완료! '+message)
-  game.float('정원 돌봄 완료',bed,'#ffef91',1.19)
+  say(pathStart,'오늘 물 주기 완료! '+message,5,{stage:c.stage,points:c.points,message})
   stage.sparks.burst(bed,.32,'leaf',16,.54)
   fx.play('star')
-  if(field.tool==='weapon')field.card({key:'tend-'+c.day,title:stageName+' · 물 주기 완료',body:message})
+  if(field.tool==='weapon')field.card({key:'tend-'+c.day,title:stageName+' · 물 주기 완료',body:message,art:sticker('water')})
  }
  function frame(dt:number){
   if(!available()||!stage.town){
@@ -233,8 +256,8 @@ export function create(game:Game,field:FieldPlay):FieldModule & {replay(id:strin
   const p=who.model.pos
   const at=stage.screen(p.x,2.03,p.z)
   if(!at.inside){bubble?.hide();return}
-  const extra=who.n===pathStart?' · '+gardenNames[c.stage]:''
-  bubble?.show(who.n.name+extra,speech?.line??'',at.x,at.y)
+  const extra=!speech&&who.n===pathStart?' · '+gardenNames[c.stage]:''
+  bubble?.show(who.n.name+extra,speech,inviting,elapsed>0||pending,at.x,at.y)
  }
  return {
   frame,use,clear,

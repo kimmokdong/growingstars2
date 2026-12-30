@@ -8,7 +8,7 @@ import {harness} from './driver.mjs'
 const digest=data=>createHash('sha256').update(data).digest('hex')
 const file='public/catalog/index.json'
 const list=JSON.parse(await readFile(file,'utf8'))
-const selected=list.filter(q=>/^(action-(butterfly-[01]|crumple)|creature-.+|fish-.+)$/.test(q.id))
+const selected=list.filter(q=>/^(action-(net-(butterfly|stag)|crumple)|creature-.+|fish-.+)$/.test(q.id))
 assert.equal(selected.length,12)
 const update=process.argv.includes('--apply')
 const h=await harness('print')
@@ -32,7 +32,8 @@ try{
     }
     return {a:await size(orig),b:await size(q.thumb),thumb:q.thumb,info:q.info}
   },{id:row.id,orig:'data:image/webp;base64,'+first.toString('base64')})
-  assert.deepEqual(check.a,[252,218])
+  // 새로 내려받은 저장소는 이전 검수 자료 없이 이미 확대된 그림으로 시작한다.
+  assert.deepEqual(check.a,check.a[0]===252?[252,218]:[756,654])
   assert.deepEqual(check.b,[756,654])
   assert.equal(row.name,check.info.name);assert.equal(row.triangles,check.info.triangles)
   assert.ok(check.info.footprint.every(v=>v>18))

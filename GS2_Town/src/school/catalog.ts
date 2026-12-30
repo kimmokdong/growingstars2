@@ -132,7 +132,7 @@ const gifts = Object.entries(souvenirLabels).map(([key, name]) =>
     root => { root.add(souvenir(key)) }, { module: 'objects', fixedPivot: true }))
 
 const selected: [string,string,string][] = [
-  ['life','0','햇살무늬 나비'], ['life','1','하늘빛 날개나비'],
+  ['life','butterfly-0','배추흰나비'], ['life','stag-0','사슴벌레'],
   ['fish','silver','은점피라미'], ['fish','sunny','해님붕어'], ['fish','loach','초롱미꾸리'], ['fish','koi','별꼬리잉어'],
   ['battle','arena1','통통 지우개'], ['battle','arena2','잉크 달팽이'], ['battle','arena3','클립 집게'],
   ['battle','arena4','책장 올빼미'], ['battle','arena5','줄자 도마뱀']
@@ -150,7 +150,10 @@ export const schoolAssets: SchoolAsset[] = [
   ...gifts,
   ...selected.map(([category,key,name]) => item('edition-' + category + '-' + key, name + ' 장식', '개인 전시품',
     '활동을 마치고 내 책상에 올리는 작은 기념품. 지름 28.4cm의 매트에 놓습니다.',
-    root => {root.add(souvenir(category, undefined, 0, key))}, {module:'objects',fixedPivot:true})),
+    root => {
+      const model = souvenir(category, undefined, 0, key)
+      root.add(model)
+    }, {module:'objects',fixedPivot:true})),
   item('teacher', '교탁과 노트북', '교실 가구', '칠판 옆. 상판 134.2×66.4cm, 높이 88.6cm.',
     teachersDesk, { collision: '직사각형 1.32×0.63m' }),
   item('chalkboard', '칠판과 분필', '교실 설비', '정면 벽. 칠판 너비 4.71m, 하단 83cm, 학급 공지를 표시합니다.',

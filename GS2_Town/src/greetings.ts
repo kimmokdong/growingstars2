@@ -2,6 +2,7 @@ import type {Stage} from './stage'
 import type {Greeting,Student} from './data'
 import {icon} from './icons'
 import './greetings.css'
+import {sticker} from './student-art.ts'
 
 export const greetings:Record<Greeting,{text:string;answer:string;hint:string;mark:string}>={
  wave:{text:'안녕!',answer:'반가워!',hint:'한 손 흔들기',mark:'wave'},
@@ -9,7 +10,7 @@ export const greetings:Record<Greeting,{text:string;answer:string;hint:string;ma
  cheer:{text:'힘내!',answer:'같이 힘내자!',hint:'두 팔 들어 응원',mark:'star'}
 }
 export function greetPanel(){
- return `<div class="hello-grid">${Object.entries(greetings).map(([key,v])=>`<button data-pick="salute:${key}">${icon(v.mark)}<b>${v.text}</b><small>${v.hint}</small></button>`).join('')}</div>
+ return `<div class="hello-grid">${Object.entries(greetings).map(([key,v])=>`<button data-pick="salute:${key}">${sticker(key==='wave'?'wave':key==='thanks'?'gift':'notice')}<b>${v.text}</b><small>${v.hint}</small></button>`).join('')}</div>
  <p>같은 공간에 있는 친구에게 잠깐 보여요. 교실에서는 가까운 모의 친구도 답해 줘요.</p>`
 }
 // 동시 인사 때 첫째로 내 말풍선을 보장한다. 가까운 세 개까지 겹치지 않게 표시한다.

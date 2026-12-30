@@ -28,7 +28,7 @@ export type Pupil={
 }
 export type Person=Pupil & {note:string;found:string[]}
 export type Me=Pupil & {field?:FieldState & {tool:Tool};completedRun?:string;samples:Partial<Record<Item,string[]>>;featured:string|null;galleryFrom:'town'|'class'|null;battleLog:Record<string,BattleRecord>;catchBook:Record<string,CatchRecord>;photos:Record<string,string>;shared:Item[];position:Position|null}
-export type Exhibit={item:Item;ts:number;photo?:string;point?:string;kind?:0|1;arena?:string;fish?:string;variant?:string}
+export type Exhibit={item:Item;ts:number;photo?:string;point?:string;arena?:string;fish?:string;variant?:string}
 export type Schedule={start:string;end:string;subject:string;bring:string}
 export type Entry={id:string;ts:number;student:string|null;zone:Zone|null;kind:string;text:string;detail:string}
 export interface Base{
@@ -45,7 +45,7 @@ export type State=Public|Student|Teacher
 export const categories:Item[]=['life','explore','quest','battle','fish']
 export const labels={life:'생활',explore:'탐험',quest:'모험',battle:'전투',fish:'낚시'}
 export const activities={life:'곤충 관찰',explore:'동네 탐험',quest:'학용품 모험',battle:'방해꾼 전투',fish:'소리천 낚시'}
-export const items={life:'나비 장식',explore:'동네 엽서',quest:'완주 배지',battle:'방해꾼 모형',fish:'물결 유리병'}
+export const items={life:'곤충 장식',explore:'동네 엽서',quest:'완주 배지',battle:'방해꾼 모형',fish:'물결 유리병'}
 export const names:Record<string,string>={...items,plant:'작은 화분',star:'별 모형',books:'책 꾸러미'}
 export const zones:Record<Zone,string>={class:'우리 교실',hall:'복도와 현관',lab:'컴퓨터실',gym:'실내체육관',yard:'운동장',town:'한빛마을',gallery:'반 전시관',tag:'얼음땡',puzzle:'나만의 모험'}
 export const layouts={pairs:'짝꿍 자리',groups:'4인 모둠',single:'개별 자리',u:'ㄷ자 자리'}

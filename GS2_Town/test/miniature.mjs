@@ -20,7 +20,8 @@ try{
      fs.writeFileSync(dest+name+'.png',Buffer.from(png.split(',')[1],'base64'))
      assert.equal(stats.length,12)
      for(const row of stats){
-       assert.equal(row.calls,1)
+       // 채집한 곤충은 받침대, 몸통, 양쪽 날개 또는 다리를 따로 그린다.
+       assert.equal(row.calls,row.item==='life'?4:1)
        assert.deepEqual(row.empty,{textures:0,geometries:0})
      }
      if(previous)assert.deepEqual(stats,previous)

@@ -14,15 +14,16 @@ import './field/outings.css'
 import './field/terrarium/style.css'
 import './field/litter.css'
 import {guideToBin} from './field/litter'
-import {capacity,type Piece} from './field/shared/litter'
+import {backpack,openPocket,pocketPosition,restorePocket} from './backpack'
+import {seedPocket} from './seedPocket'
 import './field/puzzle/hud.css'
-import {bagTools} from './field/hud'
+import {studentCutout} from './avatar/portrait'
 import './field/finder.css'
 import './field/tag/tag.css'
 import {menu as tagMenu} from './field/tag/hud.ts'
 import {tools} from './field/motion'
 import {detail} from './fieldbook'
-import {boxHTML,bugHTML} from './field/bugs/view.ts'
+import {bugHTML} from './field/bugs/view.ts'
 import type {Bug} from './field/shared/bugs.ts'
 import {greetPanel,greetings,greetingsLayer} from './greetings'
 import type {Greeting} from './data'
@@ -39,13 +40,21 @@ import {Game,fields,type Prompt,type Prize} from './game'
 import {Course} from './activities/course'
 import {Fishing} from './river'
 import './activities/play.css'
-import {icon,picture} from './icons'
+import {icon} from './icons'
+import {coverArt,itemArt,skinFor,sticker,toolArt,supplySticker} from './student-art'
 import {openEditor,portrait,type Look} from './avatar'
 import {mapView,place,outside,nearestBus,observationNotes,closedGoal,type Travel} from './navigation'
 import {distance} from './activities/life'
 import {getData} from './town/map'
 import {byId,esc,toast,left,items,activities,labels,zones,className,who,type Student,type Item} from './data'
-import {action,albumHTML,boardHTML,controlsHTML,deskHTML,drawerHTML,exhibitHTML,hudHTML,infoHTML,introHTML,menuHTML,pathsResult,photoHTML,prizeHTML,profileHTML,routesHTML,treasures} from './student-view'
+import {action,albumHTML,boardHTML,controlsHTML,deskHTML,exhibitHTML,hudHTML,infoHTML,introHTML,menuHTML,pathsResult,photoHTML,prizeHTML,profileHTML,routesHTML,treasures} from './student-view'
+import './student-art/theme.css'
+import './student-art/backpack.css'
+import './student-art/field.css'
+import './student-art/windows.css'
+import './student-art/dialogue.css'
+import './student-art/studio.css'
+import './student-art/activities.css'
 
 export async function start(){
  fields.quest=g=>new Course(g)
@@ -56,7 +65,7 @@ export async function start(){
  }
  const app=byId('app')
  app.className='student'
- app.innerHTML=`<div class="s-boot"><img src="/mark.svg" width="70" alt="">교실로 가는 중이에요</div>`
+ app.innerHTML=`<div class="s-boot">${sticker('bag')}교실로 가는 중이에요</div>`
  const link=new Link<Student>('student')
  const data=await link.ready
  app.innerHTML=`<canvas id="s-world" tabindex="-1" aria-label="3D 학교와 동네"></canvas>
@@ -68,7 +77,7 @@ export async function start(){
  const el=<T extends HTMLElement=HTMLElement>(id:string)=>byId<T>('s-'+id)
  const canvas=el<HTMLCanvasElement>('world'),hud=el('hud'),front=el('title'),overlay=el('overlay'),panel=el('panel'),studio=el('editor')
  const stage=new Stage(canvas,data),fx=new Effects()
- el('receipt').insertAdjacentHTML('beforebegin',`<button id="s-campus" data-pick="campus">${icon('book')}오늘의 교실</button>`)
+ el('receipt').insertAdjacentHTML('beforebegin',`<button id="s-campus" data-pick="campus">${sticker('school')}오늘의 교실</button>`)
  // 짧은 복귀 안내와 긴 방송의 높이를 따로 재서 진행 표시를 바로 아래로 보낸다.
  const notices=el('messages')
  const measureNotices=()=>{
@@ -95,11 +104,13 @@ export async function start(){
  let stack:string[]=[]
  let model:SpecimenView|undefined
  let pageId=''
+ let lastPocket:ReturnType<typeof pocketPosition>|undefined
+ let returnSample:{item:Item;pick:string;list:number;body:number}|undefined
  let shooting:Lens|undefined
  let stopTyping:(()=>void)|undefined
  let plot:ReturnType<typeof import('./schoolPlot').openPlot>|undefined
  let nursery:ReturnType<typeof import('./nursery').openNursery>|undefined
- let boarding='',viewing=''
+ let boarding='',viewing='',treasure=''
  let draft:{day:string;id:string;text:string;card?:string}|undefined
  let site='',picked='',inField=false
  function noteDraft(s:Student){
@@ -175,6 +186,10 @@ export async function start(){
   const key=JSON.stringify(look)
   if(faceKey===key)return
   faceKey=key
+  for(const id of ['#s-attack','#s-tools [data-action="tool1"]']){
+   const old=document.querySelector(id+' .s-sticker')
+   if(old)old.outerHTML=toolArt('weapon',look.weapon)
+  }
   void portrait(look).then(url=>{
    if(key!==faceKey)return
    face=url;el('portrait').innerHTML=`<img src="${url}" alt="">`
@@ -244,6 +259,11 @@ export async function start(){
    model?.dispose();model=undefined
    game.observing=false
  }
+ function rememberSample(pick:string){
+  if(screen!=='item')return
+  const list=panel.querySelector<HTMLElement>('.s-samples')
+  if(list)returnSample={item:list.dataset.item as Item,pick,list:list.scrollTop,body:panel.querySelector('.s-body')!.scrollTop}
+ }
  function inspect(id:string){
    const body=detail(state(),id)
    if(body)showModel('specimen','내 관찰 수첩',body,id)
@@ -260,9 +280,11 @@ export async function start(){
      target.dataset.ready='yes'
    }).catch(()=>{
      if(!target.isConnected)return
-     const still=new Image()
+     const preview=target.dataset.specimen?.startsWith('bug-')?panel.querySelector<HTMLImageElement>('.fb-log img'):null
+     // 곤충은 그림판 좌표와 무늬 색까지 복사해야 대체 이미지가 보인다.
+     const still=preview?preview.cloneNode(true) as HTMLImageElement:new Image()
      still.alt='관찰 자료'
-     still.src=target.dataset.specimen?.startsWith('bug-')?panel.querySelector<HTMLImageElement>('.fb-log img')?.src??'':'/catalog/'+id+'.webp'
+     if(!preview)still.src='/catalog/'+id+'.webp'
      target.replaceWith(still)
      panel.querySelectorAll<HTMLButtonElement>('.fb-controls button').forEach(b=>b.disabled=true)
      const help=panel.querySelector<HTMLElement>('.fb-help')
@@ -271,6 +293,16 @@ export async function start(){
    })
  }
  function backbook(){
+   if(stack.at(-1)==='item'&&returnSample){
+    const {item,pick,list,body}=returnSample
+    stack.pop();returnSample=undefined
+    display('item',activities[item],'bag',infoHTML(state(),item),'',true)
+    button(pick)?.focus({preventScroll:true})
+    const cards=panel.querySelector('.s-samples')
+    if(cards)cards.scrollTop=list
+    panel.querySelector('.s-body')!.scrollTop=body
+    return
+   }
    if(stack.at(-1)==='journal')stack.pop()
    menu('journal',true)
    const focus=button('specimen:'+pageId)
@@ -278,6 +310,7 @@ export async function start(){
  }
  function dismiss(){
   stopPage()
+  returnSample=undefined;lastPocket=undefined
   input.clear();screen='';stack=[]
   game.soundPanel='';game.paused=false;overlay.hidden=true;panel.innerHTML='';stage.deskFocus=-1;stage.galleryFocus=undefined
   if(game.playing)canvas.focus({preventScroll:true})
@@ -285,11 +318,17 @@ export async function start(){
  }
  function display(key:string,heading:string,i:string,body:string,variant='',keep=false){
   const old=screen,active=document.activeElement as HTMLElement|null
+  if(old==='bag')lastPocket=pocketPosition(panel)
+  // 가방에서 연 상세 창은 돌아갈 때 방문 기록에 한 번 더 쌓지 않는다.
+  const fromBug=key==='bag'&&old==='bug'
+  if(key==='bag'&&old!=='bag'&&stack.at(-1)==='bag'){stack.pop();keep=true}
+  if(fromBug)keep=true
   if(old!==key&&(isAtlas(key)||key==='ride'||key.startsWith('lake-')||['campus','typing','notebook'].includes(key)))byId('toast').hidden=true
   stopPage()
   if(!old)focusBack=active
   const pick=keep?active?.dataset.pick:''
   const scroll=keep?panel.querySelector('.s-body')?.scrollTop??0:0
+  const priorPocket=key==='bag'&&keep?lastPocket:undefined
   if(!keep&&old&&old!==key&&!(isAtlas(key)&&isAtlas(old))&&!['result','desk','first'].includes(old))stack.push(old)
   if(!keep&&old&&old!==key&&['result','desk','first'].includes(old))stack=[]
   game.paused=true;input.clear();game.soundPanel=screen=key
@@ -298,12 +337,16 @@ export async function start(){
    else if(['journal','album','notebook','lake-album','lake-select','lake-view','flora','specimen','treasures'].includes(key))fx.play('page')
   }
   overlay.hidden=false;overlay.className=variant
+  overlay.dataset.page=key;overlay.dataset.skin=skinFor(key)
   if(key!=='decorate')stage.previewDesk(undefined)
   stage.deskFocus=key==='desk'||key==='decorate'?selected:-1
   stage.galleryFocus=key==='view'?stage.gallery?.spots.find(p=>p.id===viewing):undefined
-  panel.innerHTML=`<header><h2 id="s-panel-title">${icon(i)}${heading}</h2><button class="s-cross" aria-label="닫기" data-pick="close">${icon('close')}</button></header><div class="s-body">${body}</div>`
+  const back=stack.at(-1)==='bag'&&['item','treasures','album','lake-album','profile'].includes(key)
+    ?`<button class="s-pack-back" data-pick="bag" aria-label="가방으로 돌아가기">${icon('back')}<span>가방</span></button>`:''
+  panel.innerHTML=`<header><h2 id="s-panel-title">${coverArt(key,i)}${heading}</h2>${back}<span class="s-charm" aria-hidden="true">${sticker('charm')}</span><button class="s-cross" aria-label="닫기" data-pick="close">${icon('close')}</button></header><div class="s-body">${body}</div>`
+  const slot=key==='bag'?restorePocket(panel,priorPocket,fromBug?pageId:undefined):null
   const preferred=pick?panel.querySelector<HTMLButtonElement>('[data-pick="'+pick+'"]:not(:disabled)'):null
-  const focus=preferred??panel.querySelector<HTMLElement>('.s-body [autofocus]:not(:disabled)')??panel.querySelector<HTMLButtonElement>('.s-body button:not(:disabled)')??panel.querySelector('button')
+  const focus=slot??preferred??panel.querySelector<HTMLElement>('.s-body [autofocus]:not(:disabled)')??panel.querySelector<HTMLButtonElement>('.s-body button:not(:disabled)')??panel.querySelector('button')
   focus?.focus({preventScroll:true});panel.querySelector('.s-body')!.scrollTop=scroll
   if(!keep&&focus?.hasAttribute('autofocus'))focus.scrollIntoView({block:'nearest'})
  }
@@ -312,7 +355,7 @@ export async function start(){
   const view=(title:string,i:string,body:string,v='')=>display(key,title,i,body,v,keep)
   switch(key){
    case 'first':
-    view('우리 반 확인','student',`<div class="s-intro-id"><img src="/mark.svg" alt=""><div><span>운정초 · 가상 학급</span><h3>${className}　${s.me.name}</h3></div></div><p>얼굴과 머리를 먼저 고르고, 다음에 옷과 가방을 맞춰요. 등교 후에도 다시 바꿀 수 있어요.</p>${action('setup','내 모습 만들기','arrow','s-major')+action('close','뒤로','back')}`)
+    view('우리 반 확인','student',`<div class="s-intro-id">${sticker('school')}<div><span>운정초 · ${s.persistent?'저장 학급':'가상 학급'}</span><h3>${className}　${s.me.name}</h3></div></div><p>얼굴과 머리를 먼저 고르고, 다음에 옷과 가방을 맞춰요. 등교 후에도 다시 바꿀 수 있어요.</p>${action('setup','내 모습 만들기','arrow','s-major')+action('close','뒤로','back')}`)
     break
    case 'menu':{
     const options=game.field.modules.tag.active()?tagMenu(!!s.me.field?.tag?.watching):menuHTML(!!game.active,!game.active&&s.mode==='free')
@@ -331,6 +374,9 @@ export async function start(){
      view('별빛 타자','keyboard','<section id="cp-type"></section>','cp-panel')
      stopTyping=startTyping(byId('cp-type'),link,()=>menu('campus',true),()=>fx.play('stamp'))
     }
+    break
+   case 'seed-bag':
+    if(s.persistent&&s.me.journal&&s.campus)view('텃밭 주머니','leaf',seedPocket(s))
     break
    case 'school-plot':{
     if(!s.persistent||!s.enabled.life||s.mode!=='free'||game.active||!s.campus||!s.me.journal)return
@@ -386,16 +432,12 @@ export async function start(){
     view(lens.label,'album',labelCard(s,lens),'s-desk-panel g-focus')
     break
    }
-   case 'bag':{
-    const pieces:Piece[]=s.me.field?.litter?.bag??[]
-    const clean=pieces.length?'<h3>주운 쓰레기 '+pieces.length+'/'+capacity+'</h3><div class="s-clean-bag">'+pieces.map(p=>picture('litter-'+p.kind)).join('')+'</div>':''
-    const route=pieces.length&&game.field.town?action('litter-route','분리함으로 가요','walk'):''
-    const album=s.persistent&&s.mode!=='recall'&&!game.active?action('lake-album','호수공원 엽서첩','album'):''
-    view('내 가방','bag',bagTools(game.field.tool,!!game.active||s.mode!=='free',action)+clean+route+boxHTML(s.me.field?.bugs)+album+action('treasures','보물 기록','star')+drawerHTML(s,stage.currentLook!))
+   case 'bag':view('내 가방','bag',backpack(s,stage.currentLook!,game.field.tool,game.field.town,!!game.active));break
+   case 'treasures':
+    if(!keep)treasure=''
+    view('보물 기록','star',treasures(s.me.field?.finder,treasure))
     break
-   }
-   case 'treasures':view('보물 기록','star',treasures(s.me.field?.finder));break
-   case 'profile':view('내 학생증','student',profileHTML(s,face));break
+   case 'profile':view('내 학생증','student',profileHTML(s,stage.currentLook?studentCutout(stage.currentLook,'wave'):face));break
    case 'album':view('탐험 기록','album',albumHTML(s));break
    case 'map':case 'districts':case 'hunts':case 'scenes':case 'journal':case 'ride':{
     if(s.me.zone==='gallery'){view('우리 반 작은 전시관','album',directory(s,game.galleryGoal));break}
@@ -421,7 +463,7 @@ export async function start(){
    receiptUntil=stage.time+21
    const name=r.point?place(r.point).name:r.arena?trip(r.arena)?.title:r.fish?'물고기 관찰 · '+r.length+' cm':items[r.item]
    const detail=r.point?'풍경 기록':r.arena?'방해꾼을 물리쳤어요':r.fish?'관찰하고 놓아줬어요':r.fresh?'가방에 담았어요':'활동 기록을 남겼어요'
-   card.innerHTML=`<span>${r.photo?'<img alt="" src="'+r.photo+'">':picture(r.item)}</span><span><small>${icon('check')}${detail}</small><b>${esc(name??'새 기록')}</b></span><kbd>R</kbd>${icon('arrow')}`
+   card.innerHTML=`<span>${r.photo?'<img alt="" src="'+r.photo+'">':itemArt(r.arena||r.item)}</span><span><small>${icon('check')}${detail}</small><b>${esc(name??'새 기록')}</b></span><kbd>R</kbd>${icon('arrow')}`
    card.hidden=false
  }
  function hideReceipt(){receipt=undefined;card.hidden=true;card.replaceChildren()}
@@ -546,9 +588,23 @@ export async function start(){
     dismiss()
     await game.field.modules.puzzle.start(cmd==='paths-last')
     return
+   case 'treasure':
+    if(screen==='treasures'&&s.me.field?.finder?.items[a]){
+     treasure=a
+     menu('treasures',true)
+     panel.querySelector('.s-treasure-note')?.scrollIntoView({block:'nearest'})
+    }
+    return
+   case 'pocket':{
+    if(screen==='bag'){
+     openPocket(panel,a)
+     if(a==='tools')panel.querySelector<HTMLButtonElement>('.s-tool-bag button[aria-pressed=true]')?.focus({preventScroll:true})
+    }
+    return
+   }
    case 'tool':{
     const tool=tools.find(t=>t===a)
-    if(screen==='bag'&&tool){game.field.select(tool);menu('bag',true)}
+    if(screen==='bag'&&tool){openPocket(panel,'tools');game.field.select(tool);menu('bag',true)}
     return
    }
    case 'close':dismiss();return
@@ -579,7 +635,7 @@ export async function start(){
     }
     return
    }
-   case 'specimen':inspect(a);return
+   case 'specimen':rememberSample(key);inspect(a);return
    case 'souvenir':souvenir(a??'entrance');return
    case 'backbook':backbook();return
    case 'turn':model?.turn(+a);return
@@ -613,7 +669,9 @@ export async function start(){
    case 'onfoot':game.nav.walkInstead();dismiss();return
    case 'go':game.choose(a as Travel);return
    case 'item':return display('item',activities[item],'bag',infoHTML(s,item))
-   case 'photo':return display('photo','동네 엽서','camera',photoHTML(s,a))
+   case 'photo':
+    rememberSample(key)
+    return display('photo','동네 엽서','camera',photoHTML(s,a,screen==='item'))
    case 'sit':await link.send('sit',{value:!s.me.sit});dismiss();return
    case 'put':case 'take':{
      if(await link.send('display',{item:cmd==='put'?item:null,point:item==='explore'?b:undefined,variant:item==='explore'?undefined:b})){
@@ -654,6 +712,20 @@ export async function start(){
     e.preventDefault();menu('campus',true);return
    }
    if(game.editor||e.defaultPrevented||e.altKey||e.metaKey||e.ctrlKey||input.typing(e))return
+   // 현재 메뉴에 보이는 단축키만 처리한다. 태그 경기나 소리 조절 중에는 다른 창을 열지 않는다.
+   if(screen==='menu'&&!e.isComposing){
+    const link=Array.from(panel.querySelectorAll<HTMLButtonElement>('button[data-hotkey]:enabled')).find(b=>b.dataset.hotkey===e.code)
+    if(link){
+     e.preventDefault()
+     if(!e.repeat&&!processing)link.click()
+     return
+    }
+   }
+   if(screen==='bag'&&e.code==='KeyE'){
+    e.preventDefault()
+    if(!e.repeat&&!processing)dismiss()
+    return
+   }
    if(screen==='bag'&&/^Digit[1234]$/.test(e.code)){
     e.preventDefault()
     if(!e.repeat&&!processing)void click('tool:'+tools[Number(e.code.slice(-1))-1])
@@ -698,7 +770,7 @@ export async function start(){
      e.preventDefault()
      if(screen==='school-plot'&&plot?.back())return
      if((screen==='flora')&&nursery?.back())return
-     if(screen==='specimen'){backbook();return}
+     if(screen==='specimen'||screen==='photo'&&stack.at(-1)==='item'){backbook();return}
      if(screen==='bug'){menu('bag');return}
      if(screen==='decorate'){menu('desk');return}
      if(screen==='lake-view'&&overlay.classList.contains('lk-wide')){void click('lake-zoom');return}
@@ -729,7 +801,9 @@ export async function start(){
    const label=p.text
    if(btn.dataset.text!==label){
     btn.dataset.text=label
-    btn.innerHTML=`<span>${icon(p.icon)}</span><b>${esc(label)}</b><kbd>E</kbd>`
+    const art=label.includes('물 주기')?sticker('water'):label==='수액 젤 놓기'?supplySticker('gel'):
+     label.endsWith(' 조사')?supplySticker('trail'):label.startsWith('분리배출')?supplySticker('recycle'):icon(p.icon)
+    btn.innerHTML=`<span>${art}</span><b>${esc(label)}</b><kbd>E</kbd>`
    }
   }
  }
@@ -747,7 +821,7 @@ export async function start(){
  }
  function status(){
   const s=state()
-  hud.dataset.mode=s.mode;hud.dataset.phase=game.active??'roam'
+  hud.dataset.mode=s.mode;hud.dataset.phase=game.active??'roam';hud.dataset.zone=s.me.zone
   el('name').textContent=s.me.name
   el('level').textContent='Lv. '+(s.me.journal?.level??1)
   el('campus').hidden=s.me.zone!=='class'||!!game.active||s.mode==='recall'
@@ -983,7 +1057,7 @@ export async function start(){
     else if(changedDistricts||Object.keys(s.enabled).some(k=>prev.enabled[k as Item]!==s.enabled[k as Item]))inspect(pageId)
   }
   if(screen==='ride'&&(s.mode!=='free'||closedGoal(s,boarding)))dismiss()
-   if(isAtlas(screen)||['profile','board','desk','shelf','view','library','ride','bag','treasures'].includes(screen))menu(screen,true)
+   if(isAtlas(screen)||['profile','board','desk','shelf','view','library','ride','bag','seed-bag','treasures'].includes(screen))menu(screen,true)
  }
  showTitle();link.watch(receive);setInterval(updateClock,230)
  window.addEventListener('pagehide',e=>{if(!e.persisted){game.field.dispose()}})

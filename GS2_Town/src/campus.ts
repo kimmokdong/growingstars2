@@ -1,4 +1,5 @@
 import {esc,type Student,type Teacher} from './data'
+import {sticker} from './student-art.ts'
 import {icon} from './icons'
 import {action} from './student-action'
 import {missions,gardenNames,stamps,type Campus,type Journal} from './field/shared/garden'
@@ -43,11 +44,11 @@ export function schoolBook(s:Student){
  <div class="cp-choices">${missions.map(m=>{
    const active=m===task,done=m.tasks.some(k=>j.stamps.includes(k))
    return `<button type="button" data-pick="mission:${m.id}" aria-pressed="${active}" ${j.complete?'disabled':''}>
-    <i>${icon(m.icon)}</i><strong>${m.name}</strong>
+    <i>${sticker(m.id==='care'?'water':m.id==='explore'?'compass':'medal')}</i><strong>${m.name}</strong>
     <span>${m.tasks.filter(k=>k==='plot'?s.persistent:k!=='lake'||s.persistent&&lakeSpots.some(p=>!closedPlace(s,p))).map(k=>stamps[k]).join(' · ')}</span>
     <b>${active?(j.complete?'임무 완료':'선택 중'):j.complete?'내일 또 만나요':done?'지금 완료 가능':'선택하기'}</b></button>`
  }).join('')}</div>
- <div class="cp-role">${icon('badge')}<span>내 역할　${esc(s.me.role)}</span><b>${s.me.checked?'확인 완료':'선생님 확인 전'}</b></div>
+ <div class="cp-role">${sticker('id')}<span>내 역할　${esc(s.me.role)}</span><b>${s.me.checked?'확인 완료':'선생님 확인 전'}</b></div>
  <div class="s-grid">${action('notebook',today?.checked&&today.reply?'선생님 답장 보기':today?'하루 기록 보기':'하루 기록 쓰기','pencil','s-major')}${s.mode==='free'&&s.enabled.life?action('go:garden','정원 길 찾기','pin'):action('close','돌아가기','back')}</div>
  ${s.mode==='free'?action('typing','별빛 타자 · 마을에서 온 편지','keyboard'):''}
  ${s.persistent?action('lake-album','호수공원 엽서첩　'+(j.cards?.length??0)+' / 18','album'):''}

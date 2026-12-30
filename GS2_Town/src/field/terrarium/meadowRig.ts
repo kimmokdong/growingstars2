@@ -82,7 +82,7 @@ const transform=`
  transformed.y+=limb.y*senses.z+senses.w*smoothstep(.0,.42,-q.x)*(1.-limb.z);
 `
 function attach(mesh:T.Mesh,rig:Joints,size:T.Vector3){
- masks(mesh,size,rig.card)
+ if(!mesh.geometry.hasAttribute('limb'))masks(mesh,size,rig.card)
  const mat=mesh.material as T.MeshStandardMaterial|T.MeshBasicMaterial
  // 촬영된 조명은 약하게 남기고 숲의 방향광과 반사광을 받는다.
  const m=mat instanceof T.MeshBasicMaterial?new T.MeshStandardMaterial({
@@ -163,21 +163,41 @@ function discard(group:T.Group){
 }
 export async function loadInsects(actors:Life['actors'],signal:AbortSignal){
  const failed:string[]=[]
- await Promise.all(actors.map(async({root})=>{
+ const groups=new Map<string,T.Group[]>()
+ for(const {root} of actors){
   const rig=root.userData.joints as Joints|undefined
-  if(!rig)return
+  if(!rig||root.userData.loaded)continue
   const id=rig.card.id
+  const roots=groups.get(id)??[]
+  roots.push(root)
+  groups.set(id,roots)
+ }
+ await Promise.all([...groups].map(async([id,roots])=>{
   let group:T.Group|undefined
   try{
    const data=await read(specimenFiles[id],signal)
    if(signal.aborted)return
    group=(await loader.parseAsync(data,'')).scene
    if(signal.aborted){discard(group);return}
-   const size=align(rig.card,group)
-   rig.height=size.y/2
-   group.traverse(o=>{if(o instanceof T.Mesh)attach(o,rig,size)})
-   group.name='곤충 표본 · '+rig.card.name
-   root.add(group)
+   const size=align(roots[0].userData.joints.card,group)
+   // 같은 종의 정점과 사진은 공유하고, 날개·더듬이·다리의 관절과 재질만 개체별로 둔다.
+   for(let i=roots.length-1;i>=0;i--){
+    const root=roots[i],rig=root.userData.joints as Joints
+    const model=i?group.clone():group
+    rig.height=size.y/2
+    model.traverse(o=>{
+     if(!(o instanceof T.Mesh))return
+     if(i)o.material=o.material.clone()
+     attach(o,rig,size)
+     if(root.userData.resident){
+      const tint=[0xffffff,0xe3ebff,0xffe8cd,0xe1ffdf][root.userData.pattern]??0xffffff
+      o.material.color.multiply(new T.Color(tint))
+     }
+    })
+    model.name='곤충 표본 · '+rig.card.name
+    root.add(model)
+    root.userData.loaded=id
+   }
   }catch(err){
    if(group)discard(group)
    if(!signal.aborted){failed.push(id);console.warn(id,err)}

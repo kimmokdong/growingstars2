@@ -21,7 +21,7 @@ export type SchoolData = {
   season?: 'spring' | 'summer' | 'autumn' | 'winter'
   seats: StudentSeat[]
   layout: Layout
-  shares: { item: string; photo?: string; owner?: string; arena?: string; fish?: string; kind?: number; variant?: string }[]
+  shares: { item: string; photo?: string; owner?: string; arena?: string; fish?: string; variant?: string }[]
   board: string
   me: string
 }

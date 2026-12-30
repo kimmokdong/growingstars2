@@ -194,5 +194,7 @@ export function mountSpecimen(canvas:HTMLCanvasElement,key:string):SpecimenView 
     calls:renderer.info.render.calls,triangles:renderer.info.render.triangles,
     textures:renderer.info.memory.textures,geometries:renderer.info.memory.geometries}))
   resize()
+  // 동작 줄이기에서는 첫 프레임 뒤 멈춘다. 파일 도착 시 열린 모형만 다시 그린다.
+  void actor.ready?.then(resume)
   return handle
 }

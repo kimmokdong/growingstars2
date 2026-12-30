@@ -45,7 +45,7 @@ async function prepare() {
   }
   for (const fish of ['silver','koi','loach','sunny']) samples.push({item:'fish',fish,ts:samples.length})
   for (const arena of ['battle','arena1','arena2','arena3','arena4','arena5']) samples.push({item:'battle',arena,ts:samples.length})
-  for (const kind of [0,1] as const) samples.push({item:'life',kind,ts:samples.length})
+  for (const variant of ['butterfly-0','stag-0']) samples.push({item:'life',variant,ts:samples.length})
   for (let i=0;i<11;i++) samples.push({item:'quest',ts:samples.length})
 }
 function rows(mode:SetName):Exhibit[] {

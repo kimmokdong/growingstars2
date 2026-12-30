@@ -22,7 +22,7 @@ const still:Record<Gait,string>={
 const restChance:Record<Gait,number>={school:.09,cruise:.07,hover:.38,bottom:.34,ambush:.56,eel:.27,flat:.55,roam:.22}
 
 // 바닥 표본이 바닥재를 뒤집을 때만 고운 입자가 입이나 몸 양옆에서 흩어진다.
-function silt(root:T.Group,r:()=>number,flat:boolean){
+export function silt(root:T.Group,r:()=>number,flat:boolean){
  const coords=new Float32Array(24*3)
  const attr=new T.BufferAttribute(coords,3)
  const g=new T.BufferGeometry()

@@ -168,7 +168,10 @@ try{
  await btn(p,'journal')
  await shot(p,'collection')
  assert.equal(await p.locator('.fb-seen').count(),4)
- assert.equal(await p.locator('.a-records button').count(),65)
+ assert.equal(await p.locator('.fb-wild .a-records button').count(),57)
+ assert.equal(await p.locator('.a-records button').count(),57+6) // 낚을 수 있는 물고기와 방해꾼
+ assert.equal(await p.locator('#s-panel [data-pick*="action-butterfly-"]').count(),0)
+ assert.match(await p.locator('.fb-caption').innerText(),/4\s*\/\s*107/)
  await checkModel(p,'fish-koi',shot)
  if(film)stopClip=await recordGame(p,h.out+'/fieldbook')
  if(film)await p.waitForTimeout(570)

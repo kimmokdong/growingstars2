@@ -9,12 +9,12 @@ const license='프로젝트 자체 제작 형상 및 질감'
 const rows:Exhibit[]=[
   ...['battle','arena1','arena2','arena3','arena4','arena5'].map((arena,ts)=>({item:'battle' as const,ts,arena})),
   ...['silver','sunny','loach','koi'].map((fish,ts)=>({item:'fish' as const,ts,fish})),
-  {item:'life',kind:0,ts:0},{item:'life',kind:1,ts:1},
+  {item:'life',variant:'butterfly-0',ts:0},{item:'life',variant:'stag-0',ts:1},
   ...Array.from({length:13},(_,ts)=>({item:'quest' as const,ts})),
 ]
 const specs:Record<Item,[string,string,string]>={
   fish:['aquarium','유리 수조와 수초, 낚시에서 만나는 물고기 네 종류입니다.','수면 아래 네 높이의 타원 경로'],
-  life:['garden','나비 관찰 온실에 들꽃, 기록 수첩, 확대경을 함께 놓았습니다.','활 모양 기둥 사이의 두 비행 경로'],
+  life:['garden','곤충 온실에 들꽃, 기록 수첩, 확대경을 함께 놓았습니다.','친구가 공유한 채집 표본을 전시하는 받침대'],
   battle:['shelf','두 단 진열장에 도전 장소별 학용품 모형 여섯 개를 놓습니다.','6개의 원형 받침대'],
   explore:['photos','교실 사진을 저장하지 않은 빈 틀입니다. 공개한 풍경은 네 장씩 바뀝니다.','가로 2칸 · 세로 2칸 사진 벽'],
   quest:['quest','공책 코스와 접이식 자의 축소 모형입니다. 공유한 완주 배지를 24개까지 모읍니다.','오른쪽 표찰의 24개 금속 홈'],

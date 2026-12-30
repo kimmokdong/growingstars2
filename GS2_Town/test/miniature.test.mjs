@@ -4,9 +4,9 @@ import { Box3, Color, Vector3 } from 'three'
 import { fishBook } from '../src/river/species.ts'
 import { release } from '../src/school/craft.ts'
 import { souvenir, souvenirLabels } from '../src/school/objects.ts'
+import { classic, species } from '../src/field/shared/bugs.ts'
 
 const chosen = [
-  ['life', '0', 0xffb53c], ['life', '1', 0x5ecdf3],
   ...fishBook.map(f => ['fish', f.id, ...[f.hue, f.belly, f.back, f.fin, f.spot].map(c => new Color(c).getHex())]),
   ['battle', 'battle', 0x8c4ead], ['battle', 'arena1', 0x12887d], ['battle', 'arena2', 0x77e3f5],
   ['battle', 'arena3', 0xee5040], ['battle', 'arena4', 0x304270], ['battle', 'arena5', 0x5cca8b],
@@ -20,7 +20,7 @@ function shape(item, featured, variant = 0) {
   return data
 }
 
-test('책상 전시용 12종이 원점에 접지하고 30cm 이내에 들어간다', () => {
+test('책상 전시용 물고기와 방해꾼 10종이 원점에 접지하고 30cm 이내에 들어간다', () => {
   for (const [item, id, ...colors] of chosen) {
     const root = souvenir(item, undefined, 0, id)
     const box = new Box3().setFromObject(root)
@@ -48,6 +48,22 @@ test('책상 전시용 12종이 원점에 접지하고 30cm 이내에 들어간�
     release(root)
     assert.equal(freed, 2, id)
   }
+})
+
+test('채집한 곤충의 등과 무늬가 책상 앞에서 보이고 열두 모형이 30cm 안에 놓인다', () => {
+  for (const id of classic) for (const i of species[id].patterns.keys()) {
+    const root = souvenir('life', undefined, 0, id + '-' + i)
+    const bug = root.getObjectByName(species[id].name)
+    assert.ok(bug)
+    const box = new Box3().setFromObject(root, true)
+    const size = box.getSize(new Vector3())
+    assert.ok(Math.abs(box.min.y) < 1e-6 && Math.max(size.x, size.y, size.z) <= .30, id)
+    const back = new Vector3(0, 1, 0).applyQuaternion(bug.quaternion)
+    assert.ok(back.z > .55 && back.y > .65, id)
+    release(root)
+  }
+  assert.deepEqual(shape('life', '0'), shape('life'))
+  assert.deepEqual(shape('life', '1'), shape('life'))
 })
 
 test('선택한 작품의 색과 조형이 좌석 번호를 바꿔도 동일하며 작품은 서로 구분된다', () => {

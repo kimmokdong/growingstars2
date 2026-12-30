@@ -1,8 +1,9 @@
 import * as T from 'three'
 import {icon} from '../../icons.ts'
+import {supplySticker} from '../../student-art.ts'
 import type {Student} from '../../data.ts'
 import {species} from '../shared/bugs.ts'
-import {food,cooldown,type Tank} from '../shared/terrarium.ts'
+import {acceptsFood,food,cooldown,type Tank} from '../shared/terrarium.ts'
 import {subjects,schoolFish,deepStart,samples,type Habitat,type Subject} from './subjects.ts'
 import {observationLens,type LensMode} from './lens.ts'
 import {macro} from './macro.ts'
@@ -22,6 +23,8 @@ import {type Zone,type Life} from './ecology.ts'
 import {discoveryTime} from '../shared/discovery.ts'
 import './observation.css'
 import {habitatMenu} from './habitatMenu.ts'
+import {residents,type Resident} from './residents.ts'
+import {classLife} from './classLife.ts'
 import './habitatMenu.css'
 
 function button(key:string,label:string,symbol='',title=label){
@@ -34,7 +37,7 @@ function hud(kind:Habitat,outside:boolean){
  return `<canvas tabindex="0" aria-label="${water?'수중':'곤충'} 자유 관찰"></canvas>
  <div class="bio-hud">
   <div class="bio-top">
-   <h2>${icon(water?'fish':'leaf')}우리 반 ${water?'수족관':'테라리움'}</h2>
+   <h2>${water?supplySticker('tank'):icon('leaf')}우리 반 ${water?'수족관':'테라리움'}</h2>
    <div class="bio-tools">${button('help','','help','조작 방법')+button('photo','','camera','사진 저장 P')+button('hide','','expand','화면 숨기기 H')+button('close',exit,'back',exit+' 돌아가기 Esc')}</div>
   </div>
   <div class="bio-library">
@@ -60,14 +63,14 @@ function hud(kind:Habitat,outside:boolean){
      <p>WASD 이동　Q 내리기　E 올리기　Shift 천천히</p>
      <p>F 따라보기　R 처음으로　H 화면 숨김　P 사진　Esc 뒤로</p>
      <p>생물도감에서 관찰할 생물을 골라요. 탐사를 누른 뒤 직접 찾아 눌러야 발견 기록이 남아요.</p>
-     <p>${outside?'관찰을 마치면 원래 있던 곳으로 돌아가요.':water?'낚시 기념품을 책상에서 반에 공유하면 해당 어종이 전시로 표시돼요.':'기증한 곤충을 골라 따라보면 휴식과 식사 모습을 도감에 기록해요.'}</p>
+     <p>${outside?'관찰을 마치면 원래 있던 곳으로 돌아가요.':water?'낚시 기념품을 책상에서 반에 공유하면 물고기가 한 마리씩 합류해요. 우리 반 수족관은 민물과 바다 생물을 함께 보는 전시예요.':'우리 반 유리장에서 기증한 곤충들이 함께 살아요. 별명을 고르면 쉬거나 먹는 모습을 따라보며 기록할 수 있어요.'}</p>
      ${water?'<p>관찰 주제별로 수조를 나눴어요. 실제 서식지와 모형 출처는 실제 크기 카드에서 확인해요.</p><small>도감에서 붕어와 금붕어를 각각 세요. · <a href="/licenses/sea.txt" target="_blank" style="color:inherit">물속 재료 출처</a></small>':''}
      ${water?'':'<small>관찰 주제별로 모았어요. 외국 곤충 일부는 관찰용 별칭이에요. 크기와 학명, 실제 서식지, 모형 출처는 실제 크기에서 확인해요. <a href="/licenses/forest.txt" target="_blank" style="color:inherit">숲 재료 출처</a></small>'}
     </div>
     <div class="bio-modes">${button('home','전체','revert','전체 보기 R')+button('free','자유','compass','자유 관찰')+button('follow','따라보기','pin','따라보기 F')+button('tour','안쪽으로','play',water?'유목 아치 지나기':'숲속 꽃밭으로')}</div>
    </div>
    <div class="bio-side">
-    ${water?'':`<div class="bio-food" hidden><strong>관찰 먹이</strong><small></small>${Object.entries(food).map(([key,label])=>button('food:'+key,label)).join('')}</div>
+    ${water?'':`<div class="bio-food" hidden><strong>관찰 먹이</strong><small></small>${(Object.keys(food) as (keyof typeof food)[]).map(k=>button('food:'+k,supplySticker(k)+food[k],'',food[k])).join('')}</div>
     <div class="bio-actions">${button('gift','기증','flower')+button('food','먹이','food')}</div>`}
     <div class="bio-zoom">${button('out','−','','축소')+button('in','＋','','확대')}</div>
    </div>
@@ -78,10 +81,10 @@ function hud(kind:Habitat,outside:boolean){
  </div>${button('show','','expand','화면 표시 H')}`
 }
 
-function release(scene:T.Scene){
+function resourcesOf(scene:T.Object3D){
  const resources=new Set<{dispose:()=>void}>()
  const texture=(v:unknown)=>{if(v instanceof T.Texture)resources.add(v)}
- texture(scene.background);texture(scene.environment)
+ if(scene instanceof T.Scene){texture(scene.background);texture(scene.environment)}
  scene.traverse(o=>{
   if(o instanceof T.InstancedMesh||o instanceof T.DirectionalLight||o instanceof T.SpotLight)resources.add(o)
   if(o instanceof T.Mesh||o instanceof T.Points||o instanceof T.Line||o instanceof T.Sprite){
@@ -93,7 +96,10 @@ function release(scene:T.Scene){
    }
   }
  })
- resources.forEach(r=>r.dispose())
+ return resources
+}
+function release(scene:T.Object3D,keep?:ReturnType<typeof resourcesOf>){
+ resourcesOf(scene).forEach(r=>{if(!keep?.has(r))r.dispose()})
  scene.clear()
 }
 
@@ -161,12 +167,18 @@ export function observe(panel:HTMLDialogElement,kind:Habitat,actions:Observation
  const states=find('.bio-state')
  const actors:Life['actors']=[]
  let layer=new T.Scene()
+ let community:ReturnType<typeof classLife>|undefined,inClass=false
+ let members:Resident[]=[]
  let currentZone:Zone,life:Life|undefined,fish:ReturnType<typeof fishLife>|undefined,insects:ReturnType<typeof insectLife>|undefined
  let choices:Subject[]=[],current:Subject,observed=0
  let tank:Tank,student:Student,shot=false,live=0,started=0,prev=0,w=0,h=0,notice=0
  let version=0,hunting='',canShoot=0,busy=false
  const book=journal(panel,chapters,(zone,index)=>switchZone(zone,index),actions.plants)
- const places=habitatMenu(panel,water,chapters[0].zones,switchZone,book.has)
+ const places=habitatMenu(panel,water,chapters[0].zones,switchZone,book.has,()=>switchZone(chapters[0].zones[0],undefined,true))
+ if(actions.outside){
+  find('.bio-class').hidden=true
+  find('.bio-destinations footer small').hidden=true
+ }
  if(actions.plants){
   const guide=document.createElement('button')
   guide.type='button';guide.className='bio-seeds'
@@ -175,6 +187,7 @@ export function observe(panel:HTMLDialogElement,kind:Habitat,actions:Observation
   find('.bio-destinations footer').insertBefore(guide,find('.bio-destinations footer small'))
  }
  function nearby(actor:number){
+  if(community)return actor
   if(lens.camera.position.z> -4)return actor
   if(life){
    const i=actors.findIndex(a=>a.root.position.z< -4&&a.root.userData.member===actor)
@@ -186,7 +199,8 @@ export function observe(panel:HTMLDialogElement,kind:Habitat,actions:Observation
   }else if(actor===0&&actors[samples.length].root.visible)return samples.length
   return actor
  }
- const card=()=>currentZone.cards[current.actor]
+ const detail=(i:number)=>community?members[i]?.card:currentZone.cards[i]
+ const card=()=>detail(current.actor)
  function checkFound(){
   if(!card())return
   const caught=book.has(card().name)
@@ -200,22 +214,26 @@ export function observe(panel:HTMLDialogElement,kind:Habitat,actions:Observation
   delete panel.dataset.hunting
   if(current)checkFound()
  }
- function select(row:Subject,index=nearby(row.actor)){
+ function select(row:Subject,index=nearby(row.actor),keepView=false){
   if(current&&row.actor!==current.actor)cancel()
   current=row;observed=index;list.value=row.id
   const info=card()
-  book.select(currentZone,info,row.bug?.mm)
+  book.select(community?members[row.actor].zone:currentZone,info,row.bug?.mm)
+  if(community)find('.bio-habitat').textContent=(water?'우리 반 합동 수조':'우리 반 유리장')+' · '+members.length+'마리'
   panel.dataset.species=info.id
   find('.bio-label b').textContent=row.meta
   find('.bio-label p').textContent=row.note
-  const action=insects&&row.bug?undefined:info.action
+  const action=community||insects&&row.bug?undefined:info.action
   btn('react').hidden=!action||!(life??fish??insects)?.react
   btn('react').textContent=action||''
   btn('react').setAttribute('aria-label',action||'반응')
   btn('react').title=action||''
   checkFound()
   if(insects)insects.select(row.actor,row.bug??samples[row.actor])
-  if(lens.mode==='follow')lens.setMode('follow',index)
+  if(lens.mode==='follow'){
+   if(keepView)lens.retarget(index)
+   else lens.setMode('follow',index)
+  }
  }
  function mode(next:LensMode){
   for(const key of Object.keys(modes))btn(key).setAttribute('aria-pressed',String(key===next))
@@ -227,7 +245,7 @@ export function observe(panel:HTMLDialogElement,kind:Habitat,actions:Observation
   if(places.close()||book.close())return
   const actor=fish?schoolFish.indexOf(schoolFish[index]):insects?index%samples.length:actors[index].root.userData.member??index
   if(hunting){
-   if(hunting!==currentZone.cards[actor].name){say(hunting+'을 찾아보세요.');return}
+   if(hunting!==detail(actor).name){say(hunting+'을 찾아보세요.');return}
    if(performance.now()<canShoot){say('잠깐 관찰하고 한 번 더 눌러 주세요.');return}
    void capture(false)
   }
@@ -235,20 +253,45 @@ export function observe(panel:HTMLDialogElement,kind:Habitat,actions:Observation
   select(target,index);lens.setMode('follow',index)
  },mode)
  mode('home')
- function switchZone(zone:Zone,index?:number){
+ function loadModels(){
+  loading?.abort()
+  const pending=actors.filter(a=>!a.root.userData.loaded)
+  if(!pending.length){panel.dataset.models='ready';return}
+  loading=new AbortController()
+  const {signal}=loading
+  panel.dataset.models='loading'
+  const message=water?'물고기를 불러오고 있어요.':'곤충을 불러오고 있어요.'
+  const hint=window.setTimeout(()=>{if(!signal.aborted)say(message)},650)
+  void (water?loadFish:loadInsects)(pending,signal).then(failed=>{
+   window.clearTimeout(hint)
+   if(signal.aborted)return
+   panel.dataset.models=failed.length?'error':'ready'
+   if(status.textContent===message)status.textContent=''
+   if(failed.length)say('일부 모형을 불러오지 못했어요. 다른 구역에 다녀오면 다시 시도해요.')
+  })
+ }
+ function switchZone(zone:Zone,index?:number,shared=false){
   cancel()
+  inClass=shared&&!actions.outside
+  const together=inClass&&members.length>0
   places.close();book.close();places.select(zone)
   panel.dataset.habitat=zone.id
+  panel.dataset.community=String(together)
+  if(together){
+   find('.bio-stop').hidden=true
+   find('.bio-habitat').hidden=false
+  }
   forest?.setPlace(panel.dataset.place)
   lens.setMode('home',0)
-  if(currentZone!==zone){
+  if(currentZone!==zone||!!community!==together){
    loading?.abort()
    layer.removeFromParent();release(layer)
    layer=new T.Scene();scene.add(layer)
    currentZone=zone
    sky(zone.night,panel.dataset.place)
    const seed=Math.floor(Math.random()*0x7fffffff)
-   life=zone.build?.(layer,seed)
+   community=together?classLife(layer,water):undefined
+   life=community?undefined:zone.build?.(layer,seed)
    if(water){
     const originalSea=zone.id==='reef'||zone.id==='offshore'
     const sea=originalSea||saltWater(zone.water)
@@ -256,31 +299,19 @@ export function observe(panel:HTMLDialogElement,kind:Habitat,actions:Observation
     if(originalSea&&life)life=reefPassage(layer,zone,seed,life)
     const place=panel.dataset.place
     btn('tour').title=place==='reef'?'산호 사이로':sea?'바닷속으로':place==='lake'?'연잎 아래로':place==='jungle'?'나무뿌리 사이로':'유목 아치 지나기'
-    btn('tour').setAttribute('aria-label',btn('tour').title)
    }else{
     btn('tour').title=panel.dataset.place==='marsh'?'갈대 사이로':panel.dataset.place==='meadow'?'꽃밭 안쪽으로':'숲길 안쪽으로'
-    btn('tour').setAttribute('aria-label',btn('tour').title)
    }
-   fish=!life&&water?fishLife(layer,schoolFish,seed):undefined
-   insects=!life&&!water?insectLife(layer,seed):undefined
-   actors.splice(0,actors.length,...(life??fish??insects!).actors)
-   if(water||insects||zone.id.startsWith('meadow-')){
-    loading=new AbortController()
-    const {signal}=loading
-    panel.dataset.models='loading'
-    const message=water?'물고기를 불러오고 있어요.':'곤충을 불러오고 있어요.'
-    status.textContent=''
-    const hint=window.setTimeout(()=>{if(!signal.aborted)say(message)},650)
-    void (water?loadFish:loadInsects)(actors,signal).then(failed=>{
-     window.clearTimeout(hint)
-     if(signal.aborted)return
-     panel.dataset.models=failed.length?'error':'ready'
-     if(status.textContent===message)status.textContent=''
-     if(failed.length)say('일부 모형을 불러오지 못했어요. 다른 구역에 다녀오면 다시 시도해요.')
-    })
-   }else panel.dataset.models='ready'
+   if(together)btn('tour').title=water?'우리 반 수족관 둘러보기':'우리 반 유리장 둘러보기'
+   btn('tour').setAttribute('aria-label',btn('tour').title)
+   btn('tour').querySelector('span')!.textContent=together?'둘러보기':'안쪽으로'
+   fish=!community&&!life&&water?fishLife(layer,schoolFish,seed):undefined
+   insects=!community&&!life&&!water?insectLife(layer,seed):undefined
+   actors.splice(0,actors.length,...(community??life??fish??insects!).actors)
+   if(!community&&(water||insects||zone.id.startsWith('meadow-')))loadModels()
+   else panel.dataset.models='ready'
    if(!water){
-    find('.bio-actions').hidden=actions.outside||!insects
+    find('.bio-actions').hidden=actions.outside||!insects&&!community
     find('.bio-food').hidden=true
    }
    started=live;choices=[]
@@ -292,25 +323,13 @@ export function observe(panel:HTMLDialogElement,kind:Habitat,actions:Observation
   }
   canvas.focus({preventScroll:true})
  }
- let bookKey='',jumpKey=''
- // 기본 관찰대의 기증·공유 목록에서 각 종의 실제 서식지로 바로 이동한다.
- function classVisits(s:Student,next:Tank){
-  if(life||actions.outside)return []
-  const visits:{zone:Zone;actor:number;title:string}[]=[]
-  for(const zone of chapters[0].zones.slice(1)){
-   zone.cards.forEach((c,actor)=>{
-    const guests=water?s.shares.filter(a=>a.item==='fish'&&a.fish===c.id):
-     next.list.filter(b=>species[b.species].model===c.id)
-    if(guests.length)visits.push({zone,actor,title:(water?'공유':'기증')+' · '+c.name+' ('+guests.length+')'})
-   })
-  }
-  return visits
- }
+ let bookKey=''
  function update(next:Tank,s:Student){
   tank=next;student=s
   const data=s.me.field?.terrarium
   const found:string[]=(actions.outside&&s.persistent?data?.study?.field:data?.found)??[],shared:string[]=data?.shared??[]
-  const count=water?s.shares.filter(a=>a.item==='fish').length:next.list.length
+  members=residents(water,next,s.shares)
+  const count=members.length
   const key=JSON.stringify([found,shared,data?.study?.plants,data?.sharedPlants,count])
   if(bookKey!==key){
    bookKey=key;book.sync(found,shared,data?.study?.plants,data?.sharedPlants)
@@ -318,13 +337,19 @@ export function observe(panel:HTMLDialogElement,kind:Habitat,actions:Observation
    if(current)checkFound()
   }
   if(!currentZone){
-   switchZone(chapters[0].zones[0])
+   switchZone(chapters[0].zones[0],undefined,true)
    if(!actions.outside)places.open()
    return
   }
-  const all:Subject[]=life?currentZone.cards.map((c,actor)=>({
+  if(inClass&&!!community!==!!count){
+   const open=places.visible
+   switchZone(chapters[0].zones[0],undefined,true)
+   if(open)places.open()
+   return
+  }
+  const all:Subject[]=community?members:life?currentZone.cards.map((c,actor)=>({
    id:c.id,title:c.name,actor,shared:false,meta:('example' in c&&c.example?'대표종 · ':'')+c.measure+' · '+metric(c.sizeMm),note:c.fact
-  })):subjects(kind,next,s.shares)
+  })):subjects(kind,{list:[],recent:null,feed:null},[])
   // 공유 기념품의 별명과 실제 종 이름을 구분하고, 모형과 맞는 설명을 표시한다.
   if(fish)for(const row of all){
    const c=currentZone.cards[row.actor]
@@ -338,25 +363,33 @@ export function observe(panel:HTMLDialogElement,kind:Habitat,actions:Observation
    row.shared=true
    row.meta=(water?'우리 반 공유 '+n+'건':'기증 · '+donations.map(b=>b.name).join(' · '))+'　'+row.meta
   }
-  const visits=classVisits(s,next)
-  const links=JSON.stringify(visits.map(v=>v.title))
-  const changed=jumpKey!==links||all.length!==choices.length||all.some((c,i)=>{
+  const rosterChanged=all.length!==choices.length||all.some((c,i)=>c.id!==choices[i].id)
+  const changed=rosterChanged||all.some((c,i)=>{
    const was=choices[i]
    return c.id!==was.id||c.title!==was.title||c.meta!==was.meta||c.note!==was.note
   })
-  if(insects){
+  if(!water&&(community||insects)){
    btn('gift').disabled=!s.me.field?.bugs?.box?.length
    btn('gift').title=btn('gift').disabled?'곤충통에 있는 친구를 기증할 수 있어요.':'곤충 기증'
-   const feeding=next.list.some(b=>!species[b.species].model)
+   const feeding=!!community&&next.list.some(acceptsFood)
    btn('food').disabled=!feeding
    btn('food').title=feeding?'유리장에 관찰 먹이 놓기':'유리장 먹이는 배추흰나비·메뚜기·사슴벌레에게 줄 수 있어요.'
   }
   if(!changed)return
-  choices=all;jumpKey=links
-  list.replaceChildren(...all.map(c=>new Option(c.title,c.id)),...visits.map(v=>new Option(v.title,'visit:'+v.zone.id+':'+v.actor)))
+  if(community&&rosterChanged){
+   const gone=community.sync(members)
+   if(gone.length){
+    const keep=resourcesOf(layer)
+    for(const root of gone)release(root,keep)
+   }
+   actors.splice(0,actors.length,...community.actors)
+   loadModels()
+  }
+  choices=all
+  list.replaceChildren(...all.map(c=>new Option(c.title,c.id)))
   const chosen=all.find(c=>c.id===current?.id)??all.find(c=>c.id===next.recent?.id)??all.find(c=>c.shared)??all[0]
   if(insects)samples.forEach((b,i)=>insects!.select(i,all.find(c=>c.actor===i)?.bug??b))
-  select(chosen,chosen.actor)
+  select(chosen,chosen.actor,!!community&&chosen.id===current?.id)
  }
  async function capture(begin:boolean){
   if(busy)return
@@ -433,11 +466,6 @@ export function observe(panel:HTMLDialogElement,kind:Habitat,actions:Observation
  }
  list.onchange=()=>{
   places.close()
-  if(list.value.startsWith('visit:')){
-   const [,zone,index]=list.value.split(':')
-   switchZone(chapters[0].zones.find(z=>z.id===zone)!,Number(index))
-   return
-  }
   select(choices[list.selectedIndex]);lens.setMode('follow',observed)
  }
  const hot:Record<string,string>={KeyF:'follow',KeyR:'home',KeyH:'hide',KeyP:'photo',BracketLeft:'prev',BracketRight:'next',Equal:'in',Minus:'out'}
@@ -485,7 +513,8 @@ export function observe(panel:HTMLDialogElement,kind:Habitat,actions:Observation
   life?.tick(elapsed)
   fish?.tick(elapsed)
   insects?.tick(elapsed,time,tank)
-  const state=life?.state(observed)??fish?.state(observed)??insects?.state(observed)??''
+  community?.tick(time,tank.feed)
+  const state=community?.state(observed)??life?.state(observed)??fish?.state(observed)??insects?.state(observed)??''
   if(states.textContent!==state)states.textContent=state
   if(hunting&&now-canShoot>117000){cancel();say('탐사 시간이 끝났어요. 다시 시작해 보세요.')}
   lens.update(dt,w/h)
@@ -498,7 +527,7 @@ export function observe(panel:HTMLDialogElement,kind:Habitat,actions:Observation
   }else renderer.render(scene,lens.camera)
   if(!panel.dataset.ready)panel.dataset.ready='true'
   if(shot)takePhoto()
-  if(insects){
+  if(!water&&(insects||community)){
    const remain=tank.feed?Math.ceil((tank.feed.at+cooldown-time)/1000):0
    const msg=remain>0?remain+'초 뒤 다시 놓기':''
    const info=find('.bio-food small')

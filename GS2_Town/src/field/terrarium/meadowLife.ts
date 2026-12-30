@@ -41,7 +41,9 @@ function create(scene:T.Scene,c:MeadowCard,i:number,count:number,n:number){
  let status='주변을 살피는 중'
  // 몸길이 안팎의 다음 지점을 고른다. 행동은 종에 따라 대기·이동·관찰 반응 사이에서 전환한다.
  function begin(t:number,request=false){
-  state=request?'act':state==='stop'?(lastAct||random()>.54?'go':'act'):'stop'
+  // 날거나 헤엄칠 때는 이따금 멈추지 않고 짧게 연달아 탐색한다.
+  const onward=state==='go'&&random()<(flies||swimmer?.35:walking?.21:.08)
+  state=request?'act':state==='stop'?(lastAct||random()>.54?'go':'act'):onward?'go':'stop'
   start=t
   const act=state==='act'
   sx=ex=pos;sz=ez=z
@@ -54,8 +56,9 @@ function create(scene:T.Scene,c:MeadowCard,i:number,count:number,n:number){
   lastAct=act
   frequency=between(.8,1.18)
   const reach=flies||swimmer||skater?.69:bloom?.16:twig?.39:.54
-  const dir=abs(pos)>.19?-Math.sign(pos):random()<.5?-1:1
-  ex=dir*between(.35,1)*reach
+  const dir=abs(pos)>.19&&random()>.19?-Math.sign(pos):random()<.5?-1:1
+  ex=dir*between(.16,1)*reach
+  if(abs(ex-sx)<reach*.16)ex*= -1
   ez=between(-1,1)*(flies?.31:water?.21:twig?.046:.096)
   duration=between(1.45,2.8)/sqrt(pace)
   bend=between(-.2,.2)

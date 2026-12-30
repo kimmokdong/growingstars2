@@ -1,0 +1,166 @@
+/* 별빛 키링 & 탐험 수첩. 학생 화면 안에서만 쓰는 색과 장식. */
+@font-face{font-family:GSStrong;src:url(./strong.woff2) format("woff2");font-display:swap}
+@font-face{font-family:GSHand;src:url(./hand.woff2) format("woff2");font-display:swap}
+.student{
+ --navy:#192340;--royal:#2354de;--lemon:#ffdb36;--coral:#ff6461;--aqua:#79eddb;--paper:#fffdf4;
+ --pencil:#193f37;--moss:#255d49;--head:GSStrong,var(--round);--hand:GSHand,var(--round);
+ --edge:max(2px,.145em);--outline:var(--edge) solid var(--navy);--stitch:#fffbeeaa;
+ --pop:0 .2em 0 var(--navy),0 .34em .53em #0b133347,inset 0 .18em #ffffff8c;
+ --flare:polygon(50% 0,61% 37%,100% 50%,61% 62%,50% 100%,38% 62%,0 50%,38% 37%);
+ --dots:radial-gradient(#fff4 1px,transparent 1.15px) 0 0 / 6px 6px;
+}
+
+.student button{transition:scale .13s,translate .13s,box-shadow .13s,background-color .16s}
+@media (hover:hover){
+ .student :is(.s-entry button,.s-choice,.s-cross,#s-top-right button,.s-pockets button,.s-bag button,.s-display button,.s-tool-bag button,#s-tools button,.s-held button,#s-profile,#s-abilities button):hover:enabled{
+  translate:0 -.13em;scale:1.035;filter:brightness(1.035) saturate(1.16)
+ }
+}
+.student :is(.s-choice,.s-cross,#s-top-right button,.s-pockets button,.s-bag button,.s-display button,.s-tool-bag button,#s-tools button,.s-held button,#s-abilities button):active:enabled{
+ translate:0 .12em;scale:.96
+}
+.student button:focus-visible{outline:.19em solid #ff9f18;outline-offset:.14em;z-index:3}
+.student kbd{
+ display:inline-flex;justify-content:center;align-items:center;vertical-align:middle;
+ color:white;background:var(--navy);border:0;box-shadow:none;
+ font:950 .86em/1 'Nunito Variable',var(--round);border-radius:.39em;padding:.18em .34em;min-width:1.44em
+}
+@keyframes gs-turn{0%{rotate:-6deg}100%{rotate:8deg}}
+@keyframes gs-stamp{0%{opacity:0;scale:.82;translate:0 .7em}75%{scale:1.017;opacity:1}100%{scale:1;translate:0}}
+@keyframes gs-slide{from{translate:0 1.1em;opacity:0}}
+@keyframes gs-chime{0%,100%{scale:.58;opacity:.66}52%{scale:1;opacity:1}}
+@keyframes gs-bloom{from{scale:1.42;opacity:0}68%{scale:.94;opacity:1}}
+
+/* 제목 탭과 닫기 단추는 내용 스크롤과 분리한다. */
+#s-overlay{
+ background:radial-gradient(ellipse at center,#28396826 10%,#14224d9c 92%),linear-gradient(115deg,#1a33775c,#7a4e693d);
+ backdrop-filter:blur(4px);color:var(--navy);--line:var(--navy);--shade:#18213e;--fill:#fffdf6;
+}
+#s-overlay:not(.s-desk-panel,.g-focus)::before{
+ content:'';position:absolute;inset:0;pointer-events:none;background:var(--dots);
+ mask-image:linear-gradient(118deg,#0009,transparent 24% 73%,#0009)
+}
+.student #s-panel{
+ position:relative;isolation:isolate;overflow:visible;border:var(--outline);border-radius:1.68em;
+ background:linear-gradient(#fffefa 68%,#fff3d8);color:var(--line);
+ box-shadow:0 0 0 .21em white,0 0 0 .39em var(--navy),0 .64em var(--navy),0 1.1em 2.55em #070a215e;
+ animation:gs-stamp .21s ease-out;max-width:min(94vw,calc(100vw - 2.65em))
+}
+.student #s-panel>header{
+ background:var(--royal);border-bottom:var(--outline);border-radius:1.47em 1.47em 0 0;
+ position:relative;padding:.78em 4.5em .78em 1.2em;min-height:3.45em;
+ background-image:linear-gradient(108deg,transparent 62%,#ffffff20 62% 68%,transparent 68% 70%,#ffffff12 70% 74%,transparent 74%);
+}
+.student #s-panel>header h2{
+ font:400 1.55em/1.08 var(--head);padding-top:.11em;letter-spacing:-.045em;gap:.38em;color:white;
+ text-shadow:0 .08em #143087
+}
+#s-panel>header h2 .s-sticker{width:1.62em;height:1.62em;margin:-.21em 0 -.04em;rotate:-7deg;filter:drop-shadow(0 .055em #1624586e)}
+.student #s-panel>header h2 .gs-icon{color:inherit}
+.s-charm{position:absolute;top:37%;right:2.4em;rotate:-12deg;transform-origin:55% 5%;animation:gs-turn 2.6s infinite ease-in-out alternate;z-index:2;pointer-events:none}
+.s-charm .s-sticker{display:block;width:3.1em;height:3.1em;filter:drop-shadow(.06em .14em .03em #18204454)}
+#s-panel>header .s-cross{
+ position:absolute;right:-.75em;top:-.68em;z-index:3;rotate:8deg;width:max(2.6em,41px);color:white;
+ border:var(--outline);border-radius:42% 42% 39% 40%;background:linear-gradient(#ff8580,#fb515b);
+ box-shadow:var(--pop),0 0 0 .14em white
+}
+#s-panel>header .s-cross svg{width:1.42em;height:1.42em;stroke-width:3.2;filter:drop-shadow(0 .075em #971c4057)}
+#s-panel>.s-body{min-height:0;scrollbar-color:#778ab08c transparent;padding-bottom:1.45em;border-radius:0 0 1.45em 1.45em}
+#s-panel p{color:color-mix(in srgb,var(--line) 78%,#9daabb);line-height:1.47}
+#s-panel small{color:color-mix(in srgb,var(--line) 70%,#a0b2b8)}
+#s-panel h3{letter-spacing:-.038em}
+#s-panel .s-role,#s-panel .s-board,#s-panel .s-current,#s-panel .s-intro-id,#s-panel .s-guide{
+ border:1.7px dashed #827a5959;background:#fff1c2;border-radius:.78em;box-shadow:0 .19em #85692a1b
+}
+.s-current>.s-sticker,.s-intro-id>.s-sticker{width:4.2em;height:4.2em}
+#s-panel .s-role{background:#dbf5e0;border-color:#4c9f7c}
+#s-panel .s-guide{background:#edf2ff;color:var(--navy)}
+#s-panel .s-choice,.student .s-entry button,.s-held button{
+ border:var(--edge) solid var(--line,var(--navy));border-radius:.84em;color:var(--line,var(--navy));
+ background:var(--fill,var(--paper));box-shadow:0 .16em var(--shade,var(--navy)),0 .21em .35em #1e27441c,inset 0 -.22em #e5dab254,inset 0 .16em #ffffff94;
+ padding:.57em .77em;letter-spacing:-.027em;line-height:1.18;min-height:2.77em
+}
+#s-panel .s-choice .s-sticker{width:1.62em;height:1.62em}
+#s-panel .s-choice.s-major,.student .s-entry button:first-child,.s-held button{
+ background:linear-gradient(#ffe858 0%,var(--lemon) 75%,#ffc02b);color:var(--navy);
+ box-shadow:inset 0 .17em #fffa, inset 0 -.19em #ffae2fe3,0 .18em var(--navy),0 .28em .32em #1a21482b
+}
+#s-panel .s-warn{background:#ffe5df;color:#a02830}
+#s-panel .s-choice:disabled{box-shadow:none;opacity:.59}
+
+/* 탐험 수첩의 종이는 고정하고 글과 사진을 넘긴다. */
+#s-overlay[data-skin=journal]{--line:#1f4036;--shade:#2a493c;--fill:#fff9e9}
+#s-overlay[data-skin=journal] #s-panel{
+ border:0;background:transparent;box-shadow:none;border-radius:1em;
+ max-width:min(91vw,calc(100vw - 3.2em));max-height:86dvh
+}
+#s-overlay[data-skin=journal] #s-panel::before{
+ content:'';position:absolute;inset:-6.8% -4.4% -9% -6.3%;background:url(./book.webp) center/100% 100% no-repeat;
+ z-index:-2;pointer-events:none;filter:drop-shadow(0 .53em .1em #15271fc2) drop-shadow(0 .54em .95em #0b171954)
+}
+#s-overlay[data-skin=journal] #s-panel::after{
+ content:'';position:absolute;inset:0;z-index:-1;border-radius:1em;pointer-events:none;
+ background:linear-gradient(#62947f12 1px,transparent 1px) center / 1.18em 1.18em,linear-gradient(90deg,#62947f10 1px,transparent 1px) center / 1.18em 1.18em
+}
+#s-overlay[data-skin=journal] #s-panel>header{
+ background:none;border:0;padding:.83em 2.4em .31em 1.25em;min-height:3em
+}
+#s-overlay[data-skin=journal] header .s-charm{display:none}
+#s-overlay[data-skin=journal] #s-panel>header::before{
+ content:'';position:absolute;left:44%;top:-.68em;width:23%;height:1.28em;rotate:4deg;
+ background:repeating-linear-gradient(42deg,#ffac54d4 0 .4em,#ffd58ddd .4em .76em);
+ clip-path:polygon(0 0,100% 0,98% 23%,100% 42%,98% 62%,100% 82%,98% 100%,0 100%,1.7% 76%,0 50%,1.6% 30%)
+}
+#s-overlay[data-skin=journal] #s-panel>header h2{color:var(--line);font-family:var(--round);font-size:1.54em;text-shadow:0 .06em #fffef3;position:relative;rotate:-1.4deg}
+#s-overlay[data-skin=journal] #s-panel>header h2::after{
+ content:'';position:absolute;left:1.87em;right:-.36em;bottom:.02em;height:.36em;z-index:-1;
+ background:#ffce53aa;clip-path:polygon(2% 18%,100% 2%,98% 50%,100% 93%,1% 100%,0 65%)
+}
+#s-overlay[data-skin=journal] #s-panel>header .s-cross{
+ right:-.7em;top:-.8em;rotate:3deg;color:var(--pencil);background:#ff9966;border:var(--edge) solid var(--pencil);border-radius:50%;
+ box-shadow:inset 0 .19em #ffda92,0 .16em var(--pencil),0 .29em .28em #48381245
+}
+#s-overlay[data-skin=journal] .s-body{scrollbar-color:#627e6299 transparent;border-radius:0 0 .83em .83em;padding-bottom:1.05em}
+#s-overlay[data-skin=journal] .s-body .s-choice{border-radius:.62em}
+#s-overlay[data-skin=journal] .s-body .s-choice.s-major{
+ color:var(--paper);background:var(--moss);box-shadow:inset 0 .14em #fff2,0 .17em #152f26,0 .22em .27em #4f321733
+}
+#s-panel :is(.s-privacy,.s-board){font-family:var(--hand)}
+#s-panel .s-board{font-size:1.33em;rotate:-.75deg}
+#s-panel .s-body .s-choice:hover:enabled{border-color:var(--royal)}
+#s-panel :is(.s-display,.s-album,.s-open,.s-exhibit,.s-samples)>:is(button,figure,div){
+ position:relative;border:1px solid #d8cba4;background:#fffef8;color:var(--line);border-radius:.4em;
+ box-shadow:0 .16em .19em #4d361730;overflow-wrap:anywhere
+}
+#s-panel :is(.s-album,.s-exhibit,.s-samples)>:nth-child(odd){rotate:-1.3deg}
+#s-panel :is(.s-album,.s-exhibit,.s-samples)>:nth-child(even){rotate:1deg}
+#s-panel :is(.s-album,.s-exhibit,.s-samples)>:is(button,figure)::before{
+ content:'';position:absolute;top:-.23em;height:.62em;width:40%;background:#fbd076a8;rotate:-4deg;z-index:1
+}
+#s-panel .s-open .s-sticker{width:3.35em;height:3.35em}
+#s-panel .s-display button{min-width:0;line-height:1.21}
+#s-panel .s-display button:disabled{background:#ffeca3;opacity:1;border:2px dashed #e38842}
+#s-panel .s-display button:hover:enabled,#s-panel .s-album button:hover{translate:0 -.15em;background:#ffe697}
+#s-panel .s-samples{display:grid;gap:.63em;grid-template-columns:repeat(auto-fit,minmax(6.4em,1fr))}
+#s-panel .s-samples figure{display:grid;justify-items:center;padding:.65em .33em;text-align:center}
+#s-panel .s-samples img{width:5em;height:5em;object-fit:contain}
+#s-panel .s-samples small{display:block;color:#ae4e26}
+#s-panel .s-bug-box button{border:1.5px dashed #507464;background:#e0f4da;color:var(--line)}
+@media(max-height:650px){
+ .student #s-panel>header,#s-overlay[data-skin=journal] #s-panel>header{padding-top:.53em;padding-bottom:.48em;min-height:2.91em}
+ .student #s-panel>header h2,#s-overlay[data-skin=journal] #s-panel>header h2{font-size:1.38em}
+ #s-panel .s-body{gap:.68em}
+ #s-overlay[data-skin=journal] #s-panel>header::before{height:.86em;top:-.55em}
+}
+@media(max-width:640px){
+ #s-panel .s-body{padding-inline:.8em}
+ .student #s-panel>header{padding-left:.7em;padding-right:2.5em}
+ .s-charm{display:none}
+ #s-overlay[data-skin=journal] #s-panel{max-width:89vw}
+ #s-overlay[data-skin=journal] #s-panel>header{padding-left:.76em;padding-right:2em}
+ #s-panel .s-choice{padding:.55em .46em}
+}
+@media(pointer:coarse){
+ #s-panel>header .s-cross{width:46px}
+ #s-panel .s-choice{min-height:45px}
+}

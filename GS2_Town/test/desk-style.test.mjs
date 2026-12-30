@@ -93,7 +93,7 @@ test('미리보기는 내 책상 장식 한 묶음만 교체하며 취소 시 �
   const data = classroom(), scene = createSchool('class', data)
   const get = name => scene.root.getObjectByName(name)
   const mine = () => get('내 책상 꾸미기')
-  const rest = [get('개인 매트와 필통'), get('24개 개인 이름표'), get('s01 · 나비 장식')]
+  const rest = [get('개인 매트와 필통'), get('24개 개인 이름표'), get('s01 · 곤충 장식')]
   const previous = mine().geometry.attributes.position.array
   let removed = false
   mine().geometry.addEventListener('dispose', () => { removed = true })

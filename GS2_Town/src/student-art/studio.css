@@ -1,0 +1,195 @@
+/* 시작 화면. 창을 여는 버튼과 같은 재질을 로고에도 쓴다. */
+.student .s-boot{background:var(--dots),linear-gradient(122deg,#c3f6e6,#fff4b9);color:var(--navy)}
+.s-boot .s-sticker{width:4.12em;height:4.12em;animation:gs-turn .73s infinite alternate ease-in-out}
+#s-title{color:var(--navy)}
+#s-title .s-title-shade{
+ background:linear-gradient(100deg,#fffbddf2 2%,#fff8ddbb 29%,#eafbf447 51%,transparent 64%)
+}
+#s-title .s-title-shade::before{
+ content:'';position:absolute;inset:0;background:radial-gradient(#2958e726 1.27px,transparent 1.5px) 0 0/8px 8px;
+ mask-image:linear-gradient(108deg,#000,transparent 24%)
+}
+#s-title .s-lockup{gap:2.73vh;color:var(--navy)}
+#s-title .s-logo{
+ background:var(--paper);padding:.26em .91em .26em .33em;border:var(--outline);border-radius:2em;gap:.44em;
+ rotate:-3deg;box-shadow:var(--hud-shadow,0 .15em 0 var(--navy));color:var(--navy)
+}
+#s-title .s-logo img{margin:-.43em 0 -.3em -.47em;width:2.36em;height:2.36em;rotate:-12deg}
+#s-title .s-lockup h1{
+ font:400 min(7.95vw,13.5vh)/.92 var(--head);letter-spacing:-.085em;color:white;
+ -webkit-text-stroke:.105em var(--navy);text-shadow:0 .066em var(--navy);
+ transform:rotate(-6deg) skewX(-5deg);margin:.18em 0 .13em;
+ filter:drop-shadow(.015em .043em var(--royal)) drop-shadow(0 .043em var(--royal)) drop-shadow(0 .048em white) drop-shadow(0 .047em .066em #1a275a58)
+}
+#s-title .s-lockup h1>span{color:#ffe337;paint-order:stroke fill}
+#s-title .s-lockup h1 em{color:var(--aqua);paint-order:stroke fill;translate:-.035em -.05em}
+#s-title .s-lockup h1::after{background:var(--coral)}
+#s-title .s-entry{gap:2.21vh}
+#s-title .s-entry button{padding:.47em .87em;min-height:2.45em;rotate:-1.5deg}
+#s-title .s-entry button+button{background:linear-gradient(#4784ff,#204fde);color:white;rotate:1deg}
+#s-title .s-lockup small{color:var(--navy);font-size:clamp(14px,min(1.36vw,2.42vh),24px);text-shadow:0 .05em .15em #fff}
+#s-title .s-caption{color:white;padding:.39em .75em;background:#151d3cbb;border-radius:2em;font-size:1.08em}
+#s-panel .hello-grid button{border:var(--outline);color:var(--navy);box-shadow:var(--pop);gap:.5em}
+#s-panel .hello-grid button:nth-child(1){rotate:-2deg}
+#s-panel .hello-grid button:nth-child(3){rotate:2deg}
+#s-panel .hello-grid .s-sticker{width:3.68em;height:3.68em}
+#s-panel .hello-grid button:hover .s-sticker{animation:gs-turn .32s ease-in-out alternate infinite}
+@media(max-aspect-ratio:1/1){
+ #s-title .s-lockup{width:78%;left:11%;top:0;transform:none;align-items:center;justify-content:flex-end;gap:1.6dvh}
+ #s-title .s-entry{width:min(100%,22em)}
+ #s-title .s-lockup h1{display:block;position:absolute;top:5.4dvh;font-size:min(16vw,10dvh)}
+ #s-title .s-entry button{font-size:clamp(18px,4.2vw,30px)}
+ #s-title .s-logo{font-size:clamp(15px,3.7vw,21px)}
+ #s-title .s-title-shade{background:linear-gradient(174deg,#fff8ddcf,transparent 39% 59%,#fff4c9df 89%)}
+}
+#s-panel #school-plot{--moss:#23735b}
+/* 실제 옷의 색과 모델 이미지는 바꾸지 않고 옷걸이와 선택 표시만 바꾼다. */
+#s-editor .gsav{
+ --green:var(--royal);--ink:var(--navy);--accent:var(--lemon);--cream:#fffdf4;--mist:#ddeaff;--stroke:#bfcbe6;
+ color:var(--navy);font-family:var(--round);font-weight:400
+}
+#s-editor .gsav-title{
+ color:var(--navy);border:3px solid var(--navy);background:var(--lemon);font-family:var(--head);
+ rotate:-3deg;letter-spacing:-.038em;box-shadow:0 4px var(--navy),0 0 0 3px white
+}
+#s-editor .gsav-title img{display:none}
+#s-editor .gsav-title::before{
+ content:'';display:block;width:38px;height:38px;rotate:-7deg;
+ background:url(./stickers.webp) 33.3333% 42.8571% / 400% 800%;margin:-6px 0
+}
+#s-editor .gsav-panel{
+ background:linear-gradient(#fffdf4 70%,#fdf2d6);border:3px solid var(--navy);
+ box-shadow:0 0 0 3px white,0 0 0 6px var(--royal),0 9px 0 3px var(--navy),0 16px 36px #1b215b45
+}
+#s-editor .gsav-panel header{color:var(--navy)}
+#s-editor :is(.gsav-rotation,.gsav-trials,.gsav-steps){
+ background:var(--paper);border:2px solid var(--navy);box-shadow:0 3px var(--navy),0 6px 12px #0e16342a
+}
+#s-editor :is(.gsav-steps,.gsav-tabs,.gsav-trials) button[aria-pressed=true]{
+ background:var(--royal);color:white;box-shadow:inset 0 3px #ffffff47,0 2px #18284b
+}
+#s-editor .gsav-tabs{border-bottom:2px dashed #c9bd9c}
+#s-editor .gsav-tabs button,#s-editor .gsav-tools button{color:var(--navy)}
+#s-editor .gsav-pick{border-radius:15px;box-shadow:0 2px 0 #939db4}
+#s-editor .gsav-pick[aria-pressed=true]{background:linear-gradient(#fff5bf,#ffdb58);color:var(--navy);box-shadow:0 4px var(--navy)}
+#s-editor .gsav-pick[aria-pressed=true]::after{box-shadow:inset 0 0 0 2.6px var(--navy)}
+#s-editor .gsav-check{background:var(--royal)}
+#s-editor .gsav-panel footer button{
+ color:var(--navy);background:var(--paper);border:2.5px solid var(--navy);box-shadow:0 3px var(--navy)
+}
+#s-editor .gsav-panel footer .gsav-next{background:linear-gradient(#ffea6a,#ffcc24);box-shadow:inset 0 -4px #f6b92a,0 4px var(--navy)}
+#s-editor .gsav-panel footer button:hover:enabled{filter:brightness(1.06);translate:0 -1px}
+#s-editor .gsav button:focus-visible{outline:3px solid #ff882e;outline-offset:2px}
+
+/* 교실, 하루 기록, 사진첩의 종이와 스탬프 */
+#s-panel .cp-choices{gap:.83em}
+#s-panel .cp-choices button{
+ background:#e6f4d7;color:var(--pencil);border:1.7px solid #426450;border-radius:.56em;
+ box-shadow:0 .17em #3b614c,0 .26em .4em #6045232b;rotate:-1deg
+}
+#s-panel .cp-choices button:nth-child(2){background:#dceffc;rotate:.85deg}
+#s-panel .cp-choices button:nth-child(3){background:#ffe6ae;rotate:-.67deg}
+#s-panel .cp-choices button[aria-pressed=true]{background:#ffdf74;box-shadow:0 .22em #8b5c21;border:2px solid #634e27}
+#s-panel .cp-choices button i{background:none}
+#s-panel .cp-choices .s-sticker{width:2.96em;height:2.96em;translate:0 -.35em;rotate:-6deg;filter:drop-shadow(0 .1em .07em #4734153d)}
+#s-panel .cp-choices span{color:#264743}
+#s-panel .cp-choices strong{font-size:1.1em}
+#s-panel .cp-choices button b{background:#fff9e6;border:1.5px dashed #987f4f}
+#s-panel .cp-choices button[aria-pressed=true] b{background:var(--moss);color:white;border-color:transparent}
+#s-panel :is(.cp-garden,.cp-role,.lk-stats,.fb-study){
+ border:1.6px solid #477963;box-shadow:0 .17em #a3ae8054;border-radius:.79em
+}
+#s-panel .cp-garden strong{font-family:var(--head);color:var(--moss)}
+#s-panel .cp-garden>div{padding-block:.8em}
+#s-panel .cp-stamps span{border:1.7px solid #d66836;color:#b24118;background:#ffdf9a35;rotate:-3deg}
+#s-panel .cp-stamps span:nth-child(2n){rotate:2deg}
+#s-panel :is(.cp-note,.cp-list,.fb-wild,.fb-notes) summary{color:var(--pencil)}
+#s-panel :is(.cp-note,.cp-past,.cp-reply){background:#fffbee;border-radius:.62em;box-shadow:0 .16em #bdad81a1}
+#s-panel :is(textarea,.cp-note p,.lk-thought,.sp-album textarea){
+ background:repeating-linear-gradient(#fffdf4 0 calc(1.75em - 1px),#c1d7e1 calc(1.75em - 1px) 1.75em);
+ line-height:1.75;border-radius:.5em;border-color:#b6aa84;color:var(--pencil)
+}
+#s-panel #cp-type .ct-tabs button{
+ border:var(--outline);background:#fff4dc;box-shadow:0 .18em var(--navy);color:var(--navy)
+}
+#s-panel #cp-type .ct-tabs button[aria-pressed=true]{background:var(--lemon);rotate:-1.2deg}
+#s-panel .lk-grid .lk-print,#s-panel .lk-pick button,#s-panel .lk-picture{
+ border:4px solid #fffdf7;box-shadow:0 .08em .23em #4d361754,0 .16em .4em #6647222b;border-radius:.44em
+}
+#s-panel .lk-grid .lk-print:nth-child(3n+2){rotate:1.7deg}
+#s-panel :is(.lk-empty,.lk-locked){border:1px dashed #ad9563;background:#e9d8b69e}
+#s-panel .lk-grid .lk-print:hover{translate:0 -.18em;rotate:-.75deg}
+#s-panel .lk-stats{background:#fff1ba}
+#s-overlay.snap-modal #s-panel>header .s-cross{top:.32em;right:.45em}
+#s-overlay.snap-modal #s-panel>header .s-charm{right:3.52em}
+#s-panel .snap-layout .snap-window{border:4px solid var(--navy);box-shadow:0 .24em var(--navy)}
+#s-panel .snap-layout :is(.snap-place,.snap-poses) button[aria-pressed=true]{background:var(--royal);color:white}
+#s-panel .snap-layout button{border:1.6px solid var(--navy);box-shadow:0 .13em var(--navy)}
+#s-panel .snap-save{background:var(--lemon);color:var(--navy)}
+
+/* 탐험 수첩의 접어 보는 면과 액자 */
+#s-panel .fb-study{background:#e6f1d6}
+#s-panel .fb-study h3{color:var(--moss)}
+#s-panel .fb-study b{border:1px dashed #4f7d56;background:#fffef0}
+#s-panel :is(.fb-wild,.fb-place,.fb-help){background:#fff9e9;border:1px solid #bead81;border-radius:.56em}
+#s-panel .fb-wild[open]>summary{background:#ffea98;border-radius:.43em}
+#s-panel .fb-wild>article{border-bottom:1px dashed #bead81}
+#s-panel :is(.a-stops,.a-hunts,.a-records) button,#s-panel .a-sights article,#s-panel .fb-wild button{
+ background:#fffdf3;border:1.45px solid #bbac85;border-radius:.6em;box-shadow:0 .14em #967d482e
+}
+#s-panel .a-hunts button:hover:enabled,#s-panel .a-stops button:hover:enabled,#s-panel .a-records button:hover:enabled,#s-panel .fb-wild button:hover:enabled{border-color:var(--moss);background:#fff4bd}
+#s-panel .a-records .fb-seen,#s-panel .fb-wild .fb-seen{background:#d9f1da;border-color:#588868}
+#s-panel .a-sights article:has(img){background:#fffdf6;rotate:-.67deg}
+#s-panel .a-sights article:nth-child(even):has(img){rotate:.7deg}
+#s-panel .a-stops button.a-best{background:#ffdf83;border-color:#a88e4d}
+#s-panel .fb-object .fb-scene{border:3px solid white;border-radius:.75em;box-shadow:0 .2em 0 #957b5061}
+#s-panel .fb-notes .fb-log{background:#ffe7ab;border:1px dashed #bf9044}
+#s-panel .fb-wild button .s-sticker{height:3.1em;width:3.1em}
+#s-panel :is(.ds-row,.sp-grid,.np-grid) button{
+ background:#fffaf0;border:1.65px solid #bbab7c;border-radius:.6em;box-shadow:0 .14em #a8956552
+}
+#s-panel .ds-row button[aria-pressed=true],#s-panel #my-nursery .np-grid button[aria-pressed=true]{
+ color:var(--pencil);background:#ffe590;border:2px solid var(--moss);box-shadow:0 .17em var(--pencil)
+}
+#s-panel .ds-row button:disabled{background:#f4e8ce;color:#6a5a37}
+#s-panel .ds-row button b{background:var(--pencil)}
+#s-panel .ds-row button .s-sticker{filter:drop-shadow(0 .12em .08em #7e532439)}
+#s-panel .ds-row button[aria-pressed=true] .s-sticker{rotate:-6deg;scale:1.06}
+#s-panel .ds-summary .s-sticker{width:2.1em;height:2.1em}
+
+/* 텃밭과 도감. 읽기 영역에만 종이 질감을 쓰고 실제 식물 그림은 그대로 둔다. */
+#s-panel :is(#my-nursery,#school-plot){
+ color:var(--pencil);font-family:var(--round);font-weight:400
+}
+#s-panel :is(#school-plot,#my-nursery) button{
+ border-radius:.62em;border:1.5px solid #626644;box-shadow:0 .14em #84784685
+}
+#s-panel :is(#school-plot,#my-nursery) :is(button.primary,button.np-primary,button.active,button[aria-pressed=true]){
+ background:var(--moss);color:white;box-shadow:0 .16em var(--pencil)
+}
+#s-panel :is(#school-plot,#my-nursery) :is(.sp-tabs,.np-nav,.np-filters){
+ border-bottom:2px dashed #b19e6c;background:#fff2d9
+}
+#s-panel .sp-items button{background:#fffbee}
+#s-panel .sp-items .own{background:#ffdf8a}
+#s-panel #school-plot button.amber{background:#ffda6b;color:var(--pencil)}
+#s-panel :is(#school-plot,#my-nursery) :is(.sp-plan,.sp-album,.np-detail,.np-note,.np-help){border-radius:.5em}
+.s-item-paths{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(9em,100%),1fr));gap:.66em;align-items:center}
+#s-overlay[data-page=item]:has(.s-samples) #s-panel{width:min(43em,89vw)}
+#s-overlay[data-page=item] .s-body:has(.s-samples){gap:.66em;padding-block:1em}
+#s-overlay[data-page=item] .s-body:has(.s-samples) .s-current{padding:.59em 1em}
+#s-overlay[data-page=item] #s-panel .s-samples{overflow-y:auto;overscroll-behavior:contain;min-height:9.5em;max-height:36dvh;grid-template-columns:repeat(5,minmax(0,1fr));padding:.61em;scrollbar-width:thin}
+#s-overlay[data-page=item] #s-panel .s-samples:has(>figure:nth-child(6):last-child){grid-template-columns:repeat(3,minmax(0,1fr))}
+#s-panel .s-samples img.s-sticker{width:5.3em;height:5.3em}
+#s-panel .s-samples figure{background:#fffbee}
+#s-panel .s-samples figure>button{
+ position:absolute;inset:0;display:flex;align-items:flex-start;justify-content:flex-end;
+ padding:.24em;border-radius:.4em;background:transparent;touch-action:pan-y
+}
+#s-panel .s-samples figure>button svg{
+ width:1.39em;height:1.39em;border-radius:50%;background:#dae9ff;color:#21439c;padding:.16em;border:1px solid
+}
+#s-panel .s-samples figure:has(button:is(:focus-visible,:hover)){
+ background:#fff0aa;border-color:#845814;rotate:0deg
+}
+@media(max-width:700px){#s-overlay[data-page=item] #s-panel .s-samples{grid-template-columns:repeat(3,minmax(0,1fr))}}

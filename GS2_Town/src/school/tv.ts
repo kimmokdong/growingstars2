@@ -17,8 +17,8 @@ export function tvData(data: SchoolData): SchoolData {
       display: publicRoom ? display : null, ...(publicRoom && detail ? { detail } : {}),
       photo: publicRoom && display === 'explore' ? photo : undefined,
     })),
-    shares: data.shares.map(({ item, photo, fish, kind, arena, variant }) => ({ item, photo: item === 'explore' ? photo : undefined,
-      ...(fish ? { fish } : {}), ...(arena ? { arena } : {}), ...(kind !== undefined ? { kind } : {}), ...(variant ? { variant } : {}) })),
+    shares: data.shares.map(({ item, photo, fish, arena, variant }) => ({ item, photo: item === 'explore' ? photo : undefined,
+      ...(fish ? { fish } : {}), ...(arena ? { arena } : {}), ...(variant ? { variant } : {}) })),
   }
 }
 

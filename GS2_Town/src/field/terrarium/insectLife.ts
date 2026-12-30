@@ -5,12 +5,14 @@ import {samples} from './subjects.ts'
 import {seed} from '../../school/surfaces.ts'
 import {groveCards} from './meadowZones.ts'
 import {joints} from './meadowRig.ts'
+import {ground} from './forestParts.ts'
+import {ease,roll,turn} from './livingMotion.ts'
 
 type P=[number,number,number]
 const {PI,sin,cos}=Math
 
 // 먹이로 놓을 꽃꿀과 풀잎
-function food(parent:T.Group,shine=.42){
+export function food(parent:T.Group,shine=.42){
  const chunks:T.BufferGeometry[]=[]
  const rng=seed(7729)
  function add(g:T.BufferGeometry,tint:number){
@@ -51,7 +53,7 @@ export function insectLife(scene:T.Scene,seed=7023){
   root.name=card.name
   root.userData={asset:card.id,joints:rig,pitch:[.84,.32,.28][i],trunk:i===2}
   scene.add(root)
-  return {root,rig,radius:[.98,.8,.87][i]}
+  return {root,rig,radius:[.98,.8,.87][i],heading:i===2?PI/2:-.35,previous:new T.Vector3()}
  }
  const actors=samples.map((_,i)=>specimen(i))
  function select(i:number,bug:Friend){
@@ -82,6 +84,10 @@ export function insectLife(scene:T.Scene,seed=7023){
  // 관찰용 곤충은 별도의 먹이 체험을 제공한다. 기증 개체의 식사와 서버 관찰 판정은 바꾸지 않는다.
  const snackAt=[-Infinity,-Infinity,-Infinity]
  let now=0
+ // 나무 그늘의 실제 꽃 중심. 꽃 사이에 떠 있는 동안에만 방향과 높이를 바꾼다.
+ const flowers=[new T.Vector3(-3.05,2.02,.4),...([[-4.02,.02,1.21],[-2.22,-.16,.97],[-3.74,.89,.76]] as const)
+  .map(([x,z,h])=>new T.Vector3(x,ground(x,z)+h,z))]
+ const pick=(step:number)=>flowers[Math.floor(roll(seed,step,11)*flowers.length)]
  function react(i:number){
   if(i<3&&occupants[i]===samples[i]&&now-snackAt[i]>11400)snackAt[i]=now
  }
@@ -95,6 +101,7 @@ export function insectLife(scene:T.Scene,seed=7023){
   return {root,zone:zones[b.species]}
  })
  function tick(t:number,time:number,tank:Tank){
+  const dt=T.MathUtils.clamp((time-now)/1000,0,.12)
   now=time
   wing.visible=occupants[0]===samples[0]
   if(wing.visible){
@@ -108,21 +115,33 @@ export function insectLife(scene:T.Scene,seed=7023){
   for(const [i,{root}] of actors.entries()){
    const b=occupants[i],local=b===samples[i]&&time-snackAt[i]<=11400
    const q=pose(b,time,local?{zone:zones[b.species],at:snackAt[i]}:tank.feed)
-   const {rig}=actors[i]
+   const a=actors[i],{rig,previous}=a
+   previous.copy(root.position)
    const contact=rig.height*root.scale.x
    states[i]=labels[q.mode]
    const phase=q.phase
    const feed=q.mode==='eat'
    if(i===0){
-    const rise=Math.max(0,q.y-.19)
-    root.position.set(-3.05+(q.x+.51)*22*rise,2.04+contact+6.8*rise,.4+3.1*(q.z-.09)*rise)
-    root.rotation.set(.16-2.2*rise,-.35+.32*sin(t*1.5),feed?-.07:.08*sin(t*2.4),'YZX')
+    const u=T.MathUtils.smoothstep(phase,0,1),rise=sin(PI*u)
+    root.position.lerpVectors(pick(q.step),pick(q.step+1),u)
+    root.position.x+=rise*(.25*cos(u*PI*3)+.67*(roll(seed,q.step,9)-.5))
+    root.position.y+=rise*(.76+.71*roll(seed,q.step,2)+.164*sin(t*4.13))
+    root.position.z+=rise*(.19*sin(t*3.4)+roll(seed,q.step,3)-.4)
+    root.position.lerp(flowers[0],q.amount)
+    root.position.y+=contact+.021+.54*sin(PI*q.amount)
+    const dx=root.position.x-previous.x,dz=root.position.z-previous.z
+    const facing=Math.hypot(dx,dz)>.011?Math.atan2(-dz,dx):a.heading
+    const yaw=turn(a.heading,facing)
+    a.heading+=yaw*ease(dt,4.6)
+    root.rotation.set(T.MathUtils.clamp(.26*yaw,-.38,.38)*rise,a.heading+.049*sin(t*1.5),feed?-.07:.14*sin(phase*PI*2),'YZX')
    }else if(i===1){
     root.position.set(q.x*4.2,.5+contact+7.2*(q.y-.049),.905+(q.z-.11)*.67)
     root.rotation.set(0,PI/2-q.yaw+.17,q.mode==='jump'?.3*sin(phase*PI*2):0,'YXZ')
    }else{
     root.position.set(2.7+(q.x-.51)*3.4+.015*sin(t*2.3),.37+q.y*6.75,.5+contact)
-    root.rotation.set(PI/2,0,PI/2+.065*sin(t*1.7),'ZXY')
+    const dx=root.position.x-previous.x,dy=root.position.y-previous.y
+    if(Math.hypot(dx,dy)>.005&&q.mode!=='rest'&&!feed)a.heading+=turn(a.heading,Math.atan2(dy,dx))*ease(dt,4)
+    root.rotation.set(PI/2,0,a.heading+.046*sin(t*1.7),'ZXY')
    }
    animate(rig,t+b.pattern*1.24,q.mode,phase,root.position.y-2.04-contact)
   }

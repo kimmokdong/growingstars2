@@ -2,7 +2,7 @@ import {riseAt} from '../town/terrain.ts'
 import * as T from 'three'
 import {Painted,clamp,disk,disposeAll,flat,mesh,ring,tau} from '../activities/art.ts'
 import type {Game} from '../game'
-import {picture} from '../icons.ts'
+import {itemArt} from '../student-art.ts'
 import type {FieldModule,FieldPlay} from './index'
 import {interval,signal,souvenirs,type Find,type Grade,type Signal} from './shared/finder.ts'
 
@@ -118,7 +118,7 @@ export function create(game:Game,field:FieldPlay):FieldModule{
   disk(root,.54,'#463321',0,.036,0,.33)
   const beam=special?mesh(root,new T.CylinderGeometry(.42,.22,3.6,10),flat('#ffde72',.32),0,1.8,0):undefined
   if(beam)beam.visible=false
-  prize.innerHTML=picture(item.id)
+  prize.innerHTML=itemArt(item.id)
   let dust=1,opened=false
   const close=()=>{disposeAll(root);prize.hidden=true;reward=undefined}
   const frame=(now:number)=>{
@@ -145,7 +145,7 @@ export function create(game:Game,field:FieldPlay):FieldModule{
     stage.sparks.burst(point,.56,'gold',special?40:22,.84)
     if(special)stage.sparks.burst(point,.68,'paper',36,1.15)
     game.float(countText(count),point,'#fff4ad',2.15)
-    field.card({key:'finder-'+found.at,title:item.name+' · '+countText(count),body:found.grade+' · '+item.story,art:picture(item.id)})
+    field.card({key:'finder-'+found.at,title:item.name+' · '+countText(count),body:found.grade+' · '+item.story,art:itemArt(item.id)})
    }
    const rise=clamp((t-2.17)/.48)
    const loc=stage.screen(point.x,.62+rise*.94,point.z)

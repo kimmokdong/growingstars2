@@ -25,7 +25,7 @@
 }
 .s-treasure-pop svg{width:3.5em;height:3.5em}
 .s-treasures{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.52em}
-.s-treasures>div{
+.s-treasures>:is(div,button){
  position:relative;display:grid;place-items:center;gap:.25em;min-height:5.7em;
  background:#fff1c6;border:1px solid #ebd192;border-radius:.85em;padding:.42em .2em
 }

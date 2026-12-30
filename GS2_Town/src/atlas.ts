@@ -1,5 +1,6 @@
+import {coverArt,itemArt,specimenArt} from './student-art'
 import {type Student,type Item} from './data'
-import {icon,picture} from './icons'
+import {icon} from './icons'
 import {mapView,nearestBus,stops,place,outside,explorePlaces,closedGoal,type Navigator} from './navigation'
 import {closedPlace,shadeDistricts} from './districtGuide'
 import {drawMap,reachable,fullTown,starsRoom,lakeWalks,TOWN_RADIUS,type Point} from './town/map'
@@ -20,9 +21,12 @@ const tabs=[['map','길 찾기','compass'],['districts','셔틀','bus'],['scenes
 export const isAtlas=(key:string)=>tabs.some(v=>v[0]===key)
 const can=(s:Student,k?:Item)=>!s.me.activity&&s.mode==='free'&&(!k||s.enabled[k])
 const art=(group:string,key:string)=>`<img src="/catalog/${group}-${key}.webp" alt="">`
-const monster=(k:Kind)=>art('creature',k)
+const monster=(k:Kind)=>{
+ const toy=({eraser:'arena1',ink:'arena2',clip:'arena3',owl:'arena4',ruler:'arena5'} as Record<string,string>)[k]
+ return toy?itemArt(toy):art('creature',k)
+}
 export const guide=(s:Student,key:string,nav:Navigator,here:Point,stop='')=>{
- const tabbar=`<nav class="a-tabs" aria-label="동네 안내">${tabs.map(([id,word,i])=>`<button data-pick="${id}" aria-pressed="${key===id}" ${key===id?'autofocus':''}>${icon(i)}${word}</button>`).join('')}</nav>`
+ const tabbar=`<nav class="a-tabs" aria-label="동네 안내">${tabs.map(([id,word,i])=>`<button data-pick="${id}" aria-pressed="${key===id}" ${key===id?'autofocus':''}>${coverArt(id,i)}${word}</button>`).join('')}</nav>`
  switch(key){
   case 'ride':return busHTML(s,nav,here,stop)
   case 'districts':return tabbar+busHTML(s,nav,here)
@@ -79,7 +83,7 @@ function hunts(s:Student){
   const trips=openTrips()
   return `<div class="a-heading"><h3>${icon('shield')} 방해꾼 도전　${trips.filter(e=>s.me.battleLog[e.id]).length} / ${trips.length}</h3><small>현장에서 방해꾼에게 바로 공격해요.</small></div>
   <div class="a-hunts">
-  <button data-pick="go:battle" ${can(s,'battle')&&!closedGoal(s,'battle')?'':'disabled'}>${picture('battle')}<span><small>${starsRoom?'새암공원 · 북쪽 숲':'숲 가장자리 · 운정초'}</small><strong>구깃이와 클립 대장</strong>${s.field?.foes?.trackClip?'숲 남쪽의 집게 자국 두 곳을 E로 조사해요.':'친구와 함께 공격해요.'}</span>${icon('compass')}</button>
+  <button data-pick="go:battle" ${can(s,'battle')&&!closedGoal(s,'battle')?'':'disabled'}>${itemArt('battle')}<span><small>${starsRoom?'새암공원 · 북쪽 숲':'숲 가장자리 · 운정초'}</small><strong>구깃이와 클립 대장</strong>${s.field?.foes?.trackClip?'숲 남쪽의 집게 자국 두 곳을 E로 조사해요.':'친구와 함께 공격해요.'}</span>${icon('compass')}</button>
   ${trips.map(({id,grade,foes,title})=>{
     const record=s.me.battleLog[id],closed=closedGoal(s,id)
     return `<button data-pick="go:${id}" ${can(s,'battle')&&!closed?'':'disabled'}>
@@ -107,9 +111,9 @@ export function record(s:Student,r:Prize){
  const heading=fish?fish.name+' · '+r.length+' cm':q?.title
  const about=fish?fish.note+' 물고기를 물로 돌려보냈어요.':`${r.seconds?.toFixed(1)}초 · 회피 ${r.dodges??0}번 · ${r.flawless?'피해 없이 성공':'도전 성공'}`
  const tag=fish?`관찰 ${s.me.catchBook[fish.id]?.count??1}회`:`${log?.wins??1}번째 성공`
- return `<div class="a-intro a-done"><div>${fish?fish.portrait===undefined?art('fish',fish.id):portrait('fish',fish.portrait,fish.name):q?.foes.map(k=>monster(k)).join('')}</div>
+ return `<div class="a-intro a-done"><div>${fish?fish.portrait===undefined?specimenArt('fish-'+fish.id):portrait('fish',fish.portrait,fish.name):q?.foes.map(k=>monster(k)).join('')}</div>
  <small>${tag}</small><h3>${heading}</h3><p>${about}</p></div>
- <div class="a-controls">${picture(r.item)}${r.item==='fish'?'물결 유리병':'방해꾼 모형'} · ${r.fresh?'가방에 넣었어요':'이미 가지고 있어요'}</div>
+ <div class="a-controls">${itemArt(r.arena||r.item)}${r.item==='fish'?'물결 유리병':'방해꾼 모형'} · ${r.fresh?'가방에 넣었어요':'이미 가지고 있어요'}</div>
  ${action('journal','내 도감 보기','book','s-major')}
  <div class="s-grid">${action('home','내 자리로','home')+action('close',fish?'낚시터로':'더 둘러보기','compass')}</div>`
 }

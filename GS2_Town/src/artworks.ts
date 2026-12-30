@@ -1,8 +1,10 @@
-import {type Exhibit,type Item,type Me,items} from './data'
-import {picture} from './icons'
+import {type Exhibit,type Item,type Me,items} from './data.ts'
+import {icon,picture} from './icons.ts'
+import {itemArt,specimenArt,supplySticker} from './student-art.ts'
 import {portrait} from './field/portrait.ts'
-import {allFish as fishBook} from './river/species'
-import {at} from './town/map'
+import {allFish} from './river/species.ts'
+import {activeSamples} from './field/shared/specimens.ts'
+import {at} from './town/map.ts'
 import {parseVariant,species} from './field/shared/bugs.ts'
 import {bugArt} from './field/bugs/view.ts'
 
@@ -13,30 +15,34 @@ const figures:Record<string,[string,string]>={
  arena2:['잉크 달팽이','creature-ink'],arena3:['클립 집게','creature-clip'],
  arena4:['책장 올빼미','creature-owl'],arena5:['줄자 도마뱀','creature-ruler']
 }
-const bugs=['햇살무늬 나비','하늘빛 날개나비']
 export function fromDesk(item:Item,detail?:string|null,photo?:string,point?:string|null):Work{
- if(item==='life'&&(detail==='0'||detail==='1'))return {item,kind:detail==='1'?1:0}
  if(item==='life'&&parseVariant(detail))return {item,variant:detail!}
  if(item==='fish'&&detail)return {item,fish:detail}
  if(item==='battle'&&detail)return {item,arena:detail}
  if(item==='explore')return {item,photo,point:point??undefined}
  return {item}
 }
-export function pieceInfo(r:Work){
+export function pieceInfo(r:Work,sticker=false){
  const bug=r.item==='life'&&parseVariant(r.variant)
  if(bug){
   const info=species[bug.species]
   return {name:info.name+' · '+info.patterns[bug.pattern],caption:'곤충 장식',art:bugArt(bug)}
  }
  let name=items[r.item],art=''
- if(r.item==='life'&&r.kind!==undefined){name=bugs[r.kind];art='action-butterfly-'+r.kind}
  if(r.item==='fish'&&r.fish){
-   const f=fishBook.find(t=>t.id===r.fish)
+   const f=allFish.find(t=>t.id===r.fish)
    if(f?.portrait!==undefined)return {name:f.name,caption:items.fish,art:portrait('fish',f.portrait,f.name)}
-   if(f){name=f.name;art='fish-'+f.id}
+   if(f){
+     name=f.name;art='fish-'+f.id
+     if(sticker)return {name,caption:items.fish,art:specimenArt(art)}
+   }
  }
  if(r.item==='battle'&&r.arena&&Object.hasOwn(figures,r.arena))[name,art]=figures[r.arena]
  if(r.item==='explore'&&r.point)name=at(r.point)?.name??name
+ if(sticker&&!r.photo){
+   const id=r.item==='battle'&&r.arena&&Object.hasOwn(figures,r.arena)?r.arena:r.item
+   return {name,caption:items[r.item],art:itemArt(id)}
+ }
  const url=r.photo||(art?'/catalog/'+art+'.webp':'')
  return {name,caption:items[r.item],art:url?`<img src="${url}" alt="${name}">`:picture(r.item)}
 }
@@ -44,13 +50,66 @@ export function workCaption(r:Exhibit){
  const {name,caption}=pieceInfo(r)
  return name===caption?name:`${name}<small>${caption}</small>`
 }
-export function choicesForDesk(me:Me,id:Item){
- const samples=me.samples[id]??[]
+// 옛 저장의 숫자 장식과 미등록 키는 보존하되 소장·전시·도감의 선택지에는 넣지 않는다.
+export function samplesFor(me:Me,id:Item){
+ return activeSamples(id,me.samples[id])
+}
+export function ownsMemento(me:Me,id:Item){
+ return me.bag.includes(id)&&(!(id==='life'||id==='fish')||samplesFor(me,id).length>0)
+}
+function collection(me:Me,id:Item){
+ const samples=samplesFor(me,id)
+ if((id==='life'||id==='fish')&&!samples.length)return []
  const options:(string|undefined)[]=id==='explore'?Object.keys(me.photos):samples.length?[...samples].reverse():[undefined]
- return options.map((v,i)=>{
+ return options.map(v=>{
    const active=me.display===id&&(id==='explore'?me.exhibitPoint===v:!v||me.featured===v)
-   const {name,art}=pieceInfo(fromDesk(id,v,v?me.photos[v]:undefined,v))
-   const key='put:'+id+(id==='explore'||i?':'+v:'')
+   const {name,art}=pieceInfo(fromDesk(id,v,id==='explore'&&v?me.photos[v]:undefined,v),true)
+   return {active,name,art,v}
+ })
+}
+// 숲에서 얻는 전리품 수량은 책상에 전시하는 모형과 별도로 기록된다.
+export function battleLoot(me:Me){
+ const drops=me.field?.foes?.drops
+ if(!drops)return ''
+ return `<div class="s-loot">
+  <h3>${supplySticker('loot')} 숲 전리품</h3>
+  <span>${supplySticker('star')}종이별 조각 <b>${drops.star??0}개</b></span>
+  <span>${supplySticker('clip')}반짝 클립 <b>${drops.clip??0}개</b></span>
+ </div>`
+}
+// 모형을 열 때 원래 관찰 수첩과 같은 기록을 쓴다. 그림만 있는 옛 저장본에서는 빈 창을 열지 않는다.
+export function sampleAction(me:Me,id:Item,v?:string){
+ if(!v)return ''
+ if(id==='life'){
+  const key=parseVariant(v)
+  if(key){
+   const entry=me.field?.bugs?.book?.[key.species]
+   if(entry?.patterns.includes(key.pattern))return 'specimen:bug-'+v+'-'+(entry.best||species[key.species].mm)
+  }
+ }
+ if(id==='fish'&&me.catchBook?.[v]&&allFish.some(f=>f.id===v))return 'specimen:fish-'+v
+ if(id==='battle'&&Object.hasOwn(figures,v)&&(v==='battle'||me.battleLog?.[v]))return 'specimen:'+figures[v][1]
+ if(id==='explore'&&me.photos[v]&&at(v))return 'photo:'+v
+ return ''
+}
+export function collectedHTML(me:Me,id:Item){
+ if(!me.bag.includes(id))return ''
+ const all=collection(me,id)
+ if(!all.length||all.length===1&&!all[0].v)return ''
+ const inspect=id==='explore'?'사진 보기':'돌려 보기'
+ const picks=all.map(({v})=>sampleAction(me,id,v))
+ const cards=all.map(({art,name,active},index)=>{
+  const key=picks[index]
+  const open=key?`<button data-pick="${key}" aria-label="${name} ${inspect}">${icon(id==='explore'?'expand':'revert')}</button>`:''
+  return `<figure>${art}<figcaption>${name}${active?'<small>전시 중</small>':''}</figcaption>${open}</figure>`
+ }).join('')
+ return `<h3>내가 모은 것 <small>${all.length}${picks.some(Boolean)?' · 눌러서 '+inspect:''}</small></h3>
+  <div class="s-samples" data-item="${id}" tabindex="0" role="region" aria-label="내가 모은 것">${cards}</div>`
+}
+export function choicesForDesk(me:Me,id:Item){
+ return collection(me,id).map(({v,active,art,name})=>{
+   // 기본 전시는 서버의 마지막 원본을 쓰므로, 숨긴 항목이 마지막이면 보이는 키를 명시한다.
+   const key='put:'+id+(id==='explore'||v&&me.samples[id]?.at(-1)!==v?':'+v:'')
    return `<button data-pick="${key}" ${active?'disabled':''} title="${items[id]}">${art}<span>${name}${id==='explore'?' 엽서':''}</span></button>`
  }).join('')
 }

@@ -87,8 +87,8 @@ export function createSchool(zone: SchoolZone, initial: SchoolData, redraw?: () 
     const grown = (data.gardenStage ?? 0) !== (last?.gardenStage ?? 0)
     const posted = !last || data.board !== last.board
     const shared = !last || last.shares.length !== data.shares.length ||
-      data.shares.some(({ item, photo, owner, fish, kind, arena, variant }, i) => item !== last!.shares[i].item || variant !== last!.shares[i].variant ||
-        fish !== last!.shares[i].fish || kind !== last!.shares[i].kind || arena !== last!.shares[i].arena ||
+      data.shares.some(({ item, photo, owner, fish, arena, variant }, i) => item !== last!.shares[i].item || variant !== last!.shares[i].variant ||
+        fish !== last!.shares[i].fish || arena !== last!.shares[i].arena ||
         photo !== last!.shares[i].photo || owner !== last!.shares[i].owner)
     if (!changed && !seatsOnly && !posted && !shared && !landscape && !restyled && !grown) return false
     if (moved) {

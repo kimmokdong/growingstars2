@@ -15,7 +15,7 @@ export const fishPlaces:Place[]=[
  {id:'coast',name:'바위 해안',hint:'해조 숲에서 모래밭까지',stops:['marine9','lagoon10','marine7']},
  {id:'blue',name:'먼바다',hint:'큰 물결을 타는 무리',stops:['offshore','marine5','marine3']}
 ]
-export function habitatMenu(panel:HTMLElement,water:boolean,zones:Zone[],go:(zone:Zone)=>void,has:(name:string)=>boolean){
+export function habitatMenu(panel:HTMLElement,water:boolean,zones:Zone[],go:(zone:Zone)=>void,has:(name:string)=>boolean,showClass:()=>void){
  const places=water?fishPlaces:insectPlaces
  const byId=new Map(zones.map(z=>[z.id,z]))
  const sheet=panel.querySelector<HTMLElement>('.bio-destinations')!
@@ -45,7 +45,7 @@ export function habitatMenu(panel:HTMLElement,water:boolean,zones:Zone[],go:(zon
   const p=places[i]
   enter(byId.get(selected.get(p.id)??p.stops[0])!)
  })
- shortcut.onclick=()=>enter(zones[0])
+ shortcut.onclick=()=>{close();showClass()}
  sheet.querySelector<HTMLButtonElement>('.bio-skip')!.onclick=close
  stop.onchange=()=>enter(byId.get(stop.value)!)
  function select(zone:Zone){
@@ -57,7 +57,7 @@ export function habitatMenu(panel:HTMLElement,water:boolean,zones:Zone[],go:(zon
   if(zone.id!=='grove')selected.set(place.id,zone.id)
   stop.replaceChildren(...place.stops.map((id,i)=>{
    const z=byId.get(id)!
-   const option=new Option((i+1)+' · '+(id==='grove'?'우리 반 유리장':z.name),id)
+   const option=new Option((i+1)+' · '+z.name,id)
    option.title=z.cards.map(c=>c.name).join(' / ')
    return option
   }))
@@ -65,7 +65,8 @@ export function habitatMenu(panel:HTMLElement,water:boolean,zones:Zone[],go:(zon
   stop.title=place.name+' · '+zone.name
  }
  function sync(shared:number){
-  shortcut.textContent=water?'우리 반 소리천 · 공유 '+shared+'건':'우리 반 유리장 · 기증 '+shared+'마리'
+  shortcut.textContent=water?'우리 반 수족관 · 공유 '+shared+'마리':'우리 반 유리장 · 기증 '+shared+'마리'
+  sheet.querySelector('footer small')!.textContent=shared?water?'여러 물길의 물고기를 함께 보는 전시예요.':'별명을 골라 한 마리씩 따라가 보세요.':'아직 친구가 없어서 관찰용 생물을 보여 줘요.'
   buttons.forEach((b,i)=>{
    const n=new Set(tried[i].filter(c=>has(c.name)).map(c=>c.name)).size
    b.querySelector('em')!.textContent='발견 '+n+' / '+counts[i]+'종'

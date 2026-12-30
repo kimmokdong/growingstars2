@@ -73,14 +73,13 @@ const collections:Record<string,(Kind|'paper')[]> = {
 }
 export type Plate = {photo:string;point:string}
 export type Collection = {
-  explore:Plate[]; fish:FishId[]; life:(0|1)[]; battle:(Kind|'paper')[]; quest:number; variants?:string[]
+  explore:Plate[]; fish:FishId[]; life:string[]; battle:(Kind|'paper')[]; quest:number
 }
 
 // 공개된 분류와 작품만 추린다. 동일 종류는 모형을 함께 쓰며, 작품 자체가 없는 분류는 빈 전시대로 둔다.
 export function collect(rows:Exhibit[]):Collection {
-  const explore:Plate[]=[], fish=new Set<FishId>(), life=new Set<0|1>(), battle=new Set<Kind|'paper'>()
+  const explore:Plate[]=[], fish=new Set<FishId>(), life=new Set<string>(), battle=new Set<Kind|'paper'>()
   let quest=0
-  const variants=new Set<string>()
   for(const row of rows) {
     switch (row.item) {
       case 'explore': {
@@ -90,10 +89,9 @@ export function collect(rows:Exhibit[]):Collection {
         }
         break
       }
-      case 'fish': fish.add(isFish(row.fish)?row.fish:'sunny');break
+      case 'fish': if(isFish(row.fish))fish.add(row.fish);break
       case 'life':
-        if(parseVariant(row.variant))variants.add(row.variant!)
-        else life.add(row.kind===1?1:0)
+        if(parseVariant(row.variant))life.add(row.variant!)
         break
       case 'battle':
         for(const kind of row.arena && Object.hasOwn(collections,row.arena)?collections[row.arena]:collections.battle) battle.add(kind)
@@ -101,5 +99,5 @@ export function collect(rows:Exhibit[]):Collection {
       case 'quest': quest++; break
     }
   }
-  return {explore,fish:[...fish].sort(),life:[...life].sort(),battle:[...battle].sort(),quest:Math.min(24,quest),...(variants.size?{variants:[...variants]}:{})}
+  return {explore,fish:[...fish].sort(),life:[...life],battle:[...battle].sort(),quest:Math.min(24,quest)}
 }

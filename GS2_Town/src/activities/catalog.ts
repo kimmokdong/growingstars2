@@ -1,4 +1,6 @@
 import * as T from 'three'
+import {createBug} from '../field/bugs/model'
+import {species} from '../field/shared/bugs'
 import {Painted,flowers,insect,mesh} from './art'
 import {boardCourse,bridge,circularPad,drawing,eraser,rulerSegment,signal,stain} from './course-art'
 import {StarWave,paperTrouble,telegraph} from './fx'
@@ -40,9 +42,15 @@ function specimen(root:T.Group){
 }
 
 export const activityAssets=[
- ...(['햇살무늬 나비','하늘빛 날개나비'] as const).map((name,i)=>piece('butterfly-'+i,name,'자연 관찰','art',
-  i?'가는 꼬리와 파란 날개, 짧게 머물며 날아다녀요.':'노란 윗날개와 주황 아랫날개, 꽃 위에서 쉬어요.',
-  '착지 중 채집망 1.68 m 안, 방향과 속도 판정',o=>{const b=insect(i as 0|1);b.flap(.48);o.add(b.root)},'꽃자리와 비행 경로')),
+ ...(['butterfly','stag'] as const).map(kind=>{
+  const s=species[kind]
+  return piece('net-'+kind,s.name,'자연 관찰','catalog',s.note,
+   '잠자리채로 잡은 곤충',o=>{
+    const b=createBug(kind,0,s.mm)
+    b.pose({t:0,mode:'rest'})
+    o.add(b.root)
+   },s.place)
+ }),
  piece('flowers','들꽃 군락','자연 관찰','art','꽃대를 따라 작은 꽃과 나비가 앉는 큰 꽃을 배치했습니다.','통과',o=>o.add(flowers([center]))),
  piece('notebook','나비 관찰 수첩','자연 관찰','catalog','입체 날개 표본과 종이, 금속 고리가 달린 전시용 수첩입니다.','장식',specimen,'책상 · 선반'),
  piece('course','잔디 마당 모험길','학용품 모험','course-art','학용품 모험의 출발선과 세 가지 색연필 이정표입니다.','잔디 위 자유 보행',o=>{boardCourse(o)}),

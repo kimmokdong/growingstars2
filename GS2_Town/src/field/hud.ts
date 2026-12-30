@@ -1,4 +1,5 @@
-import {icon,picture} from '../icons.ts'
+import {icon} from '../icons.ts'
+import {toolArt} from '../student-art.ts'
 import type {Bug} from './shared/bugs.ts'
 import type {Tool} from '../avatar/options.ts'
 import {tools} from './motion.ts'
@@ -14,14 +15,26 @@ export interface FieldCard{
 }
 
 const names={weapon:'학용품 무기',net:'잠자리채',finder:'보물 탐지기',lens:'돋보기'}
-const art={weapon:'attack',net:'net',finder:'finder',lens:'lens'}
+const hints={
+ weapon:'방해꾼 앞에서 공격하고 K로 피해요.',
+ net:'곤충이 쉴 때 살금살금 다가가 휘둘러요.',
+ finder:'신호가 빨라지는 쪽으로 걸어가요.',
+ lens:'식물 곁에서 멈춰 들여다봐요.'
+}
 const labels={net:'휘두르기',finder:'신호 재기',lens:'관찰하기'}
 
-export function bagTools(tool:Tool,disabled:boolean,action:typeof import('../student-view').action){
- return '<h3>도구</h3><div class="s-tool-bag">'+tools.map((name,i)=>{
-  const attr='aria-pressed="'+(tool===name)+'" '+(disabled?'disabled':'')
-  return action('tool:'+name,(i+1)+' '+names[name],undefined,'',attr)
- }).join('')+'</div>'
+export function bagTools(tool:Tool,disabled:boolean,weapon:number,town:boolean){
+ const label=(key:Tool)=>key==='weapon'?['혜성 연필','파도 자','학용품 무기'][weapon]:names[key]
+ const tip=disabled?'지금은 도구를 바꿀 수 없어요.':hints[tool]
+ const slots=tools.map((key,i)=>{
+  const active=tool===key
+  return `<button data-pick="tool:${key}" aria-pressed="${active}" ${disabled?'disabled':''}>
+   <span><kbd>${i+1}</kbd>${toolArt(key,weapon)}${active?icon('check'):''}</span>${label(key)}</button>`
+ }).join('')
+ return `<div class="s-tool-bag">${slots}</div>
+ <div class="s-held"><div><strong>${label(tool)}</strong><small>${!town?'동네에서 사용':tool==='weapon'?'방해꾼 전투':'동네 탐험'}</small>
+ <p>${disabled?'':'<kbd>J</kbd> '}${tip}</p></div>
+ <button class="s-major" data-pick="close">${disabled?'돌아가기':town?'들고 나가기':'준비 완료'} <kbd>E</kbd></button></div>`
 }
 
 export class FieldHUD{
@@ -40,7 +53,7 @@ export class FieldHUD{
  constructor(){
   const area=document.querySelector('.s-action-area')!
   area.insertAdjacentHTML('afterbegin',`
-   <div id="s-tools" hidden>${tools.map((tool,i)=>`<button data-action="tool${i+1}" title="${names[tool]} ${i+1}" aria-label="${names[tool]} ${i+1}">${picture(art[tool])}<kbd>${i+1}</kbd>${icon('check')}</button>`).join('')}</div>
+   <div id="s-tools" hidden>${tools.map((tool,i)=>`<button data-action="tool${i+1}" title="${names[tool]} ${i+1}" aria-label="${names[tool]} ${i+1}">${toolArt(tool)}<kbd>${i+1}</kbd>${icon('check')}</button>`).join('')}</div>
    <div id="s-hold" hidden role="progressbar" aria-valuemin="0" aria-valuemax="100"><i></i><span></span></div>
    <div id="s-field-actions" hidden>
     <button data-action="slow" title="살금살금 걷기">${icon('walk')}살금살금</button>

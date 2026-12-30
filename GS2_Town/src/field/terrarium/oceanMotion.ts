@@ -6,7 +6,7 @@ import {pose,rig} from './fishRig.ts'
 
 type Profile=[length:number,x:number,y:number,z:number,speed:number,beat:number,travel:string,special:string,rest:string]
 // 관찰 배율의 길이와 평소 유영층이다. 이동·탐색·정지 시간은 개체별로 뽑는다.
-const behavior:Record<string,Profile>={
+export const behavior:Record<string,Profile>={
  koi:[2.21,-1.5,2.63,.81,.91,4.7,'천천히 순회하는 중','입을 바닥으로 기울여 먹이를 찾는 중','지느러미로 자세를 잡는 중'],
  silver:[.93,-1,3.96,.28,1.24,9,'무리의 물살을 따라가는 중','이웃과 함께 방향을 바꾸는 중','흐르는 물을 마주보는 중'],
  sunny:[1.42,2.1,1.74,-.55,.72,6,'물풀 옆을 지나는 중','수초 틈을 살피는 중','풀 그늘에서 쉬는 중'],
@@ -51,11 +51,10 @@ export function swimmers(scene:T.Scene,ids:string[],seed:number,count=ids.length
      h+(swarm&&n?(n>2?-.31:.187):0),
      station+(swarm&&n?(n%2?.74:-.71):n?-z:z))
    const goal=new T.Vector3(),velocity=new T.Vector3(cos(angle)*speed*.77,0,0)
-   return {root,length,rng,cfg,id,h,station,n,swarm,deep,angle,velocity,goal,
-     state:0,duration:0,timer:0,cooldown:0,stroke:4.37*i,action:0,pitch:0,bank:0,pace:1}
+   return {root,length,rng,cfg,id,h,station,swarm,deep,angle,velocity,goal,
+     state:0,duration:0,timer:0,cooldown:0,stroke:4.37*i,action:0,pitch:0,bank:0,pace:1,bias:rng()*PI*2}
  })
  type Agent=typeof actors[number]
- const leaders=actors.map(b=>actors.find(a=>a.id===b.id&&a.deep===b.deep)!)
  const margin=(a:Agent)=>a.deep?2.12:a.id==='shark'?1.74:a.length>2.43?2.29:a.id==='clown'?2.86:3.12
  function decide(a:Agent,force=false,initial=false){
    const {rng:r,id,h,station:z,goal,root:{position:p},swarm}=a
@@ -68,6 +67,10 @@ export function swimmers(scene:T.Scene,ids:string[],seed:number,count=ids.length
    if(go===1)a.cooldown=6+r()*5
    goal.set(p.x>0?-edge*(.35+.64*r()):edge*(.35+.64*r()),
      h+(r()-.5)*(id==='loach'?.37:swarm?.29:.62),z+(r()-.5)*1.76)
+   if(!initial&&go===0&&r()<.42){
+     goal.x=edge*(r()*1.81-.91)
+     goal.z=z+(p.z>z?-.94:.94)*(.5+r()*.53)
+   }
    if(id==='horse')goal.set(2.23+r()*.5,1.76+.49*r(),.49+r()*.37)
    if(id==='puffer')goal.x=limit(goal.x,-1.87,1.34)
    if(id==='clown')goal.set(-2.89+r()*1.82,1.26+r()*.88,.42+r()*.61)
@@ -91,9 +94,9 @@ export function swimmers(scene:T.Scene,ids:string[],seed:number,count=ids.length
    }
    a.timer=a.duration
  }
- const aim=new T.Vector3(),diff=new T.Vector3()
- function advance(a:Agent,leader:Agent,dt:number,t:number){
-   const {goal,id,length,station,root,swarm,n,cfg,velocity}=a,p=root.position
+ const aim=new T.Vector3(),diff=new T.Vector3(),course=new T.Vector3(),center=new T.Vector3(),next=new T.Vector3()
+ function advance(a:Agent,dt:number,t:number){
+   const {goal,id,length,station,root,swarm,cfg,velocity,bias}=a,p=root.position
    a.cooldown-=dt;a.timer-=dt
    if(a.timer<=0||(a.state===0&&p.distanceToSquared(goal)<.063))decide(a)
    const mid=a.state===1
@@ -101,12 +104,6 @@ export function swimmers(scene:T.Scene,ids:string[],seed:number,count=ids.length
    a.action+=(Number(active)-a.action)*(1-Math.exp(-dt*3.7))
    const act=a.action,edge=margin(a)
    aim.copy(goal)
-   if(swarm&&n&&!(mid&&id==='guppy')){
-     const lead=leader.root.position
-     const behind=(n%3)*.67+.56,beside=n%2?.55:-.55
-     aim.set(lead.x-behind*cos(leader.angle)+beside*sin(leader.angle),
-       lead.y+(n%2?.26:-.28)+.111*sin(t+n),lead.z+beside*cos(leader.angle)+behind*sin(leader.angle))
-   }
    aim.x=limit(aim.x,-edge,edge)
    aim.z=limit(aim.z,station-1.04,station+1.16)
    aim.sub(p)
@@ -114,17 +111,42 @@ export function swimmers(scene:T.Scene,ids:string[],seed:number,count=ids.length
    const burst=id==='piranha'?2.63:swarm?1.47:id==='puffer'?.22:1
    const speed=cfg[4]*a.pace*(mid?burst:1)
    aim.multiplyScalar(min(1.31,speed/max(.01,range)))
-   if(swarm&&n)aim.addScaledVector(leader.velocity,.83)
+   let peers=0
+   center.setScalar(0);course.setScalar(0)
    for(const other of actors){
      if(other===a||other.deep!==a.deep)continue
      diff.subVectors(p,other.root.position)
      const distance=diff.length(),clearance=(length+other.length)*(id==='shark'||other.id==='shark'?.25:.388)
+     if(swarm&&other.id===id&&distance<3.25){
+       center.add(other.root.position);course.add(other.velocity);peers++
+     }
+     if(distance<clearance+1.17){
+       next.subVectors(velocity,other.velocity)
+       const horizon=limit(-diff.dot(next)/max(.001,next.lengthSq()),0,.47)
+       next.multiplyScalar(horizon).add(diff)
+       const near=next.length()
+       if(horizon>.02&&near<clearance+.06){
+         const side=next.x
+         next.x+=next.z*.81;next.z-=side*.81
+         aim.addScaledVector(next.normalize(),(clearance+.06-near)*1.72)
+       }
+     }
      if(distance<clearance&&distance>.0001){
        diff.y*=.83
        const separation=(swarm?6.12:3.64)*(clearance-distance)/distance
        aim.addScaledVector(diff,separation)
        if(swarm&&distance<clearance*.68)velocity.addScaledVector(diff,separation*dt*2.23)
      }
+   }
+   // 어느 한 마리도 계속 앞장서지 않는다. 가까운 무리에서 방향과 속도를 배운다.
+   if(peers&&a.state!==2&&!(mid&&id==='guppy')){
+     const cohesion=.58+.21*cos(t*.69+bias)
+     aim.addScaledVector(center.multiplyScalar(1/peers).sub(p),cohesion)
+     aim.addScaledVector(course,.86/peers)
+   }
+   if(!a.state){
+     aim.z+=.13*sin(t*.83+bias+p.x*.37)
+     aim.y+=.057*cos(t*.72+bias+p.z)
    }
    aim.clampLength(0,speed*(swarm?1.58:1))
    velocity.lerp(aim,1-Math.exp(-dt*(id==='shark'?1.04:id==='piranha'?4.11:2.49)))
@@ -135,8 +157,13 @@ export function swimmers(scene:T.Scene,ids:string[],seed:number,count=ids.length
       turn=limit(delta(a.angle,yaw)*4,-rate,rate)
       a.angle+=turn*dt
    }
-   const drive=id==='horse'?1:limit(1-abs(turn)*.216,.13,1)
-   p.addScaledVector(velocity,dt*drive)
+   if(id==='horse')p.addScaledVector(velocity,dt)
+   else{
+     const drive=max(.015*Math.hypot(velocity.x,velocity.z),velocity.x*cos(a.angle)-velocity.z*sin(a.angle))
+     p.x+=cos(a.angle)*drive*dt
+     p.z-=sin(a.angle)*drive*dt
+     p.y+=velocity.y*dt
+   }
    p.x=limit(p.x,-edge-.12,edge+.12)
    p.y=limit(p.y,.52,5.21)
    p.z=limit(p.z,station-1.19,station+1.27)
@@ -146,8 +173,9 @@ export function swimmers(scene:T.Scene,ids:string[],seed:number,count=ids.length
    a.pitch+=(pitch-a.pitch)*(1-Math.exp(-dt*4))
    a.bank+=(turn*.112-a.bank)*(1-Math.exp(-dt*3.2))
    const effort=limit(velocity.length()/cfg[4],.04,1.35)
-   const gain=.2+.59*effort+act*.2
-   a.stroke+=dt*cfg[5]*(.39+.71*effort+.14*act)
+   const glide=T.MathUtils.smoothstep(sin(t*1.76+bias)+.43*sin(t*3.12+bias),.38,1.16)*(1-act)
+   const gain=(.2+.59*effort+act*.2+.064*abs(turn))*(1-.55*glide)
+   a.stroke+=dt*cfg[5]*(.39+.71*effort+.14*act+.08*abs(turn))*(1-.32*glide)
    root.rotation.set(a.bank+.031*sin(a.stroke*.73),a.angle+.045*sin(a.stroke)*gain
      +(id==='guppy'?act*.53*sin(t*8):0),a.pitch,'YZX')
    pose(root,a.stroke,gain,act,t,turn)
@@ -163,7 +191,7 @@ export function swimmers(scene:T.Scene,ids:string[],seed:number,count=ids.length
    const steps=Math.ceil(dt*48)
    for(let s=0;s<steps;s++){
      simulated+=dt/steps
-     for(let i=0;i<actors.length;i++)advance(actors[i],leaders[i],dt/steps,simulated)
+     for(const a of actors)advance(a,dt/steps,simulated)
    }
  }
  return {actors:actors.slice(0,count).map(a=>({root:a.root,radius:a.length*.54})),tick,

@@ -11,6 +11,7 @@ import {makeGround} from '../src/field/shared/ground.ts'
 import {at,brookDeck,dist} from '../src/town/map.ts'
 import {book as outing} from './field/outings.mjs'
 import {recordCapture} from '../src/field/shared/study.ts'
+import {activeSample,activeSamples} from '../src/field/shared/specimens.ts'
 import {fishName,fishBook,hook} from '../src/river/species.ts'
 import {arenaRest,deckKey,minutes,minuteText,owlClearing} from '../src/field/shared/outings.ts'
 
@@ -24,7 +25,7 @@ const indoorParent={hall:'class',lab:'hall',gym:'hall',yard:'hall',town:'yard'}
 const zones=['class',...Object.keys(indoorParent),'gallery']
 const seasons={spring:'봄',summer:'여름',autumn:'가을',winter:'겨울'}
 const activityName={life:'곤충 관찰',explore:'동네 탐험',quest:'도구 모험',battle:'방해꾼 전투',fish:'소리천 낚시'}
-const itemName={life:'나비 장식',explore:'동네 엽서',quest:'완주 배지',battle:'방해꾼 모형',fish:'물결 유리병'}
+const itemName={life:'곤충 장식',explore:'동네 엽서',quest:'완주 배지',battle:'방해꾼 모형',fish:'물결 유리병'}
 const locationName={class:'우리 교실',hall:'복도·현관',lab:'컴퓨터실',gym:'실내체육관',yard:'운동장',town:'동네',gallery:'반 전시관'}
 export {people}
 const avatarCounts={type:2,face:6,eyes:6,brows:5,nose:4,mouth:5,hair:16,skin:6,hairColor:8,eyeColor:6,top:12,bottom:4,shoes:4,bag:5,weapon:3,topColor:8,bagColor:8,bottomColor:8,shoesColor:8}
@@ -74,6 +75,10 @@ function initial(now,lab=false){
  }
 }
 const owns=(p,item)=>p.bag.includes(item)
+// 예전 전시물은 원본에 보존하되, 공유 자리를 막거나 빈 기념품으로 보이지 않게 한다.
+const currentShare=row=>activeSample(row.item,row.item==='life'?row.variant:row.fish)
+const deskItem=p=>activeSample(p.display,p.featured)?p.display:null
+const bagItems=p=>p.bag.filter(item=>item!=='life'&&item!=='fish'||p.samples[item]?.some(key=>activeSample(item,key)))
 // 같은 도감 ID에 여러 장소가 있는 경우 시작한 지점을 소집·구역 폐쇄·완료까지 유지한다.
 const sites=new WeakMap()
 const activitySite=run=>sites.get(run)??at(run.site)
@@ -454,8 +459,9 @@ export class Classroom {
     const item=d.item===null?null:choices(d.item,activities)
     need(item===null||owns(p,item),'아직 보관함에 없어요.')
     const target=item==='explore'?choices(d.point||p.exhibitPoint,Object.keys(p.photos)):null
-    const keys=p.samples[item]
-    const sample=keys?.length?choices(d.variant??keys.at(-1),keys):null
+    const keys=activeSamples(item,p.samples[item])
+    const sample=keys.length?choices(d.variant??keys.at(-1),keys):null
+    need(activeSample(item,sample),'직접 잡은 생물을 골라 주세요.')
     if(p.display===item&&(!target||p.exhibitPoint===target)&&p.featured===sample)return false
     p.featured=sample
     if(target)p.exhibitPoint=target
@@ -463,11 +469,11 @@ export class Classroom {
    }
    case 'share':{
     const item=choices(d.item,activities)
-    need(p.zone==='class'&&owns(p,item)&&p.display===item,'먼저 내 책상에 올려 주세요.')
-    if(s.shares.some(r=>r.owner===p.id&&r.item===item))return false
+    need(p.zone==='class'&&owns(p,item)&&deskItem(p)===item,'먼저 내 책상에 올려 주세요.')
+    if(s.shares.some(r=>r.owner===p.id&&r.item===item&&currentShare(r)))return false
     // 공유한 작품만 고정한다. 이후 개인 기록이나 책상을 바꿔도 공개한 작품은 그대로 남는다.
     const sample=item==='explore'?{photo:p.photos[p.exhibitPoint],point:p.exhibitPoint}
-     :item==='life'?(['0','1'].includes(p.featured)?{kind:Number(p.featured)}:{variant:p.featured})
+     :item==='life'?{variant:p.featured}
      :item==='fish'?{fish:p.featured}:item==='battle'?{arena:p.featured}:{}
     s.shares.push({owner:p.id,item,ts:this.now,...sample})
     earn(this,p,'share')
@@ -528,24 +534,33 @@ export class Classroom {
    board:s.board,broadcast:s.broadcast,program:s.program,enabled:s.enabled,timetable:s.timetable,menu:s.menu,weather:s.weather,
    count:online.length,doing:Object.fromEntries(activities.map(k=>[k,online.filter(p=>p.activity?.item===k).length]))
   }
+  const exhibits=s.shares.filter(currentShare)
   if(as==='teacher'){
-   return {...base,reviews:reviews(s),desk:this.field.snapshot('desk'),shares:s.shares,pupils:s.pupils.map(({journal,decor,field,position,photos,battleLog,catchBook,samples,featured,galleryFrom,completedRun,...rest})=>({...rest,found:Object.keys(photos)})),
+   return {...base,reviews:reviews(s),desk:this.field.snapshot('desk'),shares:exhibits,pupils:s.pupils.map(p=>{
+    const {journal,decor,field,position,photos,battleLog,catchBook,samples,featured,galleryFrom,completedRun,...rest}=p
+    return {...rest,display:deskItem(p),bag:bagItems(p),found:Object.keys(photos)}
+   }),
     logs:s.logs,seats:s.seats,canUndo:!!s.previousLayout}
   }
-  const shares=s.shares.map(({owner,...exhibit})=>exhibit)
+  const shares=exhibits.map(({owner,...exhibit})=>exhibit)
   const seats=s.seats.map(id=>{
-   const p=this.pupil(id)
+   const p=this.pupil(id),display=deskItem(p)
    if(as==='tv'){
     // 공개용 좌석만. 반에 올린 적 없는 개인 전시물과 개인 상태는 내보내지 않는다.
-    const pub=s.shares.find(x=>x.owner===p.id&&x.item===p.display)
-     return {id,name:p.name,online:p.online,seated:p.online&&p.sit,display:pub?.item??(p.simulation||!this.accepts(id)?p.display:null),photo:pub?.photo,detail:pub?.variant??pub?.fish??pub?.arena??(pub?.kind===undefined?undefined:String(pub.kind))}
+    const pub=exhibits.find(x=>x.owner===p.id&&x.item===display)
+    return {id,name:p.name,online:p.online,seated:p.online&&p.sit,display:pub?.item??(p.simulation||!this.accepts(id)?display:null),photo:pub?.photo,detail:pub?.variant??pub?.fish??pub?.arena}
    }
-   return {id,name:p.name,online:p.online,decor:p.decor,display:p.display,detail:p.featured??undefined,photo:p.display==='explore'?p.photos[p.exhibitPoint]:undefined,
+   return {id,name:p.name,online:p.online,decor:p.decor,display,detail:display?p.featured??undefined:undefined,photo:display==='explore'?p.photos[p.exhibitPoint]:undefined,
     seated:p.sit,simulation:p.simulation,zone:p.zone,look:p.look}
   })
   if(as==='tv')return {...base,seats,shares}
   const p=this.pupil(who)
   const {note,position,field,...me}=p
-  return {...base,seats,shares,plots:this.persistent?publicPlots(s.pupils):undefined,me:{...me,journal:personalView(p.journal),field:this.field.snapshot('mine',p),shared:s.shares.filter(x=>x.owner===who).map(x=>x.item),position}}
+  me.display=deskItem(p)
+  if(!me.display)me.featured=null
+  me.bag=bagItems(p)
+  me.samples={...p.samples,life:activeSamples('life',p.samples.life),fish:activeSamples('fish',p.samples.fish)}
+  me.catchBook=Object.fromEntries(Object.entries(p.catchBook).filter(([id])=>activeSample('fish',id)))
+  return {...base,seats,shares,plots:this.persistent?publicPlots(s.pupils):undefined,me:{...me,journal:personalView(p.journal),field:this.field.snapshot('mine',p),shared:exhibits.filter(x=>x.owner===who).map(x=>x.item),position}}
  }
 }

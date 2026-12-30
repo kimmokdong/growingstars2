@@ -28,7 +28,7 @@ async function mark(name,data={}){
 const classroom=new Classroom(Date.now(),true)
 const trial=classroom.s
 const labels=[
- ['햇살무늬 나비','나비 장식'],['덕이근린공원 축구장','동네 엽서'],['책장 올빼미','방해꾼 모형'],
+ ['배추흰나비 · 한 점','곤충 장식'],['덕이근린공원 축구장','동네 엽서'],['책장 올빼미','방해꾼 모형'],
  ['별꼬리잉어','물결 유리병'],['완주 배지','모험']
 ]
 const counts=[0,1,2,3,4,5,120]
@@ -78,7 +78,7 @@ async function fixtures(){
  if(!flat)assert.ok(!report.canvas.hidden&&report.canvas.width>0)
 }
 function shares(n,ts){
- const items=[{item:'life',kind:0},{item:'explore',point:'P10',photo},{item:'battle',arena:'arena4'},{item:'fish',fish:'koi'},{item:'quest'}]
+ const items=[{item:'life',variant:'butterfly-0'},{item:'explore',point:'P10',photo},{item:'battle',arena:'arena4'},{item:'fish',fish:'koi'},{item:'quest'}]
  return Array.from({length:n},(_,i)=>({...items[(i+offset)%5],owner:trial.pupils[Math.floor(i/5)].id,ts:ts-1000*(n-i-1)}))
 }
 async function feed(n,gallery,live,change='new'){

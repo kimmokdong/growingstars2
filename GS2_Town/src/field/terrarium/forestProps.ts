@@ -59,6 +59,19 @@ function puddle(s:Stage,x:number,y:number,z:number,w:number,d:number,wall=0,clea
  },true)
 }
 
+// 꽃 중앙과 발이 닿는 곳을 같은 좌표로 쓴다. 숲의 앞쪽 큰 꽃은 이미 심겨 있다.
+export const landings=[
+ [-3.05,2.02,.4],[-1.86,2.38,-.28],[-.77,1.76,-.43],[.56,2.02,-.81],
+ [1.37,1.48,.28],[-2.11,1.36,1.31],[-.93,1.32,1.46],[.36,1.22,1.28]
+] as const
+export const basin={x:0,y:1.32,z:3.44}
+export function classGarden(layer:T.Scene){
+ furnish(layer,s=>{
+  landings.forEach(([x,y,z],i)=>{
+   if(i)aster(s,x,y,z,i<4?.87:.71,(i%4) as 0|1|2|3,true)
+  })
+ },761)
+}
 // 관찰 자리는 기존 숲의 꽃, 잎, 가지, 물웅덩이 재질을 그대로 사용한다.
 export function insectPerch(layer:T.Object3D,site:'leaf'|'flower'|'trunk'|'soil'|'pond',x:number,y:number,z:number,tilt:number,index:number){
  if(site==='soil')return plantBed(layer,'moss',x,y-.02,z)

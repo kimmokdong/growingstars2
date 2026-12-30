@@ -66,7 +66,7 @@ export function makeFish(f:FishInfo){
   model.shape.position.y=pivot
   mouth.position.set(0,f.id==='horse'?.29:0,f.id==='horse'?.12:.44)
   model.shape.add(mouth)
-  return {root:model.root,pivot,mouth,dispose:model.dispose,swim(t:number,power=.8){
+  return {root:model.root,pivot,mouth,ready:model.ready,dispose:model.dispose,swim(t:number,power=.8){
    model.animate(t*6*f.rate,power)
    model.shape.rotation.y=.115*Math.sin(t*5)*power
    model.shape.rotation.z=.055*Math.sin(t*2)*power

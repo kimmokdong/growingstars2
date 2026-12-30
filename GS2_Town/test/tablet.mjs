@@ -48,7 +48,8 @@ async function catchNet(){
   const {hero,bugs,box}=await read(p)
   if(box.length>start.box.length)break
   const butterflies=bugs.filter(b=>b.species==='butterfly')
-  if(butterflies.some(b=>b.hit)&&hero.action!=='gather'){
+  const overlap=bugs.some(b=>b.hit&&b.species!=='butterfly')
+  if(butterflies.some(b=>b.hit)&&!overlap&&hero.action!=='gather'){
    await tap('#s-field-actions [data-press=attack]:has-text("휘두르기")')
    if(++swings===1)await h.shot(p,'touch-swing',334)
    await delay(760)
@@ -106,6 +107,9 @@ try{
  await button('home');await waitState(p,s=>s.zone==='class'&&s.unlocked)
  await tap('#s-interact');await button('put:life');await button('share')
  await waitState(p,s=>s.shares===1)
+ const notice=p.locator('#toast:visible').filter({hasText:'우리 반 전시대'})
+ await notice.waitFor()
+ mark(await notice.evaluate(el=>el.getBoundingClientRect().height<innerHeight/4),'책상 공유 알림이 화면 높이의 4분의 1보다 작게 표시됨')
  await h.shot(p,'touch-desk',330)
  await button('close')
  mark(true,'터치만으로 교실·복도·운동장·꽃밭·채집·귀환·전시 공유')

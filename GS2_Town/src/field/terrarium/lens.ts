@@ -13,6 +13,7 @@ export function observationLens(canvas:HTMLCanvasElement,kind:Habitat,actors:Act
  const camera=new PerspectiveCamera(40,1,.023,70)
  const water=kind==='aquarium'
  const habitat=canvas.closest<HTMLElement>('.bio')
+ const together=()=>habitat?.dataset.community==='true'
  const clearing=()=>['meadow','marsh'].includes(habitat?.dataset.place??'')
  const normal=new Vector3(0,water?2.38:2.03,0)
  const pivot=normal.clone(),goal=normal.clone(),dest=new Vector3(),offset=new Vector3()
@@ -51,10 +52,10 @@ export function observationLens(canvas:HTMLCanvasElement,kind:Habitat,actors:Act
    yaw=facing+side
    if(reduced)side=undefined
   }
-  const marsh=habitat?.dataset.place==='marsh'
-  normal.set(0,water?2.38:marsh?1.75:2.03,marsh?2.38:0)
+  const marsh=habitat?.dataset.place==='marsh',garden=!water&&together()
+  normal.set(0,water?2.38:marsh?1.75:garden?1.81:2.03,marsh?2.38:garden?.85:0)
   const raised=habitat?.dataset.place==='oak'&&habitat.dataset.habitat!=='grove'
-  pitch=next==='follow'?(actors[index].root.userData.pitch??(water?.093:.22)):marsh?.41:raised?.16:.035
+  pitch=next==='follow'?(actors[index].root.userData.pitch??(water?.093:.22)):garden?.377:marsh?.41:raised?.16:.035
   change(next)
  }
  function bounds(){
@@ -136,7 +137,7 @@ export function observationLens(canvas:HTMLCanvasElement,kind:Habitat,actors:Act
  function update(dt:number,aspect:number){
   clock+=dt
   transition=Math.min(1,transition+dt*2.1)
-  const frame=mode==='home'?Math.max(40,2*Math.atan(4.25/(8.15*aspect))*180/pi):40
+  const frame=mode==='home'||mode==='tour'&&together()?Math.max(40,2*Math.atan(4.25/(8.15*aspect))*180/pi):40
   const fov=Math.min(105,Math.max(frame,40+Math.min(34,Math.max(0,(1.34-aspect)*43))))
   if(camera.aspect!==aspect||camera.fov!==fov){camera.aspect=aspect;camera.fov=fov;camera.updateProjectionMatrix()}
   const axis=(a:string,b:string)=>Number(down.has(a))-Number(down.has(b))
@@ -144,7 +145,18 @@ export function observationLens(canvas:HTMLCanvasElement,kind:Habitat,actors:Act
    const l=axis('ArrowLeft','ArrowRight'),v=axis('ArrowUp','ArrowDown')
    if(l||v)turn(-l*dt*240,-v*dt*210)
   }
-  if(mode==='tour'){
+  if(mode==='tour'&&together()){
+   // 기증 개체가 있는 앞쪽을 중심으로 왼쪽과 오른쪽을 천천히 둘러본다.
+   const u=reduced?1:Math.min(clock/16,1),pan=Math.sin(u*pi*2)*Math.sin(pi*u)
+   const close=Math.sin(pi*u)
+   goal.copy(normal);goal.x=-.97*pan
+   dest.set(3.85*pan,water?2.77+close*.96:5.05-.81*close,8.84-2.38*close)
+   const f=reduced?1:1-Math.exp(-dt*4.5)
+   camera.position.lerp(dest,f)
+   pivot.lerp(goal,f)
+   camera.lookAt(pivot)
+   if(u===1)change('home')
+  }else if(mode==='tour'){
    // 저사양 기기에서도 아치까지 걸리는 시간을 일정하게 유지한다.
    const u=reduced?1:clamp((performance.now()-tourStart)/7500,0,1)
    const travel=u*u*(3-2*u)
@@ -188,5 +200,5 @@ export function observationLens(canvas:HTMLCanvasElement,kind:Habitat,actors:Act
   camera.updateMatrixWorld()
   first=false
  }
- return {camera,key,update,setMode,dolly,clear,get mode(){return mode},dispose:()=>{stop.abort();clear();touch.clear()}}
+ return {camera,key,update,setMode,retarget(index:number){target=index},dolly,clear,get mode(){return mode},dispose:()=>{stop.abort();clear();touch.clear()}}
 }

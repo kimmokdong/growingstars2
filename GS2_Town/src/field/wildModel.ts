@@ -25,7 +25,7 @@ export function wildModel(id:string,name:string,size:number,fish:boolean,pattern
  const placeholder=new T.Mesh(new T.IcosahedronGeometry(size*.11,1),new T.MeshStandardMaterial({color:fish?0x86abba:0x76543f}))
  placeholder.scale.z=2.3
  shape.add(placeholder)
- if(typeof window!=='undefined')void read(id).then(bytes=>{
+ const ready=typeof window==='undefined'?undefined:read(id).then(bytes=>{
   if(disposed)return
   const n=new Uint16Array(bytes,0,1)[0],data=new Uint8Array(bytes,2,n*8)
   const faces=new Uint16Array(bytes,2+n*8)
@@ -65,5 +65,5 @@ export function wildModel(id:string,name:string,size:number,fish:boolean,pattern
   weights[0]=fish?Math.sin(t)*power:(.5+.5*Math.sin(t))*power
   weights[1]=Math.cos(t)*power
  }
- return {root,shape,animate,dispose(){disposed=true;disposeAll(root)}}
+ return {root,shape,ready,animate,dispose(){disposed=true;disposeAll(root)}}
 }

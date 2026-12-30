@@ -139,6 +139,46 @@ async function school(){
   }
  }
 }
+// 실제로 잡은 표본만 가방에서 열고, 돌려 본 뒤 원래 선택한 칸으로 돌아간다.
+async function inspectBag(item,prefix,caption){
+ await keyin('b')
+ if(item==='life'){
+  const before=(await me()).field.bugs.box
+  await click('tool:lens')
+  await wait(s=>s.tool==='lens')
+  await click('pocket:bugs')
+  const box=p.locator('.s-bug-box button:visible')
+  await box.first().waitFor()
+  assert.equal(await box.count(),before.length)
+  assert.deepEqual((await me()).field.bugs.box,before)
+   await shot(p,'caught-bag')
+   const picked=await box.first().getAttribute('data-pick')
+   await box.first().click()
+   await p.locator('[data-page=bug] canvas[data-ready=yes]').waitFor({timeout:24000})
+   await click('bag')
+   await p.locator('.s-pack[data-show=bugs]').waitFor()
+   assert.equal(await p.evaluate(()=>document.activeElement.dataset.pick),picked)
+   assert.deepEqual((await me()).field.bugs.box,before)
+   await click('pocket:gifts')
+ }
+ await click('item:'+item)
+ const selector='.s-samples [data-pick^="specimen:'+prefix+'"]'
+ const choice=p.locator(selector).first()
+ await choice.waitFor()
+ const pick=await choice.getAttribute('data-pick')
+ await choice.click()
+ await p.locator('canvas[data-specimen="'+pick.slice(9)+'"][data-ready=yes]').waitFor({timeout:24000})
+ await click('turn:1')
+ await shot(p,caption+'-model',620)
+ await keyin('Escape')
+ await choice.waitFor()
+ assert.equal(await p.evaluate(()=>document.activeElement.dataset.pick),pick)
+  await shot(p,caption+'-sample')
+  await p.locator('.s-pack-back').click()
+  await p.locator('.s-pack').waitFor()
+  assert.equal(await p.evaluate(()=>document.activeElement.dataset.pick),'item:'+item)
+  if(item==='life')await p.locator('.s-pack[data-show=gifts]').waitFor()
+ }
 async function fishing(){
  p=await student()
  const phase=name=>wait(v=>v.trial?.phase===name,20000)
@@ -170,6 +210,8 @@ async function fishing(){
   await keyin('e')
   await wait(s=>s.bag.includes('fish')&&!s.activity&&s.unlocked&&s.catchBook[trial.fish]?.count)
   await p.locator('#s-receipt').click();await wait(s=>s.paused)
+  await click('close');await ready()
+  await inspectBag('fish','fish-'+trial.fish,site)
   await click('close');await ready()
  }
  const book=(await read(p)).catchBook
@@ -259,6 +301,22 @@ async function natureWalk(){
  await captureBug(p,shot,false)
  const specimen=(await read(p)).box[0]
  assert.equal(specimen.species,'butterfly')
+ await click('close');await ready()
+ await keyin('m');await click('journal')
+ const book=p.locator('.s-bug-book')
+ await book.waitFor()
+ assert.equal(await book.locator('article').count(),50)
+ assert.equal(await book.locator('[data-pick^="specimen:bug-butterfly-"]').count(),1)
+ assert.equal(await p.locator('#s-panel .fb-wild .a-records button').count(),57)
+ assert.match(await p.locator('.fb-caption').innerText(),/1\s*\/\s*107/)
+ assert.match(await p.locator('.fb-study h3').innerText(),/\/\s*196종/)
+ assert.equal(await p.locator('#s-panel [data-pick*="action-butterfly-"]').count(),0)
+ assert.doesNotMatch(await p.locator('#s-panel').textContent(),/햇살무늬 나비|하늘빛 날개나비/)
+ await shot(p,'journal-caught')
+ await book.locator('[data-pick^="specimen:bug-butterfly-"]').scrollIntoViewIfNeeded()
+ await shot(p,'journal-pattern')
+ await keyin('Escape');await ready()
+ await inspectBag('life','bug-butterfly-'+specimen.pattern+'-','butterfly')
  await displayItem(p,'life',shot)
  await click('share');await wait(s=>s.shares===1)
  await click('close')

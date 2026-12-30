@@ -5,7 +5,7 @@ import {fishBook} from '../river/species'
 
 const area=document.querySelector('section')!,selector=document.querySelector('select')!
 const opts=new URLSearchParams(location.search)
-const label=[...fishBook.map(q=>q.name),'햇살무늬 나비','하늘빛 날개나비','구깃이',...Object.values(creatureNames)]
+const label=[...fishBook.map(q=>q.name),'구깃이',...Object.values(creatureNames),'배추흰나비','사슴벌레']
 for(const [i,key] of specimenKeys.entries())selector.add(new Option(label[i],key))
 let active:SpecimenView|undefined, canvas:HTMLCanvasElement
 function close() {

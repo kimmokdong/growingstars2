@@ -22,7 +22,7 @@ import {FieldPlay,type FieldModule} from './field'
 import {started} from './field/motion'
 const fieldZones=new Set<string>(['tag','puzzle'])
 export type Drive=ReturnType<Controls['read']>
-export type Prize={item:Item;point?:string;photo?:string;kind?:0|1;fresh?:boolean;arena?:string;flawless?:boolean;seconds?:number;dodges?:number;retries?:number;fish?:string;length?:number;pool?:number;bait?:number;waterway?:string}
+export type Prize={item:Item;point?:string;photo?:string;fresh?:boolean;arena?:string;flawless?:boolean;seconds?:number;dodges?:number;retries?:number;fish?:string;length?:number;pool?:number;bait?:number;waterway?:string}
 export type Prompt={text:string;icon:string;spot?:SchoolSpot;place?:Landmark;item?:Item;id?:string;module?:FieldModule;point?:Point}
 export type GameUI={
  plot?:()=>void

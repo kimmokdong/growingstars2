@@ -172,10 +172,10 @@ test('기록한 엽서와 개인 전시는 공개 전 TV에 실리지 않고 교
 test('다섯 활동을 반복해도 보관함과 같은 학생·종류의 공유 수는 한 개씩 남는다',()=>{
  const {room,student,friend,run,snap,trav}=fixture()
  student('join',{look});friend('join',{look})
- // 이전에 받은 나비 장식도 전시와 공유에 쓸 수 있어야 한다.
+ // 현재 채집 가능한 배추흰나비 기념품으로 전시 및 중복 공유를 확인한다.
  for(const p of [room.pupil('s01'),room.pupil('s06')]){
    p.bag.push('life')
-   p.samples.life.push('0')
+   p.samples.life.push('butterfly-0')
  }
  for(const item of activities){
    trav()
@@ -325,7 +325,7 @@ test('보유한 대표 장식만 올릴 수 있고 전시한 한 종류만 공�
  const {room,student,teacher,trav,run,snap}=fixture()
  student('join',{look});trav()
  room.pupil('s01').bag.push('life')
- room.pupil('s01').samples.life.push('0','1')
+ room.pupil('s01').samples.life.push('butterfly-0','stag-1')
  for(const fish of ['silver','sunny','silver'])student('finish',{run:run('fish'),fish,length:15})
  for(const arena of ['arena5','arena1']){
   const id='finish-'+arena
@@ -333,9 +333,9 @@ test('보유한 대표 장식만 올릴 수 있고 전시한 한 종류만 공�
   student('finish',{run:id,arena,seconds:31,dodges:8,retries:2,flawless:false})
  }
  student('home')
- assert.deepEqual(snap().me.samples,{life:['0','1'],fish:['silver','sunny'],battle:['arena5','arena1']})
+ assert.deepEqual(snap().me.samples,{life:['butterfly-0','stag-1'],fish:['silver','sunny'],battle:['arena5','arena1']})
  for(const [item,field,sample,replacement,unknown]of [
-  ['life','kind','1','0','3'],['fish','fish','silver','sunny','loach'],['battle','arena','arena5','arena1','arena4']
+  ['life','variant','stag-1','butterfly-0','stag-3'],['fish','fish','silver','sunny','loach'],['battle','arena','arena5','arena1','arena4']
  ]){
   assert.throws(()=>student('display',{item,variant:unknown}),ActionError)
   student('display',{item,variant:sample})

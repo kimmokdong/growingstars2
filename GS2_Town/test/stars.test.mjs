@@ -56,6 +56,57 @@ function lesson(file){
  return {room,p,event,teacher,act,epoch}
 }
 
+test('예전 전시 전용 기록은 저장에 남고 현재 가방·수첩·전시를 채우거나 막지 않는다',t=>{
+ const {file}=temp(t)
+ const {room,p}=lesson(file)
+ p.bag.push('life','fish')
+ p.samples.life.push('0','1')
+ p.samples.fish.push('retired')
+ p.catchBook.retired={best:19,count:1}
+ p.field.discoveries=['배추흰나비','송사리','물자라']
+ p.field.study={plants:[],seeds:[],field:['물자라','배추흰나비']}
+ p.display='life';p.featured='1'
+ room.s.shares.push({owner:p.id,item:'life',kind:1,ts:noon},{owner:p.id,item:'fish',fish:'retired',ts:noon})
+ room.save()
+ const {room:s,p:a,event}=lesson(file)
+ const mine=s.snapshot('student',a.id).me
+ assert.deepEqual(mine.samples,{life:[],fish:[],battle:[]})
+ assert.deepEqual(mine.catchBook,{})
+ assert.deepEqual(mine.bag,[])
+ assert.deepEqual(mine.shared,[])
+ assert.equal(mine.display,null)
+ assert.equal(mine.featured,null)
+ assert.deepEqual(mine.field.terrarium.found,['배추흰나비'])
+ assert.deepEqual(mine.field.terrarium.study.field,['배추흰나비'])
+ assert.deepEqual(s.snapshot('student','s01').me.field.terrarium.shared,['배추흰나비'])
+ for(const role of ['teacher','student','tv']){
+  const state=s.snapshot(role,'s01')
+  assert.deepEqual(state.shares,[])
+  const person=(state.pupils??state.seats).find(row=>row.id===a.id)
+  assert.equal(person.display,null)
+  assert.equal(person.detail,undefined)
+  if(role==='teacher')assert.deepEqual(person.bag,[])
+ }
+ assert.throws(()=>event('share',{item:'life'}),ActionError)
+ for(const item of ['life','fish'])assert.throws(()=>event('display',{item}),ActionError)
+ for(const [item,key,old] of [['life','stag-2','1'],['fish','koi','retired']]){
+  a.samples[item].unshift(key)
+  assert.throws(()=>event('display',{item,variant:old}),ActionError)
+  event('display',{item})
+  assert.equal(s.snapshot('student',a.id).me.featured,key)
+  event('share',{item})
+  assert.equal(s.snapshot('tv').seats.find(row=>row.id===a.id).detail,key)
+ }
+ s.save()
+ const next=new StarsRoom(file,noon+100)
+ assert.deepEqual(next.snapshot('student',a.id).me.shared,['life','fish'])
+ assert.equal(next.snapshot('tv').shares.length,2)
+ assert.deepEqual(next.pupil(a.id).samples.life,['stag-2','0','1'])
+ assert.deepEqual(next.pupil(a.id).field.discoveries,p.field.discoveries)
+ assert.deepEqual(next.pupil(a.id).field.study,p.field.study)
+ assert.equal(next.s.shares.length,4)
+})
+
 test('저장 학급에도 야외 식물 6종이 있고 재시작해도 기증한 자리와 당일 제한이 유지된다',t=>{
  const {file}=temp(t)
  const {room,p,act}=lesson(file)

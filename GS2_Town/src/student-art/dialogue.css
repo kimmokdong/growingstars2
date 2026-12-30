@@ -1,0 +1,127 @@
+/* 대화는 월드가 계속 움직이는 동안만 보인다. */
+#s-world-text .garden-chat b{
+ color:var(--navy);background:var(--paper);border:var(--outline);border-radius:.76em;
+ padding:.21em .72em;box-shadow:var(--pop)
+}
+#s-world-text .garden-chat button,.garden-growth{display:none}
+#s-world-text .garden-chat[data-scene=""] b::before{
+ content:'!';display:inline-grid;place-items:center;width:1.26em;height:1.26em;
+ background:#ff5c65;border-radius:50%;color:white;margin-right:.4em;font:1000 1em/1 'Nunito Variable'
+}
+#s-world-text .garden-chat:not([data-scene=""]){
+ position:absolute;top:auto;left:35%;right:10%;width:auto;max-width:none;bottom:10%;justify-items:stretch;text-align:left;
+ padding:1.55em 1.5em 1.55em 1.85em;font:clamp(16px,min(2vw,3.5vh),30px)/1.4 var(--round);
+ background:linear-gradient(#fffef8,#fff8dc);border:var(--outline);border-radius:1.6em 1.27em 1.57em 1.12em;
+ box-shadow:inset 0 -.16em #f6e6ac,0 0 0 .13em white,0 0 0 .22em var(--navy),0 .39em 0 var(--navy);
+ filter:drop-shadow(0 .45em .4em #141a408c);animation:gs-slide .21s ease-out;rotate:-1.2deg;z-index:2
+}
+#s-world-text .garden-chat:not([data-scene=""])::before{
+ content:'';position:absolute;bottom:-4.5em;right:101%;width:min(30vw,45vh);aspect-ratio:1.008;
+ background:url(./neighbors.webp) var(--person,0%) 100%/300% 100% no-repeat;rotate:1.2deg;
+ filter:drop-shadow(.11em .12em .03em #0a183487);animation:gs-slide .29s ease-out
+}
+#s-world-text .garden-chat[data-speaker=post]{--person:50%}
+#s-world-text .garden-chat[data-speaker=guide]{--person:100%}
+#s-world-text .garden-chat:not([data-scene=""])::after{
+ content:'';position:absolute;top:37%;left:-1.38em;width:1.64em;height:1.31em;
+ background:linear-gradient(14deg,transparent 75%,var(--navy) 76% 82%,transparent 83%),linear-gradient(37deg,transparent 42%,var(--navy) 43% 49%,var(--paper) 50%);
+ clip-path:polygon(0 0,100% 22%,100% 90%);rotate:3deg
+}
+#s-world-text .garden-chat:not([data-scene=""]) b{
+ position:absolute;left:1.26em;top:-1.04em;background:var(--royal);border:var(--outline);padding:.23em .9em;
+ color:white;rotate:-2.5deg;box-shadow:var(--pop)
+}
+#s-world-text .garden-chat:not([data-scene=""]) span{
+ display:block;padding:0;background:none;box-shadow:none;font:1.12em/1.39 var(--round);color:var(--navy);
+ text-wrap:pretty;max-width:100%;overflow-wrap:anywhere
+}
+#s-world-text .garden-chat:not([data-scene=""]) span::after{content:none}
+#s-world-text .garden-chat:not([data-scene=""]) button{
+ display:block;position:absolute;right:1.9em;bottom:-1.14em;pointer-events:auto;
+ font-size:.79em;background:var(--paper);border:var(--outline);box-shadow:var(--pop);color:var(--navy);
+ min-height:max(44px,2.38em);padding:.3em 1.15em;border-radius:.74em
+}
+#s-world-text .garden-chat[data-scene=invite] button{right:12.5em}
+#s-hud:has(.garden-chat:not([hidden],[data-scene=""]))::before{
+ content:'';position:absolute;inset:30% 0 0;pointer-events:none;background:var(--dots),linear-gradient(transparent,#0d1c4ad9 92%);
+ mask-image:linear-gradient(transparent,#000);animation:gs-slide .18s ease-out
+}
+#s-hud:has(.garden-chat:not([hidden],[data-scene=""])) :is(#s-tools,#s-abilities,#s-field-actions,#s-keys,#s-route,#s-next,#s-hint,[data-action=bag]){
+ visibility:hidden
+}
+#s-hud:has(.garden-chat:is([data-scene=talk],[data-scene=reward]):not([hidden])) #s-interact{visibility:hidden}
+#s-hud[data-phase=roam]:has(.garden-chat[data-scene=invite]:not([hidden])) #s-interact{
+ position:fixed;bottom:calc(10% - .75em);left:auto;right:12%;translate:0 0;z-index:3;font-size:clamp(15px,1.5vw,23px);rotate:-2deg;
+ border-radius:.79em;box-shadow:var(--pop)
+}
+#s-hud[data-phase=roam]:has(.garden-chat[data-scene=invite]:not([hidden])) #s-interact::after{content:none}
+#s-hud:has(.garden-chat[data-scene=reward]:not([hidden]))::before{
+ inset:0;background:radial-gradient(ellipse at center,transparent 23%,#122058b5 83%),
+ repeating-conic-gradient(from 8deg at 50% 37%,transparent 0deg 12deg,#fff27e62 12deg 22deg),
+ radial-gradient(ellipse at 50% 37%,#ffde64b8,#1a275492 66%);mask-image:none
+}
+#s-world-text .garden-chat[data-scene=reward]{
+ left:50%;right:auto;bottom:21%;translate:-50% 0;width:min(21em,78vw);text-align:center;rotate:0deg;
+ animation:gs-bloom .35s ease-out;padding:1.38em 1.24em .92em;color:white;background:linear-gradient(#263871,#152047);
+ border-color:white;box-shadow:0 .22em var(--navy),0 .4em .8em #1a213b77
+}
+#s-world-text .garden-chat[data-scene=reward]::before,#s-world-text .garden-chat[data-scene=reward]::after,
+#s-world-text .garden-chat[data-scene=reward] b{display:none}
+#s-world-text .garden-chat[data-scene=reward] span{font-size:.91em;color:white;text-wrap:balance}
+#s-world-text .garden-chat[data-scene=reward] button{background:var(--lemon);right:1.15em;bottom:-3.35em}
+.garden-chat[data-scene=reward] .garden-growth{display:grid;justify-items:center;width:100%}
+.garden-growth strong{
+ position:absolute;left:50%;translate:-50% 0;top:-1.08em;white-space:nowrap;rotate:-2deg;
+ font:1.1em/1.05 var(--head);background:var(--lemon);box-shadow:var(--pop);color:var(--navy);border:var(--outline);padding:.46em .84em .3em;border-radius:.71em
+}
+.garden-growth img{position:absolute;bottom:calc(100% + 4.65em);width:5.2em;height:5.2em;rotate:-12deg;filter:drop-shadow(0 .15em #152251)}
+.garden-growth>div{display:flex;align-items:center;gap:.28em;width:100%;justify-content:center;font-size:.83em;color:#ffe558;margin-top:.54em}
+.garden-growth i{height:.95em;border-radius:.26em;background:#98a1c0;flex:1;max-width:4em}
+.garden-growth i.filled{background:#ffdb38;box-shadow:inset 0 .13em #fff7a5;animation:gs-stamp .41s ease-out}
+
+.garden-growth em{
+ position:absolute;bottom:calc(100% + .79em);left:50%;translate:-50% 0;white-space:nowrap;color:white;rotate:-4deg;
+ font:2.08em/.96 var(--head);letter-spacing:-.06em;-webkit-text-stroke:.13em var(--navy);paint-order:stroke fill;
+ filter:drop-shadow(.03em .12em var(--navy)) drop-shadow(0 .07em var(--royal))
+}
+body:has(#s-overlay:not([hidden]),.garden-chat[data-scene=reward]:not([hidden])) #toast{
+ top:max(1.1em,env(safe-area-inset-top));bottom:auto;background:var(--navy,#192340);border:2px solid white;max-width:min(80vw,45em);width:max-content
+}
+/* 가로 화면의 책상은 왼쪽 아래에 알림을 띄운다. 위아래를 동시에 고정하면 알림이 길어진다. */
+@media(min-aspect-ratio:1/1){
+ body:has(.student #s-overlay.s-desk-panel:not([hidden])) #toast{top:auto}
+}
+@media(max-aspect-ratio:1/1){
+ body:has(.student #s-overlay.s-desk-panel:not([hidden])) #toast{
+  left:50%;top:max(.75em,env(safe-area-inset-top));bottom:auto;max-width:86vw
+ }
+}
+@media(max-height:550px){
+ .garden-growth em{font-size:1.54em}
+ .garden-growth img{bottom:calc(100% + 3.67em);width:3.9em;height:3.9em}
+}
+@media(pointer:coarse),(max-width:970px){
+ #s-world-text .garden-chat:not([data-scene=""],[data-scene=reward]){left:37%;right:4%;bottom:14%;font-size:clamp(15px,2vw,21px);padding:1.47em 1em 1.92em}
+ #s-world-text .garden-chat:not([data-scene=""])::before{right:99%;bottom:2.3em;width:min(27vw,38dvh)}
+ #s-world-text .garden-chat[data-scene=invite] button{right:max(12em,177px)}
+ #s-hud[data-phase=roam]:has(.garden-chat[data-scene=invite]:not([hidden])) #s-interact{bottom:calc(14% - 1.39em);right:5.4%;font-size:16px}
+}
+@media(max-width:600px){
+ #s-hud:has(.garden-chat[data-scene=reward]:not([hidden])) :is(#s-top-left,#s-top-right,#s-radar,#s-helpbox){visibility:hidden}
+ body:has(.garden-chat[data-scene=reward]:not([hidden])) #toast{max-width:86vw;width:max-content;font-size:14px}
+ #s-world-text .garden-chat:not([data-scene=""],[data-scene=reward]){left:7%;right:7%;bottom:29%;font-size:15px}
+ #s-world-text .garden-chat:not([data-scene=""])::before{right:.1em;bottom:96%;width:32vw}
+ #s-world-text .garden-chat:not([data-scene=""])::after{content:none}
+ #s-hud[data-phase=roam]:has(.garden-chat[data-scene=invite]:not([hidden])) #s-interact{bottom:calc(29% - 1.36em);right:9.1%;font-size:15px}
+ #s-world-text .garden-chat[data-scene=reward]{bottom:clamp(21%,100% - 374px,38%)}
+}
+/* 작은 화면에서는 알림과 물뿌리개가 겹치지 않게 짧은 제목 옆까지 활용한다. */
+@media(min-width:601px) and (max-width:1200px){
+ #s-hud:has(.garden-chat[data-scene=reward]:not([hidden])) #s-top-right :is(#s-home span,[data-action=bag]){display:none}
+ body:has(#s-hud .garden-chat[data-scene=reward]:not([hidden])) #toast{
+  top:max(.64em,env(safe-area-inset-top));left:48%;max-width:32vw;font-size:clamp(13px,1.48vw,15px);padding:.34em .47em;line-height:1.3;text-wrap:balance
+ }
+}
+@media(max-height:370px){
+ #s-world-text .garden-chat[data-scene=reward] .garden-growth img{left:.2em;bottom:calc(100% + .8em);width:3.15em;height:3.15em}
+}

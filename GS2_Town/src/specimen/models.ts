@@ -1,7 +1,8 @@
 import type { Group } from 'three'
 import {createBug} from '../field/bugs/model.ts'
-import {parseVariant,species} from '../field/shared/bugs.ts'
-import { clamp,disposeAll,insect,tau } from '../activities/art'
+import {species} from '../field/shared/bugs.ts'
+import {bugSpecimen} from '../field/shared/specimens.ts'
+import { clamp,disposeAll,tau } from '../activities/art'
 import { paperTrouble } from '../activities/fx'
 import { makeCreature,type Kind } from '../creatures'
 import { makeFish } from '../river/fish'
@@ -13,6 +14,7 @@ type Profile={
 }
 export type Specimen=Profile&{
   root:Group
+  ready?:Promise<void>
   pose:(time:number,u:number)=>void
   dispose:()=>void
   turnWidth?:number
@@ -69,7 +71,7 @@ function swimmer(id:FishId):Specimen {
   const fish=makeFish(fishBy(id))
   const level=id==='sunny'?.37:.307
   return {family:'fish',yaw:1.303,tilt:.184,center:level-.064,height:id==='sunny'?.996:id==='koi'?.937:.885,width:1.414,radius:.496,
-    root:fish.root,dispose:fish.dispose,
+    root:fish.root,ready:fish.ready,dispose:fish.dispose,
     pose(time,u) {
       const power=eventWindow(u),wave=Math.sin(tau*u)
       fish.root.position.set(.043*power*wave,level-fish.pivot+.019*Math.sin(time*2.04)+power*.043*wave,.018+.067*power*Math.sin(tau*u*1.5))
@@ -77,24 +79,11 @@ function swimmer(id:FishId):Specimen {
       fish.swim(time*.704,.54+.672*power)
     }}
 }
-function butterfly(kind:0|1):Specimen {
-  const wing=insect(kind)
-  return {family:'wing',yaw:kind?.154:-.152,tilt:.924,center:.125,height:.711,width:.806,radius:.242,
-    root:wing.root,dispose:()=>disposeAll(wing.root),
-    pose(time,u){
-      const power=eventWindow(u),arc=Math.sin(Math.PI*u)
-      wing.flap(.168+.127*Math.sin(5.52*time)+power*(.251+.471*Math.sin(u*30)))
-      wing.root.position.set(.054*Math.sin(tau*u)*power,.163+.015*Math.sin(2.32*time)+.077*arc,-.023*power)
-      wing.root.rotation.set(.142+.064*Math.sin(1.76*time),.44*Math.sin(tau*u)*power,.13*power*Math.cos(u*9))
-    }}
-}
 const library:Record<string,()=>Specimen>={
   'fish-silver':()=>swimmer('silver'),
   'fish-sunny':()=>swimmer('sunny'),
   'fish-loach':()=>swimmer('loach'),
   'fish-koi':()=>swimmer('koi'),
-  'action-butterfly-0':()=>butterfly(0),
-  'action-butterfly-1':()=>butterfly(1),
   'action-crumple':paper,
   'creature-eraser':()=>stationery('eraser'),
   'creature-ink':()=>stationery('ink'),
@@ -102,20 +91,19 @@ const library:Record<string,()=>Specimen>={
   'creature-clip':()=>stationery('clip'),
   'creature-owl':()=>stationery('owl'),
 }
-export const specimenKeys=Object.keys(library)
+export const specimenKeys=[...Object.keys(library),'bug-butterfly-0-42','bug-stag-0-52']
 export function specimen(key:string):Specimen {
   if(key.startsWith('fish-')){
     const id=key.slice(5)
     if(isFish(id))return swimmer(id)
   }
-  const match=/^bug-(.+)-(\d{1,3})$/.exec(key)
-  const bug=match&&parseVariant(match[1])
-  if(bug&&match){
+  const bug=bugSpecimen(key)
+  if(bug){
     const {species:kind,pattern}=bug
-    const model=createBug(kind,pattern,Number(match[2])||species[kind].mm)
+    const model=createBug(kind,pattern,bug.mm)
     const wing=species[kind].motion==='fly'
     return {family:'wing',yaw:.32,tilt:wing?.96:.63,center:.16,height:.68,width:.74,radius:.25,
-      root:model.root,dispose:model.dispose,
+      root:model.root,ready:model.ready,dispose:model.dispose,
       pose(t,u){
         const mode=!u?'rest':wing?'fly':species[kind].motion==='jump'?'jump':'walk'
         model.pose({t,mode,phase:u})

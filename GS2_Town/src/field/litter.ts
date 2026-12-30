@@ -2,7 +2,8 @@ import {riseAt} from '../town/terrain.ts'
 import * as T from 'three'
 import {clamp,disk,disposeAll,ring} from '../activities/art.ts'
 import {distance} from '../activities/life.ts'
-import {picture,icon} from '../icons.ts'
+import {icon} from '../icons.ts'
+import {itemArt} from '../student-art.ts'
 import type {Game} from '../game'
 import type {FieldModule,FieldPlay,FieldPrompt} from './index'
 import type {Bin} from './shared/ground'
@@ -10,7 +11,7 @@ import {bins,capacity,pickRange,binRange,type LitterState,type Loose,type Piece}
 import {model,station,item} from './litter-art.ts'
 
 const center=(b:Bin)=>({x:b.center[0],z:b.center[1]})
-const art=(kind:string)=>picture('litter-'+kind)
+const art=(kind:string)=>itemArt('litter-'+kind)
 const nearest=<T extends {x:number;z:number}>(list:T[],p:{x:number;z:number})=>
  list.reduce<T|undefined>((a,b)=>!a||distance(p,b)<distance(p,a)?b:a,undefined)
 

@@ -1,0 +1,200 @@
+/* HUD의 판과 조작은 서로 다른 층에 있다. 기본 레이아웃의 특수 활동, 터치 조작을 보존한다. */
+#s-hud{color:var(--navy);--hud-shadow:0 .18em 0 var(--navy),0 .35em .57em #0f1b4542}
+#s-profile,.student .s-loc,#s-top-right button,#s-route button,.student #s-campus,#s-minimap,#s-views,#s-hud #s-stop{
+ background:var(--paper);border:var(--outline);box-shadow:var(--hud-shadow);color:var(--navy)
+}
+#s-profile{
+ position:relative;isolation:isolate;gap:.68em;padding:.2em 1.06em .25em .24em;
+ background:linear-gradient(#fffef8,#fff6db);rotate:-1.55deg;
+ box-shadow:var(--hud-shadow),0 0 0 .105em white
+}
+#s-profile #s-portrait{
+ width:4.28em;border:.12em solid var(--navy);margin:-.35em -.03em -.35em -.43em;
+ box-shadow:0 0 0 .1em white,0 0 0 .23em var(--navy),0 .18em .22em #191d383d;
+ background:var(--dots),linear-gradient(135deg,#b3fff3,#87d6fe)
+}
+.s-profile-charm{position:absolute;left:2.78em;bottom:-.8em;rotate:6deg;filter:drop-shadow(0 .13em .08em #23273d73)}
+.s-profile-charm .s-sticker{width:2.17em;height:2.17em}
+#s-profile .s-id{min-width:8.24em;gap:.14em}
+#s-profile .s-id>span:first-child{gap:.7em;align-items:center;line-height:1.2}
+#s-name{font:1.45em/1.13 var(--head);margin-top:.18em;max-width:8em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#s-profile #s-level{color:#1746c0;font-weight:1000;letter-spacing:-.04em;font-size:.96em}
+#s-profile .s-life{background:#c7d4ea;height:1.06em;border:1px solid #842c41}
+#s-profile #s-health{background:linear-gradient(#ff9182 0 17%,#ff6968 18%,#ee4251 88%,#a72137 90%)}
+#s-profile #s-hp{font-size:.78em;line-height:1;font-weight:1000;text-shadow:0 .1em .15em #78131d;letter-spacing:-.03em}
+#s-top-left{gap:.82em}
+#s-top-left .s-loc{font-size:.97em;line-height:1;padding:.39em .72em;gap:.5em}
+#s-top-left .s-loc #s-time{color:#2853c6;border-left:2px solid #93a2c290}
+#s-campus .s-sticker{width:1.7em;height:1.7em}
+#s-hud #s-campus{border-radius:.87em;rotate:-1deg;padding:.31em .83em .31em .38em;background:var(--lemon);color:var(--navy)}
+/* 세로 화면은 아래쪽에 안내 한 줄을 남기고, 짧은 가로 화면은 도구를 중앙에 놓는다. */
+@media(pointer:coarse) and (max-width:640px) and (orientation:portrait){
+ #s-hud:not([data-tag])[data-phase=roam] #s-hint{
+  width:max-content;max-width:92vw;bottom:calc(1.55em + env(safe-area-inset-bottom));
+  font-size:clamp(12px,3.42vw,14px);line-height:1.28;padding:.46em .78em;text-wrap:balance;word-break:keep-all
+ }
+ #s-hud[data-phase=roam] #s-helpbox{bottom:calc(6.35em + env(safe-area-inset-bottom))}
+ #s-hud #s-top-right{grid-template-columns:repeat(2,1fr);gap:.5em}
+ #s-hud #s-top-right button{min-width:44px}
+ #s-hud #s-route button{padding-inline:.57em}
+}
+@media(pointer:coarse) and (max-height:530px) and (orientation:landscape){
+ #s-hud #s-top-left{gap:.49em}
+ #s-hud #s-profile{font-size:12px}
+ #s-hud #s-profile #s-portrait{width:3.31em}
+ #s-hud .s-profile-charm{left:2.24em}
+ #s-hud #s-top-right{display:flex;flex-wrap:nowrap;gap:.46em}
+ #s-hud #s-top-right button{min-width:44px;width:44px;height:44px;padding:.21em}
+ #s-hud #s-top-right #s-home span{display:none}
+ #s-hud[data-phase=roam]:not([data-tag]) #s-helpbox{
+  bottom:max(14px,env(safe-area-inset-bottom));left:max(15px,env(safe-area-inset-left));gap:.61em
+ }
+ #s-hud[data-phase=roam] #s-stick{width:clamp(84px,24dvh,110px)}
+ #s-hud #s-where,#s-hud #s-follow{padding:.36em .75em}
+ #s-hud #s-radar{top:max(68px,env(safe-area-inset-top));width:92px}
+ #s-hud #s-minimap{min-width:92px}
+ #s-hud #s-radar #s-views{right:calc(100% + .63em);top:0;margin:0}
+ #s-hud #s-views button{min-width:3.51em}
+ #s-hud[data-phase=roam] #s-tools{
+  position:fixed;bottom:max(21px,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);gap:.58em
+ }
+ #s-hud[data-phase=roam]:not([data-tag]) .s-action-area{right:max(16px,env(safe-area-inset-right));bottom:max(23px,env(safe-area-inset-bottom))}
+ #s-hud[data-phase=roam] #s-abilities{font-size:.93em}
+ #s-hud[data-phase=roam] #s-interact{font-size:1.14em;gap:.25em;padding:.42em .6em}
+ #s-hud[data-phase=roam] #s-interact b{white-space:normal;word-break:keep-all;max-width:10em}
+ #s-hud[data-phase=roam]:not([data-tag]):has(#s-tools:not([hidden])) #s-hint{
+  bottom:calc(6.4em + env(safe-area-inset-bottom));width:max-content;max-width:39vw;padding:.52em .82em;text-wrap:balance;line-height:1.24
+ }
+ #s-hud #s-field-actions button,#s-hud #s-next{min-height:44px;padding:.39em .69em}
+ #s-hud #s-receipt{font-size:.86em;max-width:26vw}
+}
+@media(pointer:coarse) and (max-height:355px) and (orientation:landscape){
+ #s-hud #s-top-left .s-loc{display:none}
+ #s-hud #s-tools button{min-width:44px;width:44px;min-height:44px;height:44px}
+ #s-hud #s-where,#s-hud #s-follow{min-height:40px;font-size:12px}
+ #s-hud #s-next{margin-right:106px}
+ #s-hud #s-radar{width:82px}
+ #s-hud #s-minimap{min-width:82px}
+}
+#s-top-right{gap:.74em}
+#s-top-right button{padding:.26em;border-radius:38%}
+#s-top-right button:first-child{
+ background:linear-gradient(175deg,#4275ff,#1845ba);color:white;border-radius:.94em;box-shadow:var(--pop);padding:.34em .88em .34em .42em
+}
+#s-top-right button:first-child span{font-size:1.05em}
+#s-top-right button[data-action=menu]{border-radius:50%}
+#s-top-right button[data-action=menu] svg{stroke-width:3.2}
+#s-top-right button .s-sticker{width:2.37em;height:2.37em;rotate:-6deg}
+#s-top-right button small{
+ background:var(--navy);font-size:.91em;border-radius:.4em;right:-.37em;bottom:-.39em;
+ box-shadow:0 0 0 .085em white
+}
+#s-hud #s-minimap{padding:.18em;box-shadow:0 0 0 .165em #fffef8,var(--hud-shadow),0 .19em 1em #0b183f59}
+#s-mini{outline:1.5px solid #39405c}
+#s-minimap>span{background:#ff526b;border:.13em solid var(--navy);font:1em var(--round);box-shadow:0 .09em .14em #08203d77}
+#s-hud #s-views{padding:.16em;background:var(--paper);gap:.15em;border-radius:1em}
+#s-views button{color:var(--navy);border-radius:.74em;min-height:2.13em}
+#s-views button[aria-pressed=true]{color:white;background:var(--royal);box-shadow:inset 0 -.17em #122991b0}
+#s-hud #s-distance{background:var(--navy);color:white}
+#s-hud #s-distance:empty{display:none}
+#s-hud #s-where,#s-hud #s-keys,#s-hud #s-move,#s-hint,#s-hold{
+ color:white;background:#182446ed;border:1.6px solid #fffefaed;box-shadow:0 .16em 0 #101629,0 .26em .72em #101b383e
+}
+#s-hud #s-where{color:#ffec85;padding:.54em .86em;border-radius:.87em}
+#s-hud #s-where svg{color:#ffdf32}
+#s-hud #s-follow{background:#fff9df;border-radius:.84em;gap:.38em}
+#s-hud #s-keys{font-size:.92em;padding:.32em .75em;border-radius:.74em}
+#s-keys kbd,#s-follow kbd{color:var(--navy);background:var(--lemon)}
+#s-hud #s-stick{border:.23em solid #fffef7b0;background:#1927476e;box-shadow:0 .23em .64em #1c183449,inset 0 .13em 1.28em #20377d5e}
+#s-hud #s-knob{border:.14em solid var(--navy);background:#fffbe7;box-shadow:var(--pop)}
+#s-hud #s-hint{font-size:1.03em;padding:.51em 1em;border-radius:.96em}
+#s-alert{background:var(--lemon);color:var(--navy);box-shadow:var(--pop);border:var(--outline)}
+#s-hud :is(#s-field-card,#s-receipt){
+ background:linear-gradient(153deg,#223267,#152040);border:2px solid white;border-radius:.95em;
+ color:white;box-shadow:var(--hud-shadow);padding:.48em .67em .48em .49em
+}
+#s-hud :is(#s-field-card,#s-receipt)>span:first-child{border-radius:.63em;background:#fff4c9}
+#s-hud :is(#s-field-card,#s-receipt) b{font-size:1.09em;color:#ffdf49}
+#s-hud :is(#s-field-card,#s-receipt) small{color:white;font-size:.93em}
+#s-hud :is(#s-field-card,#s-receipt) kbd{background:var(--lemon);color:var(--navy)}
+#s-hud .s-action-area button:where(:not(#s-interact)),#s-hud #s-abilities button{
+ border:var(--outline);box-shadow:var(--pop);background:var(--paper);color:var(--navy)
+}
+#s-hud #s-tools{box-shadow:none;background:transparent;gap:.65em;padding:0}
+#s-tools button{width:3.7em;height:3.8em}
+#s-tools button .gs-illustration{width:2.97em;height:2.97em;rotate:-4deg}
+#s-hud #s-tools button:nth-child(2n){rotate:3deg}
+#s-hud #s-tools button:nth-child(2n+1){rotate:-2.7deg}
+#s-hud #s-tools button[aria-pressed=true],#s-hud #s-field-actions button[aria-pressed=true],#s-hud #s-abilities #s-attack,#s-hud #s-field-actions [data-press=attack]{
+ background:linear-gradient(#fff29b 2%,#ffdc37 57%,#ffbe17);box-shadow:var(--pop)
+}
+#s-hud #s-tools button[aria-pressed=true]{translate:0 -.21em;scale:1.05}
+#s-hud #s-tools button .gs-icon{background:var(--royal);border:.1em solid white;box-shadow:0 .08em .12em var(--navy)}
+#s-hud .s-action-area button kbd{
+ color:white;background:var(--navy);border-radius:.43em;min-width:1.38em;font-size:.92em;padding:.1em .28em
+}
+#s-hud #s-tools button kbd{left:-.36em;top:-.31em;font-weight:950;line-height:1.17}
+#s-abilities .s-sticker{height:75%;width:75%;object-fit:contain}
+#s-hud #s-abilities button{border-width:.2em}
+#s-hud #s-abilities button span{background:var(--navy);padding:.08em .59em;bottom:-.64em;white-space:nowrap}
+#s-hud #s-abilities #s-skill{background:#d6bcff}
+#s-hud #s-abilities #s-skill2{background:#ffac8b}
+#s-hud #s-abilities #s-dodge{background:#f6fbff}
+#s-hud #s-field-actions button,#s-hud #s-next{border-radius:.92em;padding:.44em .81em}
+#s-hud #s-interact{
+ background:linear-gradient(#ffe852,#ffc527);border:var(--outline);border-radius:1.08em;
+ padding:.39em .78em .39em .43em;color:var(--navy);gap:.47em;min-height:2.42em;
+ box-shadow:0 0 0 .15em white,0 0 0 .24em var(--navy),0 .4em var(--navy),0 .52em .8em #171d3c51,inset 0 .12em #fffa
+}
+#s-hud #s-interact>span{height:1.68em;width:1.68em;background:none}
+#s-hud #s-interact>span .s-sticker{width:1.91em;height:1.91em}
+#s-hud #s-interact kbd{order:-1;font-size:.96em;height:1.55em}
+#s-hud #s-interact b{font-size:1.04em;white-space:nowrap}
+#s-hud #s-stop{color:#a52e36;background:#fff4e0}
+
+@media(pointer:fine) and (min-width:801px) and (min-height:501px){
+ #s-hud[data-phase=roam]:not([data-tag]) #s-interact{
+  position:fixed;bottom:28%;left:50%;translate:-50% 0;rotate:-1.3deg
+ }
+ #s-hud[data-phase=roam]:not([data-tag]) #s-interact::after{content:'›';font:1000 1.26em/.89 'Nunito Variable'}
+ #s-hud:has(#s-tools:not([hidden])) #s-top-right [data-action=bag]{
+  position:fixed;left:var(--pad);bottom:calc(var(--pad) + .7em);width:4.37em;height:4.44em;
+  background:linear-gradient(125deg,#376bfa,#1547c8);rotate:-6deg;box-shadow:var(--pop),0 0 0 .1em #fff
+ }
+ #s-hud:has(#s-tools:not([hidden])) #s-top-right [data-action=bag] .s-sticker{width:3.44em;height:3.44em}
+ #s-hud:has(#s-tools:not([hidden])) #s-top-right [data-action=bag] small{left:-.31em;top:-.38em;bottom:auto;right:auto}
+ #s-hud #s-tools{position:fixed;left:calc(var(--pad) + 5.35em);bottom:calc(var(--pad) + .86em)}
+ #s-hud:has(#s-tools:not([hidden])) #s-helpbox{bottom:calc(var(--pad) + 6.12em)}
+ #s-hud:has(#s-tools:not([hidden])) #s-keys{display:none}
+ #s-hud:has(#s-tools:not([hidden])) #s-hint{max-width:min(39vw,calc(100vw - 49em))}
+}
+@media(pointer:coarse),(hover:none){
+ #s-hud #s-top-right button,#s-hud #s-views button,#s-hud #s-campus,#s-hud #s-route button{min-height:44px}
+ #s-hud #s-views{margin-top:.86em}
+ #s-hud #s-tools{gap:.43em}
+ #s-hud #s-tools button{min-width:48px;min-height:48px}
+ #s-hud #s-interact{min-height:48px}
+ #s-hud #s-minimap{min-width:100px}
+}
+@media(max-width:970px),(max-height:590px){
+ #s-top-right{gap:.49em}
+ #s-top-right button:first-child{padding:.32em}
+ #s-profile .s-id{min-width:6.8em}
+ #s-hud #s-top-left{gap:.64em}
+ #s-hud #s-hint{font-size:.97em}
+ #s-hud #s-abilities{font-size:1em}
+ #s-hud #s-tools button{width:3.38em;height:3.38em}
+ #s-hud #s-tools button .gs-illustration{width:2.61em;height:2.61em}
+}
+@media(max-width:640px){
+ #s-profile #s-portrait{width:3.38em}
+ .s-profile-charm{left:2em}
+ #s-profile .s-id{min-width:5.99em}
+ #s-profile .s-id>span:first-child{gap:.15em}
+ #s-profile #s-name{font-size:1.15em}
+ #s-top-right{display:grid;grid-template-columns:repeat(3,1fr)}
+ #s-hud #s-radar{top:9.55em}
+ #s-hud #s-hint{max-width:94vw;bottom:.7em}
+ #s-hud #s-top-right button{width:44px;height:44px}
+ #s-hud .s-action-area{bottom:6.8em}
+}

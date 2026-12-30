@@ -1,6 +1,8 @@
 import {esc,type Student} from './data'
 import type {Link} from './sync'
 import {icon} from './icons'
+import {seedPacket} from './seedPocket.ts'
+import {gardenSticker} from './student-art.ts'
 import {crops,count,groups,stepOf,type Crop} from './field/shared/crops.ts'
 import {basicSupplies,canPickSpecial,canSize,cropPlan,freshPlot,isSpecial,needs,plotCrops,shot,specialSupplies,supplies,type PlotLook,type Supply} from './field/shared/plotPlan.ts'
 import {garden} from './field/shared/garden.ts'
@@ -71,7 +73,7 @@ export function openPlot(root:HTMLElement,link:Link<Student>,pos:{x:number;z:num
     ${!done&&remaining&&!link.state.me.journal?.stamps.includes('plot')?'<small>물을 쉬는 날에도 밭에서 달라진 모습을 네 글자 이상 새로 적으면 돌봄 도장을 받아요.</small>':''}
     ${done?'':`<div class="sp-goal"><b>이번 단계에 물 준 날　${a.dates.length} / ${target.times}일</b>
      <div class="sp-bar">${Array.from({length:target.times},(_,i)=>`<i class="${a.dates[i]?'yes':''}"></i>`).join('')}</div>
-     <span>${message}</span>${target.item?`<b>${a.applied?'✓ 사용 완료':v.item===item?'가져왔어요':isSpecial(item)?'필요한 특수 재료':'필요한 기본 재료'}　${target.item}</b><span>${supplies[target.item]}</span>`:''}
+     <span>${message}</span>${target.item?`<b>${a.applied?'✓ 사용 완료':v.item===item?'가져왔어요':isSpecial(item)?'필요한 특수 재료':'필요한 기본 재료'}　${gardenSticker(target.item)} ${target.item}</b><span>${supplies[target.item]}</span>`:''}
      ${isSpecial(item)&&v.item!==item?`<small>${specialHint()}</small>`:''}</div>`}
     ${here!=='farm'?navigate('farm','텃밭으로','primary'):done?btn('harvest','수확하기','primary'):
      (watering&&v.water?btn('water','물 한 칸 주기','primary'):'')+(item&&v.item===item?btn('apply',item+' 사용하기','primary'):'')}
@@ -87,7 +89,7 @@ export function openPlot(root:HTMLElement,link:Link<Student>,pos:{x:number;z:num
   return `<p>내가 모은 씨앗만 심을 수 있어요. 다른 식물도 키우는 방법을 미리 볼 수 있어요.</p>
   <div class="sp-groups">${['내 씨앗 '+bag().length+'개',...groups].map((g,i)=>btn('group:'+i,g,group===i?'active':'')).join('')}</div>
   ${list.length?`<div class="sp-grid">${list.map(c=>btn('choose:'+c.id,
-   image(final(c))+`<b>${c.name}</b><small>${held(c)?'씨앗 보유':'미리 보기'} · ${count(c)}단계</small>${simpleCrop(c)?'<small class="sp-simple">기본 재료로 가능</small>':''}`,'card')).join('')}</div>`:
+   seedPacket(c)+`<b>${c.name}</b><small>${held(c)?'씨앗 보유':'미리 보기'} · ${count(c)}단계</small>${simpleCrop(c)?'<small class="sp-simple">기본 재료로 가능</small>':''}`,'card')).join('')}</div>`:
    '<p>아직 씨앗이 없어요. 교실 테라리움에서 식물도감을 열어 씨앗을 모아 보세요.</p>'+findSeeds()}`
  }
  function preview(){
@@ -132,7 +134,7 @@ export function openPlot(root:HTMLElement,link:Link<Student>,pos:{x:number;z:num
   const ready=canPickSpecial(v)
   const cards=(list:readonly Supply[])=>`<div class="sp-items">${list.map(k=>{
    const locked=isSpecial(k)&&!ready
-   return btn('take:'+k,`<b>${locked?icon('lock'):''}${k}</b>${v.item===k?'<strong>✓ 들고 있어요</strong>':item===k?'<strong>지금 필요</strong>':''}<small>${supplies[k]}</small>`,item===k?'own':'',v.item===k||locked)
+   return btn('take:'+k,`${gardenSticker(k)}<b>${locked?icon('lock'):''}${k}</b>${v.item===k?'<strong>✓ 들고 있어요</strong>':item===k?'<strong>지금 필요</strong>':''}<small>${supplies[k]}</small>`,item===k?'own':'',v.item===k||locked)
   }).join('')}</div>`
   return `<section class="sp-shelf"><h4>기본 재료 <small>언제든 하나씩 가져가요</small></h4>${cards(basicSupplies)}</section>
    <section class="sp-shelf special"><h4>특수 재료 <small>${ready?'하나 고르기':v.rewardDay===day()?'오늘 사용 완료':'자연 활동 후 열려요'}</small></h4>

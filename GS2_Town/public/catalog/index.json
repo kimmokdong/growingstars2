@@ -5797,7 +5797,7 @@
   {
     "id": "school-gift-life",
     "group": "활동 기념품",
-    "name": "나비 장식",
+    "name": "곤충 장식",
     "notes": "책상과 학급 전시대에 놓는 실물. 폭 30cm 이내, 매트 상단에서 높이 30cm 이내.",
     "module": "src/school/objects.ts",
     "source": "자체 제작 · src/school/objects.ts",
@@ -6252,20 +6252,20 @@
     "status": "실제 3D 모델 4방향 렌더 확인 · 배치 검토 가능"
   },
   {
-    "id": "school-edition-life-0",
+    "id": "school-edition-life-butterfly-0",
     "group": "개인 전시품",
-    "name": "햇살무늬 나비 장식",
+    "name": "배추흰나비 장식",
     "notes": "활동을 마치고 내 책상에 올리는 작은 기념품. 지름 28.4cm의 매트에 놓습니다.",
     "module": "src/school/objects.ts",
     "source": "자체 제작 · src/school/objects.ts",
     "license": "프로젝트 자체 제작 형상 및 질감",
-    "thumbnail": "/catalog/school-edition-life-0.webp",
+    "thumbnail": "/catalog/school-edition-life-butterfly-0.webp",
     "units": "m",
     "up": "+Y",
     "front": "+Z",
     "size": [
-      0.2866,
-      0.2601,
+      0.2168,
+      0.2336,
       0.194
     ],
     "pivot": "바닥 중심",
@@ -6279,51 +6279,51 @@
     "sockets": [],
     "lod": "근거리 단일 단계",
     "usage": "시연 교실의 실물",
-    "meshes": 1,
+    "meshes": 4,
     "bones": 0,
-    "count": 1,
-    "geometries": 1,
-    "triangles": 1568,
-    "materials": 1,
+    "count": 4,
+    "geometries": 4,
+    "triangles": 1696,
+    "materials": 4,
     "materialTypes": [
       "MeshLambertMaterial"
     ],
     "textures": 0,
     "texels": 0,
     "views": [
-      1568,
-      1568,
-      1568,
-      1568
+      1696,
+      1696,
+      1696,
+      1696
     ],
     "footprint": [
-      20586,
-      8761,
-      19742,
-      9022
+      17023,
+      10975,
+      11732,
+      11952
     ],
-    "pixels": 15338,
-    "calls": 1,
-    "visibleTriangles": 1568,
-    "hash": "550a8004ab744aa7c7e341ef8724a543321058d7e04999f7e608387bfe9da373",
+    "pixels": 14094,
+    "calls": 4,
+    "visibleTriangles": 1696,
+    "hash": "a66f0346e8c09c3168c439b8f65f1e5e49d43e31f78a08bc011b934c9252f772",
     "status": "실제 3D 모델 4방향 렌더 확인 · 배치 검토 가능"
   },
   {
-    "id": "school-edition-life-1",
+    "id": "school-edition-life-stag-0",
     "group": "개인 전시품",
-    "name": "하늘빛 날개나비 장식",
+    "name": "사슴벌레 장식",
     "notes": "활동을 마치고 내 책상에 올리는 작은 기념품. 지름 28.4cm의 매트에 놓습니다.",
     "module": "src/school/objects.ts",
     "source": "자체 제작 · src/school/objects.ts",
     "license": "프로젝트 자체 제작 형상 및 질감",
-    "thumbnail": "/catalog/school-edition-life-1.webp",
+    "thumbnail": "/catalog/school-edition-life-stag-0.webp",
     "units": "m",
     "up": "+Y",
     "front": "+Z",
     "size": [
-      0.2742,
-      0.2601,
-      0.194
+      0.194,
+      0.2508,
+      0.2163
     ],
     "pivot": "바닥 중심",
     "origin": [
@@ -6336,33 +6336,33 @@
     "sockets": [],
     "lod": "근거리 단일 단계",
     "usage": "시연 교실의 실물",
-    "meshes": 1,
+    "meshes": 4,
     "bones": 0,
-    "count": 1,
-    "geometries": 1,
-    "triangles": 1664,
-    "materials": 1,
+    "count": 4,
+    "geometries": 4,
+    "triangles": 1640,
+    "materials": 4,
     "materialTypes": [
       "MeshLambertMaterial"
     ],
     "textures": 0,
     "texels": 0,
     "views": [
-      1664,
-      1664,
-      1664,
-      1664
+      1640,
+      1640,
+      1640,
+      1640
     ],
     "footprint": [
-      18406,
-      8707,
-      17636,
-      8961
+      11787,
+      11074,
+      9897,
+      11432
     ],
-    "pixels": 14064,
-    "calls": 1,
-    "visibleTriangles": 1664,
-    "hash": "3a14ef7db69ce6408608acd8116b84c41050de9ebcd6560e472688e674ae621a",
+    "pixels": 10490,
+    "calls": 4,
+    "visibleTriangles": 1640,
+    "hash": "70e853b4ef599110e990e90f212ba96d53af3255d7ca76e62bace9f43e87a3c8",
     "status": "실제 3D 모델 4방향 렌더 확인 · 배치 검토 가능"
   },
   {
@@ -11301,21 +11301,21 @@
     "status": "실제 3D 모델 4방향 렌더 확인 · 배치 검토 가능"
   },
   {
-    "id": "action-butterfly-0",
+    "id": "action-net-butterfly",
     "group": "자연 관찰",
-    "name": "햇살무늬 나비",
-    "notes": "노란 윗날개와 주황 아랫날개, 꽃 위에서 쉬어요.",
-    "module": "src/activities/art.ts",
+    "name": "배추흰나비",
+    "notes": "날개를 두 번 떨고 꽃 사이를 날아요.",
+    "module": "src/activities/catalog.ts",
     "source": "그로잉스타즈 2 · 자체 제작",
     "license": "프로젝트 자체 제작 형상 및 질감",
-    "thumbnail": "/catalog/action-butterfly-0.webp",
+    "thumbnail": "/catalog/action-net-butterfly.webp",
     "units": "m",
     "up": "+Y",
     "front": "+Z",
     "size": [
-      0.5106,
-      0.1908,
-      0.3703
+      0.3943,
+      0.1005,
+      0.2711
     ],
     "pivot": "바닥 중심",
     "origin": [
@@ -11323,8 +11323,8 @@
       0,
       0
     ],
-    "collision": "착지 중 채집망 1.68 m 안, 방향과 속도 판정",
-    "attachment": "꽃자리와 비행 경로",
+    "collision": "잠자리채로 잡은 곤충",
+    "attachment": "꽃밭",
     "sockets": [],
     "lod": "활동 구역에서만 생성 · 종료 시 해제",
     "usage": "활동에서 사용",
@@ -11332,48 +11332,47 @@
     "bones": 0,
     "count": 3,
     "geometries": 3,
-    "triangles": 2056,
+    "triangles": 1480,
     "materials": 3,
     "materialTypes": [
-      "MeshLambertMaterial",
-      "MeshBasicMaterial"
+      "MeshLambertMaterial"
     ],
     "textures": 0,
     "texels": 0,
     "views": [
-      2056,
-      2056,
-      2056,
-      2056
+      1480,
+      1480,
+      1480,
+      1480
     ],
     "footprint": [
-      17657,
-      14158,
-      17972,
-      14109
+      16441,
+      15798,
+      16931,
+      15694
     ],
-    "pixels": 13227,
+    "pixels": 13532,
     "calls": 3,
-    "visibleTriangles": 2056,
-    "hash": "3fbd9acd15b0fdecfe31f8b05727308a33e56b409752bc8bb3f710bb9c80a921",
+    "visibleTriangles": 1480,
+    "hash": "64d288b787ea52dbb2b623536423e5d5370b454d2b36c222d69bc34e03c7b1e4",
     "status": "실제 3D 모델 4방향 렌더 확인 · 배치 검토 가능"
   },
   {
-    "id": "action-butterfly-1",
+    "id": "action-net-stag",
     "group": "자연 관찰",
-    "name": "하늘빛 날개나비",
-    "notes": "가는 꼬리와 파란 날개, 짧게 머물며 날아다녀요.",
-    "module": "src/activities/art.ts",
+    "name": "사슴벌레",
+    "notes": "더듬이를 움직이며 나무줄기를 오르내려요.",
+    "module": "src/activities/catalog.ts",
     "source": "그로잉스타즈 2 · 자체 제작",
     "license": "프로젝트 자체 제작 형상 및 질감",
-    "thumbnail": "/catalog/action-butterfly-1.webp",
+    "thumbnail": "/catalog/action-net-stag.webp",
     "units": "m",
     "up": "+Y",
     "front": "+Z",
     "size": [
-      0.5107,
-      0.1938,
-      0.3629
+      0.2416,
+      0.1361,
+      0.3676
     ],
     "pivot": "바닥 중심",
     "origin": [
@@ -11381,8 +11380,8 @@
       0,
       0
     ],
-    "collision": "착지 중 채집망 1.68 m 안, 방향과 속도 판정",
-    "attachment": "꽃자리와 비행 경로",
+    "collision": "잠자리채로 잡은 곤충",
+    "attachment": "참나무",
     "sockets": [],
     "lod": "활동 구역에서만 생성 · 종료 시 해제",
     "usage": "활동에서 사용",
@@ -11390,30 +11389,29 @@
     "bones": 0,
     "count": 3,
     "geometries": 3,
-    "triangles": 2224,
+    "triangles": 1424,
     "materials": 3,
     "materialTypes": [
-      "MeshLambertMaterial",
-      "MeshBasicMaterial"
+      "MeshLambertMaterial"
     ],
     "textures": 0,
     "texels": 0,
     "views": [
-      2224,
-      2224,
-      2224,
-      2224
+      1424,
+      1424,
+      1424,
+      1424
     ],
     "footprint": [
-      15938,
-      12402,
-      16204,
-      12378
+      13898,
+      11658,
+      14817,
+      11697
     ],
-    "pixels": 11953,
+    "pixels": 9874,
     "calls": 3,
-    "visibleTriangles": 2224,
-    "hash": "b1b25a789ec3d175b80a104a74e3a94522090750920af06c96b7efdc0adb7ca6",
+    "visibleTriangles": 1424,
+    "hash": "b64ebcffc213734f77dd72dfe27255b1fd82678b54ad0a18a0273d08b6ac7d75",
     "status": "실제 3D 모델 4방향 렌더 확인 · 배치 검토 가능"
   },
   {
@@ -12707,7 +12705,7 @@
     "bones": 122,
     "count": 62,
     "geometries": 62,
-    "triangles": 139258,
+    "triangles": 137882,
     "materials": 61,
     "materialTypes": [
       "MeshLambertMaterial",
@@ -12716,21 +12714,21 @@
     "textures": 39,
     "texels": 15083434,
     "views": [
-      139266,
-      139266,
-      139266,
-      139266
+      137890,
+      137890,
+      137890,
+      137890
     ],
     "footprint": [
       34146,
       36892,
-      21530,
+      21549,
       25512
     ],
     "pixels": 27713,
     "calls": 66,
-    "visibleTriangles": 139266,
-    "hash": "ce68cbc1a31f6d9ecd8f73b12f2e1104b56aecb4b51da6f005e14e66c240377f",
+    "visibleTriangles": 137890,
+    "hash": "a27f4878504e08e540940e0086c141041b19447d9383b800da16b196c24a0ba0",
     "status": "실제 3D 모델 4방향 렌더 확인 · 배치 검토 가능"
   },
   {
@@ -12969,7 +12967,7 @@
     "id": "gallery-life",
     "group": "우리 반 작은 전시관",
     "name": "작은 날개 관찰대",
-    "notes": "나비 관찰 온실에 들꽃, 기록 수첩, 확대경을 함께 놓았습니다.",
+    "notes": "곤충 온실에 들꽃, 기록 수첩, 확대경을 함께 놓았습니다.",
     "module": "src/gallery/garden.ts",
     "source": "그로잉스타즈 2 · 자체 제작",
     "license": "프로젝트 자체 제작 형상 및 질감",
@@ -12989,7 +12987,7 @@
       0
     ],
     "collision": "2.89 × 1.37m 사각형",
-    "attachment": "활 모양 기둥 사이의 두 비행 경로",
+    "attachment": "친구가 공유한 채집 표본을 전시하는 받침대",
     "sockets": [],
     "lod": "정적 가구 병합 · 공유 분류별 교체",
     "usage": "우리 반 작은 전시관",
@@ -12997,7 +12995,7 @@
     "bones": 0,
     "count": 10,
     "geometries": 10,
-    "triangles": 13332,
+    "triangles": 11956,
     "materials": 10,
     "materialTypes": [
       "MeshBasicMaterial",
@@ -13006,21 +13004,21 @@
     "textures": 4,
     "texels": 1511424,
     "views": [
-      13332,
-      13332,
-      13332,
-      13332
+      11956,
+      11956,
+      11956,
+      11956
     ],
     "footprint": [
       27400,
-      10793,
-      25990,
-      11511
+      10958,
+      26233,
+      11673
     ],
     "pixels": 21341,
     "calls": 10,
-    "visibleTriangles": 13332,
-    "hash": "70ce3356974ac7e59e44b0ca885ab4b08608683960c5400a64cad58964422412",
+    "visibleTriangles": 11956,
+    "hash": "ed23f66bf009d411e8d2834358be61990fee38f3ee180b78c63192a2e25ebe00",
     "status": "실제 3D 모델 4방향 렌더 확인 · 배치 검토 가능"
   }
 ]

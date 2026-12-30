@@ -144,6 +144,11 @@ export async function captureBug(p,shot,miss=true){
   const distance=b=>Math.hypot(b.x-h.x,b.z-h.z)
   const butterflies=s.bugs.filter(b=>b.species==='butterfly')
   const target=butterflies.find(b=>b.hit)
+  // hit는 개체별 범위다. 두 종이 겹치면 서버는 채 끝에 더 가까운 쪽을 잡는다.
+  if(target&&s.bugs.some(b=>b.hit&&b.species!=='butterfly')){
+   await delay(75)
+   continue
+  }
   if(target&&!s.hero.action.includes('gather')){
    attempts++
    await p.keyboard.press('j')

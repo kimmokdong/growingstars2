@@ -1,8 +1,7 @@
 import { Group } from 'three'
-import { insect } from '../activities/art.ts'
 import {createBug} from '../field/bugs/model.ts'
 import {parseVariant,species} from '../field/shared/bugs.ts'
-import { art,panel,Parts,release,tau,type V } from '../school/craft.ts'
+import { art,panel,Parts,tau,type V } from '../school/craft.ts'
 import { cases,labels } from './layout.ts'
 import { brass,cabinet,caption,ink,linen,maple,painted,quarter,signboard,teal,type Display } from './trim.ts'
 
@@ -17,7 +16,6 @@ function blossom(p:Parts,x:number,z:number,h:number,s:number,c:number) {
 }
 export function garden():Display {
   const root=new Group(),p=new Parts(),b=cases.life
-  const live=new Map<0|1,ReturnType<typeof insect>>()
   const pins=new Map<string,ReturnType<typeof createBug>>()
   cabinet(p,b.w,b.d,.789,0x62824f)
   const back=art(640,330,c=>{
@@ -73,34 +71,37 @@ export function garden():Display {
   const card=caption(root,p,[0,.534,b.d/2+.027],2.356,labels.life,.263)
   painted(root,p,'매화색 들꽃과 나비 온실')
   return {root,
-    update({life,variants=[]}){
-      for(const [kind,w] of live) if(!life.includes(kind)){release(w.root);live.delete(kind)}
-      for(const kind of life) if(!live.has(kind)){
-        const w=insect(kind);live.set(kind,w);root.add(w.root)
-        w.root.name=kind?'하늘빛 날개나비':'햇살무늬 나비'
-        w.root.scale.setScalar(.825)
-      }
-      for(const [key,model] of pins)if(!variants.includes(key)){model.dispose();pins.delete(key)}
-      for(const [i,key] of variants.entries()){
+    update({life}){
+      for(const [key,model] of pins)if(!life.includes(key)){model.dispose();pins.delete(key)}
+      // 꽃과 간판 사이에 표본을 배치한다. 마지막 줄도 실제 개수로 가운데를 맞춘다.
+      const columns=Math.max(1,Math.min(life.length,8,Math.ceil(Math.sqrt(life.length*2.7))))
+      const rows=Math.max(1,Math.ceil(life.length/columns))
+      const step=Math.min(1,2.44/columns),scale=Math.min(.76/rows,step*.88)/.44
+      const names=new Set<string>()
+      let label=''
+      for(const [i,key] of life.entries()){
         const bug=parseVariant(key)!
-        const model=pins.get(key)??createBug(bug.species,bug.pattern,species[bug.species].mm)
-        pins.set(key,model)
-        root.add(model.root)
-        model.root.position.set((i%6-2.5)*.413,1.15+Math.floor(i/6)*.34,.35)
-        model.root.rotation.x=-.87
-        model.root.scale.setScalar(.72)
+        const info=species[bug.species]
+        let model=pins.get(key)
+        if(!model){
+          model=createBug(bug.species,bug.pattern,info.mm)
+          pins.set(key,model)
+          root.add(model.root)
+        }
+        const row=Math.floor(i/columns),n=Math.min(columns,life.length-row*columns)
+        model.root.position.set((i%columns-(n-1)/2)*step,1.76+((rows-1)/2-row)*.875/rows,.26)
+        // 등판(+Y)을 유리 쪽(+Z)으로, 머리(+Z)를 위로 향하게 놓는다.
+        model.root.rotation.set(1.38,Math.PI,0)
+        model.root.scale.setScalar(scale)
         model.pose({t:0,mode:'rest'})
+        names.add(info.name)
+        label=info.name+' · '+info.patterns[bug.pattern]
       }
-      const names=[...life.map(k=>k?'하늘빛 날개나비':'햇살무늬 나비'),...[...pins.values()].map(m=>m.root.name)]
-      card([...new Set(names)].join(' · ')||'동네에서 만난 곤충을 전시해요')
+      card(life.length>1?'곤충 '+names.size+'종 · 모은 무늬 '+life.length+'개':label||'동네에서 만난 곤충을 전시해요')
     },
-    tick(t){
-      for(const [kind,w] of live) {
-        const a=t*.714+kind*2.21
-        w.root.position.set((kind?.548:-.548)+.232*Math.cos(a),1.676+.129*Math.sin(a*1.69),.073+.237*Math.sin(a))
-        w.root.rotation.set(.902+.118*Math.sin(2*a),-.442*Math.sin(a),.061*Math.cos(a),'YXZ')
-        w.flap(.34+.399*Math.sin(11.71*t+kind)+.114*Math.cos(6.33*t))
-      }
-    },
+    dispose(){
+      for(const model of pins.values())model.dispose()
+      pins.clear()
+    }
   }
 }

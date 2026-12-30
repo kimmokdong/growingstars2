@@ -63,7 +63,7 @@ export function createBug(kind:Species,pattern:number,mm:number){
   const model=wildModel(info.model,info.name,size,false,pattern)
   const scale=clamp(mm/info.mm,.78,1.32)
   model.root.scale.setScalar(scale)
-  return {root:model.root,scale,dispose:model.dispose,
+  return {root:model.root,scale,ready:model.ready,dispose:model.dispose,
    pose({t,mode,phase=0,speed=1}:{t:number;mode:string;phase?:number;speed?:number}){
     const active=mode==='fly'||mode==='walk'||mode==='jump'
     model.animate(t*(active?20:5)*speed,active?1:.21)

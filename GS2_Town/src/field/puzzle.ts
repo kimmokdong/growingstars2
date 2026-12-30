@@ -3,11 +3,13 @@ import type {Intent} from '../controls.ts'
 import type {Student} from '../data.ts'
 import type {FieldPlay} from './index.ts'
 import {icon} from '../icons.ts'
+import {itemArt,sticker,supplySticker} from '../student-art.ts'
 import {garden} from './puzzle/garden.ts'
 import {advance,at,change,directions,grid,height,inside,reason,remaining,safe,same,sections,step,tools,
  type Cell,type Piece,type Route,type Tool} from './shared/puzzle.ts'
 
 const names={ruler:'자',pencil:'연필',eraser:'지우개'}
+const toolImages={ruler:itemArt('ruler'),pencil:sticker('pencil'),eraser:supplySticker('eraser')}
 const tips=['물길을 살펴보고 자를 놓아요.','턱 앞에 연필로 발판을 그려요.','빗금 벽 하나를 지워요.','두 길 중 하나를 골라 별 종까지 가요.']
 const seconds=(s:number)=>Math.max(0,s).toFixed(1)+'초'
 const reduce=()=>matchMedia('(prefers-reduced-motion: reduce)').matches
@@ -21,7 +23,7 @@ export function create(game:Game,field:FieldPlay){
   <div class="paths-status"><div class="paths-track">${sections.map((_,i)=>'<b>'+(i+1)+'</b>').join('')}</div>
    <small></small><button data-path="reset">구간 다시 <kbd>R 꾹</kbd></button><button data-path="exit">나가기</button>
   </div>
-  <div class="paths-tools">${tools.map((t,i)=>`<button data-action="tool${i+1}"><kbd>${i+1}</kbd>${names[t]} <b></b></button>`).join('')}</div>
+  <div class="paths-tools">${tools.map((t,i)=>`<button data-action="tool${i+1}"><kbd>${i+1}</kbd>${toolImages[t]}${names[t]} <b></b></button>`).join('')}</div>
   <div class="paths-actions" hidden>
    <button data-path="rotate">${icon('revert')}회전 <kbd>R</kbd></button>
    <button data-path="cancel">취소 <kbd>Esc</kbd></button>
