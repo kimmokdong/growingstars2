@@ -3,9 +3,9 @@ import type {Habitat} from './ground.ts'
 import {bugCards} from './wildCards.ts'
 
 const original={
- butterfly:{name:'배추흰나비',mm:42,patterns:['한 점','두 점','금빛 줄','물결 끝'],note:'날개를 두 번 떨고 꽃 사이를 날아요.',place:'꽃밭'},
- hopper:{name:'메뚜기',mm:34,patterns:['연두 띠','갈색 점','노랑 줄','초록 줄'],note:'몸을 낮췄다가 바라보는 쪽으로 뛰어요.',place:'풀밭'},
- stag:{name:'사슴벌레',mm:52,patterns:['밤색 등','검은 점','구리 줄','금빛 끝'],note:'더듬이를 움직이며 나무줄기를 오르내려요.',place:'참나무'}
+ butterfly:{name:'배추흰나비',mm:42,note:'날개를 두 번 떨고 꽃 사이를 날아요.',place:'꽃밭'},
+ hopper:{name:'메뚜기',mm:34,note:'몸을 낮췄다가 바라보는 쪽으로 뛰어요.',place:'풀밭'},
+ stag:{name:'사슴벌레',mm:52,note:'더듬이를 움직이며 나무줄기를 오르내려요.',place:'참나무'}
 }
 export const habits=['한곳에 오래 머물러요','자주 자리를 옮겨요','눈치가 빨라요','느긋해요']
 export type HabitatKind=Habitat['kind']|'water'
@@ -27,11 +27,11 @@ bugCards.forEach(([model,name,mm,,move],portrait)=>{
  const home=water?'water':motion==='fly'?'flowers':motion==='climb'?'oak':'grass'
  const data={home,motion,portrait} as const
  species[id]=id in original?{...original[id as keyof typeof original],...data}:
-  {...data,model,name,mm,place:locations[home],patterns:['기본색','서늘한 빛','따뜻한 빛','풀빛'],note:notes[motion]}
+  {...data,model,name,mm,place:locations[home],note:notes[motion]}
 })
 export const guestKinds=(home:HabitatKind)=>(Object.keys(species) as Species[]).filter(k=>species[k].model&&species[k].home===home)
-export type Bug={id:string;species:Species;mm:number;pattern:number;habit:number;place:string;at:number}
-export type Book={count:number;best:number;patterns:number[];seen:('rest'|'feed')[];first:number}
+export type Bug={id:string;species:Species;mm:number;habit:number;place:string;at:number}
+export type Book={count:number;best:number;seen:('rest'|'feed')[];first:number}
 export type Collection={box:Bug[];book:Partial<Record<Species,Book>>}
 export type Point={x:number;z:number}
 export type Aim=Point & {yaw:number}
@@ -44,11 +44,7 @@ export type Segment=Omit<Bug,'at'|'place'> & {
 export const capacity=16
 export const contact=200
 export const recovery=700
-export const variant=(b:Pick<Bug,'species'|'pattern'>)=>b.species+'-'+b.pattern
-export function parseVariant(key?:string|null){
- const m=/^([a-z0-9-]+)-([0-3])$/.exec(key??'')
- if(m&&Object.hasOwn(species,m[1]))return {species:m[1] as Species,pattern:Number(m[2])}
-}
+export const isSpecies=(key:unknown):key is Species=>typeof key==='string'&&Object.hasOwn(species,key)
 export const distance=(a:Point,b:Point)=>Math.hypot(a.x-b.x,a.z-b.z)
 const angle=(a:Point,b:Point)=>Math.atan2(b.x-a.x,b.z-a.z)
 const turn=(a:number)=>Math.atan2(Math.sin(a),Math.cos(a))

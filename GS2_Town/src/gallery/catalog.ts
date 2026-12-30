@@ -9,7 +9,7 @@ const license='프로젝트 자체 제작 형상 및 질감'
 const rows:Exhibit[]=[
   ...['battle','arena1','arena2','arena3','arena4','arena5'].map((arena,ts)=>({item:'battle' as const,ts,arena})),
   ...['silver','sunny','loach','koi'].map((fish,ts)=>({item:'fish' as const,ts,fish})),
-  {item:'life',variant:'butterfly-0',ts:0},{item:'life',variant:'stag-0',ts:1},
+  {item:'life',variant:'butterfly',ts:0},{item:'life',variant:'stag',ts:1},
   ...Array.from({length:13},(_,ts)=>({item:'quest' as const,ts})),
 ]
 const specs:Record<Item,[string,string,string]>={

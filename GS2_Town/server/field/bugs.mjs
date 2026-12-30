@@ -5,7 +5,7 @@ import {plantSpots,canFocus,wildPlants} from '../../src/field/shared/plantTrail.
 import {discoveryTime} from '../../src/field/shared/discovery.ts'
 import {at as landmark,brookDeck} from '../../src/town/map.ts'
 import {emptyStudy,plantsById,recordCapture} from '../../src/field/shared/study.ts'
-import {advance,aimAt,capacity,contact,distance,miss,position,recovery,sites,spawn,species,variant,guestKinds} from '../../src/field/shared/bugs.ts'
+import {advance,aimAt,capacity,contact,distance,miss,position,recovery,sites,spawn,species,guestKinds} from '../../src/field/shared/bugs.ts'
 
 const rotation=24000
 const kinds={flowers:'butterfly',grass:'hopper',oak:'stag'}
@@ -24,18 +24,16 @@ export function give(p,bug){
 }
 
 function record(p,b,at){
- const bug={id:b.id,species:b.species,mm:b.mm,pattern:b.pattern,habit:b.habit,place:habitatName(b.habitat)??species[b.species].place,at}
+ const bug={id:b.id,species:b.species,mm:b.mm,habit:b.habit,place:habitatName(b.habitat)??species[b.species].place,at}
  if(!give(p,bug))return fail('곤충통이 가득 찼어요. 가방에서 친구를 놓아줘요.')
  const {book}=collection(p)
- const page=book[b.species]??={count:0,best:0,patterns:[],seen:[],first:at}
- const previous=page.best,first=!page.count,fresh=!page.patterns.includes(b.pattern)
+ const page=book[b.species]??={count:0,best:0,seen:[],first:at}
+ const previous=page.best,first=!page.count
  page.count++
  page.best=Math.max(previous,b.mm)
- if(fresh)page.patterns.push(b.pattern)
  if(!p.bag.includes('life'))p.bag.push('life')
- const key=variant(bug)
- if(!p.samples.life.includes(key))p.samples.life.push(key)
- return {ok:true,bug,previous,first,fresh,patterns:page.patterns.length}
+ if(!p.samples.life.includes(b.species))p.samples.life.push(b.species)
+ return {ok:true,bug,previous,first}
 }
 
 export function create(ctx){
@@ -116,7 +114,7 @@ export function create(ctx){
   const mm=Math.round(mean*(Math.max(.65,Math.min(1.32,1+normal*.1))+(random()<.025?.38:0)))
   const id=randomUUID()
   const seed=pick(4294967296)
-  const b={id,round,habitat:home.id,species:kind,pattern:pick(4),habit:pick(4),mm,seed,to,tree}
+  const b={id,round,habitat:home.id,species:kind,habit:pick(4),mm,seed,to,tree}
   bugs.set(id,spawn(b,now,arrival))
  }
  function populate(now,people){

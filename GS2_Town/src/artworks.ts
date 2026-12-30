@@ -5,7 +5,7 @@ import {portrait} from './field/portrait.ts'
 import {allFish} from './river/species.ts'
 import {activeSamples} from './field/shared/specimens.ts'
 import {at} from './town/map.ts'
-import {parseVariant,species} from './field/shared/bugs.ts'
+import {isSpecies,species} from './field/shared/bugs.ts'
 import {bugArt} from './field/bugs/view.ts'
 
 // 공개한 작품 하나에 필요한 이름과 그림만 가져온다. 도감의 크기·횟수 등은 렌더러에 넘기지 않는다.
@@ -16,17 +16,15 @@ const figures:Record<string,[string,string]>={
  arena4:['책장 올빼미','creature-owl'],arena5:['줄자 도마뱀','creature-ruler']
 }
 export function fromDesk(item:Item,detail?:string|null,photo?:string,point?:string|null):Work{
- if(item==='life'&&parseVariant(detail))return {item,variant:detail!}
+ if(item==='life'&&isSpecies(detail))return {item,variant:detail}
  if(item==='fish'&&detail)return {item,fish:detail}
  if(item==='battle'&&detail)return {item,arena:detail}
  if(item==='explore')return {item,photo,point:point??undefined}
  return {item}
 }
 export function pieceInfo(r:Work,sticker=false){
- const bug=r.item==='life'&&parseVariant(r.variant)
- if(bug){
-  const info=species[bug.species]
-  return {name:info.name+' · '+info.patterns[bug.pattern],caption:'곤충 장식',art:bugArt(bug)}
+ if(r.item==='life'&&isSpecies(r.variant)){
+  return {name:species[r.variant].name,caption:'곤충 장식',art:bugArt(r.variant)}
  }
  let name=items[r.item],art=''
  if(r.item==='fish'&&r.fish){
@@ -80,12 +78,9 @@ export function battleLoot(me:Me){
 // 모형을 열 때 원래 관찰 수첩과 같은 기록을 쓴다. 그림만 있는 옛 저장본에서는 빈 창을 열지 않는다.
 export function sampleAction(me:Me,id:Item,v?:string){
  if(!v)return ''
- if(id==='life'){
-  const key=parseVariant(v)
-  if(key){
-   const entry=me.field?.bugs?.book?.[key.species]
-   if(entry?.patterns.includes(key.pattern))return 'specimen:bug-'+v+'-'+(entry.best||species[key.species].mm)
-  }
+ if(id==='life'&&isSpecies(v)){
+  const entry=me.field?.bugs?.book?.[v]
+  if(entry?.count)return 'specimen:bug-'+v+'-'+(entry.best||species[v].mm)
  }
  if(id==='fish'&&me.catchBook?.[v]&&allFish.some(f=>f.id===v))return 'specimen:fish-'+v
  if(id==='battle'&&Object.hasOwn(figures,v)&&(v==='battle'||me.battleLog?.[v]))return 'specimen:'+figures[v][1]
@@ -103,7 +98,8 @@ export function collectedHTML(me:Me,id:Item){
   const open=key?`<button data-pick="${key}" aria-label="${name} ${inspect}">${icon(id==='explore'?'expand':'revert')}</button>`:''
   return `<figure>${art}<figcaption>${name}${active?'<small>전시 중</small>':''}</figcaption>${open}</figure>`
  }).join('')
- return `<h3>내가 모은 것 <small>${all.length}${picks.some(Boolean)?' · 눌러서 '+inspect:''}</small></h3>
+ const total=id==='life'?all.length+' / '+Object.keys(species).length+'종':all.length
+ return `<h3>내가 모은 것 <small>${total}${picks.some(Boolean)?' · 눌러서 '+inspect:''}</small></h3>
   <div class="s-samples" data-item="${id}" tabindex="0" role="region" aria-label="내가 모은 것">${cards}</div>`
 }
 export function choicesForDesk(me:Me,id:Item){

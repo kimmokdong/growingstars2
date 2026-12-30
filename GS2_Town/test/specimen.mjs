@@ -130,7 +130,7 @@ async function repeat(keys){
   data.visibility=[a,b,c]
   await call('remove');await sleep(205)
   assert.equal(await status(),null)
-  await call('open','bug-butterfly-0-42',true);await ready()
+  await call('open','bug-butterfly-42',true);await ready()
   await p.click('#play');await sleep(173);await call('abort')
   assert.equal(await status(),null)
   await sleep(686)
@@ -240,7 +240,7 @@ async function fit(keys){
 // 동작 줄이기에서 임시 모형이 그려진 뒤에야 실제 파일이 도착하는 상황을 재현한다.
 async function delayed(){
   await p.emulateMedia({reducedMotion:'reduce'})
-  for(const [file,key] of [['ff-4119ac29','bug-ff-4119ac29-0-110'],['betta','fish-betta']]){
+  for(const [file,key] of [['ff-4119ac29','bug-ff-4119ac29-110'],['betta','fish-betta']]){
     let release
     const gate=new Promise(resolve=>{release=resolve})
     await p.route('**/wild/'+file+'.bin',async r=>{await gate;await r.continue()},{times:1})
@@ -262,7 +262,7 @@ async function delayed(){
 async function collection(){
   await p.emulateMedia({reducedMotion:'reduce'})
   data.collection=await p.evaluate(async()=>{
-    const {species,variant}=await import('/src/field/shared/bugs.ts')
+    const {species}=await import('/src/field/shared/bugs.ts')
     const {allFish,fishName}=await import('/src/river/species.ts')
     const {sampleAction}=await import('/src/artworks.ts')
     const {detail}=await import('/src/fieldbook.ts')
@@ -270,13 +270,9 @@ async function collection(){
     const book={},catchBook={},samples={life:[],fish:[],battle:[]}
     const queue=[]
     for(const [id,info] of Object.entries(species)){
-      const patterns=info.patterns.map((_,i)=>i)
-      book[id]={best:info.mm,patterns,count:patterns.length}
-      for(const pattern of patterns){
-        const value=variant({species:id,pattern})
-        samples.life.push(value)
-        queue.push(['life',value,'bug-'+value+'-'+info.mm,info.name,info.model])
-      }
+      book[id]={best:info.mm,count:1}
+      samples.life.push(id)
+      queue.push(['life',id,'bug-'+id+'-'+info.mm,info.name,info.model])
     }
     for(const fish of allFish){
       catchBook[fish.id]={count:1,best:23}
@@ -313,9 +309,9 @@ async function collection(){
     view.close()
     return rows
   })
-  assert.equal(new Set(data.collection.map(row=>row.key)).size,257)
+  assert.equal(new Set(data.collection.map(row=>row.key)).size,107)
   assert.equal(new Set(data.collection.map(row=>row.name)).size,107)
-  console.log('가방의 곤충 무늬 200개와 물고기 57종 관찰 기록 및 모형 확인')
+  console.log('가방의 곤충 50종과 물고기 57종 관찰 기록 및 모형 확인')
 }
 async function details(keys){
   await p.evaluate(async()=>{
@@ -331,8 +327,8 @@ async function details(keys){
     await import('/src/student-art/studio.css?import')
     const {mountSpecimen,specimenMeter}=await import('/src/specimen/index.ts')
     const mock={mode:'free',enabled:{fish:true,life:true,battle:true},me:{
-      samples:{life:['butterfly-0','stag-0'],battle:['battle']},
-      field:{bugs:{book:{butterfly:{patterns:[0],best:42},stag:{patterns:[0],best:52}}}},
+      samples:{life:['butterfly','stag'],battle:['battle']},
+      field:{bugs:{book:{butterfly:{count:1,best:42},stag:{count:1,best:52}}}},
       catchBook:Object.fromEntries(['koi','silver','loach','sunny'].map(id=>[id,{count:8,best:25}])),
       battleLog:Object.fromEntries([1,2,3,4,5].map(id=>['arena'+id,{wins:2,fastest:38.9,clean:0}]))
     }}
@@ -349,7 +345,7 @@ async function details(keys){
     }
   })
   data.layout=[]
-  for(const [width,height,shot] of [[1366,768,'creature-owl'],[1024,768,'fish-koi'],[768,1024,'bug-butterfly-0-42'],[844,390,'creature-ruler'],[667,375,'bug-stag-0-52'],[390,844,'bug-butterfly-0-42']]) {
+  for(const [width,height,shot] of [[1366,768,'creature-owl'],[1024,768,'fish-koi'],[768,1024,'bug-butterfly-42'],[844,390,'creature-ruler'],[667,375,'bug-stag-52'],[390,844,'bug-butterfly-42']]) {
     await p.setViewportSize({width,height})
     for(const key of keys){
       await p.evaluate(id=>window.__layout(id),key)

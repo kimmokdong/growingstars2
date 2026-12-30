@@ -91,7 +91,7 @@ const library:Record<string,()=>Specimen>={
   'creature-clip':()=>stationery('clip'),
   'creature-owl':()=>stationery('owl'),
 }
-export const specimenKeys=[...Object.keys(library),'bug-butterfly-0-42','bug-stag-0-52']
+export const specimenKeys=[...Object.keys(library),'bug-butterfly-42','bug-stag-52']
 export function specimen(key:string):Specimen {
   if(key.startsWith('fish-')){
     const id=key.slice(5)
@@ -99,8 +99,8 @@ export function specimen(key:string):Specimen {
   }
   const bug=bugSpecimen(key)
   if(bug){
-    const {species:kind,pattern}=bug
-    const model=createBug(kind,pattern,bug.mm)
+    const {species:kind}=bug
+    const model=createBug(kind,bug.mm)
     const wing=species[kind].motion==='fly'
     return {family:'wing',yaw:.32,tilt:wing?.96:.63,center:.16,height:.68,width:.74,radius:.25,
       root:model.root,ready:model.ready,dispose:model.dispose,

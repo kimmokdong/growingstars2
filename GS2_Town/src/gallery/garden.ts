@@ -1,6 +1,6 @@
 import { Group } from 'three'
 import {createBug} from '../field/bugs/model.ts'
-import {parseVariant,species} from '../field/shared/bugs.ts'
+import {species,type Species} from '../field/shared/bugs.ts'
 import { art,panel,Parts,tau,type V } from '../school/craft.ts'
 import { cases,labels } from './layout.ts'
 import { brass,cabinet,caption,ink,linen,maple,painted,quarter,signboard,teal,type Display } from './trim.ts'
@@ -16,7 +16,7 @@ function blossom(p:Parts,x:number,z:number,h:number,s:number,c:number) {
 }
 export function garden():Display {
   const root=new Group(),p=new Parts(),b=cases.life
-  const pins=new Map<string,ReturnType<typeof createBug>>()
+  const pins=new Map<Species,ReturnType<typeof createBug>>()
   cabinet(p,b.w,b.d,.789,0x62824f)
   const back=art(640,330,c=>{
     const g=c.createLinearGradient(0,0,0,330)
@@ -77,14 +77,12 @@ export function garden():Display {
       const columns=Math.max(1,Math.min(life.length,8,Math.ceil(Math.sqrt(life.length*2.7))))
       const rows=Math.max(1,Math.ceil(life.length/columns))
       const step=Math.min(1,2.44/columns),scale=Math.min(.76/rows,step*.88)/.44
-      const names=new Set<string>()
       let label=''
       for(const [i,key] of life.entries()){
-        const bug=parseVariant(key)!
-        const info=species[bug.species]
+        const info=species[key]
         let model=pins.get(key)
         if(!model){
-          model=createBug(bug.species,bug.pattern,info.mm)
+          model=createBug(key,info.mm)
           pins.set(key,model)
           root.add(model.root)
         }
@@ -94,10 +92,9 @@ export function garden():Display {
         model.root.rotation.set(1.38,Math.PI,0)
         model.root.scale.setScalar(scale)
         model.pose({t:0,mode:'rest'})
-        names.add(info.name)
-        label=info.name+' · '+info.patterns[bug.pattern]
+        label=info.name
       }
-      card(life.length>1?'곤충 '+names.size+'종 · 모은 무늬 '+life.length+'개':label||'동네에서 만난 곤충을 전시해요')
+      card(life.length>1?'우리 반이 모은 곤충 '+life.length+'종':label||'동네에서 만난 곤충을 전시해요')
     },
     dispose(){
       for(const model of pins.values())model.dispose()

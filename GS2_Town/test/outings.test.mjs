@@ -5,7 +5,7 @@ import {tmpdir} from 'node:os'
 import {join} from 'node:path'
 import {StarsRoom} from '../server/stars.mjs'
 import {at,brookDeck} from '../src/town/map.ts'
-import {aimAt,position,parseVariant,species,variant} from '../src/field/shared/bugs.ts'
+import {aimAt,position,species} from '../src/field/shared/bugs.ts'
 import {allFish,fishName,hook,waters} from '../src/river/species.ts'
 import {Cast} from '../src/river/cast.ts'
 import {trails,fishIndex,trailRound,clawMarks,insectRest} from '../src/field/shared/outings.ts'
@@ -96,7 +96,8 @@ test('도감 곤충 50종을 실제 서버의 출현·접근·휘두르기로 �
    step(205)
    const caught=p.field.bugs.box[0]
    if(!caught){step(800);continue}
-   assert.equal(parseVariant(variant(caught)).species,caught.species)
+   assert.ok(p.samples.life.includes(caught.species))
+   assert.ok(!('pattern' in caught))
    remaining.delete(caught.species)
    assert.ok(act(p,'release',{id:caught.id}).ok)
    step(721000)
@@ -107,6 +108,8 @@ test('도감 곤충 50종을 실제 서버의 출현·접근·휘두르기로 �
  const saved=new StarsRoom(file,now()+100).pupil(p.id)
  assert.equal(saved.field.bugs.box.length,0)
  assert.equal(Object.keys(saved.field.bugs.book).length,50)
+ assert.equal(saved.samples.life.length,50)
+ assert.deepEqual(new Set(saved.samples.life),new Set(Object.keys(species)))
  assert.equal(speciesCount(saved.field.discoveries,'곤충'),50)
  assert.equal(speciesCount(saved.field.study.field,'곤충'),50)
 })

@@ -143,7 +143,7 @@ export function insectLife(scene:T.Scene,seed=7023){
     if(Math.hypot(dx,dy)>.005&&q.mode!=='rest'&&!feed)a.heading+=turn(a.heading,Math.atan2(dy,dx))*ease(dt,4)
     root.rotation.set(PI/2,0,a.heading+.046*sin(t*1.7),'ZXY')
    }
-   animate(rig,t+b.pattern*1.24,q.mode,phase,root.position.y-2.04-contact)
+   animate(rig,t+i*1.24,q.mode,phase,root.position.y-2.04-contact)
   }
   for(const [i,{root,zone}] of snacks.entries()){
    const age=time-Math.max(occupants[i]===samples[i]?snackAt[i]:-Infinity,tank.feed?.zone===zone?tank.feed.at:tank.feed?.previous?.zone===zone?tank.feed.previous.at:-Infinity)

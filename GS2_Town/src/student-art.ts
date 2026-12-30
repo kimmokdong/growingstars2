@@ -21,9 +21,7 @@ export const inventoryArt=[
  'litter-paper','litter-pet','litter-can','litter-wrap','litter-cup'
 ] as const
 export const collectionArt=[
- 'butterfly-0','butterfly-1','butterfly-2','butterfly-3',
- 'hopper-0','hopper-1','hopper-2','hopper-3',
- 'stag-0','stag-1','stag-2','stag-3',
+ 'butterfly','hopper','stag',
  'fish-silver','fish-sunny','fish-loach','fish-koi',
  'whale','mill','mail','seeds',
  'bunny','duck','star','berry',
@@ -57,7 +55,7 @@ export function itemArt(id:string){
 }
 export function specimenArt(id:string){
  const n=collectionArt.indexOf(id as typeof collectionArt[number])
- return n<0?'':tile(n,' s-collection-art')
+ return n<0?'':tile(n,' s-collection-art',6)
 }
 export const toolArt=(name:Tool,weapon=0)=>name!=='weapon'?sticker(name):weapon===1?itemArt('ruler'):sticker(weapon===2?'stationery':'pencil')
 

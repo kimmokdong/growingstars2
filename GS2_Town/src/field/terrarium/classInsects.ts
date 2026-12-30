@@ -28,7 +28,7 @@ export function crawler(row:Resident){
  const size=(.44+.55*clamp(Math.sqrt(bug.mm/56),.38,1.23))*(air?1.03:wet?.68:.9)
  const a=body(row,size,size*(air?.69:.6))
  const rig=joints(card),root=a.root
- Object.assign(root.userData,{asset:card.id,joints:rig,trunk:twig,pitch:wet?1.1:air?.7:twig?.24:.86,pattern:bug.pattern})
+ Object.assign(root.userData,{asset:card.id,joints:rig,trunk:twig,pitch:wet?1.1:air?.7:twig?.24:.86})
  const bias=roll(seed,0,24)*circle
  return {...a,card,bug,rig,air,twig,wet,jump,skater,dragon,bias,flap:bias,stride:bias,
   plan:NaN,depart:-1,land:-1,

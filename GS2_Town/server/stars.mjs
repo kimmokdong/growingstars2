@@ -12,6 +12,7 @@ import {validDeskStyle} from '../src/field/shared/deskStyle.ts'
 import {fishName,isFish} from '../src/river/species.ts'
 import {recordCapture} from '../src/field/shared/study.ts'
 import {species} from '../src/field/shared/bugs.ts'
+import {storedSpecies} from '../src/field/shared/specimens.ts'
 import {validDiscoveries} from '../src/field/shared/discovery.ts'
 import {validStudy} from '../src/field/shared/study.ts'
 import {validPlot} from './schoolPlot.mjs'
@@ -99,6 +100,9 @@ function verify(data,room){
 
 function restore(room,data){
  Object.assign(room.s,pick(data,shared),{shares:data.shares})
+ // 채집 장식은 한 종에 하나로 합친다. 기증·방사할 살아 있는 개체는 모두 남긴다.
+ for(const item of data.shares)if(item.item==='life'&&item.variant)item.variant=storedSpecies(item.variant)??item.variant
+ for(const bug of data.activities.terrarium)delete bug.pattern
  for(const row of data.pupils){
   const p=room.pupil(row.id)
   Object.assign(p,pick(row,personal),{photos:row.photos})
@@ -109,6 +113,10 @@ function restore(room,data){
   }
   p.journal.stamps=p.journal.stamps.filter(key=>key!=='cultivate')
   Object.assign(p.field,pick(row.field,['bugs','litter','foes','finder','discoveries','outings','study']))
+  p.samples.life=[...new Set((p.samples.life??[]).map(id=>storedSpecies(id)??id))]
+  if(p.display==='life')p.featured=storedSpecies(p.featured)??p.featured
+  for(const bug of p.field.bugs.box)delete bug.pattern
+  for(const page of Object.values(p.field.bugs.book))delete page.patterns
   // 이전 학급에서 이미 낚았거나 채집한 종도 도감에 한 번만 반영한다.
   for(const [id,page] of Object.entries(p.catchBook))if(isFish(id)&&page.count>0)recordCapture(p.field,fishName(id),true)
   for(const [id,page] of Object.entries(p.field.bugs.book))if(Object.hasOwn(species,id)&&page.count>0)recordCapture(p.field,species[id].name,true)

@@ -1,6 +1,6 @@
 import {classic,species,type Bug,type Species} from './bugs.ts'
 
-export type Friend=Pick<Bug,'id'|'species'|'mm'|'habit'|'pattern'|'at'> & {name:string;giver:string;hidden?:boolean}
+export type Friend=Pick<Bug,'id'|'species'|'mm'|'habit'|'at'> & {name:string;giver:string;hidden?:boolean}
 export const food={flowers:'꽃꿀',grass:'풀잎',oak:'수액'}
 export type Zone=keyof typeof food
 export const zones:Record<Species,Zone>=Object.fromEntries(Object.entries(species).map(([id,s])=>[id,s.home==='water'?'grass':s.home])) as Record<Species,Zone>

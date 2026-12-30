@@ -50,9 +50,9 @@ test('책상 전시용 물고기와 방해꾼 10종이 원점에 접지하고 30
   }
 })
 
-test('채집한 곤충의 등과 무늬가 책상 앞에서 보이고 열두 모형이 30cm 안에 놓인다', () => {
-  for (const id of classic) for (const i of species[id].patterns.keys()) {
-    const root = souvenir('life', undefined, 0, id + '-' + i)
+test('채집한 곤충의 등이 책상 앞에서 보이고 세 모형이 30cm 안에 놓인다', () => {
+  for (const id of classic) {
+    const root = souvenir('life', undefined, 0, id)
     const bug = root.getObjectByName(species[id].name)
     assert.ok(bug)
     const box = new Box3().setFromObject(root, true)

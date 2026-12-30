@@ -46,7 +46,7 @@ export const activityAssets=[
   const s=species[kind]
   return piece('net-'+kind,s.name,'자연 관찰','catalog',s.note,
    '잠자리채로 잡은 곤충',o=>{
-    const b=createBug(kind,0,s.mm)
+    const b=createBug(kind,s.mm)
     b.pose({t:0,mode:'rest'})
     o.add(b.root)
    },s.place)

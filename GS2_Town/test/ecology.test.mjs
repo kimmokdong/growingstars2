@@ -173,7 +173,7 @@ test('기증함은 채집 순서와 치수를 유지하고 먹이가 놓인 꽃�
   if(root.position.y<2.14)assert.ok(root.userData.joints.wings.x>.34)
  }
  assert.equal(life.state(0),'먹이를 먹는 중')
- const donated={...samples[0],id:'gift',pattern:3,mm:45}
+ const donated={...samples[0],id:'gift',mm:45}
  const before=root.scale.x
  life.select(0,donated)
  life.tick(6,106000,{...tank,list:[donated]})

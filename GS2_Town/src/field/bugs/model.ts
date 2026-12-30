@@ -5,12 +5,9 @@ import {species,type Species} from '../shared/bugs.ts'
 import {wildModel} from '../wildModel.ts'
 
 const ink='#332e38'
-const wings=['#fffdf1','#fff5d8','#fffbe6','#f6ffff']
-const greens=['#84bd49','#74a755','#a5ca54','#50a562']
-const shells=['#834437','#624140','#9c5133','#613333']
-const accents=['#f1da91','#432f37','#f7b44f','#76cdb2']
+const green='#84bd49'
 
-function butterfly(p:Painted,w:Painted,side:number,i:number){
+function butterfly(p:Painted,w:Painted,side:number){
  p.rod(ink,side*.027,.025,.099,.003,.087,-side*.59,.8)
  p.oval(ink,side*.047,.05,.13,.007,.009,.008)
  for(const d of [-1,1]){
@@ -18,36 +15,31 @@ function butterfly(p:Painted,w:Painted,side:number,i:number){
   const l=d===1?.103:.079,h=d===1?.076:.066
   const a=-side*d*.42
   w.oval('#5b5150',x,0,z,l,.009,h,0,a,10)
-  w.oval(wings[i],x*.97,.003,z,l*.94,.01,h*.94,0,a,10)
+  w.oval('#fffdf1',x*.97,.003,z,l*.94,.01,h*.94,0,a,10)
   w.oval(d===1?'#e6ddbe':'#e8d7ab',x*.68,.008,z,l*.54,.006,h*.67,0,a)
-  if(i===2)w.box('#e4a539',x,.013,z,.021,.004,h*1.48,a)
-  else if(i===3)for(let n=-1;n<=1;n++)w.oval('#496678',x+side*.055,.013,z+.025*n,.018,.004,.014)
-  else if(d===1){
-   w.oval(ink,x+side*.03,.014,z,.016,.004,.017)
-   if(i===1)w.oval(ink,x-side*.019,.014,z+.022,.012,.004,.013)
-  }
+  if(d===1)w.oval(ink,x+side*.03,.014,z,.016,.004,.017)
  }
 }
 
-function hopper(p:Painted,w:Painted,side:number,i:number){
+function hopper(p:Painted,w:Painted,side:number){
  const x=side*.058
  p.rod(ink,side*.025,.077,.115,.003,.112,-side*.35,.74)
  for(const z of [.015,.068])p.rod('#52723b',side*.049,-.028,z,.006,.078,side*.85,.3)
  w.oval('#3c6c40',x,.007,-.043,.023,.036,.103,side*.56,side*.34)
- w.oval(greens[i],x,.017,-.048,.018,.031,.101,side*.56,side*.34)
+ w.oval(green,x,.017,-.048,.018,.031,.101,side*.56,side*.34)
  w.rod('#405438',side*.092,-.011,-.052,.008,.147,0,1.09)
  w.rod(ink,side*.092,-.047,.026,.005,.032,0,1.3)
  w.rod('#d3e886',side*.074,.044,-.06,.005,.13,0,1.21)
 }
 
-function stag(p:Painted,w:Painted,side:number,i:number){
+function stag(p:Painted,w:Painted,side:number){
  for(let k=-1;k<=1;k++){
   const z=k*.055
   p.rod(ink,side*.064,-.019,z,.008,.095,side*1.31,.1)
   p.rod('#573739',side*.101,-.043,z+k*.023,.006,.066,side*.34,k*.75)
  }
  p.oval('#47252a',side*.033,.009,-.064,.046,.042,.093)
- p.oval(shells[i],side*.034,.022,-.061,.041,.033,.09)
+ p.oval('#834437',side*.034,.022,-.061,.041,.033,.09)
  p.oval('#bc7851',side*.03,.052,-.071,.018,.005,.059)
  p.rod('#45242a',side*.052,.014,.119,.014,.083,-side*.58,1.21,.01)
  p.rod(ink,side*.062,.029,.181,.012,.076,side*.56,1.19,.003)
@@ -56,11 +48,11 @@ function stag(p:Painted,w:Painted,side:number,i:number){
  w.oval('#aa6942',side*.098,.037,.103,.012,.011,.017)
 }
 
-export function createBug(kind:Species,pattern:number,mm:number){
+export function createBug(kind:Species,mm:number){
  const info=species[kind]
  if(info.model){
   const size=clamp(.24+Math.sqrt(info.mm)*.017,.28,.44)
-  const model=wildModel(info.model,info.name,size,false,pattern)
+  const model=wildModel(info.model,info.name,size,false)
   const scale=clamp(mm/info.mm,.78,1.32)
   model.root.scale.setScalar(scale)
   return {root:model.root,scale,ready:model.ready,dispose:model.dispose,
@@ -73,7 +65,7 @@ export function createBug(kind:Species,pattern:number,mm:number){
  }
  const root=new Group(),p=new Painted(),parts=[new Painted(),new Painted()]
  const wing=kind==='butterfly',hop=kind==='hopper'
- const color=wing?ink:hop?greens[pattern]:'#40262e'
+ const color=wing?ink:hop?green:'#40262e'
  p.oval(color,0,0,-.019,wing?.019:.053,wing?.019:.04,wing?.087:.119)
  p.oval(color,0,hop?.038:.009,.078,wing?.024:.053,wing?.024:.044,.043)
  if(hop){
@@ -85,15 +77,12 @@ export function createBug(kind:Species,pattern:number,mm:number){
   const eye=wing?.015:.039
   p.oval(ink,d*eye,hop?.058:.023,.093,.012,.013,.014)
   p.oval('#fffde5',d*(eye+.002),hop?.064:.031,.101,.005,.005,.005)
-  if(wing)butterfly(p,w,d,pattern)
+  if(wing)butterfly(p,w,d)
   else{
-   if(hop)hopper(p,w,d,pattern)
-   else stag(p,w,d,pattern)
+   if(hop)hopper(p,w,d)
+   else stag(p,w,d)
    const x=d*(hop?.023:.037),y=hop?.034:.056
-   const c=pattern===3?'#f8d053':accents[pattern]
-   if(pattern===1)for(let j=0;j<3;j++)p.oval(c,x,y,-.023-j*.029,.009,.007,.009)
-   else if(pattern===3)p.oval(c,x,y-.007,-.113,.025,.009,.025)
-   else p.box(c,x,y,-.056,pattern===0?.012:.019,.008,.084)
+   p.box('#f1da91',x,y,-.056,.012,.008,.084)
   }
  }
  const body=p.build(root)

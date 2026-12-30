@@ -2,7 +2,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import {Classroom,ActionError} from '../server/session.mjs'
 import {give,take} from '../server/field/bugs.mjs'
-import {advance,hit,miss,position,sites,spawn,variant} from '../src/field/shared/bugs.ts'
+import {advance,hit,miss,position,sites,spawn} from '../src/field/shared/bugs.ts'
 import {createBug} from '../src/field/bugs/model.ts'
 
 const flower=sites({kind:'flowers',center:[0,0],r:4})
@@ -10,7 +10,7 @@ const point=flower[0]
 const aim={x:0,z:-1.1,yaw:0}
 const near=(p,speed=0,wait=0)=>({...p,speed,wait})
 const next=(b,t,q=[])=>advance(b,t,q,flower,()=>true)
-const start=(species,to=point)=>spawn({id:'a',species,seed:135,pattern:1,habit:0,mm:42,to},1000,false)
+const start=(species,to=point)=>spawn({id:'a',species,seed:135,habit:0,mm:42,to},1000,false)
 
 test('나비는 기다리면 잡히고 뛰어오거나 너무 가까이 머물면 예고 뒤 먼 꽃으로 간다',()=>{
  const b=start('butterfly')
@@ -196,14 +196,31 @@ test('잘못된 위치와 시간, 가득 찬 곤충통, 소집은 포획을 막�
  assert.equal(a.field.bugs.box.length,15)
 })
 
-test('책상과 공유에는 무늬만 남기고 놓아주어도 도감 기록은 유지한다',()=>{
+test('같은 종을 다시 잡아도 기념품은 한 칸만 쓰고 횟수와 최고 크기, 살아 있는 개체는 모두 남긴다',()=>{
+ for(const best of [20,60]){
+  const {room,a,act,aim,target}=setup()
+  a.samples.life=['butterfly']
+  a.field.bugs.book.butterfly={count:3,best,seen:['rest'],first:800}
+  give(a,{id:'earlier',species:'butterfly',mm:best,habit:0,at:800,place:'꽃밭'})
+  assert.ok(act(a,'again',aim).ok)
+  room.tick(1200)
+  const me=room.snapshot('student',a.id).me
+  assert.deepEqual(me.samples.life,['butterfly'])
+  assert.deepEqual(me.field.bugs.book.butterfly,{count:4,best:Math.max(best,target.mm),seen:['rest'],first:800})
+  assert.deepEqual(me.field.bugs.box.map(x=>x.id),['earlier',target.id])
+  assert.ok(!('pattern' in target)&&!('pattern' in me.field.bugs.box[1]))
+ }
+})
+
+test('책상과 공유에는 종만 남기고 놓아주어도 도감 기록은 유지한다',()=>{
  const {room,a,b,act,aim}=setup()
  act(a,'catch',aim)
  room.tick(1200)
- const bug=a.field.bugs.box[0],key=variant(bug)
+ const bug=a.field.bugs.box[0],key=bug.species
  const cmd=(type,data)=>room.command('student',a.id,{type,data,id:'command-'+type,epoch:room.s.epoch},1300)
  cmd('home',{})
- assert.throws(()=>cmd('display',{item:'life',variant:'stag-2'}),ActionError)
+ assert.throws(()=>cmd('display',{item:'life',variant:'stag'}),ActionError)
+ assert.throws(()=>cmd('display',{item:'life',variant:'butterfly-0'}),ActionError)
  cmd('display',{item:'life',variant:key})
  assert.equal(room.snapshot('tv').seats[0].detail,undefined)
  cmd('share',{item:'life'})
@@ -219,16 +236,14 @@ test('책상과 공유에는 무늬만 남기고 놓아주어도 도감 기록�
  assert.equal(a.field.bugs.book.butterfly.count,1)
 })
 
-test('모든 무늬는 세 메시 안에서 움직이며 정점색이 다르다',()=>{
+test('기본 곤충 세 종은 각자 고유한 색을 사용하고 세 메시 안에서 움직인다',()=>{
+ const colors=new Set()
  for(const kind of ['butterfly','hopper','stag']){
-  const colors=new Set()
-  for(let pattern=0;pattern<4;pattern++){
-   const model=createBug(kind,pattern,42)
-   model.pose({t:1,mode:'rest'})
-   assert.equal(model.root.children.length,3)
-   colors.add(model.root.children.map(m=>m.geometry.attributes.color.array.join(',')).join('|'))
-   model.dispose()
-  }
-  assert.equal(colors.size,4)
+  const model=createBug(kind,42)
+  model.pose({t:1,mode:'rest'})
+  assert.equal(model.root.children.length,3)
+  colors.add(model.root.children.map(m=>m.geometry.attributes.color.array.join(',')).join('|'))
+  model.dispose()
  }
+ assert.equal(colors.size,3)
 })

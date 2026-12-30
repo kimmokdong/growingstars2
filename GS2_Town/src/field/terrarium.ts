@@ -3,7 +3,7 @@ import type {FieldModule,FieldPlay} from './index'
 import {action} from '../student-action.ts'
 import {discoverySite} from './shared/discovery.ts'
 import {schoolDay} from './shared/garden.ts'
-import {species,type Bug} from './shared/bugs.ts'
+import {habits,species,type Bug} from './shared/bugs.ts'
 import {nameError,names,pose,scene,type Tank} from './shared/terrarium.ts'
 import type {observe} from './terrarium/observation.ts'
 import type {Habitat} from './terrarium/subjects.ts'
@@ -133,7 +133,7 @@ export function create(game:Game,field:FieldPlay):FieldModule{
   const list=current()
   if(list.length===1)donate(list[0])
   else if(list.length){
-   const box=open('<div class="s-gift"><h2>기증할 친구를 골라요.</h2>'+list.map(b=>action(b.id,species[b.species].name+' · '+b.mm+'mm · '+species[b.species].patterns[b.pattern])).join('')+action('close','취소','back')+'</div>','기증할 친구')
+   const box=open('<div class="s-gift"><h2>기증할 친구를 골라요.</h2>'+list.map(b=>action(b.id,species[b.species].name+' · '+b.mm+'mm · '+habits[b.habit])).join('')+action('close','취소','back')+'</div>','기증할 친구')
    box.addEventListener('click',e=>{
     const id=(e.target as Element).closest('button')?.dataset.pick
     const bug=list.find(b=>b.id===id)

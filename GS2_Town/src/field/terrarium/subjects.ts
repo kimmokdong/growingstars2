@@ -9,8 +9,8 @@ export const deepStart=front.length
 export const schoolFish:FishId[]=[...front,'silver','silver','silver','sunny','loach']
 export const families:Species[]=['butterfly','hopper','stag']
 export type Subject={id:string;title:string;meta:string;note:string;actor:number;shared:boolean;bug?:Friend}
-export const samples:Friend[]=families.map((key,i)=>({
- id:'sample-'+key,species:key,mm:species[key].mm,pattern:[1,0,2][i],habit:0,
+export const samples:Friend[]=families.map(key=>({
+ id:'sample-'+key,species:key,mm:species[key].mm,habit:0,
  name:species[key].name,giver:'',at:0,
 }))
 
@@ -33,7 +33,7 @@ export function subjects(kind:Habitat,tank:Tank,shares:Exhibit[]):Subject[]{
   if(!group.length)list.push({actor,id:samples[actor].id,title:info.name,shared:false,
    meta:'관찰용  ·  '+info.mm+' mm',note:info.note})
   for(const bug of group)list.push({actor,id:bug.id,title:bug.name,shared:true,bug,
-   meta:info.name+'  ·  '+bug.mm+' mm  ·  기증 '+bug.giver,note:info.patterns[bug.pattern]+'  ·  '+habits[bug.habit]})
+   meta:info.name+'  ·  '+bug.mm+' mm  ·  기증 '+bug.giver,note:habits[bug.habit]})
  }
  return list
 }

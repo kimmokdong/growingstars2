@@ -15,13 +15,12 @@ function read(id:string){
  return pending
 }
 
-export function wildModel(id:string,name:string,size:number,fish:boolean,pattern=0){
+export function wildModel(id:string,name:string,size:number,fish:boolean){
  const root=new T.Group()
  root.name=name
  const shape=new T.Group()
  root.add(shape)
  let disposed=false,weights:number[]|undefined
- const shade=[0xffffff,0xf2f4ff,0xffedcb,0xe1ffed][pattern]
  const placeholder=new T.Mesh(new T.IcosahedronGeometry(size*.11,1),new T.MeshStandardMaterial({color:fish?0x86abba:0x76543f}))
  placeholder.scale.z=2.3
  shape.add(placeholder)
@@ -53,7 +52,7 @@ export function wildModel(id:string,name:string,size:number,fish:boolean,pattern
   g.setAttribute('position',attr(v));g.setAttribute('color',attr(color))
   g.computeVertexNormals()
   g.morphTargetsRelative=true;g.morphAttributes.position=[attr(a),attr(b)]
-  const mesh=new T.Mesh(g,new T.MeshStandardMaterial({vertexColors:true,color:shade,roughness:.63,side:T.DoubleSide}))
+  const mesh=new T.Mesh(g,new T.MeshStandardMaterial({vertexColors:true,roughness:.63,side:T.DoubleSide}))
   mesh.scale.setScalar(size)
   weights=mesh.morphTargetInfluences
   disposeAll(placeholder)

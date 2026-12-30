@@ -78,7 +78,7 @@ async function fixtures(){
  if(!flat)assert.ok(!report.canvas.hidden&&report.canvas.width>0)
 }
 function shares(n,ts){
- const items=[{item:'life',variant:'butterfly-0'},{item:'explore',point:'P10',photo},{item:'battle',arena:'arena4'},{item:'fish',fish:'koi'},{item:'quest'}]
+ const items=[{item:'life',variant:'butterfly'},{item:'explore',point:'P10',photo},{item:'battle',arena:'arena4'},{item:'fish',fish:'koi'},{item:'quest'}]
  return Array.from({length:n},(_,i)=>({...items[(i+offset)%5],owner:trial.pupils[Math.floor(i/5)].id,ts:ts-1000*(n-i-1)}))
 }
 async function feed(n,gallery,live,change='new'){

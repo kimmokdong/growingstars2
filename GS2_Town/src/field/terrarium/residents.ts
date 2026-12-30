@@ -28,7 +28,7 @@ export function residents(water:boolean,tank:Tank,shares:Exhibit[]):Resident[]{
    titles.set(bug.name,nth)
    rows.push({...record,bug,actor:rows.length,id:bug.id,at:bug.at,seed:identity(bug.id),shared:true,
     title:bug.name+(nth===1?'':' · '+nth),
-    meta:info.name+' · '+bug.mm+' mm · 기증 '+bug.giver,note:info.patterns[bug.pattern]+' · '+habits[bug.habit]})
+    meta:info.name+' · '+bug.mm+' mm · 기증 '+bug.giver,note:habits[bug.habit]})
   }
  }else{
   const ordinal=new Map<string,number>(),keys=new Map<string,number>()

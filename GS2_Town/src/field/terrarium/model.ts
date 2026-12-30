@@ -97,7 +97,7 @@ export function createTank(){
     models.delete(key)
    }
    for(const b of list)if(!models.has(b.id)){
-    const model=createBug(b.species,b.pattern,b.mm)
+    const model=createBug(b.species,b.mm)
     model.root.scale.multiplyScalar(.35)
     models.set(b.id,model)
     root.add(model.root)

@@ -189,10 +189,6 @@ export async function loadInsects(actors:Life['actors'],signal:AbortSignal){
      if(!(o instanceof T.Mesh))return
      if(i)o.material=o.material.clone()
      attach(o,rig,size)
-     if(root.userData.resident){
-      const tint=[0xffffff,0xe3ebff,0xffe8cd,0xe1ffdf][root.userData.pattern]??0xffffff
-      o.material.color.multiply(new T.Color(tint))
-     }
     })
     model.name='곤충 표본 · '+rig.card.name
     root.add(model)

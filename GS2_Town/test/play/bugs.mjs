@@ -8,7 +8,7 @@ try {
   const hunt = async (species, x, z, sneak = true) => {
     await g.move(a, 's01', x, z, 0); if ((await g.read(a)).tool !== 'net') await a.keyboard.press('2'); await wait(500); const t0 = Date.now(), n0 = (await g.read(a)).box.length; let tries = 0, says = new Set(), modes = new Set(), snapped = false
     while (Date.now() - t0 < 60000) {
-      const s = await g.read(a), h = s.hero, list = s.bugs.filter(v => v.species === species); if (s.box.length > n0) { await pad.stop(); await slow(false); const c = s.box.at(-1); console.log(species, '포획', ((Date.now() - t0) / 1000).toFixed(1) + '초', '휘두름', tries, c.mm + 'mm', '무늬', c.pattern, '모습', [...modes].join('/'), '이유', [...says].join(' | ')); return c }
+      const s = await g.read(a), h = s.hero, list = s.bugs.filter(v => v.species === species); if (s.box.length > n0) { await pad.stop(); await slow(false); const c = s.box.at(-1); console.log(species, '포획', ((Date.now() - t0) / 1000).toFixed(1) + '초', '휘두름', tries, c.mm + 'mm', '모습', [...modes].join('/'), '이유', [...says].join(' | ')); return c }
       const say = await a.evaluate(() => document.querySelector('#s-say,.s-say,[class*=toast]')?.textContent?.trim()); if (say) says.add(say)
       const v = list.sort((p, q) => D(p, h) - D(q, h))[0]; if (!v) { await wait(100); continue } modes.add(v.mode)
       if (list.some(w => w.hit)) { await pad.stop(); await a.keyboard.press('j'); tries++; await wait(150); await g.shot(a, species + '-swing'); await wait(700); continue }

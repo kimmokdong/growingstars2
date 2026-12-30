@@ -29,7 +29,7 @@ for(const [i,id] of insects.entries()){
  const event=(type,data={})=>room.command('student',p.id,request(type,data),time)
  const act=(type,data)=>room.fieldAct(p.id,request(type,data),time)
  event('join')
- const b={id:'garden-'+i,species:id,pattern:i%4,habit:i%4,mm:Math.round(species[id].mm),place:species[id].place,at:now}
+ const b={id:'garden-'+i,species:id,habit:i%4,mm:Math.round(species[id].mm),place:species[id].place,at:now}
  assert.ok(give(p,b))
  p.bag.push('fish');p.samples.fish.push(fish[i])
  // 마지막 학생은 친구가 관찰을 시작한 후에 기증하고 공유한다.

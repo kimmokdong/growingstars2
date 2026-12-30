@@ -65,13 +65,13 @@ export function create(ctx){
   if(!bug)return fail(missing)
   if(previous){
    // 먼저 새 곤충을 꺼내서 곤충통이 가득 차 있어도 교환할 자리를 확보한다.
-   const old={id:previous.id,species:previous.species,mm:previous.mm,pattern:previous.pattern,
+   const old={id:previous.id,species:previous.species,mm:previous.mm,
     habit:previous.habit,place:species[previous.species].place,at:previous.caughtAt??previous.at}
    if(!give(p,old)){give(p,bug);return fail('곤충통을 확인하고 다시 기증해요.')}
    list.splice(list.indexOf(previous),1)
   }
-  const {species:kind,mm,pattern,habit}=bug
-  list.push({id,species:kind,mm,pattern,habit,name:draft.name,giver:p.name,at:now,owner:p.id,caughtAt:bug.at})
+  const {species:kind,mm,habit}=bug
+  list.push({id,species:kind,mm,habit,name:draft.name,giver:p.name,at:now,owner:p.id,caughtAt:bug.at})
   ctx.log(p,species[kind].name+' 기증','life')
   ctx.changed()
   return {id,replaced:!!previous}
@@ -102,7 +102,7 @@ export function create(ctx){
   watching.set(p,{id,mode,start,last:now})
   if(now-start<observeTime)return {}
   const book=p.field.bugs.book
-  const page=book[bug.species]??={count:0,best:0,patterns:[],seen:[],first:now}
+  const page=book[bug.species]??={count:0,best:0,seen:[],first:now}
   if(page.seen.includes(mode))return {}
   page.seen.push(mode)
   ctx.changed()

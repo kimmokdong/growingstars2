@@ -281,7 +281,7 @@ export async function start(){
    }).catch(()=>{
      if(!target.isConnected)return
      const preview=target.dataset.specimen?.startsWith('bug-')?panel.querySelector<HTMLImageElement>('.fb-log img'):null
-     // 곤충은 그림판 좌표와 무늬 색까지 복사해야 대체 이미지가 보인다.
+     // 곤충 그림의 위치도 함께 복사해 대체 이미지에 표시한다.
      const still=preview?preview.cloneNode(true) as HTMLImageElement:new Image()
      still.alt='관찰 자료'
      if(!preview)still.src='/catalog/'+id+'.webp'

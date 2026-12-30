@@ -5,7 +5,7 @@ import {action} from './student-view'
 import {pieceInfo} from './artworks'
 
 const questions:Record<Item,string>={
- life:'등과 다리는 어떤 모양인가요? 가까이에서 몸의 색과 무늬를 살펴봐요.',
+ life:'가까이에서 곤충의 등과 다리, 더듬이를 살펴봐요.',
  fish:'몸이 긴 물고기와 둥근 물고기는 꼬리를 어떻게 움직이나요?',
  explore:'사진 속에 담긴 장소를 무엇으로 알아볼 수 있나요? 친구에게 단서를 하나 내 보세요.',
  quest:'공책 위 발판을 지나 세 곳에 불을 켰어요. 가장 어려웠던 구간을 떠올려 보세요.',

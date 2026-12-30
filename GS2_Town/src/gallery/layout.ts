@@ -1,7 +1,7 @@
 import type { Exhibit, Item } from '../data'
 import type { Kind } from '../creatures'
 import {isFish,type FishId} from '../river/species.ts'
-import {parseVariant} from '../field/shared/bugs.ts'
+import {isSpecies,type Species} from '../field/shared/bugs.ts'
 
 export type { Exhibit }
 export type GalleryItem = Item | 'exit'
@@ -73,12 +73,12 @@ const collections:Record<string,(Kind|'paper')[]> = {
 }
 export type Plate = {photo:string;point:string}
 export type Collection = {
-  explore:Plate[]; fish:FishId[]; life:string[]; battle:(Kind|'paper')[]; quest:number
+  explore:Plate[]; fish:FishId[]; life:Species[]; battle:(Kind|'paper')[]; quest:number
 }
 
 // 공개된 분류와 작품만 추린다. 동일 종류는 모형을 함께 쓰며, 작품 자체가 없는 분류는 빈 전시대로 둔다.
 export function collect(rows:Exhibit[]):Collection {
-  const explore:Plate[]=[], fish=new Set<FishId>(), life=new Set<string>(), battle=new Set<Kind|'paper'>()
+  const explore:Plate[]=[], fish=new Set<FishId>(), life=new Set<Species>(), battle=new Set<Kind|'paper'>()
   let quest=0
   for(const row of rows) {
     switch (row.item) {
@@ -91,7 +91,7 @@ export function collect(rows:Exhibit[]):Collection {
       }
       case 'fish': if(isFish(row.fish))fish.add(row.fish);break
       case 'life':
-        if(parseVariant(row.variant))life.add(row.variant!)
+        if(isSpecies(row.variant))life.add(row.variant)
         break
       case 'battle':
         for(const kind of row.arena && Object.hasOwn(collections,row.arena)?collections[row.arena]:collections.battle) battle.add(kind)

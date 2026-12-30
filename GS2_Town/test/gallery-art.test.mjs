@@ -52,10 +52,10 @@ test('공개작 120점에서 모형은 분류별로 하나만, 모든 사진과 
   const items=['life','fish','quest','battle','explore']
   const rows=items.flatMap(item=>Array.from({length:24},(_,i)=>({item,ts:225500+i,
     name:'가상 학생',owner:'비공개 식별자',point:'P'+(i%12),photo,
-    variant:i%2?'stag-0':'butterfly-3',arena:['battle','arena1','arena2','arena3','arena4','arena5'][i%6],
+    variant:i%2?'stag':'butterfly',arena:['battle','arena1','arena2','arena3','arena4','arena5'][i%6],
     fish:['koi','loach','silver','sunny'][i%4]})))
   const shown=collect(rows)
-  assert.deepEqual(shown.life,['butterfly-3','stag-0'])
+  assert.deepEqual(shown.life,['butterfly','stag'])
   assert.deepEqual(shown.fish,['koi','loach','silver','sunny'])
   assert.deepEqual(shown.battle,['clip','eraser','ink','owl','paper','ruler'])
   assert.equal(shown.quest,24)
@@ -72,10 +72,10 @@ test('기존 공개본과 각 도전 장소의 모형 대응',()=>{
   const retired=collect([{item:'life',kind:1},{item:'life',variant:'0'},{item:'fish',fish:'retired'}])
   assert.deepEqual(retired,collect([]))
 })
-test('온실에는 잡은 무늬만 전시하고 1~24개일 때도 꽃과 간판 사이에서 등이 앞을 향한다',()=>{
+test('온실에는 잡은 종만 전시하고 1~24개일 때도 꽃과 간판 사이에서 등이 앞을 향한다',()=>{
   const room=garden()
   const frame=new Set(room.root.children)
-  const keys=Object.keys(species).flatMap(id=>species[id].patterns.map((_,i)=>id+'-'+i))
+  const keys=Object.keys(species)
   const pins=()=>room.root.children.filter(node=>!frame.has(node))
   try{
     for(let n=1;n<=24;n++){

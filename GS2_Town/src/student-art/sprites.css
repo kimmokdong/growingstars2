@@ -3,13 +3,9 @@
  background:url(./stickers.webp) var(--sx) var(--sy) / 400% 800% no-repeat;
 }
 .s-sticker.s-item-art{background-image:url(./items.webp);background-size:500% 600%}
-.s-sticker.s-collection-art{background-image:url(./collection.webp)}
+.s-sticker.s-collection-art{background-image:url(./collection.webp);background-size:400% 600%}
 .s-sticker.s-garden-art,.s-sticker.s-supply-art{background-size:400% 400%}
 .s-sticker.s-garden-art{background-image:url(./garden.webp)}
 .s-sticker.s-supply-art{background-image:url(./supplies.webp)}
 .s-sticker.s-fish-art{background-image:url(./fish.webp);background-size:600% 900%}
-.s-sticker.s-insects-art{background-image:url(./insects.webp);background-size:600% 800%;background-blend-mode:multiply;border-radius:22%}
-/* 야외 3D 모형에 적용되는 서늘한 빛, 따뜻한 빛, 풀빛을 그대로 쓴다. */
-.s-insects-art.s-tint-1{background-color:#f2f4ff}
-.s-insects-art.s-tint-2{background-color:#ffedcb}
-.s-insects-art.s-tint-3{background-color:#e1ffed}
+.s-sticker.s-insects-art{background-image:url(./insects.webp);background-size:600% 800%;border-radius:22%}

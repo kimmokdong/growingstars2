@@ -16,7 +16,7 @@ function demo(ids,water=false){
  const layer=new Scene(),scene=new Scene()
  scene.add(layer)
  const tank={list:ids.map((id,i)=>({id:'garden-'+i,species:id,mm:species[id]?.mm,at:now-120000,
-  name:'친구'+i,giver:'관찰자',pattern:i%4,habit:i%4})),recent:null,feed:null}
+  name:'친구'+i,giver:'관찰자',habit:i%4})),recent:null,feed:null}
  const shares=ids.map((fish,i)=>({item:'fish',fish,ts:now-234560+i*7200}))
  const rows=residents(water,tank,shares)
  const life=classLife(layer,water)

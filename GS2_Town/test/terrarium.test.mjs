@@ -9,7 +9,7 @@ import {AQUARIUM} from '../src/school/layout.ts'
 import {activitySpots,collision,seatsFor,TERRARIUM} from '../src/school/layout.ts'
 import {classic,distance} from '../src/field/shared/bugs.ts'
 
-const insect=(id,species='butterfly')=>({id,species,pattern:2,habit:0,mm:45,place:'꽃밭',at:100})
+const insect=(id,species='butterfly')=>({id,species,habit:0,mm:45,place:'꽃밭',at:100})
 test('관찰용 생물은 기증이나 도감으로 계산하지 않고 수족관은 반의 공개 전시만 센다',()=>{
  const tank={list:[],feed:null,recent:null}
  const empty=subjects('terrarium',tank,[])
@@ -106,7 +106,7 @@ test('별명 확인과 확정 사이에 소유권을 지키고 재전송해도 �
  room.disconnect('s01',4000)
  join('s01')
  const publicData=room.snapshot('student','s01').field.terrarium
- assert.deepEqual(publicData.list,[{id:'one',species:'butterfly',mm:45,pattern:2,habit:0,name:draft.name,giver:p.name,at:2000}])
+ assert.deepEqual(publicData.list,[{id:'one',species:'butterfly',mm:45,habit:0,name:draft.name,giver:p.name,at:2000}])
  assert.deepEqual(publicData.recent,publicData.list[0])
  assert.equal(room.snapshot('student','s01').me.field.bugs.box.length,0)
 })

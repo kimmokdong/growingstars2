@@ -9,15 +9,25 @@
 .fb-wild{background:#f3f8f2;margin:.45em 0;border:1px solid #dce9de;border-radius:.86em;padding:.25em .7em}
 .fb-wild summary{padding:.62em .3em;cursor:pointer;color:#215943;font-weight:bold}
 .fb-wild[open] summary{color:#135449;border-bottom:1px solid #ceded4;margin-bottom:.42em}
-.fb-wild article h3 img{vertical-align:middle;margin-right:.5em}
-.fb-wild article+article{border-top:1px solid #d9e5d7}
-@media(max-width:570px){.s-bug-book .fb-wild article>div{grid-template-columns:repeat(2,minmax(0,1fr))}.s-bug-book .fb-wild article{padding:.54em}.fb-wild .a-records{grid-template-columns:1fr}}
-.s-bug-book{display:grid;gap:.7em;margin:.8em 0}
-.s-bug-book article{padding:1em;background:#f2f8eb;border-radius:1em}
-.s-bug-book article>div{display:grid;grid-template-columns:repeat(4,1fr);gap:.5em}
-.s-bug-book article :is(button,span){display:flex;align-items:center;justify-content:center;gap:.3em;min-height:46px;padding:.4em;border-radius:.8em;background:white}
-.s-bug-book img{width:2.4em;height:2.4em}
-.s-bug-book article span{color:#50635d;background:#e5ece2}
+.s-bug-book{display:grid;gap:.55em;margin:.8em 0}
+.s-bug-book>.fb-wild{margin:0}
+.s-bug-book .fb-wild[open]>p{margin:.45em .4em .65em;color:#556749;font-size:.92em}
+.s-bug-book article{display:grid;align-items:center;grid-template-columns:4.25em minmax(0,1fr) auto;gap:.82em;margin:.32em 0;padding:.66em .82em;border-radius:1em;background:#fffef7}
+.s-bug-book article.fb-caught{background:#ecf8da}
+.s-bug-book article>img.s-sticker{width:4.25em;height:4.25em;filter:drop-shadow(0 .14em .08em #4c512524)}
+.s-bug-book article>div{min-width:0;overflow-wrap:anywhere}
+.s-bug-book article h3{margin:0;font-size:1.14em}
+.s-bug-book article p{margin:.15em 0;color:#285d38;font-weight:bold;font-size:.96em}
+.s-bug-book article.fb-unseen p{color:#796449;font-weight:normal}
+.s-bug-book article small{display:block;line-height:1.4;color:#50635d}
+.s-bug-book article button{display:flex;align-items:center;justify-content:center;gap:.36em;min-height:44px;padding:.53em .85em;border-radius:1em}
+.s-bug-book article button svg{width:1.23em;height:1.23em}
+@media(max-width:570px){
+ .fb-wild .a-records{grid-template-columns:1fr}
+ .s-bug-book article{grid-template-columns:3.3em minmax(0,1fr);gap:.52em;padding:.57em}
+ .s-bug-book article>img.s-sticker{width:3.3em;height:3.3em}
+ .s-bug-book article button{grid-column:1/-1}
+}
 .fb-caption strong{color:#286553;font-size:1.2em;font-weight:400}
 .a-records .fb-seen{background:#f4f9f1;border-color:#c8dfc6}
 .a-records .fb-seen i{margin-left:auto;font-size:.85em;font-style:normal;color:#166850;background:#dcefd8;border-radius:.82em;padding:.51em .62em;flex:none}
@@ -60,7 +70,7 @@
  .fb-modal #s-panel>header{padding:.42em 1.11em;font-size:.92em}
  .fb-modal .s-body{padding:.64em .9em .77em}
  .fb-sheet{gap:.88em}
- /* 짧은 곤충 설명을 열어도 무늬를 관찰할 공간을 남긴다. */
+ /* 짧은 곤충 설명을 열어도 모형을 관찰할 공간을 남긴다. */
  .fb-scene{min-height:clamp(128px,44dvh,206px)}
  .fb-notes{gap:.44em;min-height:0}
  .fb-notes p{padding:0}

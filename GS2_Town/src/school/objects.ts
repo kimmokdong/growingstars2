@@ -1,6 +1,6 @@
 import { Group } from 'three'
 import { createBug } from '../field/bugs/model.ts'
-import { parseVariant, species } from '../field/shared/bugs.ts'
+import { isSpecies, species } from '../field/shared/bugs.ts'
 import {wildModel} from '../field/wildModel.ts'
 import { allFish as fishBook, type FishInfo } from '../river/species.ts'
 import { art, panel, Parts, tau, text, type V } from './craft.ts'
@@ -352,9 +352,8 @@ export function souvenir(item: string, photo?: string, variant = 0, featured?: s
     p.post(0xffcf61, [0, .032, 0], .093, .014, 12)
     p.post(item === 'life' ? 0x388c8a : item === 'battle' ? 0x6b397d : 0xc87738, [0, .041, 0], .081, .007, 12)
     p.post(0xffd778, [0, .045, 0], .068, .004, 12)
-    const bug = item === 'life' && parseVariant(featured)
-    if (bug) {
-      const model = createBug(bug.species, bug.pattern, species[bug.species].mm)
+    if (item === 'life' && isSpecies(featured)) {
+      const model = createBug(featured, species[featured].mm)
       p.rod(0xd59d4d, [0,.045,0], [0,.145,0], .007)
       model.root.position.y = .15
       model.root.rotation.set(.68, Math.PI, 0)

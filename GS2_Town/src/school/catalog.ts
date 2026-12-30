@@ -132,7 +132,7 @@ const gifts = Object.entries(souvenirLabels).map(([key, name]) =>
     root => { root.add(souvenir(key)) }, { module: 'objects', fixedPivot: true }))
 
 const selected: [string,string,string][] = [
-  ['life','butterfly-0','배추흰나비'], ['life','stag-0','사슴벌레'],
+  ['life','butterfly','배추흰나비'], ['life','stag','사슴벌레'],
   ['fish','silver','은점피라미'], ['fish','sunny','해님붕어'], ['fish','loach','초롱미꾸리'], ['fish','koi','별꼬리잉어'],
   ['battle','arena1','통통 지우개'], ['battle','arena2','잉크 달팽이'], ['battle','arena3','클립 집게'],
   ['battle','arena4','책장 올빼미'], ['battle','arena5','줄자 도마뱀']

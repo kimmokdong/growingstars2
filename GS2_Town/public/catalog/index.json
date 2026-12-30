@@ -6252,14 +6252,14 @@
     "status": "실제 3D 모델 4방향 렌더 확인 · 배치 검토 가능"
   },
   {
-    "id": "school-edition-life-butterfly-0",
+    "id": "school-edition-life-butterfly",
     "group": "개인 전시품",
     "name": "배추흰나비 장식",
     "notes": "활동을 마치고 내 책상에 올리는 작은 기념품. 지름 28.4cm의 매트에 놓습니다.",
     "module": "src/school/objects.ts",
     "source": "자체 제작 · src/school/objects.ts",
     "license": "프로젝트 자체 제작 형상 및 질감",
-    "thumbnail": "/catalog/school-edition-life-butterfly-0.webp",
+    "thumbnail": "/catalog/school-edition-life-butterfly.webp",
     "units": "m",
     "up": "+Y",
     "front": "+Z",
@@ -6309,14 +6309,14 @@
     "status": "실제 3D 모델 4방향 렌더 확인 · 배치 검토 가능"
   },
   {
-    "id": "school-edition-life-stag-0",
+    "id": "school-edition-life-stag",
     "group": "개인 전시품",
     "name": "사슴벌레 장식",
     "notes": "활동을 마치고 내 책상에 올리는 작은 기념품. 지름 28.4cm의 매트에 놓습니다.",
     "module": "src/school/objects.ts",
     "source": "자체 제작 · src/school/objects.ts",
     "license": "프로젝트 자체 제작 형상 및 질감",
-    "thumbnail": "/catalog/school-edition-life-stag-0.webp",
+    "thumbnail": "/catalog/school-edition-life-stag.webp",
     "units": "m",
     "up": "+Y",
     "front": "+Z",
@@ -12728,7 +12728,7 @@
     "pixels": 27713,
     "calls": 66,
     "visibleTriangles": 137890,
-    "hash": "a27f4878504e08e540940e0086c141041b19447d9383b800da16b196c24a0ba0",
+    "hash": "c0add9d04684be7829881fd9f36ccec237fb3359f9de9ce1db4cdef2e877e75d",
     "status": "실제 3D 모델 4방향 렌더 확인 · 배치 검토 가능"
   },
   {
@@ -13018,7 +13018,7 @@
     "pixels": 21341,
     "calls": 10,
     "visibleTriangles": 11956,
-    "hash": "ed23f66bf009d411e8d2834358be61990fee38f3ee180b78c63192a2e25ebe00",
+    "hash": "310ef389c74520ebc17f510590308e49a49566281871d4a0c206b1049bc8287d",
     "status": "실제 3D 모델 4방향 렌더 확인 · 배치 검토 가능"
   }
 ]

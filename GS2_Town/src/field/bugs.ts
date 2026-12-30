@@ -12,7 +12,7 @@ import {aimAt,capacity,contact,distance,habits,mouth,position,recovery,species,t
 import type {Habitat} from './shared/ground.ts'
 import {sapTree} from './shared/outings.ts'
 
-type Catch={bug:Bug;previous:number;first:boolean;fresh:boolean;patterns:number}
+type Catch={bug:Bug;previous:number;first:boolean}
 function marker(root:Group){
  const arc=1.1,start=-Math.PI/2-arc/2
  const floor=mesh(root,new CircleGeometry(1.68,32,start,arc),flat('#ffe58a',.19))
@@ -53,18 +53,18 @@ export function create(game:Game,field:FieldPlay):FieldModule{
   tips.set(reason,n+1)
   game.say(reason)
  }
- function success({bug,previous,first,fresh,patterns}:Catch){
+ function success({bug,previous,first}:Catch){
   const info=species[bug.species],size=bug.mm+'mm'
   const record=previous?'이번 '+size+' · 내 최고 '+previous+'mm'+(bug.mm>previous?' → 새 기록!':''):'첫 발견 · '+size
-  const title=info.name+' · '+info.patterns[bug.pattern]+(fresh?' · 무늬 '+patterns+'/4':'')
+  const title=info.name
   const body=[record,habits[bug.habit]+' · '+bug.place,first?info.note:''].filter(Boolean).join('\n')
-  field.card({key:bug.id,bug,title,body,art:bugArt(bug),actions:bugChoices(bug,!!field.modules.terrarium.donate)})
-  fx.play(first||fresh?'star':'stamp')
+  field.card({key:bug.id,bug,title,body,art:bugArt(bug.species),actions:bugChoices(bug,!!field.modules.terrarium.donate)})
+  fx.play(first?'star':'stamp')
   const tip=mouth(hero)
   stage.sparks.burst(tip,1,'gold',22,.78)
   game.float(bug.mm>previous&&previous?'새 기록! '+size:size,tip)
   show?.dispose()
-  show=createBug(bug.species,bug.pattern,bug.mm)
+  show=createBug(bug.species,bug.mm)
   show.root.scale.multiplyScalar(.68)
   root.add(show.root)
   hold=link.now()+70
@@ -140,7 +140,7 @@ export function create(game:Game,field:FieldPlay):FieldModule{
     const p=position(b,now)
     let model=models.get(b.id)
     if(!model){
-     model=createBug(b.species,b.pattern,b.mm)
+     model=createBug(b.species,b.mm)
      root.add(model.root)
      models.set(b.id,model)
     }

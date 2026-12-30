@@ -9,7 +9,7 @@ import * as T from 'three'
 import { souvenir } from '/src/school/objects.ts'
 import { release } from '/src/school/craft.ts'
 import { fishBook } from '/src/river/species.ts'
-import { species,variant } from '/src/field/shared/bugs.ts'
+import { species } from '/src/field/shared/bugs.ts'
 import { creatureNames } from '/src/creatures/index.ts'
 import '@fontsource/jua/korean-400.css'
 const board=document.querySelector('canvas'),ctx=board.getContext('2d')
@@ -19,7 +19,7 @@ const sun=new T.DirectionalLight(0xffecd8,1.88),fill=new T.DirectionalLight(0xe9
 sun.position.set(-4,7,6);fill.position.set(6,3,-4)
 scene.add(new T.HemisphereLight(0xfffdf6,0xffdebb,1.92),sun,fill)
 const items=[
- ...['butterfly','stag'].map(id=>['life',variant({species:id,pattern:0}),species[id].name+' · '+species[id].patterns[0]]),
+ ...['butterfly','stag'].map(id=>['life',id,species[id].name]),
  ...fishBook.map(f=>['fish',f.id,f.name]),
  ['battle','battle','구깃이'],...['eraser','ink','clip','owl','ruler'].map((id,i)=>['battle','arena'+(i+1),creatureNames[id]])
 ]

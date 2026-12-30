@@ -185,7 +185,7 @@ export async function displayItem(p,key='life',shot){
  await waitState(p,s=>s.zone==='class'&&s.unlocked&&s.prompt==='내 책상')
  await p.keyboard.press('e')
  const bug=key==='life'?(await read(p)).box.at(-1):undefined
- const variant=bug?bug.species+'-'+bug.pattern:undefined
+ const variant=bug?.species
  const option=variant&&await p.locator('[data-pick="put:life:'+variant+'"]:visible').count()
  await btn(p,'put:'+key+(option?':'+variant:''))
  await waitState(p,s=>s.display===key&&(!variant||s.feature===variant))

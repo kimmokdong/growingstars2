@@ -89,7 +89,7 @@ test('예전 전시 전용 기록은 저장에 남고 현재 가방·수첩·전
  }
  assert.throws(()=>event('share',{item:'life'}),ActionError)
  for(const item of ['life','fish'])assert.throws(()=>event('display',{item}),ActionError)
- for(const [item,key,old] of [['life','stag-2','1'],['fish','koi','retired']]){
+ for(const [item,key,old] of [['life','stag','1'],['fish','koi','retired']]){
   a.samples[item].unshift(key)
   assert.throws(()=>event('display',{item,variant:old}),ActionError)
   event('display',{item})
@@ -101,10 +101,44 @@ test('예전 전시 전용 기록은 저장에 남고 현재 가방·수첩·전
  const next=new StarsRoom(file,noon+100)
  assert.deepEqual(next.snapshot('student',a.id).me.shared,['life','fish'])
  assert.equal(next.snapshot('tv').shares.length,2)
- assert.deepEqual(next.pupil(a.id).samples.life,['stag-2','0','1'])
+ assert.deepEqual(next.pupil(a.id).samples.life,['stag','0','1'])
  assert.deepEqual(next.pupil(a.id).field.discoveries,p.field.discoveries)
  assert.deepEqual(next.pupil(a.id).field.study,p.field.study)
  assert.equal(next.s.shares.length,4)
+})
+
+test('이전 네 가지 무늬는 종별로 합치고 전시, 관찰 기록, 기증한 곤충과 곤충통은 두 번 저장해도 보존한다',t=>{
+ const {file}=temp(t)
+ const {room,p}=lesson(file)
+ p.bag.push('life')
+ p.samples.life=['butterfly-1','butterfly-0','butterfly-3','butterfly-2','ff-4119ac29-2','ff-4119ac29-0']
+ p.featured='butterfly-1'
+ p.display='life'
+ room.s.shares.push({owner:p.id,item:'life',variant:'butterfly-3',ts:noon})
+ const page={count:6,best:49,seen:['rest'],first:noon-5000}
+ p.field.bugs.book.butterfly={...page,patterns:[1,0,3,2]}
+ const bug={species:'butterfly',mm:42,habit:1,place:'꽃밭',at:noon}
+ const kept=[{...bug,id:'one'},{...bug,id:'two',mm:46}]
+ for(const [pattern,b] of kept.entries())give(p,{...b,pattern})
+ room.field.modules.terrarium.load([{...bug,id:'gift',pattern:3,owner:p.id,name:'초롱이',giver:p.name}])
+ const xp=p.journal.xp
+ room.save()
+ for(const time of [noon+100,noon+200]){
+  const restored=new StarsRoom(file,time)
+  const student=restored.snapshot('student',p.id),me=student.me,tv=restored.snapshot('tv')
+  assert.deepEqual(me.samples.life,['butterfly','ff-4119ac29'])
+  assert.equal(me.featured,'butterfly')
+  assert.equal(me.journal.xp,xp)
+  assert.deepEqual(me.field.bugs.book.butterfly,page)
+  assert.deepEqual(me.field.bugs.box,kept)
+  assert.equal(me.field.terrarium.slot,'gift')
+  assert.equal(student.field.terrarium.list[0].name,'초롱이')
+  assert.ok(!('pattern' in student.field.terrarium.list[0]))
+  assert.equal(tv.shares[0].variant,'butterfly')
+  assert.equal(tv.seats.find(row=>row.id===p.id).detail,'butterfly')
+  assert.deepEqual(restored.pupil(p.id).samples.life,me.samples.life)
+  restored.save()
+ }
 })
 
 test('저장 학급에도 야외 식물 6종이 있고 재시작해도 기증한 자리와 당일 제한이 유지된다',t=>{
@@ -112,7 +146,7 @@ test('저장 학급에도 야외 식물 6종이 있고 재시작해도 기증한
  const {room,p,act}=lesson(file)
  const plants=room.snapshot('student',p.id).field.bugs.plants
  assert.equal(new Set(plants.map(s=>s.kind)).size,6)
- const bug={species:'butterfly',pattern:0,habit:1,mm:42,place:'꽃밭',at:noon}
+ const bug={species:'butterfly',habit:1,mm:42,place:'꽃밭',at:noon}
  give(p,{...bug,id:'first'});give(p,{...bug,id:'second'})
  const {token}=act('donate-preview',{id:'first',auto:true})
  assert.ok(act('donate',{id:'first',token}).ok)
@@ -136,9 +170,9 @@ test('24번째 학생의 기증·전시·성장과 자리 교환은 재시작 �
  event('decorate',{decor:{mat:'peach',plant:'sprout',charm:'duck'}})
  event('diary',{...room.s.campus,text:'곤충의 날개를 자세히 보았다.'})
  teacher('review',{ids:[p.journal.notes[0].id],reply:'좋은 관찰이에요.'})
- const bug={id:'butterfly-1',species:'butterfly',pattern:0,habit:1,mm:42}
+ const bug={id:'butterfly-1',species:'butterfly',habit:1,mm:42}
  give(p,bug)
- p.field.bugs.book.butterfly={count:1,best:42,patterns:[0],seen:[],first:noon}
+ p.field.bugs.book.butterfly={count:1,best:42,seen:[],first:noon}
  const draft=act('donate-preview',{id:bug.id,name:'초롱이'})
  const commit={id:bug.id,token:draft.token}
  assert.ok(act('donate',commit,20,'donate-1').ok)

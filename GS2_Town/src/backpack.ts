@@ -27,7 +27,7 @@ function mementos(s:Student){
   const has=ownsMemento(s.me,k)
   const count=k==='explore'?Object.keys(s.me.photos).length:samplesFor(s.me,k).length
   return `<button class="${has?'owned':''}" data-pick="item:${k}">${itemArt(k)}
-   <span>${items[k]}</span><small>${s.me.display===k?'전시 중':!has?'찾으러 가기':count>1?count+'개 보관':'보관 중'}</small></button>`
+   <span>${items[k]}</span><small>${s.me.display===k?'전시 중':!has?'찾으러 가기':k==='life'?count+'종 보관':count>1?count+'개 보관':'보관 중'}</small></button>`
  }).join('')}</div>`
 }
 function cleanup(pieces:Piece[],town:boolean){

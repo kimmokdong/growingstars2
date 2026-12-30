@@ -33,7 +33,7 @@ ${head('학생용　·　처음 등교')}
 </section>
 <section>
 <ol start="4">
-<li><h2>내 책상에만 둘 수도 있어요</h2><p><kbd>B</kbd> 가방의 <strong>기념품</strong>에서 잡은 무늬를 확인해요. 가방을 닫고 <kbd>Home</kbd>으로 돌아가 책상 앞에서 <kbd>E</kbd>를 눌러 같은 나비를 골라요.</p></li>
+<li><h2>내 책상에만 둘 수도 있어요</h2><p><kbd>B</kbd> 가방의 <strong>기념품</strong>에서 잡은 곤충을 종별로 확인해요. 가방을 닫고 <kbd>Home</kbd>으로 돌아가 책상 앞에서 <kbd>E</kbd>를 눌러 같은 나비를 골라요.</p></li>
 <li><h2>친구에게도 보여 주고 싶다면</h2><p><strong>반에 공유</strong>를 고르면 교실 TV에 작품이 떠요.<br>키보드로는 <kbd>Tab</kbd>으로 고르고 <kbd>Enter</kbd>로 정해요.</p></li>
 </ol>
 <div class="tiny"><div><h3>다음에는 어디로 갈까?</h3><p><b>소리천 낚시</b>　입질이 오면 <kbd>E</kbd>를 눌러요. 초록색일 때만 꾹 눌러 감아요.</p><p><b>방해꾼 전투</b>　<kbd>J</kbd> 공격　<kbd>K</kbd> 회피　<kbd>U</kbd> 비법</p></div><img src="${fish}" alt="잉어"></div>
