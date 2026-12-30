@@ -25,10 +25,10 @@ export function frame(camera:OrthographicCamera, span:number, height:number, pit
 type Format = Part | 'portrait' | 'preset'
 type Crop = [span:number,height:number,yaw?:number,pitch?:number,x?:number]
 const crops: Record<Format,Crop>={
-  portrait:[.614,1.202,-.081,.019],
-  preset:[.649,1.178,0,.037],
-  type:[.646,1.186,0,.034],
-  face:[.548,1.253],
+  portrait:[.58,1.181,-.081,.019],
+  preset:[.62,1.157,0,.037],
+  type:[.618,1.165,0,.034],
+  face:[.518,1.232],
   eyes:[.142,1.209,-.15,.001,.04],
   brows:[.147,1.247,-.109,.001,.043],
   nose:[.112,1.166,-1.39,.003,-.182],
@@ -57,14 +57,16 @@ function isolate(mesh:SkinnedMesh,look:Look,names:string[],yaw:number,pitch:numb
     const vertex=index.getX(i),joint=a.skinIndex.getX(vertex)
     const collar=mesh.skeleton.bones[joint].name==='종아리'&&a.finishType.getX(vertex)===HARD
     if(!(collar?names.includes('운동화'):visible[joint])||(!head&&a.finishType.getX(vertex)===SKIN))continue
-    next.push(vertex)
+    if(!head)next.push(vertex)
     p.fromBufferAttribute(a.position,vertex).applyMatrix4(mesh.skeleton.bones[joint].matrixWorld)
     const y=p.y*Math.cos(pitch)-p.z*Math.sin(pitch)
     left=Math.min(left,p.x);right=Math.max(right,p.x)
     bottom=Math.min(bottom,y);top=Math.max(top,y)
   }
-  g.setIndex(next)
-  return [Math.max(right-left,top-bottom)*(head?1.025:1.138),(bottom+top)*.5/Math.cos(pitch),yaw,pitch,(left+right)*.5]
+  // 헤어는 머리 범위로 구도만 잡고 목이 옷깃에 이어지는 부분도 함께 보여준다.
+  if(!head)g.setIndex(next)
+  const span=Math.max(right-left,top-bottom)*(head?1.114:1.138)
+  return [span,(bottom+top)*.5/Math.cos(pitch)-(head?.026:0),yaw,pitch,(left+right)*.5]
 }
 
 function photoBooth(){
@@ -76,6 +78,8 @@ function photoBooth(){
   // 이 캐시는 작은 PNG만 보유한다. 카드에 썼던 메시·본 텍스처는 매번 즉시 해제한다.
   const images=new Map<string,string>()
   const draw=(look:Look,format:Format)=>{
+    // 머리 모양을 가리는 코스튬 모자와 배낭은 제외하고 모든 헤어에 같은 맨투맨을 입힌다.
+    if(format==='hair')look={...look,top:1,topColor:5,bag:3,weapon:2}
     const include=look.weapon===2&&format==='weapon'||look.bag===3&&format==='bag'
     const names=include?undefined:apparel[format]
     const key=format+'|'+JSON.stringify(names?[look[format as Part],format==='top'?look.topColor:format==='bag'?look.bagColor:format==='bottom'?[look.bottomColor,look.shoes]:format==='shoes'?look.shoesColor:0]:look)
@@ -98,7 +102,6 @@ function photoBooth(){
       actor.root.rotation.y=yaw
       actor.pose({...idle,armed:format==='weapon'&&look.weapon!==2})
       scene.add(actor.root)
-      // 헤어 카드는 얼굴을 기준으로 확대하고 코스튬 모자와 어깨를 제외한다.
       const parts=format==='hair'?['머리','묶음머리','긴 머리']:names
       if(parts){
         actor.root.updateMatrixWorld(true)

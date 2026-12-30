@@ -163,7 +163,7 @@ export function createAvatar(input: Look, {lite=false,studio=false}={}): Avatar 
     let left = mix(-.092,-swing*(run?.792:.572)-.058,walk)
     let elbow = mix(hero?-.975:-.224,run?-1.077:-.434,walk)
     let offElbow = mix(-.278,run?-1.167:-.392,walk)
-    let raise = -.168, offRaise = .194
+    let raise = hero?-.168:-.103-.048*walk, offRaise = hero?.194:.112+.05*walk
     let reach = 0, offReach = 0
     let toolPitch = -.613+.087*Math.sin(t*3.42)+walk*swing*.377
     let toolYaw = lookData.weapon===1?-.575:-.398
@@ -430,13 +430,13 @@ export function createAvatar(input: Look, {lite=false,studio=false}={}): Avatar 
     solveLegs(r,steps,h,spread)
     spine.rotation.set(lean+(sit?.92*wake*wake*(3-2*wake):0),turn,tilt,'YXZ')
     head.rotation.set(nod,look,-tilt*.593,'YXZ')
-    tail.rotation.set(.12*Math.sin(t*2.342)-bagBounce*.189+.164*lean,.131*sway,0)
-    if(lookData.hair===6&&action==='happy')tail.rotation.x+=.47*smooth(1.17,2.16,offRaise)
+    tail?.rotation.set(.12*Math.sin(t*2.342)-bagBounce*.189+.164*lean,.131*sway,0)
+    if(tail&&lookData.hair===6&&action==='happy')tail.rotation.x+=.47*smooth(1.17,2.16,offRaise)
 
     if(picture){
       // 35도 렌즈의 중심은 눈보다 가슴에 가깝다. 턱을 살짝 내리고 정면을 본다.
       head.rotation.set(-lean+.097,-turn,picture==='hello'?.065:picture==='wave'?-.043:picture==='cheer'?-.013:0,'YXZ')
-      if(lookData.hair===6&&(picture==='wave'||picture==='cheer'))tail.rotation.x+=.32
+      if(tail&&lookData.hair===6&&(picture==='wave'||picture==='cheer'))tail.rotation.x+=.32
     }else if(studio && (action==='idle'||sit))head.rotation.set(-lean-.013+breath*.008,-turn+.012*Math.sin(t*1.31),0,'YXZ')
     if(sign){
       if(sign==='thanks'){
@@ -445,9 +445,12 @@ export function createAvatar(input: Look, {lite=false,studio=false}={}): Avatar 
       }else{
         head.rotation.x-=.082*greet
         head.rotation.z+=sign==='wave'?-.109*greet:.037*greet
-        if(lookData.hair===6)tail.rotation.x+=.33*greet
+        if(tail&&lookData.hair===6)tail.rotation.x+=.33*greet
       }
     }
+    // 긴 생머리는 옷깃에 닿기 전에 목을 젖히는 각속도를 줄인다.
+    if((r.curtain||lookData.hair===3||lookData.hair===9)&&head.rotation.x<-.092)
+      head.rotation.x=-.092-.193*Math.tanh((-head.rotation.x-.092)/.193)
     if(!sit&&(lookData.bag!==3||lookData.hair===4||lookData.hair===5)){
       // 가방을 벗어도 포니테일과 긴 머리는 고개를 젖힐 때 후드에 닿을 수 있다.
       // 손과 도구 궤적은 바꾸지 않고 한계에 가까워질수록 목의 회전만 완화한다.
@@ -455,25 +458,24 @@ export function createAvatar(input: Look, {lite=false,studio=false}={}): Avatar 
       const room=.091
       const excess=-head.rotation.x-max+room
       if(excess>0)head.rotation.x=-max+room*Math.exp(-excess/room)
-      if(lookData.hair===4)tail.rotation.x=.47*tail.rotation.x+Math.max(0,-head.rotation.x-.19)*1.014
+      if(tail&&lookData.hair===4)tail.rotation.x=.47*tail.rotation.x+Math.max(0,-head.rotation.x-.19)*1.014
     }
-    if(!sit&&lookData.hair===4&&lookData.bag<2){
+    if(tail&&!sit&&lookData.hair===4&&lookData.bag<2){
       // 발을 디딜 때 가방이 튀어 오르는 시점에도 아래쪽 머리끝을 배낭 바깥에 둔다.
       tail.rotation.x+=.143+.056*Math.max(0,bagBounce)
     }
-    if(lookData.hair===4&&studio){
+    if(tail&&lookData.hair===4&&studio){
       tail.rotation.x+=.049+.033*Math.sin(3.42*t-.8)
       tail.rotation.z=.072*Math.sin(tau*p-.9)*walk+.021*breath
     }
-    // 긴 머리의 뒷단은 가방 위를 따라 갈라지고 앉을 때는 등받이 앞에 가볍게 눌린다.
-    if(lookData.hair===5){
-      const span=lookData.bag===3?.426:lookData.bag===2?.842:1
-      r.curtain.scale.z=sit?.464/span:1
-      r.curtain.position.z=sit?-.124:-.152
-      r.curtain.rotation.set(.04*bagBounce+.135*Math.max(0,-lean)-(sit?.125:0),.111*sway,
-        .053*tilt+(studio?.047*walk*Math.sin(tau*p-.71)+.015*breath:0))
+    // 어깨 위는 고정하고 아래쪽만 가방의 기울기와 보폭을 살짝 따라간다.
+    if(r.curtain){
+      const bag=lookData.bag!==3
+      r.drape?.(sit)
+      const bend=bag?-.044*bagBounce-.084*(lean-.045):.024*bagBounce
+      r.curtain.rotation.set(sit?0:bend,0,sit?0:bag?.064*sway:.068*walk*Math.sin(tau*p-.71)+.013*breath)
     }
-    const cloth=r.pleats(sit,Math.max(-r.legs[0].thigh.rotation.x,-r.legs[1].thigh.rotation.x))
+    const cloth=r.pleats(sit,-r.legs[0].thigh.rotation.x,-r.legs[1].thigh.rotation.x)
     r.straps.scale.setScalar(sit?.00001:1)
     r.hook.scale.setScalar(sit?1:.00001)
     if(sit) {
@@ -488,7 +490,7 @@ export function createAvatar(input: Look, {lite=false,studio=false}={}): Avatar 
     arms[1].upper.rotation.set(left,offReach,offRaise,'YXZ')
     arms[0].lower.rotation.set(elbow,0,0)
     arms[1].lower.rotation.set(offElbow,0,0)
-    const rest=action==='happy'?.417+.557*wave:sit?.279:run?.118:gait?.35+.046*swing:.546+.024*breath
+    const rest=action==='happy'?.417+.557*wave:sit?.279:run?.246:gait?.814+.061*swing:1.083+.028*breath
     if(fishing)holdRod(r,fishing,toolPitch,toolYaw)
     else arms[1].hand.quaternion.identity()
     arms[0].relax?.(hero||netHeld||scan||action==='tool'?0:rest)
@@ -517,6 +519,7 @@ export function createAvatar(input: Look, {lite=false,studio=false}={}): Avatar 
     if(sign)greetArms(r,sign,p,sit,rest)
     const mood=expression??(picture?picture==='cheer'?'joy':'smile':action==='happy'?'joy':action==='attack'||action==='skill'||action==='pierce'||action==='dig'||action==='pick'||action==='dodge'||action==='hurt'?'focus':'neutral')
     r.change((picture?r.face(mood,0,0):r.face(mood,t,offset))|cloth)
+    r.bend()
   }
 
   pose(idle)

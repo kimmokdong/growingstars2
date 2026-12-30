@@ -2,7 +2,10 @@ import { Tailor, tone, type XYZ } from './shape.ts'
 
 type Cut = [y:number,width:number,depth:number,z?:number,x?:number,shade?:number]
 type Curve = (angle:number,y:number)=>number
-type Options = {n:number; steps?:number; round?:number; fold?:Curve; tint?:Curve}
+// 단면을 펼친 둘레 길이와 봉제 기준선. 셰이더의 gsTailored에서 같은 번호를 쓴다.
+export const WOOL=1, SLEEVE=2, KNIT=3, JERSEY=4, THIGH=5, SHIN=6, SHORT=7, SEAT=8
+type Panel = [fabric:number,perimeter:number,origin?:number]
+type Options = {n:number; steps?:number; round?:number; fold?:Curve; tint?:Curve; panel?:Panel}
 export const tau=Math.PI*2
 export const sat=(x:number)=>Math.max(0,Math.min(1,x))
 export const lerp=(a:number,b:number,t:number)=>a+(b-a)*t
@@ -20,7 +23,7 @@ function section(cuts:Cut[],value:number){
 }
 
 // 높이별 옷본을 부드럽게 보간하고 여밈·주름과 봉제선도 같은 표면을 참조한다.
-export function cut(t:Tailor,color:string,cuts:Cut[],{n,steps=1,round=1,fold,tint}:Options){
+export function cut(t:Tailor,color:string,cuts:Cut[],{n,steps=1,round=1,fold,tint,panel}:Options){
   const count=(cuts.length-1)*steps
   const rings=Array.from({length:count+1},(_,i)=>section(cuts,i/steps))
   const position=(row:ReturnType<typeof section>,a:number,off=0):XYZ=>{
@@ -33,12 +36,38 @@ export function cut(t:Tailor,color:string,cuts:Cut[],{n,steps=1,round=1,fold,tin
     const k=sat((y-cuts[i][0])/(cuts[i+1][0]-cuts[i][0]))
     return section(cuts,i+k)
   }
+  const first=t.vertexCount
+  // 단면의 호 길이로 가로축을 펴고 세로축은 옆선을 따라 누적한다. 어깨처럼
+  // 반경이 변하는 곳도 끊기지 않으며 관절이 굽을 때 원단 위에서 무늬가 미끄러지지 않는다.
+  const warp:number[]=[],weft:number[]=[]
+  const below=panel&&rings[count].y===0
+  if(panel){
+    const ref=below?rings[count]:panel[2]===rings[0].y?rings[0]:rings[Math.floor(count*.5)]
+    weft.push(0)
+    let x=0,z=-ref.d
+    for(let i=1;i<=n;i++){
+      const a=tau*(i/n-.5),dx=ref.w*power(Math.sin(a),round),dz=ref.d*power(Math.cos(a),round)
+      weft.push(weft[i-1]+Math.hypot(dx-x,dz-z))
+      x=dx;z=dz
+    }
+    warp.push(0)
+    for(let i=1;i<=count;i++){
+      const a=rings[i-1],b=rings[i]
+      warp.push(warp[i-1]+Math.hypot(b.y-a.y,(b.w-a.w+b.d-a.d)*.5))
+    }
+  }
   t.surface((u,v)=>{
     const row=rings[Math.round(v*count)]
     const shade=row.shade*(tint?.((u-.5)*tau,row.y)??1)
     return tone(color,Math.round(shade*64)/64)
-  },n,count,(u,v)=>position(rings[Math.round(v*count)],(u-.5)*tau))
+  },n,count,(u,v)=>position(rings[Math.round(v*count)],(u-.5)*tau),0,panel?(u,v)=>{
+    const j=Math.round(v*count)
+    // 팔꿈치와 무릎은 위아래 두 옷본의 원점과 실 방향을 일치시킨다.
+    const along=warp[j]-(below?warp[count]:0)
+    return [(weft[Math.round(u*n)]/weft[n]-.5)*panel[1],along,panel[0],rings[j].y-(panel[2]??0)]
+  }:undefined)
   return {
+    first,last:first+(n+1)*count,
     at:(a:number,y:number,off=0)=>position(line(y),a,off),
     front:(x:number,y:number,off=0)=>{
       const row=line(y)
@@ -47,6 +76,15 @@ export function cut(t:Tailor,color:string,cuts:Cut[],{n,steps=1,round=1,fold,tin
       return position(row,a,off)
     }
   }
+}
+
+// 카메라를 향하는 패치와 스냅은 위도선 대신 둘레를 따라 재단해 테두리를 둥글게 한다.
+export function disc(t:Tailor,color:string,[x,y,z]:XYZ,r:number,depth:number,n:number,steps:number){
+  if(!t.studio){t.oval(color,[x,y,z],[r,r,depth],n,steps);return}
+  t.surface((_,v)=>tone(color,v===1?.63:v>.7?1.08:1),r>.03?36:24,3,(u,v)=>{
+    const a=tau*u,w=r*Math.sin(1.61*v)
+    return [x+w*Math.sin(a),y+w*Math.cos(a),z+depth*Math.cos(1.61*v)]
+  })
 }
 
 export function piping(t:Tailor,color:string,points:XYZ[],width:number,axis:XYZ=[0,0,1],depth=.75){

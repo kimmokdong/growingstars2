@@ -1,8 +1,10 @@
 import { Vector3, type Bone } from 'three'
+import { longHair } from './longHair.ts'
 import guides from './locks.json' with {type:'json'}
 import { pigment, type Look } from './options.ts'
 import { headpiece } from './costumes.ts'
-import { CLOTH, HAIR, METAL, Tailor, tone, type XYZ } from './shape.ts'
+import { CLOTH, HAIR, METAL, Tailor, headDepth, tint, tone, type XYZ } from './shape.ts'
+import { arc, fibers, groom, variation } from './fibers.ts'
 
 const pi=Math.PI,tau=pi*2
 const sat=(n:number)=>Math.min(1,Math.max(n,0))
@@ -10,6 +12,158 @@ const mix=(a:number,b:number,t:number)=>a*(1-t)+b*t
 const smooth=(a:number,b:number,x:number)=>{const t=sat((x-a)/(b-a));return t*t*(3-2*t)}
 const bump=(x:number,w:number)=>Math.exp(-((x/w)**2))
 type Knot=[number,number,number,number]
+const ponyHeight=.602
+const ponyRoot=headDepth(ponyHeight,-1.005)
+
+// 이웃한 다발은 파장과 위상이 조금씩 달라 같은 높이에 반사 띠가 몰리지 않는다.
+function bobPhase(theta:number,y:number){
+  return (.389-y)*(17.93+1.12*Math.sin(3*theta+.2))+.46*Math.sin(5*theta+.6)+.16*Math.cos(9*theta)
+}
+
+// 이마 가운데의 볼륨을 가장 크게 두고 눈썹 쪽 끝은 피부에 가깝게 흘린다.
+// 과하게 뜬 부분만 완만하게 누르므로 겹쳐 빗은 두 가닥의 앞뒤 순서가 유지된다.
+function dress(t:Tailor,head:Bone,look:Look,collar?:Bone){
+  const cut=look.hair
+  const open=cut===5||cut===7||cut===8||cut===10||cut===12||cut===14
+  const rootLight=cut===9?.122/(.033+tint(pigment('hairColor',look.hairColor)).r):0
+  const gaps=cut===1?[-.47,-.17,.028,.301,.491]:cut===4?[-.511,-.217,.019,.267,.485]:
+    cut===2?[-.484,-.215,-.033,.213,.472]:cut===9?[-.531,-.366,-.153,.096,.461]:[-.436,-.148,.164,.442]
+  // 겉면을 덮는 잔가닥까지 같은 위치에서 밝기를 바꿔 짧은 뿌리와 가르마를 잇는다.
+  function shade(x:number,y:number,z:number){
+    if(cut===9){
+      const phase=bobPhase(Math.atan2(x,z+.09),y)
+      // 가르마의 가는 밝은 결 양쪽에 뿌리 그늘을 둔다. 바깥 다발도 같은 선에서 갈라진다.
+      const part=smooth(.589,.754,y)*smooth(.016,.28,z)
+      const dx=x-(.146+.122*z)
+      const root=part*((1.08+rootLight)*bump(dx,.018)-.47*bump(dx,.05))
+      return 1+root+smooth(.46,.19,y)*(.11+.26*Math.sin(phase+.57))
+    }
+    if(cut===13){
+      const flank=smooth(.438,.049,z)*smooth(-.962,-.489,z)
+      const fade=smooth(.693,.503,y+.029*Math.sin(9*z+2*x))
+      return 1+1.21*flank*fade
+    }
+    const center=.036+.04*Math.sin(7*y)
+    return 1+.56*bump(x-center,.043)*smooth(.127,.496,z)*smooth(.584,.751,y)
+  }
+  t.dressHair(head,(x,y,z)=>{
+    const a=Math.abs(x)
+    // 앞머리 다발 사이를 밑에서부터 벌린다. 같은 위치의 속머리와 잔가닥도 함께 올라간다.
+    if(!open&&cut!==11&&z>.48&&a<.72&&y<.72){
+      let gap=0
+      for(const [i,center] of gaps.entries()){
+        const part=cut===1&&i===2
+        const tilt=cut===9?(center<.21?.74:-.48):cut===0||cut===13?.42:cut===4?-.39:.18*Math.sin(cut+i)
+        const dx=x-center-tilt*(y-.493)-.016*Math.sin(13*center+cut)
+        gap+=bump(dx,part?.048:.024+.005*Math.sin(i*3+cut))*(part?.099:.061+.014*Math.sin(i*7+cut))
+      }
+      y+=gap*smooth(.48,.71,z)*smooth(.683,.473,y)*(cut===9?.24:t.low?.37:1)
+    }
+    if(cut===0){
+      const crest=smooth(.616,.962,y)
+      x-=.192*crest*(1-smooth(-.21,.54,x))
+      y+=.051*crest*(1-smooth(-.141,.711,x))
+    }else if(cut===1){
+      // 가르마는 앞머리 가닥 사이에만 낸다. 정수리 높이에는 골을 만들지 않는다.
+      const part=smooth(.334,.72,z)*smooth(.979,.76,y)
+      x+=.061*Math.tanh(8*x)*part*smooth(.484,.673,y)
+      y+=.022*smooth(.528,.966,y)*a+.037*part*bump(x-.018,.094)*smooth(.69,.48,y)
+    }else if(cut===2){
+      // 두피와 잔가닥에 같은 위상으로 S자를 그린다. 가마 쪽에서는 진폭을 없애고
+      // 이마·관자놀이·목덜미로 갈수록 다발마다 다른 쪽으로 끝이 돌아간다.
+      const angle=Math.atan2(x,z+.067)
+      const ring=smooth(.18,.616,Math.hypot(x,z+.067))
+      const phase=14.3*(y-.48)+1.18*Math.sin(3*angle+.43)+.42*Math.sin(6*angle)
+      const turn=ring*smooth(1,.782,y)*(.076*Math.sin(phase)+.021*Math.sin(phase*1.42+angle*4))
+      const ripple=.021*Math.sin(angle*9+Math.sin(phase))+.013*Math.cos(phase+angle*5)
+      const curl=ring*smooth(.32,.688,y)
+      const c=Math.cos(turn),s=Math.sin(turn),depth=z+.067
+      const ox=x
+      x=(c*x+s*depth)*(1+curl*(.051+ripple))
+      z=(c*depth-s*ox)*(1+curl*(.041+ripple*.61))-.067
+      y+=smooth(.569,.859,y)*(.042+.007*ring*Math.cos(12*x-6*z))
+      const lift=t.low?.034:.034+.021*smooth(.021,-.197,x)
+      y+=lift*smooth(.42,.734,z)*smooth(t.low?.127:.083,t.low?.275:.22,Math.abs(x))*smooth(.606,.468,y)
+    }else if(cut===13){
+      // 투블록의 아래층을 귀 위에서 머리에 붙이고 윗머리는 둥근 폭 안에 둔다.
+      const sides=smooth(.531,.872,a)*smooth(.786,.532,y)
+      // 2라운드의 모발 안쪽 반경까지 보존하고 바깥으로 뜬 가닥만 눕힌다.
+      x*=1+.031*sides
+      const edge=.829+.053*smooth(.503,.696,y)-2.18*Math.max(0,y-.594)**2
+      if(Math.abs(x)>edge)x=Math.sign(x)*(edge+.056*Math.tanh((Math.abs(x)-edge)/.056))
+      y+=.064*smooth(.682,.978,y)
+      x+=.034*smooth(.671,.962,y)
+    }
+    if(z>.33&&y>.27&&y<1.142){
+      // 눈썹 위에서 뜨는 부분만 조금 더 늘어뜨린다. 좌우의 긴 끝과 중앙의 틈은 보존한다.
+      if(!open&&cut!==11){
+        const fringe=(.033+.005*Math.sin(x*31+cut))*smooth(.502,.554,y)*smooth(.76,.598,y)
+        const tips=(.007*smooth(.197,.084,a)+.003*smooth(.386,.49,a))*smooth(.481,.45,y)
+        const drop=.017*smooth(.502,.473,y)*smooth(.428,.477,y)
+        y-=(fringe+tips+drop)*smooth(.455,.688,z)
+      }
+      const part=open?.043*smooth(.93,.68,y):0
+      const arch=cut===14?1.66*Math.max(0,y-.62)**2:2.23*Math.max(0,y-.59)**2
+      const h=.948-.032*smooth(.643,.421,y)-arch-part
+      const dome=h-.434*x*x-.279*x**4
+      const thick=cut===15?.086:cut===14?.124:.047
+      const excess=z-dome+thick
+      const face=smooth(.34,.65,z)*smooth(.882,.543,a)*smooth(.286,.435,y)*smooth(1.142,.963,y)
+      if(excess>0)z+=face*.86*(thick*Math.tanh(excess/thick)-excess)
+    }
+
+    if(cut===9&&z>.49&&y<.738){
+      // 눈썹 바깥쪽에 긴 다발을 놓고 그 안쪽은 표정에 따라 올라가는 눈썹을 비운다.
+      const brow=(t.low||t.studio?.024:.044)*bump(x+.302,.135)+.024*bump(x-.309,.126)
+      const sweep=(t.low?.022:.012)*bump(x-.035,.213)
+      const outer=(t.low?.028:.019)*smooth(-.41,-.528,x)+.008*bump(x+.355,.041)
+      y+=(brow-sweep+outer-.012*bump(x+.424,.05)-.018*bump(x-.429,.083))*smooth(.5,.68,z)*smooth(.738,.516,y)
+    }
+    if(cut!==3&&cut!==5&&cut!==9){
+      const ear=smooth(-.64,-.164,z)*smooth(.589,.178,z)
+      // 귀를 감싸는 두께를 줄이되 귀 뒤에서 갑자기 깎인 단면이 생기지 않게 한다.
+      const tuck=(cut>=12?.033:.113)*ear*smooth(.76,.397,y)
+      x*=1-tuck
+    }
+    if(cut===4){
+      // 매듭 아래쪽도 두피 곡률을 따라 목덜미로 들어간다.
+      z-=.061*bump(y-.432,.134)*smooth(-.32,-.872,z)
+    }
+    if(collar){
+      // 단발은 속면·잔가닥까지 한 장처럼 휜다. y는 턱에서 정수리까지의 비율이다.
+      const wave=cut===9,hood=look.top===0
+      const rear=smooth(.23,-.56,z)
+      const nape=smooth(.23,-.83,z)
+      const side=smooth(.35,.9,a)
+      const lower=smooth(.448,.105,y)
+      if(wave){
+        // 옆은 어깨에 닿을 만큼 내리고, 뒤는 후드 입구 또는 목을 향해 감는다.
+        const padded=look.top===5||look.top===11
+        const tuck=hood?.179*rear:(padded?.124:.059)*nape
+        y+=(-.196+tuck)*lower
+        // 가는 끝을 어깨선 바로 위로 모으되 길이 차와 진행 방향은 남긴다.
+        const hem=(hood||padded?-.076:-.091)+tuck
+        if(y<hem)y=hem+.039*Math.tanh((y-hem)/.039)
+        const theta=Math.atan2(x,z+.09)
+        const phase=bobPhase(theta,y)
+        const bend=smooth(.49,.25,y)
+        const curl=Math.sin(phase)
+        const loose=smooth(.17,-.093,y)
+        // 광대 아래 두 번의 큰 굽이. 뒤에서는 깊이 대신 옆 방향으로 결을 보낸다.
+        const width=.062+.064*curl+.027*loose*Math.cos(7*theta+phase*.46)
+        x+=bend*(side*Math.sign(x)*width+.048*nape*Math.sin(phase+.54))
+        z+=bend*(.045*Math.sin(phase+.62)*side*smooth(-.57,.13,z)-.029*nape)
+        z+=nape*(.031*loose-.038*bump(y-.445,.173)-.012*bump(y-.147,.114))
+      }else{
+        // 턱 앞으로 길게 떨어지던 끝을 같은 선 안에 모으고 뒤로 갈수록 조금씩 올린다.
+        y+=lower*(-.059+.055*nape+(hood?.043*rear:0)+.58*(.112-y))
+        x*=1-.032*smooth(.406,.105,y)-.066*smooth(.206,.021,y)
+        z+=nape*(.066*smooth(.29,.07,y)-.041*bump(y-.444,.175))
+      }
+    }
+    return [x,y,z]
+  },collar,cut===1||cut===9||cut===13?shade:undefined,cut===9?.294:undefined)
+}
 
 function spline(nodes:Knot[],v:number):Knot{
   const u=sat(v)*(nodes.length-1)
@@ -19,9 +173,9 @@ function spline(nodes:Knot[],v:number):Knot{
   return [at(0),at(1),at(2),at(3)]
 }
 
-// 묶음머리와 긴 머리는 움직이는 관절을 따라 굵기가 달라지는 입체 단면을 이어 만든다.
-function stream(t:Tailor,color:string,nodes:Knot[],axis:XYZ,width:number){
-  const nx=t.low?6:t.studio?15:12,ny=t.low?6:t.studio?17:13
+// 사과 머리와 양갈래는 묶은 곳을 따라 굵기가 달라지는 입체 단면을 잇는다.
+function stream(t:Tailor,color:string,nodes:Knot[],axis:XYZ,width:number,side=0){
+  const nx=t.low?6:t.studio?10:9,ny=t.low?6:t.studio?16:11
   const fixed=new Vector3(...axis).normalize()
   const rings=Array.from({length:ny+1},(_,i)=>{
     const v=i/ny,[x,y,z,r]=spline(nodes,v)
@@ -37,26 +191,72 @@ function stream(t:Tailor,color:string,nodes:Knot[],axis:XYZ,width:number){
     const p=Math.cos(theta)*width*radius,q=Math.sin(theta)*radius
     return [x+a.x*p+b.x*q,y+a.y*p+b.y*q,z+a.z*p+b.z*q]
   },0,(u,v)=>[u*1.217,v*1.47,1,-1])
+  if(t.low||!side)return
+  for(let k=0;k<(t.studio?15:5);k++){
+    const seed=5023+k*133+side*29
+    const factor=variation(seed),part=variation(seed+1)-.5
+    const theta=tau*k*.382+.37*side
+    const angle=(u:number)=>theta+part*1.282*Math.sin(u*pi)
+    const thick=[.046,.021,.009][k%3]
+    const normal=(u:number):XYZ=>{
+      const {a,b}=rings[Math.round(ny*u)],turn=angle(u)
+      const p=Math.cos(turn),q=Math.sin(turn)
+      return [a.x*p+b.x*q,a.y*p+b.y*q,a.z*p+b.z*q]
+    }
+    fibers(t,tone(color,.871+variation(seed+2)*.498),seed,thick*(.714+.526*factor),u=>{
+      const {x,y,z,r,a,b}=rings[Math.round(ny*u)]
+      const t=angle(u),tail=u**4
+      const spread=.035*Math.sin(pi*u)*(.48+factor)
+      const w=r*(1.017+.066*Math.cos(7*u+seed))+spread+.052*tail
+      const p=Math.cos(t)*w*width,q=Math.sin(t)*w
+      return [x+a.x*p+b.x*q+part*.169*tail,
+        y+a.y*p+b.y*q-.042*(.123+factor)*tail,
+        z+a.z*p+b.z*q+.034*Math.sin(u*8+seed)*u*u-.059*tail]
+    },{steps:ny,normal})
+  }
 }
 
 // Blender의 베지어 중심선을 따라 납작한 단면을 회전한다. 두상의 국소 축척을 보정해
 // 옆에서 볼 때 결이 둥글게 이어지고 가닥별로 하이라이트가 어긋나게 한다.
 function comb(t:Tailor,id:number,base:string,tail:boolean){
   const cropped=id>=12,detail=t.studio&&!t.low
-  if(!detail&&!tail&&!cropped)return
+  if((!detail||id===4||id===5)&&!tail&&!cropped)return
   const locks=guides[id].filter(curve=>!!curve[0]===tail)
   for(const [j,curve] of locks.entries()){
+    // 투블록과 스파이키 컷의 이마는 정수리 가이드와 분리해 아래에서 세밀하게 빗는다.
+    if(id===13&&(j<8||j>=18&&j<23)||id===15&&j>=14&&j<19)continue
     // 묶은 머리 자체와 컷의 윤곽은 멀리서도 남긴다. 잔결부터 덜어낸다.
     if(!detail){
       if(tail&&j>=(t.low?3:5))continue
       if(cropped&&!t.low&&j>=locks.length-9&&id!==12)continue
       if(cropped&&t.low){
-        const spikes=id===15&&j>=14&&j<19
-        if(!spikes&&j>=(id===12?14:id===15?6:8))continue
+        // 정면 가닥만 남기면 교실 시점에서 뒤통수 두께가 갑자기 줄어든다.
+        const back=id===15&&(j===9||j===13)||id===13&&(j===12||j===17)
+        if(!back&&j>=(id===12?14:id===15?6:8))continue
       }
     }
     const n=(curve.length-1)/4
-    const pts=Array.from({length:n},(_,i)=>new Vector3(curve[1+i*4],curve[2+i*4]*2.15,curve[3+i*4]*1.13))
+    const pts=Array.from({length:n},(_,i)=>{
+      // 당겨진 뿌리에서부터 가방을 지나는 위치까지 자연스럽게 휜다.
+      const v=i/(n-1)
+      const flow=tail?(ponyRoot+.925)*smooth(.413,.783,v):0
+      const curl=tail?.179*smooth(.814,1,v)-.036*Math.sin(11*v+3.7*j)*smooth(.417,.698,v):0
+      const lift=tail?.081*Math.sin(9.42*v+.718*j)*smooth(.48,.74,v):0
+      // 스포츠 컷 정수리의 짧은 끝은 앞쪽으로 누워 두피와 이어진다.
+      const crop=id===12&&j>=7&&j<14?.048*smooth(.17,.88,v):0
+      const fringe=id===12&&j<7?.008*smooth(.37,.923,v):0
+      // 리젠트는 이마의 헤어라인에서 앞으로 살짝 일어선 후 정수리를 넘어간다.
+      const swept=id===14&&j<7
+      const roll=swept?Math.sin(pi*v)**1.6:0
+      const side=id===14&&j>=7&&j<15
+      const front=swept?1-smooth(.192,.627,v):0
+      const edge=swept?.134*smooth(.304,.598,Math.abs(curve[1+i*4])):0
+      const bend=side?.113+.056*Math.sin(pi*v):edge*roll
+      const y=curve[2+i*4]-crop+.021*roll-.077*front*(1-v)**3-(side?.577:.23)*bend
+      const z=curve[3+i*4]+fringe-flow+curl+.071*front-.074*roll
+      const tuck=id===15?.096*smooth(-.78,-1.22,z):0
+      return new Vector3(curve[1+i*4]*(1-bend)+lift-.021*roll,y*2.15,(z+tuck)*1.13)
+    })
     // 뻗치는 끝이 두상 법선과 평행해져도 가로 단면이 뒤집히지 않도록 폭 방향을 이어 간다.
     let prev:Vector3|undefined
     const frames=pts.map((p,i)=>{
@@ -69,15 +269,91 @@ function comb(t:Tailor,id:number,base:string,tail:boolean){
         side.lerp(last,.72).normalize()
       }
       prev=side
-      return {side,up:normal.crossVectors(side,d),r:curve[4+i*4]}
+      return {side,up:normal.crossVectors(side,d),r:curve[4+i*4]*(tail?1-.463*smooth(.45,.981,i/(n-1)):1)}
     })
     const tint=tail?[1.07,.92,1.12,1.19,.97,1.21,1.03,1.18,.94][j]:[.94,1.24,1.065,.88,1.19][j%5]
-    const nx=detail?(tail?8:cropped?9:7):t.low?4:6
-    const ny=detail?n-1:t.low?(tail?6:4):tail?10:8
-    const depth=tail?.823:cropped?.652:.53
+    const fringe=id===12&&j<7
+    const nx=detail?(tail?5:fringe?7:id===15?4:5):t.low?4:5
+    const ny=detail?n-1:t.low?(tail?6:4):tail?10:7
+    const depth=tail?.68:cropped?.396:.26
+    if(detail&&tail){
+      // 고무줄 부근에는 연결된 중심부를 남기고 어깨로 내려오면서 띠끼리 갈라지게 한다.
+      // 늘어진 가닥의 폭과 법선을 매듭 → 굽은 등 → 끝 순서로 함께 회전시킨다.
+      for(let k=0;k<5;k++){
+        const seed=89*j+11*k+1051,d=variation(seed)-.5
+        const phi=k*1.2566+.657*j
+        const width=(k<2?.058:k===2?.027:k===3?.012:.006)*(.83+variation(seed+1)*.362)
+        const normal=(u:number):XYZ=>{
+          const {side,up}=frames[Math.round(u*(n-1))]
+          const tilt=phi+d*u*1.26
+          const a=Math.sin(tilt),b=Math.cos(tilt)
+          return [side.x*a+up.x*b,side.y*a+up.y*b,side.z*a+up.z*b]
+        }
+        fibers(t,tone(base,tint*(1+d*.282)),seed,width,v=>{
+          const f=v*(n-1),i=Math.min(n-2,Math.floor(f)),u=f-i
+          const p=pts[i].clone().lerp(pts[i+1],u)
+          const radius=mix(frames[i].r,frames[i+1].r,u)
+          const lift=Math.sin(v*pi)*(.012+.039*k/4)+.084*smooth(.623,.984,v)
+          const a=normal(v)
+          p.x+=a[0]*(radius+lift)+d*.176*v**3
+          p.y+=a[1]*(radius*.74+lift)-.181*d*v*v
+          p.z+=a[2]*(radius*.736+lift)+.082*Math.sin(10*v+seed)*v*v
+          return [p.x,p.y/2.15,p.z/1.13]
+        },{steps:17,normal})
+      }
+      if(j>=4)continue
+    }else if(cropped&&!t.low){
+      // 짧은 컷은 옆으로 누운 가이드와 위로 세운 가이드가 섞인다.
+      // 표면을 향한 쪽으로만 결을 얹고, 이마에 닿는 가장자리의 끝을 따로 갈라 준다.
+      const bands=detail?(fringe?6:id===15?1:2):fringe?2:0
+      const mid=pts[n>>1]
+      const outward=Math.sign(frames[n>>1].up.dot(new Vector3(mid.x,mid.y-1.02,mid.z+.07)))||1
+      for(let k=0;k<bands;k++){
+        const seed=j*157+k*19+id*193,shift=variation(seed+1)-.5
+        const flank=k%2?-1:1
+        const w=(k<2?.067:k<4?.029:.009)*(.684+.577*variation(seed+3))
+        const tip=.025+variation(seed+4)*.054
+        const sample=(i:number,v:number)=>{
+          const {r,side,up}=frames[i],s=Math.sin(pi*v)
+          const spread=flank*(r*(.484+.168*k)+.038*s*shift+(fringe?.052:.09)*v**3*(.77+shift))
+          const lift=outward*(r*depth*.918+.021*s+.008*v+.017*Math.cos(v*6+seed)*s*s)
+          return pts[i].clone().addScaledVector(side,spread).addScaledVector(up,lift)
+        }
+        fibers(t,tone(base,tint*(.928+.372*shift)),seed,w,v=>{
+          const at=v*(n-1),i=Math.min(n-2,Math.floor(at)),k=at-i
+          const p=sample(i,v).lerp(sample(i+1,v),k)
+          const end=v**3
+          const u=pts[n-1].clone().sub(pts[n-2]).normalize()
+          p.addScaledVector(u,end*tip)
+          if(fringe){
+            p.x+=shift*.067*end
+            p.y-=.078*end
+          }
+          return [p.x,p.y/2.15,p.z/1.13]
+        },{steps:detail?(fringe?11:8):6})
+      }
+    }else if(detail){
+      // 각 다발의 곡선에서 몇 가닥만 원래 폭 바깥으로 흘린다. 뿌리와 매듭은 고정한다.
+      const seed=71*j+id*97,drift=variation(seed+1)-.5
+      fibers(t,tone(base,tint),seed,.009+.005*variation(seed),v=>{
+        const index=v*(n-1),i=Math.min(n-2,Math.floor(index)),f=index-i
+        const s=Math.sin(v*pi)
+        const sample=(m:number)=>{
+          const {side,up,r}=frames[m]
+          const w=r*.29+.029*drift*s+.013*Math.sin(4*v+seed)*s*s
+          const h=r*depth*.64+.013*s-.042*(1-s)**3
+          return pts[m].clone().addScaledVector(side,w).addScaledVector(up,h)
+        }
+        const p=sample(i).lerp(sample(i+1),f)
+        return [p.x*(1-smooth(.34,.86,Math.abs(p.x))*.109),p.y/2.15,p.z*.964/1.13]
+      },{steps:14})
+      continue
+    }
     t.surface((u,v)=>tone(base,tint*(.817+.238*Math.cos(u*tau)+.161*Math.sin(v*pi)-.12*v)),nx,ny,(u,v)=>{
       const i=Math.round(v*(n-1)),{side,up,r}=frames[i]
-      const p=pts[i].clone().addScaledVector(side,r*Math.sin(u*tau)).addScaledVector(up,r*depth*Math.cos(u*tau))
+      const taper=cropped?.981-(fringe?.522:id===15?.514:.193)*smooth(id===15?.385:.538,.997,v):1
+      const p=pts[i].clone().addScaledVector(side,r*taper*Math.sin(u*tau)).addScaledVector(up,r*taper*depth*Math.cos(u*tau))
+      if(fringe&&!t.low)p.lerp(pts[n-2],.173*v**9)
       return [p.x,p.y/2.15,p.z/1.13]
     },0,(u,v)=>[j*.183+(tail||cropped?.115:.068)*Math.sin(u*tau),v,tail?1:2,tail?-1:Math.max(0,Math.cos(u*tau))])
   }
@@ -89,9 +365,9 @@ function twins(t:Tailor,base:string){
     t.material=HAIR
     stream(t,base,[
       [s*.719,-.018,.048,.104],[s*.943,.041,-.068,.109],[s*1.127,.029,-.115,.168],
-      [s*1.212,-.081,-.156,.209],[s*1.207,-.225,-.179,.184],
-      [s*1.186,-.353,-.239,.123],[s*1.241,-.432,-.232,.069],[s*1.368,-.462,-.123,.002],
-    ],[0,0,1],1.139)
+      [s*1.212,-.081,-.156,.187],[s*1.207,-.225,-.179,.143],
+      [s*1.186,-.353,-.239,.094],[s*1.241,-.432,-.232,.042],[s*1.368,-.462,-.123,.002],
+    ],[0,0,1],1.139,s)
     if(!t.low)t.lock(tone(base,1.052),[
       [s*1.001,.004,-.074],[s*1.249,-.033,-.024],[s*1.304,-.127,.004],
       [s*1.245,-.231,.027],[s*1.206,-.322,-.043],[s*1.29,-.393,-.084],
@@ -115,7 +391,55 @@ function twins(t:Tailor,base:string){
   }
 }
 
-export function makeHair(t:Tailor,head:Bone,spine:Bone,look:Look){
+// 묶음의 아랫면에서 바깥으로 돌아 정수리 쪽으로 들어가는 나선형 다발.
+// 묶는 방향은 좌우가 반대이며, 중심에서 벗어난 끝 몇 가닥을 남긴다.
+function coil(t:Tailor,base:string,side:number){
+  const top=side===0,s=side||1
+  const x=side*.679,z=top?-.268:-.397,y=top?1.026:.886
+  const rx=top?.248:.304,ry=top?.131:.155,rz=top?.298:.377
+  const spin=(t.low?1.039:2.397)*s
+  function loop(a:number,v:number,puff=0):XYZ{
+    const theta=a+spin*v+.234*Math.sin(a*2+v)
+    const lat=(v-.5)*pi,d=Math.cos(lat)
+    const roll=.061*Math.cos(6*a+.84*v)+.041*Math.sin(3*a+2.7*v)
+    const h=Math.sin(lat)*(.978+.049*Math.cos(a*5)*d)
+    const r=d*(1+roll+.047*Math.sin(v*pi*3+theta))+puff
+    return [x+rx*(r*Math.sin(theta)+.111*s*h),
+      y+ry*(h-.082*s*Math.sin(theta)*r-.194*smooth(.834,1,v)),
+      z+rz*(r*Math.cos(theta)-h*.221)]
+  }
+  const nx=t.low?6:t.studio?18:12,ny=t.low?4:t.studio?11:7
+  t.surface((u,v)=>tone(base,.741+.304*Math.sin(v*pi)+.145*Math.cos(u*tau*6+.684*v)),
+    nx,ny,(u,v)=>loop(u*tau,v),0,(u,v)=>[u*1.184,v,1,-1])
+  if(!t.low){
+    const count=t.studio?12:5
+    for(let j=0;j<count;j++){
+      const seed=319+side*213+17*j,offset=variation(seed+2)
+      const a=(j+.454*offset)/count*tau
+      const at=(v:number)=>loop(a+.148*s*Math.sin(v*pi+.74*j),.047+.916*v,
+        (.069+.082*offset)*Math.sin(v*pi))
+      fibers(t,tone(base,.84+.423*variation(seed)),seed,[.049,.025,.011][j%3],at,{
+        steps:t.studio?12:7,normal:v=>{const [u,h,w]=at(v);return [u-x,(h-y)*2.15,w-z]},
+      })
+    }
+  }
+  t.material=CLOTH
+  t.oval(top?'#72d1ac':'#ef8f9b',[x,y-.088,z+.175],[.217,.043,.144],t.low?5:10,t.low?3:5)
+  if(!t.low)t.oval('#ffd899',[x+.055,y-.086,z+.298],[.051,.029,.048],8,4)
+  t.material=HAIR
+  if(!top||t.low)return
+  stream(t,tone(base,1.104),[[0,1.04,z,.056],[.118,1.157,z,.068],
+    [.246,1.201,z+.026,.057],[.381,1.173,z+.064,.036],[.474,1.095,z+.051,.001]],[0,0,1],1)
+  for(let j=0;j<(t.studio?13:4);j++){
+    const seed=311+j*47,f=variation(seed)
+    fibers(t,tone(base,.847+f*.445),seed,j%3?.017:.043,
+      arc([.037,1.117,z],[.143,1.252+.041*f,z+.141],[.449,1.22,z+.167-.319*f],
+        [.503+.128*(f-.5),1.018+.126*variation(seed+1),z+.117-.198*f]),
+      {normal:[0,1,1],steps:t.studio?12:7})
+  }
+}
+
+export function makeHair(t:Tailor,head:Bone,spine:Bone,look:Look,collar:Bone){
   t.at(head)
   t.material=HAIR
   const base=pigment('hairColor',look.hairColor)
@@ -126,34 +450,39 @@ export function makeHair(t:Tailor,head:Bone,spine:Bone,look:Look){
   const bob=look.hair===3||wave, pony=look.hair===4, long=look.hair===5
   const twin=look.hair===6,swept=look.hair===7||comma
   const cropped=look.hair>=12
+  const gathered=pony||buns||apple||twin
+  const parted=apple||long||buns||swept||look.hair===12||look.hair===14
   const crown=short?.081:split?.014:pony?-.056:long?-.078:swept?.138:.025
   const peak=1.012
-  const count=curls?13:pony?12:10
+  const count=curls?13:pony?12:short?9:split?11:bob?14:10
   // 이마, 관자놀이, 귀 위, 목덜미까지 하나의 곡선으로 연결한 헤어라인.
   function hairline(theta:number){
     const x=Math.abs(theta)
-    const side=smooth(.801,1.173,x)
+    const side=smooth(.426,1.107,x)
+    const ear=.354+.141*bump(x-1.468,.422)-.042*bump(x-1.032,.211)
+      +.003*Math.sin(theta*9-.19)
+    // 6:4 가르마·올림머리도 양 관자놀이를 완만한 활 모양으로 감싸게 한다.
+    const peakY=swept?.64+.036*bump(theta-.271,.271):long?.653:apple?.662:
+      buns?.644:look.hair===14?.665-.028*bump(theta+.121,.273):look.hair===12?.648:.618
+    const arc=peakY-(parted?.105:.074)*Math.min(1,x*x*1.827)+.007*Math.sin(7*theta+look.hair)
+      +.005*Math.cos(theta*13-.8)+.004*Math.sin(theta*23+.193)
     if(cropped){
-      const front=[.764,.659,.753,.719][look.hair-12]+.021*Math.cos(5*theta-.37)
-      const fade=mix(front,.39,smooth(.602,1.145,x))+.117*bump(x-1.55,.249)
-      const nape=[.338,.247,.279,.213][look.hair-12]+.012*Math.cos(7*theta)+.006*Math.sin(21*theta)
+      const fade=mix(arc,ear+(look.hair===13?.013:.009),side)
+      const nape=[.269,.221,.236,.197][look.hair-12]+.009*Math.cos(7*theta)+.006*Math.sin(21*theta)
       return mix(fade,nape,smooth(1.598,2.41,x))
     }
     if(bob||long){
-      const y=bob?.653+.014*Math.sin(theta*5):.787+.048*Math.cos((theta+.184)*3)
-      const hem=bob?.064+.022*Math.sin(7*theta+.49)-.023*Math.cos(4*theta):.017+.031*Math.cos(theta*5)
+      const hem=wave?.107+.016*Math.sin(5*theta+.4)+.009*Math.cos(8*theta)
+        :bob?.112+.008*Math.sin(6*theta+.49):.124+.036*Math.cos(theta*5)
       // 가방 손잡이 위의 목덜미만 짧게 정리하고 옆머리는 원래 길이로 남긴다.
-      const nape=(long?.164:.128)*smooth(1.765,2.727,x)
-      return mix(y,hem+nape,smooth(.674,1.183,x))
+      const nape=long?.219*smooth(1.231,2.42,x):0
+      return mix(arc,hem+nape,smooth(.61,1.249,x))
     }
-    const front=swept?.736+.111*bump(theta-.326,.359)+.018*Math.sin(theta*4.47):
-      twin?.63-.032*Math.cos(theta*6.528-.37):
-      curls?.672-.021*Math.cos(theta*14-.21):short?.633+.039*Math.sin(theta*4+.061):
-      pony?.559+.014*Math.cos(theta*11.2-.128):.716+.064*Math.cos(theta*3.47)
-    const fringe=mix(front,.366+.015*Math.cos(5*theta),side)
-    const ear=.14*bump(x-pi*.504,.254)
-    const nape=pony?.205+.016*Math.cos(theta*4):.193+.014*Math.cos(theta*9+.177)+.017*Math.sin(theta*6)
-    return mix(fringe+ear,nape,smooth(1.654,2.095,x))
+    const fringe=mix(arc,ear+(gathered?.006:0),side)
+    const nape=gathered?.234+.016*Math.cos(theta*(twin||buns?2:3)):
+      (swept?.238:short?.224:curls?.181:split?.209:.22)+.008*Math.cos(theta*9+.177)+.014*Math.sin(theta*6)
+    const wisp=gathered?.009*Math.sin(17*theta)-.024*bump(x-2.814,.196):0
+    return mix(fringe,nape+wisp,smooth(1.56,gathered?2.55:2.412,x))
   }
 
   // 머리 모양의 곡률을 먼저 정하고, 가르마와 헤어라인 사이를 감싸는 방향으로 잔결을 놓는다.
@@ -163,40 +492,53 @@ export function makeHair(t:Tailor,head:Bone,spine:Bone,look:Look){
     const radius=Math.sqrt(Math.max(0,1-k*k))
     const fall=bob||long?smooth(.505,.075,y):0
     const x=crown*smooth(.731,peak,y)
-    const folded=bob||long?.086*smooth(.244,.024,y):0
-    const r=radius+offset-folded+(wave?.091*Math.cos(13*y+angle*4)*fall*(1-smooth(1.6,2.4,Math.abs(angle))):0)
+    const folded=wave?.023*smooth(.236,.048,y):bob||long?.086*smooth(.244,.024,y):0
+    const r=radius+offset-folded
     const d=Math.cos(angle)
-    return [x+Math.sin(angle)*r*(.987+.038*fall),y,d*r*(.996+.038*fall)-.067-.047*fall]
+    const taper=(bob||long?0:gathered?.137:.126)*smooth(.522,.176,y)
+    return [x+Math.sin(angle)*r*(.943+.048*fall-taper),y,d*r*(.972+.044*fall-taper)-.067-.041*fall]
   }
 
-  // 머리끈 방향을 축으로 삼아 두상 표면에 빗어 올린 결을 새긴다.
-  function pulled(theta:number,y:number){
-    const k=(y-.478)/(peak-.478),r=Math.sqrt(Math.max(0,1-k*k))
-    const a=Math.atan2(.882*k+.471*r*Math.cos(theta),.012+r*Math.abs(Math.sin(theta)))
-    return a+.177*Math.sin(theta*2)*Math.sin(2.13*a)
-  }
+  const knot=pony?[0,.235,-1.005]:twin?[.873,.215,-.384]:buns?[.652,.711,-.264]:apple?[0,.98,-.199]:undefined
   function shell(u:number,v:number):XYZ{
     const theta=(u-.5)*tau
     const bottom=hairline(theta)
-    const y=mix(bottom,peak,1-(1-v)**1.89)
+    // 물결 중심부에서 세로 간격을 좁힌다. 정수리에서는 기존 둥근 돔의 밀도를 유지한다.
+    const section=wave?v-mix(.091*Math.sin(pi*v)+.036*Math.sin(2*pi*v),.073*Math.sin(2*pi*v),
+      smooth(2,2.73,Math.abs(theta)))*smooth(.9,1.32,Math.abs(theta)):1-(1-v)**1.89
+    const y=mix(bottom,peak,section)
     const front=smooth(2.21,.57,Math.abs(theta))
     const flow=swept?.361:short?.376:split?.164:pony?-.231:long?-.197:.092
     const twist=flow*smooth(.531,peak,y)*front+.177*Math.sin(2*theta)*Math.sin(v*pi)
     const curlPhase=theta*count+1.143*Math.sin(3*theta+3*v)+.962*Math.sin(7.62*v-.38)
-    const back=pony?smooth(.95,1.86,Math.abs(theta)):0
-    const w=curls?.043:cropped?.009:.021
-    const parting=swept?.043*bump(theta-.218+.152*v,.092):0
+    const back=gathered?smooth(.8,1.54,Math.abs(theta)):0
+    const w=curls?.026:cropped?.009:wave?mix(.016,.025,smooth(2,2.73,Math.abs(theta))):.02
+    const parting=wave?.031*bump(theta-.226,.079)*front:swept?.043*bump(theta-.218+.152*v,.092):0
     const wavelet=w*Math.cos(curlPhase)+.008*Math.cos(curlPhase*2)
-    const rise=(.012+mix(wavelet,back?.029*Math.sin(pulled(theta,y)*16):0,back)-parting)*(1-v)
+    const ridge=(.016*Math.sin(theta*7+3*v)+.011*Math.cos(theta*4+1.98*v))*Math.sin(pi*v)
+    const rise=(.012+mix(wavelet,.008*Math.sin(theta*11+v*5),back)-parting)*(1-v)+ridge*(1-back)
     const clip=cropped?(.039+.09*smooth(.9,1.47,Math.abs(theta)))*smooth(.9,.54,y):0
-    const tuck=pony?.094*smooth(1.31,2.41,Math.abs(theta))*smooth(.67,.254,y):0
-    const thick=(pony?.009:.032)*(1-v)-(cropped?.039:.081+.026*Math.sin(theta*8))*smooth(.148,0,v)-clip-tuck
-    const pos=sphere(theta+twist*(1-back),y,rise+thick)
-    if(curls)pos[1]+=(.027+.029*Math.cos(curlPhase))*Math.sin(pi*v)
+    const tuck=(gathered?.077*back*smooth(.67,.254,y):0)+(bob||long?0:.092*smooth(1.69,2.39,Math.abs(theta))*smooth(.461,.214,y))
+    const thick=(pony?.009:.022)*(1-v)-(cropped?.031:.043+.021*Math.sin(theta*8))*smooth(.168,0,v)-clip-tuck
+    const hairRoot=smooth(1.054,.651,Math.abs(theta))*smooth(.276,0,v)
+    const temple=.047*bump(Math.abs(theta)-.897,.256)*smooth(.813,.584,y)
+    let angle=theta+twist*(1-back)
+    if(wave){
+      // 정수리의 한 줄에서 양쪽으로 갈라져 아래로 갈수록 넓어지는 빗살 방향.
+      const center=low?tau/24:studio?3*tau/76:2*tau/54
+      const dx=theta-center
+      const turn=Math.asin(Math.min(.76,(.229-.2*(y-.602))/Math.max(.12,.943*Math.sqrt(1-((y-.478)/.534)**2))))
+      const part=turn+dx*(.42+.68*smooth(.009,.166,Math.abs(dx)))+.094*Math.tanh(7*dx)*smooth(.93,.539,y)
+      angle=mix(angle,part,smooth(.573,.721,y)*smooth(.986,.932,y)*smooth(.49,.065,Math.abs(dx)))
+    }
+    const pos=sphere(angle,y,temple+mix(rise+thick,-.033+.012*Math.sin(theta*15),hairRoot))
+    if(gathered)pos[0]*=1-.069*back*smooth(.902,.387,y)
+    if(curls)pos[1]+=(.019+.013*Math.cos(curlPhase))*Math.sin(pi*v)
     return pos
   }
 
-  const nx=low?27:studio?96:64,ny=low?7:studio?17:11
+  // 별도 고리 대신 원래 두피의 세로 표본을 늘려 S자의 굴곡을 따라 광택을 잇는다.
+  const nx=low?(wave?24:26):studio?76:54,ny=wave?(low?13:studio?27:20):curls?(low?9:studio?18:14):low?6:studio?13:9
   t.surface((u,v)=>{
     const theta=(u-.5)*tau
     const mod=Math.cos(theta*count+1.143*Math.sin(3*theta+3*v)+.962*Math.sin(7.62*v-.38))
@@ -204,183 +546,293 @@ export function makeHair(t:Tailor,head:Bone,spine:Bone,look:Look){
       const fade=smooth(.9,1.49,Math.abs(theta))*(1-smooth(.02,.27,v))
       return tone(base,.734+.365*smooth(.12,.56,v)+.067*mod+.419*fade)
     }
-    return tone(base,.642+.456*smooth(-.01,.47,v)+.099*mod*(1-v))
+    const back=long?smooth(.95,1.793,Math.abs(theta)):0
+    return tone(base,mix(.642,.976,back)+mix(.456,.087,back)*smooth(-.01,.47,v)+.099*mod*(1-v)*(1-.59*back))
   },nx,ny,shell,0,(u,v)=>{
-    if(pony){
-      // 뒷면에서는 세로로 내린 결 대신 머리끈을 향하는 곡선을 따른다.
-      const theta=(u-.5)*tau,back=smooth(.78,1.713,Math.abs(theta))
-      const y=mix(hairline(theta),peak,1-(1-v)**1.89)
-      const strand=2+Math.sign(theta)*(1.114-.72*pulled(theta,y))
-      return [mix(u*4,strand,back),v*1.314+.16*back,1,0]
-    }
-    return [u*4,v*1.314,1,0]
+    if(knot)return [knot[0],knot[1],1,.681*knot[2]-2]
+    return [u*4,v*1.314,long?2.5:1,0]
   })
   // 가장자리 아래의 색은 한 톤 눌러 귀와 목이 맞닿는 틈을 메운다.
-  t.surface(soft,nx,low?1:3,(u,v)=>{
+  t.surface(tone(base,.621),nx,bob?2:low?1:2,(u,v)=>{
     const [x,y,z]=shell(u,0)
-    const r=.676+.324*Math.sin(pi*v*.5)
-    return [r*x,y+.093*(1-v)**2-.036*Math.sin(pi*v),r*z]
-  },0,(u,v)=>[u*4,v,1,0])
+    const theta=(u-.5)*tau
+    const ear=bob||long?0:bump(Math.abs(theta)-1.855,.5)
+    const r=1-(.282-.085*ear)*(1-Math.sin(pi*v*.5))
+    const lining=bob?.32*smooth(1.13,1.76,Math.abs(theta)):0
+    // 목 옆에서 보이는 안쪽 끝을 말아 넣는다. 겉머리의 물결과 옆선은 그대로 둔다.
+    const inside=wave?smooth(1.97,2.44,Math.abs(theta))*Math.sin(pi*v):0
+    const lip=inside*(.083+.012*Math.sin(9*theta+.55)+.006*Math.sin(17*theta))
+    return [r*x,y+(.068+.044*ear+lining)*(1-v)**2-.023*Math.sin(pi*v)-lip,r*z]
+  },0,(u,v)=>[u*4,v*.117,1,-.75])
 
-  if(cropped){
-    comb(t,look.hair,base,false)
-    headpiece(t,head,look.top,look.hair,pigment('topColor',look.topColor))
-    const tail=t.joint('묶음머리',head,0,.692,-.925)
-    const curtain=t.joint('긴 머리',spine,0,.55,-.152)
-    return {tail,curtain}
+  if(!low){
+    groom(t,look.hair,base,shell,knot)
+    if(parted){
+      // 올림머리의 짧은 잔털은 두피 위에 거의 눕혀 빗는다. 가르마를 기준으로 갈라지며,
+      // 정면의 짧은 끝에서 관자놀이의 긴 가닥으로 이어지도록 양 끝만 더 내린다.
+      const count=studio?(long?20:32):12
+      for(let j=0;j<count;j++){
+        const seed=15857+look.hair*233+19*j,f=variation(seed)
+        const a=(j+f*.681)/count*1.816-.903,side=Math.sign(a-(swept?.237:long?-.178:0))
+        const edge=smooth(.2,.809,Math.abs(a)),bend=look.hair===14?.165:side*(cropped?.062:.163)*(1+f)
+        const lean=(look.hair===14?.022:.038)*variation(seed+1)+edge*.056,brush=j%3===0
+        const width=studio?(brush?.015:.058)*(.674+.671*f):.071
+        const end=hairline(a)-lean*(brush?1.367:.874)
+        fibers(t,tone(base,.736+variation(seed+2)*.425),seed,width,v=>{
+          const root=1-v,angle=a-bend*root+side*.041*Math.sin(pi*v)
+          const y=end+(.916-end)*(1-v)**1.319
+          return sphere(angle,y,.008+.036*Math.sin(pi*v)-.074*root**3-.013*v**5)
+        },{steps:studio?10:6})
+      }
+    }
+    // 귀 앞쪽의 짧은 잔머리. 좌우의 끝 높이와 휘는 방향을 완전히 맞추지 않는다.
+    for(const s of [-1,1]){
+      if(!long&&!bob){
+        // 귓바퀴 뒤에서 목덜미로 휘는 곳은 짧은 속머리가 겉머리 밑으로 들어간다.
+        if(studio)for(let j=0;j<8;j++){
+          const id=5811+look.hair*13+j*23+s,n=variation(id),bend=variation(id+1)
+          const theta=1.572+(gathered?.163:.072)*(j+n),length=(.023+.057*bend)*smooth(1.564,1.876,theta)
+          const sweep=twin||buns?.28+.14*bend-.903*smooth(1.769,2.425,theta):gathered?.33+.162*bend:-.136
+          const width=gathered?.007+.008*n:.015+.022*n
+          fibers(t,tone(base,.728+.31*n),id,width,v=>{
+            const a=Math.min(pi,theta+sweep*(1-v)+.049*Math.sin(pi*v)*bend)
+            const [x,y,z]=shell(.5+s*a/tau,(twin?.123:gathered?.196:.276)*(1-v)**1.74)
+            const r=.963+(gathered?.054:.082)*Math.sin(pi*v)-.096*v**3
+            return [x*r,y-length*v**4,z*r-.049*bend*v**3]
+          },{steps:8})
+        }
+        const locks=studio?(twin?6:cropped?16:10):3
+        for(let j=0;j<locks;j++){
+          const seed=6929+look.hair*173+j*11+s,f=variation(seed),r=variation(seed+1)
+          const a=.783+.655*((j+f)/locks),round=smooth(1.102,1.411,a)
+          const y=hairline(a)-(.046+.088*r)*(1-.85*round)
+          const w=(j%3===0?.014:.031)*(.61+.661*f),curve=.021+.083*r
+          fibers(t,tone(base,.776+f*.293),seed,w,v=>{
+            const sweep=gathered?(.23+.22*f)*smooth(.945,1.329,a):0
+            const angle=s*(a+sweep*(1-v)-curve*Math.sin(pi*v)+.068*(f-.56)*v*v)
+            const z=.02+.031*Math.sin(pi*v)-.085*(1-v)**3-.102*sweep
+            return sphere(angle,mix(.752+.075*r,y,v),z)
+          },{steps:studio?10:6})
+        }
+      }
+      const amount=studio?(gathered?6:4):1
+      for(let j=0;j<amount;j++){
+        const seed=419+look.hair*937+13*j+s
+        const r=variation(seed),drift=variation(seed+1)
+        const y=(bob||long?.049:cropped?.319:gathered?.263:.306)+r*(gathered?.133:.078)
+        const z=.379+.107*drift
+        const spread=j%2?.78:.826
+        const weight=studio?(j?.013+.006*drift:.033):.025
+        fibers(t,j%2?soft:base,seed,weight,arc([s*.614,.787,.506],
+          [s*(spread+.116),.651,z+.09],[s*(spread+.02),y+.104,z-.155*drift],
+          [s*(bob||long?.719:.73-.095*r),y,z+.073*r]),{steps:studio?12:6})
+      }
+      if(studio&&(gathered||short||bob||swept||split)){
+        // 귀 앞쪽 뿌리는 겉머리 안에서 시작해 관자놀이 아래로 가늘게 흐른다.
+        for(let j=0;j<(pony||bob?7:4);j++){
+          const seed=3291+17*j+53*s+look.hair,offset=variation(seed)
+          const tip=(bob?.011:gathered?.238:.253)+.091*offset
+          const reach=.039*variation(seed+1),bend=bob?.122:.036
+          fibers(t,tone(base,.754+.401*offset),seed,j<2?.025:.011+reach*.137,
+            arc([s*.523,.776,.583],[s*(.786+reach),.566,.581+reach],
+              [s*(.782+bend),tip+.124,.411-.137*offset],[s*(.713+.086*offset),tip,.336+.122*offset]),
+            {steps:12})
+        }
+      }
+    }
   }
-
-  // 한 다발의 가로 단면을 둥글게 감아, 이마 쪽 끝이 얇아져도 옆에서 열린 틈이 보이지 않게 한다.
+  // 다발의 안쪽은 닫힌 단면으로 남기고, 바깥쪽은 같은 곡선에서 폭·길이를 달리해 빗는다.
+  // 가르마에서 이마로 떨어지며 비치는 잔머리까지 한 뼈와 한 재질을 쓴다.
   let tuftID=0
-  function tuft(color:string,nodes:Knot[],fine=false){
+  function tuft(color:string,nodes:Knot[],fine=false,fringe=false){
     if(fine&&low)return
-    const n=low?6:studio?(fine?9:13):9,m=low?4:studio?(fine?9:12):8
-    const path=Array.from({length:m+1},(_,i)=>{
-      const v=i/m
-      return spline(nodes,v*(.528+.472*smooth(0,.341,v)))
-    })
-    const id=tuftID++,rounded=Math.abs(nodes[0][0])<.855&&!fine&&nodes[0][1]>.438
+    const id=tuftID++,n=low?5:studio?(fine?6:8):6
+    const m=curls?(low?6:studio?13:10):low?4:studio?10:7
+    const [tipAngle,tipY]=nodes[0]
+    const bang=Math.abs(tipAngle)<.868&&tipY>.353
+    const side=tipAngle<0?-1:1
+    const onFace=bang||Math.abs(tipAngle)<1.27
+    function section(v:number,k:number,round:number,drift=0,drop=0,rise=0):XYZ{
+      const [angle,height,w,r]=spline(nodes,v)
+      const tip=1-smooth(0,.393,v),root=smooth(.543,1,v)
+      const width=Math.max(.001,w)*(.966-.242*tip)
+      const angleShift=k*width*(bang?1-.365*tip:1)+drift*tip
+      const depth=round*Math.max(.001,r)*((bang?.746:.687)-.154*tip)
+      const lift=.018*k*k*Math.sin(v*pi)+.012*Math.sin(5*v+id)*angleShift
+      const sweep=fringe?.014*k*tip*Math.tanh((nodes[1][0]-tipAngle)*24):0
+      const y=Math.min(peak,height+sweep+lift-drop*(drop<0?(1-v)**2:tip))
+      const tuck=.095*root+(bang?.003:.021)*tip+(onFace?.014:.029)
+      return sphere(angle+angleShift,y,depth+.017*Math.sin(pi*v)-tuck+rise)
+    }
+    const high=smooth(.45,.495,tipY)
+    const retreat=fringe?mix(low?.011:studio?.039:.025,low?.013:studio?.012:.015,high)+.007*Math.sin(id*4.57):bang?.019:.008
     t.surface((u,v)=>{
       const f=Math.cos((u-.5)*tau)
-      // 다발의 곡선을 따라 밝은 결이 서로 다른 위치에서 가늘게 이어진다.
-      const stripe=tau*(u*4+v*.17+.048*Math.cos(v*6+id))
-      return tone(color,(.746+.223*f+.133*smooth(.01,.34,v))*(1+.095*Math.cos(stripe)+.059*Math.sin(2*stripe)))
+      return tone(color,(.687+.242*f+.12*smooth(.01,.46,v))*(1+.081*Math.cos(tau*u*4+v+id)))
     },n,m,(u,v)=>{
-      const row=Math.round(v*m),[theta,y,w,r]=path[row]
-      const prev=path[Math.max(0,row-1)],next=path[Math.min(m,row+1)]
-      const turn=(next[0]-prev[0])*.56
-      const slope=turn/Math.hypot(turn,Math.max(.01,next[1]-prev[1]))
-      const a=(u-.5)*tau, k=Math.sin(a)
-      // 끝으로 갈수록 가로 폭과 두께를 함께 줄여 각지거나 둥글게 잘린 단면을 피한다.
-      const tip=1-smooth(.012,.291,v)
-      const softEnd=(rounded?(curls||bob?.086:.067):fine?.02:.019)*tip*Math.sqrt(v/.176)
-      const depth=Math.cos(a)*(Math.max(.001,r)*(.883-.216*tip)+softEnd*.272)
-      const width=Math.max(.001,w)*(1-.37*tip)+softEnd*.41
-      const curve=slope*(rounded?.132:.162)*width*(1-smooth(.41,.811,v))
-      const lift=rounded?.015*k*k*Math.sin(v*pi)**.68:.005*k*k*tip*Math.min(1,v*13)
-      const dy=(.019*k*k+.004*k)*Math.sin(v*pi)+lift-curve*k
-      // 귀에 닿는 다발은 아래로 갈수록 관자놀이 쪽으로 감아, 옆모습에서 붕 뜨지 않게 한다.
-      const temple=smooth(.53,1.08,Math.abs(theta))*(1-smooth(1.46,1.82,Math.abs(theta)))
-      const tuck=.041*smooth(.637,.951,v)+.025*tip+(.022+.042*temple)*(1-smooth(.012,.477,v))
-      return sphere(theta+width*k,Math.min(peak,y+dy),depth+.023*Math.sin(pi*v)-.009*v-tuck)
-    },0,(u,v)=>[id*.34+.153*Math.sin(tau*(u-.5)),.878*v,2,Math.max(0,Math.cos((u-.5)*tau))])
-  }
-  // 머리카락 끝은 이마나 귓가 쪽으로 흐르고 뿌리 쪽으로 촘촘하게 모인다.
-  if(!low&&!studio&&!pony){
-    for(let i=0;i<18;i++){
-      const angle=i*tau/18+.07*Math.sin(5*i)
-      const root=angle>pi?angle-tau:angle
-      const start=Math.abs(root)<1.17?.77:Math.max(.35,hairline(root))
-      const tilt=.083*Math.sin(i*2.11)+(swept?.112:.029)
-      // 머리카락의 가는 결은 얇은 띠로 그려 삼각형 수를 제한한다.
-      t.surface(tone(base,i%2?1.38:.74),1,studio?10:6,(u,v)=>{
-        const a=root+tilt*Math.sin(v*2.9)+(u-.5)*.028*Math.sin(v*pi)
-        const y=mix(start,.983,v)
-        return sphere(a,y,.05*(1-v)+.01)
-      })
+      const a=(u-.5)*tau
+      return section(v,Math.sin(a),Math.cos(a),0,-retreat,(fringe?.003:.008)*(1-v))
+    },0,(u,v)=>[id*.34+.148*Math.sin(tau*(u-.5)),.878*v,2,Math.max(0,Math.cos((u-.5)*tau))])
+    if(low)return
+    const strands=studio?(bang?(wave&&fringe?10:12):fine?3:onFace?5:4):bang?3:1
+    for(let j=0;j<strands;j++){
+      const seed=913*look.hair+id*73+j*11
+      const thin=studio&&j>=(bang?5:strands*.5),free=studio&&j===strands-1
+      // 0, -한쪽, +반대쪽 순으로 채워 안쪽 다발이 새로 보이는 구간에도 틈이 남는다.
+      const dist=bang&&studio?[0,-.43,.42,-.71,.72,-.21,.225,.589,-.84,.96,-.542,-.986][j]:
+        (j%2?1:-1)*((j+1)>>1)/Math.ceil(strands*.5)
+      const bend=1.26*dist+.19*(variation(seed)-.5)
+      const reach=variation(seed+1)
+      const width=(free?.006:thin?.011:studio?.039:.051)*(.71+.593*variation(seed+2))
+      const offset=(fringe?nodes[2][2]*(.42+.129*high):bang?.076:.094)*bend+.029*(variation(seed+3)-.5)
+      const fall=wave&&fringe?.012*reach-.023*(1-reach)-.025*dist**2:fringe?.004*reach-.015*(1-reach)-.043*dist**2:bang?.004*reach-.02*(1-reach):.003+.048*reach
+      const drift=variation(seed+4)-.5
+      const tint=.803+variation(seed+5)*.514
+      fibers(t,tone(color,tint),seed,width,u=>{
+        const v=(1-u)*(.868+.132*reach)*(fringe?1-(.27+.221*high)*u*u:1)
+        const k=bend*(.81+.17*Math.sin(3.9*v+seed))+drift*.34*Math.sin(pi*v)
+        const puff=(free?.031:thin?.022:.013)*Math.sin(pi*u)**.75
+        const turn=wave&&fringe?.773*offset+side*(.052*reach+.013):offset+side*(bang?.004:.027)+drift*.084*Math.sin(3.43*u)
+        return section(v,k,Math.sqrt(Math.max(.032,1-.93*k*k)),turn,fall,
+          puff+(fringe?.04:.029)*(1-smooth(0,.329,v))-.05*smooth(.62,.96,v))
+      },{steps:studio?(onFace&&!(wave&&fringe)?13:10):6})
     }
   }
-  if(apple||buns)for(const s of apple?[0]:[-1,1]){
-    const x=s*.67,z=apple?-.28:-.397,y=apple?1.026:.879
-    t.oval(base,[x,y,z],apple?[.261,.148,.238]:[.326,.185,.31],low?6:10,low?4:7)
-    if(!low)for(let i=0;i<5;i++){
-      const a=i*1.257
-      t.oval(tone(base,.8+i*.096),[x+Math.cos(a)*.118,y+.024,z+Math.sin(a)*.134],[.186,.159,.19],studio?9:6,studio?6:4)
+  // 끝 위치, 길이, 휘는 정도와 폭을 다발마다 정한다. 가르마 주변에서 한 흐름을 이루다가
+  // 이마에서 둘씩 갈라지고 눈썹 위에서 좁아져 다발 사이에 피부가 비친다.
+  function bangs(layout:Knot[],part:number){
+    for(const [i,[a,y,turn,w]] of layout.entries()){
+      const root=part+.37*a
+      const curve=curls?.124*Math.cos(i*3.77):wave?.017*Math.cos(i*4.62):0
+      const length=.975-y
+      const fine=smooth(.403,.497,y)
+      tuft(i%3===1?mid:base,[
+        [a,y,.003+.006*fine,.003],
+        [a-turn*(wave?.126:.234)+curve*.29,y+length*(wave?.071:.06-.019*fine),w*(.509+.173*fine),.047],
+        [a-turn*(wave?.576:.851)+curve,y+length*(wave?.277:.302-.083*fine),w,.094],
+        [mix(a-turn,root,.364)-curve*.85+(short?.175:0),y+length*.574,w*1.239,.106],
+        [mix(a-turn,root,.791),y+length*.812,w*.961,.063],
+        [root,.975,w*.082,.004],
+      ],false,true)
     }
-    t.material=CLOTH
-    t.oval(apple?'#72d1ac':'#ef8f9b',[x,y-.091,z+.167],[.22,.045,.122],low?5:8,low?3:4)
-    if(!low)t.oval('#ffd899',[x+.055,y-.086,z+.266],[.064,.04,.055],8,4)
-    t.material=HAIR
-    if(apple&&!low)stream(t,mid,[[0,1.07,z,.083],[.16,1.214,z,.089],[.4,1.187,z+.12,.031],[.47,1.124,z+.15,.001]],[0,0,1],1)
   }
-  if(wave)for(const side of [-1,1])for(let i=0;i<(low?1:3);i++){
-    const a=side*(1.043+i*.26)
-    tuft(i%2?mid:base,[[a-.12*side,.047,.002,.015],[a+.07*side,.158,.116,.162],[a-.066*side,.334,.14,.109],[a+.09*side,.62,.175,.124],[a,.921,.01,.01]])
+  if(cropped){
+    comb(t,look.hair,base,false)
+    if(look.hair===13)bangs([[-.759,.383,-.167,.19],[-.598,.427,-.101,.169],[-.314,.508,-.137,.179],
+      [-.048,.414,-.157,.175],[.318,.498,-.149,.177],[.56,.436,-.118,.169],[.812,.39,-.049,.146]],.293)
+    if(look.hair===15)bangs([[-.761,.381,-.211,.162],[-.581,.435,-.122,.188],[-.343,.508,-.126,.159],
+      [-.061,.435,-.188,.169],[.284,.506,-.117,.185],[.585,.434,.054,.213],[.788,.371,.113,.157]],.279)
+    dress(t,head,look)
+    headpiece(t,head,look.top,look.hair,pigment('topColor',look.topColor))
+    return {tail:undefined,curtain:undefined}
+  }
+  if(apple||buns){
+    const start=t.vertexCount
+    for(const s of apple?[0]:[-1,1])coil(t,base,s)
+    // 두피에 닿는 부분을 기준으로 묶어 올린 다발의 볼륨을 남긴다.
+    if(buns)t.fit(start,(x,y,z)=>{
+      // 바깥쪽 묶음의 밑면은 안으로, 위쪽은 두피 법선 방향으로 기울인다.
+      const s=Math.sign(x),rise=(y-.891)*smooth(.957,.887,y)
+      return [x+s*.486*rise,y+.29*(y-.806),z-.152*rise]
+    })
   }
   if(comma){
-    tuft(mid,[[.097,.563,.001,.004],[-.124,.572,.085,.11],[-.28,.682,.156,.166],[-.22,.83,.248,.124],[.124,.989,.01,.012]])
+    tuft(mid,[[.078,.431,.001,.004],[-.147,.485,.095,.082],[-.265,.641,.156,.136],[-.22,.83,.248,.112],[.124,.989,.01,.012]])
     tuft(base,[[.768,.38,.003,.003],[.684,.589,.159,.089],[.393,.797,.223,.128],[.134,.986,.002,.005]])
     tuft(soft,[[-.835,.44,.003,.003],[-.763,.68,.206,.12],[-.469,.806,.194,.162],[.076,.968,.003,.002]])
   }else if(short){
-    // 옆으로 넘긴 앞머리의 아래쪽은 눈썹과 가까운 둥근 S자, 위쪽은 가르마로 모인다.
-    tuft(base,[[-.957,.389,.004,.003],[-.843,.537,.169,.071],[-.706,.724,.249,.101],[-.47,.893,.259,.069],[-.026,.991,.007,.006]])
-    tuft(mid,[[-.796,.531,.009,.004],[-.59,.57,.194,.125],[-.308,.636,.316,.157],[-.051,.787,.302,.119],[.211,.978,.014,.005]])
-    tuft(base,[[-.313,.536,.011,.004],[-.117,.567,.153,.119],[.056,.652,.248,.166],[.129,.822,.235,.115],[.214,.954,.014,.007]])
-    tuft(mid,[[.788,.467,.004,.001],[.678,.557,.155,.098],[.526,.676,.277,.124],[.376,.821,.275,.088],[.25,.961,.016,.006]])
-    tuft(base,[[.503,.545,.004,.003],[.37,.591,.133,.124],[.271,.692,.206,.147],[.235,.847,.136,.098],[.204,.953,.005,.005]],true)
-  }else if(twin||pony){
-    const start=pony?-.096:.051
-    for(const s of [-1,1]){
-      tuft(base,[[s*.908,.32,.003,.002],[s*.876,.516,.147,.096],[s*.713,.672,.242,.136],
-        [s*.521,.819,.27,.112],[s*.278,.921,.184,.072],[s*.091,.986,.003,.002]])
-      tuft(s>0?mid:base,[[s*.411+start*.53,.539+.006*s,.012,.009],[s*.334+start,.591,.246,.101],[s*.243+start,.731,.299,.131],
-        [s*.158+start,.862,.268,.085],[s*.062+start,.983,.007,.003]])
-    }
-    if(twin)tuft(mid,[[-.061,.512,.003,.004],[-.038,.583,.151,.097],[.027,.713,.236,.157],[.057,.856,.212,.096],[.094,.965,.003,.002]],true)
-    else tuft(mid,[[.071,.512,.002,.001],[.01,.561,.115,.104],[-.054,.663,.174,.151],[-.107,.801,.171,.118],[-.13,.953,.004,.006]])
+    bangs([[-.82,.342,-.048,.185],[-.582,.438,-.152,.217],[-.283,.509,-.113,.206],
+      [-.039,.417,-.218,.18],[.278,.503,-.154,.176],[.601,.427,.043,.213]],.431)
+  }else if(pony){
+    bangs([[-.751,.364,-.118,.159],[-.417,.51,.071,.18],[-.114,.438,.144,.131],
+      [.056,.454,.255,.211],[.386,.496,.187,.207],[.657,.411,.133,.196]],-.293)
+  }else if(twin){
+    bangs([[-.804,.358,-.132,.171],[-.554,.447,-.113,.179],[-.24,.5,-.057,.172],
+      [.115,.438,.082,.201],[.412,.503,.121,.174],[.716,.403,.095,.191]],.053)
   }else if(swept){
     // 가르마를 기준으로 넓은 왼쪽은 길게, 오른쪽은 귀 뒤를 향해 짧게 빗는다.
     tuft(base,[[-.985,.472,.003,.004],[-.844,.604,.133,.062],[-.612,.752,.264,.092],
       [-.162,.877,.328,.09],[.249,.969,.023,.004]])
-    tuft(mid,[[-.794,.546,.001,.003],[-.688,.644,.216,.089],[-.429,.743,.345,.126],
+    tuft(mid,[[-.794,.407,.001,.003],[-.688,.526,.216,.089],[-.429,.643,.345,.126],
       [-.098,.85,.296,.129],[.236,.947,.019,.018]])
-    tuft(base,[[-.571,.614,.003,.002],[-.347,.669,.164,.093],[-.093,.736,.238,.134],
+    tuft(base,[[-.571,.469,.003,.002],[-.347,.564,.164,.093],[-.093,.672,.238,.134],
       [.126,.837,.171,.104],[.275,.93,.003,.002]])
     tuft(mid,[[.957,.497,.003,.001],[.831,.632,.154,.068],[.651,.746,.204,.093],
       [.474,.847,.127,.079],[.387,.931,.004,.003]])
     tuft(base,[[.719,.596,.004,.003],[.584,.695,.114,.091],[.489,.791,.123,.089],
       [.419,.864,.079,.061],[.393,.929,.003,.002]],true)
-  }else if(curls) {
-    for(let i=-2;i<=2;i++){
-      const theta=i*.358+.03*Math.cos(i*3.1)
-      const d=.026+.019*Math.sin(i*3.81+.277),w=.187+.028*Math.cos(i*5.294+.515)
-      const sweep=.039+.041*Math.cos(i*1.32)-i*.015
-      tuft(i%2?mid:base,[[theta+sweep,.556+d,.016,.004],[theta-.009,.597+d,w*.836,.068],
-        [theta-.079,.684+d,w*1.348,.115],[theta-.019,.773+d,w*1.448,.113],
-        [theta+.074,.884,w*1.124,.079],[theta,.981,.01,.004]])
-    }
+  }else if(curls){
+    bangs([[-.739,.404,-.068,.182],[-.448,.502,.092,.225],[-.123,.436,.088,.19],
+      [.042,.466,-.037,.226],[.312,.497,-.123,.205],[.641,.419,.029,.226]],.063)
   }else if(bob){
-    for(let i=-2;i<=2;i++){
-      const theta=i*.298
-      const h=.571+.015*Math.sin(4*i+.173)-.013*(i/2)**2
-      const sweep=.047*i-.031
-      tuft(i%2?mid:base,[[theta-.048+sweep,h,.013,.004],[theta-.009+sweep,h+.059,.187,.065],
-        [theta+.058,.743,.235,.098],[theta+.11,.861,.231,.078],[theta+.185,.977,.005,.004]])
-    }
+    // 긴 쪽은 가르마에서 반대쪽 눈썹 꼬리까지 흘리고, 짧은 쪽은 관자놀이로 내린다.
+    if(wave){
+      bangs([[-.764,.364,-.353,.182],[-.505,.439,-.362,.145],[-.353,.501,-.337,.135],
+        [-.188,.511,-.309,.156],[-.006,.532,-.209,.124],[.471,.487,.196,.165],[.746,.372,.236,.22]],.262)
+      // 큰 다발 사이에서 갈라지는 잔가닥은 끝까지 같은 방향을 유지한다.
+      // 굵은 가닥에 쓰던 면을 나눠 얇은 띠의 시작과 끝을 따로 잡는다.
+      if(!low){
+        const tips=[[-.508,.45],[-.444,.464],[-.366,.474],[-.304,.491],[-.233,.497],
+          [-.145,.498],[-.089,.516],[.031,.536],[.338,.523],[.396,.492],[.484,.474],[.539,.438]]
+        for(const [j,[a,y]] of tips.entries()){
+          if(!studio&&j%2)continue
+          const seed=9081+j*53,r=variation(seed)
+          const side=a<.22?-1:1
+          const width=studio?.009+.012*r:.019
+          fibers(t,tone(base,.84+.44*variation(seed+1)),seed,width,v=>{
+            const f=1-v,theta=a-side*(.245+.09*r)*f-.033*Math.sin(pi*v)
+            return sphere(theta,y+(.812-y)*f,.023+.048*Math.sin(pi*v)-.075*f**4)
+          },{steps:studio?9:5})
+        }
+      }
+      // 앞머리 개수가 달라져도 9차의 옆머리 가닥은 그대로 둔다.
+      tuftID=6
+    }else bangs([[-.731,.394,-.043,.195],[-.501,.449,-.017,.118],[-.262,.504,-.056,.169],
+      [-.013,.433,-.054,.193],[.27,.498,.026,.185],[.543,.435,.097,.121],[.83,.364,.117,.17]],.102)
+  }else if(split&&!apple){
+    bangs([[-.772,.395,-.134,.223],[-.596,.433,-.146,.168],[-.253,.509,-.128,.183],
+      [.168,.443,.095,.154],[.452,.503,.214,.193],[.751,.385,.169,.213]],.014)
   }else{
     const part=split?.051:-.221
     for(const side of [-1,1]){
-      tuft(side<0?base:mid,[[side*.961,split?.443:.349,.003,.002],[side*.868,.574,.159,.068],
-        [side*.638,.733,.267,.109],[side*.353+part*.59,.875,.31,.089],[part,.983,.012,.002]])
-      tuft(side>0?base:mid,[[side*(split?.818:.781),split?.507:.477,.004,.002],
-        [side*(split?.628:.599)+part*.129,.672+.012*side,.166,.109],
-        [side*.24+part*.789,.751,.272,.146],[side*.147+part*.84,.885,.218,.092],[part,.968,.001,.002]])
+      tuft(side<0?base:mid,[[side*.901,split?.361:.342,.003,.002],[side*.792,.476,.144,.068],
+        [side*.638,.624,.222,.098],[side*.353+part*.59,.828,.31,.089],[part,.983,.012,.002]])
+      tuft(side>0?base:mid,[[side*(split?.721:.762),split?.425:.39,.004,.002],
+        [side*(split?.589:.565)+part*.129,.534+.012*side,.14,.079],
+        [side*.317+part*.59,.601+.043*side,.226,.125],[side*.147+part*.84,.853,.218,.092],[part,.968,.001,.002]])
     }
   }
   for(const side of [-1,1]){
-    if(bob||long){
-      tuft(mid,[[side*.934,.039,.012,.001],[side*1.038,.166,.187,.096],[side*1.027,.369,.225,.113],
+    if(bob){
+      tuft(mid,[[side*1.112,wave?.064:.102,.071,.014],[side*1.091,.186,.205,.071],
+        [side*1.076,.363,.225,.098],[side*.98,.641,.212,.118],[side*.832,.811,.242,.105],[side*.566,.922,.01,.004]])
+    }else if(long){
+      tuft(mid,[[side*.934,-.053,.012,.001],[side*1.038,.106,.187,.096],[side*1.027,.369,.225,.113],
         [side*.98,.641,.212,.118],[side*.832,.811,.242,.105],[side*.566,.922,.01,.004]])
-      tuft(base,[[side*1.421,bob?.019:-.018,.008,.006],[side*1.44,.096,.289,.045],
+      tuft(base,[[side*1.669,.074,.008,.006],[side*1.44,.167,.289,.045],
         [side*1.435,.447,.347,.112],[side*1.321,.698,.313,.105],[side*1.066,.917,.015,.002]])
+    }else if(pony){
+      tuft(base,[[side*1.059,.436,.003,.003],[side*1.049,.592,.139,.053],[side*.922,.696,.232,.071],
+        [side*.816,.833,.246,.062],[side*.697,.932,.154,.054],[side*.584,.978,.003,.002]])
     }else{
       tuft(base,[[side*1.171,.308,.002,.002],[side*1.126,.455,.146,.084],[side*1.147,.653,.211,.077],
         [side*.987,.802,.205,.074],[side*.656,.923,.01,.01]])
-      tuft(soft,[[side*.992,pony?.374:.384,.003,.002],[side*1.051,.536,.127,.08],
+      tuft(soft,[[side*.992,.384,.003,.002],[side*1.051,.536,.127,.08],
         [side*.861,.683,.204,.118],[side*.744,.813,.186,.083],[side*.692,.913,.014,.005]],true)
-      if(pony)continue
       tuft(base,[[side*1.981,.236,.002,.001],[side*1.919,.363,.161,.055],
         [side*1.749,.539,.224,.066],[side*1.588,.713,.226,.053],[side*1.49,.913,.007,.003]],true)
       if(!twin)tuft(base,[[side*2.207,.178,.003,.002],[side*2.195,.323,.211,.057],
         [side*2.136,.513,.256,.088],[side*2.116,.745,.236,.073],[side*2.292,.924,.019,.002]],true)
     }
   }
-  comb(t,look.hair,base,false)
+  if(!wave)comb(t,look.hair,base,false)
+  // 목선과 두상은 정지 자세의 좌표계가 같으므로 모발의 무게만 나눌 수 있다.
+  dress(t,head,look,bob?collar:undefined)
   headpiece(t,head,look.top,look.hair,pigment('topColor',look.topColor))
   if(pony) {
     t.at(head)
     t.material=METAL
-    t.fixedPart([.743,.674,.717],.683,()=>{
+    t.fixedPart([.684,.656,.699],.747,()=>{
       t.oval('#e1a232',[0,0,-.029],[.096,.044,.078],9,6)
       t.star('#ac621f',0,-.007,.026,.152,1,.652)
       t.star('#ffce46',0,0,.038,.143,1,.652)
@@ -388,38 +840,45 @@ export function makeHair(t:Tailor,head:Bone,spine:Bone,look:Look){
     })
   }
 
-  const tail=t.joint('묶음머리',head,0,twin?.63:.692,twin?-.353:-.925)
-  if(twin)twins(t,base)
+  const tail=twin||pony?t.joint('묶음머리',head,0,twin?.598:ponyHeight,twin?headDepth(.598,-.353):ponyRoot):undefined
+  if(twin&&tail){
+    twins(t,base)
+    // 리본의 앞뒤 면은 유지하고 뒤쪽 머리 다발의 윗선만 낮춘다.
+    t.dressHair(tail,(x,y,z)=>{
+      const root=smooth(-.19,.113,y)
+      return [x*(1-.028*root),y-.079*root*smooth(-.791,-1.107,-Math.abs(x))+.028*smooth(-.17,-.38,y),z]
+    })
+  }
   if(pony) {
     t.material=HAIR
     comb(t,look.hair,base,true)
+    if(tail){
+      // 전신 카메라에서 올려 묶은 윗가닥이 정수리와 겹치도록 매듭 뒤의 호만 낮춘다.
+      // 큰 가방을 피하는 회전과는 분리하고, 늘어지는 끝은 원래 위치에 둔다.
+      t.dressHair(tail,(x,y,z)=>{
+        const d=-z,bag=look.bag<2?.151*smooth(-.39,.018,y)*smooth(.026,-.147,z):0
+        const c=Math.cos(bag),s=Math.sin(bag)
+        // 끈 바로 뒤에서 상승한 다음 둥글게 방향을 바꾼다. 끝의 기존 가방 여유는 남긴다.
+        const bend=.092*smooth(.075,.384,d)+.084*smooth(.28,.621,d)
+        const root=smooth(-.692,.084,y)
+        const drop=(bend+.036*smooth(.021,.221,d))*root-.089*smooth(.057,.586,d)
+        return [x,c*y+s*z-drop,c*z-s*y]
+      })
+    }
+    if(!low)t.surface((u,v)=>tone(base,.969-.27*v+.087*Math.cos(7*tau*u)),studio?22:14,studio?6:4,(u,v)=>{
+      const a=-u*tau-.162*v,r=.179+.129*(1-v)**2+.009*Math.sin(7*a+.6)
+      const y=r*Math.sin(a)
+      return [r*Math.cos(a),-.015+.096*v+y*.327,.142-.236*v+y*.348]
+    },0,(u,v)=>[1.429*u,v,1,-1])
     // 실제로 다발을 감싼 천 고리. 머리끈의 단면은 머리가 올라가는 각도만큼 기울인다.
     t.material=CLOTH
     t.surface((u,v)=>tone('#ff7796',.967+.103*Math.cos(u*tau*6)+.091*Math.sin(v*tau)),
       low?8:studio?24:12,low?4:studio?7:5,(u,v)=>{
         const a=u*tau,b=v*tau,w=.066+.008*Math.sin(a*6)
         const r=.169+w*Math.cos(b),y=r*Math.sin(a),z=w*Math.sin(b)
-        return [r*Math.cos(a),.075+(.906*y-.423*z)/2.15,-.121+(.423*y+.906*z)/1.13]
+        return [r*Math.cos(a),.059+(.906*y-.423*z)/2.15,-.079+(.423*y+.906*z)/1.13]
       })
   }
-  const curtain=t.joint('긴 머리',spine,0,.55,-.152)
-  if(long){
-    // 뒷단이 가방 바깥으로 떨어지게 한다. 가운데는 길고, 어깨 쪽은 한 단 짧다.
-    t.material=HAIR
-    const depth=look.bag===3?.106:look.bag===2?.246:.292
-    const locks=low?3:studio?7:4
-    for(let j=0;j<locks;j++){
-      const x=(j*2/(locks-1)-1)*(studio?1:.812),s=Math.abs(x),tip=.392-.087*s+.024*Math.sin((j-3)*4.3+.54)
-      const wave=.018*Math.cos(2.1*(j-3))
-      const dark=j%2?.818:1.028
-      stream(t,tone(base,dark),[
-        [.048*x,.225,.069,.006],[.091*x,.16,.053,.054],
-        [.121*x,.082,.008,.068],[.14*x,-.005,-depth*.275,.074],
-        [.161*x,-.098,-depth*.685,.061],[.17*x+wave*.46,-.197,-depth*.942,.046],
-        [.169*x+.008,-tip+.072,-depth,.03],[.153*x+wave,-tip+.022,-depth+.009,.013],
-        [.136*x+wave,-tip,-depth+.031,.001],
-      ],[1,0,0],low?1.955:studio?1.278:1.656)
-    }
-  }
+  const curtain=long?longHair(t,head,spine,collar,look,base):undefined
   return {tail,curtain}
 }

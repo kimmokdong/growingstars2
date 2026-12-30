@@ -1,3 +1,4 @@
+import * as weave from './weave.ts'
 import { CLOTH,HARD,RIB,Tailor,mixTone,tone,type XYZ } from './shape.ts'
 import { lerp,piping,sat,stitch } from './fabric.ts'
 import { size } from './shirt.ts'
@@ -8,7 +9,7 @@ const sections=[
   [-.086,.004,-.023],[-.079,.042,.012],[-.061,.059,.026],[-.03,.071,.035],
   [.004,.072,.044],[.038,.072,.046],[.066,.074,.042],[.092,.074,.026],
   [.123,.073,.004],[.144,.07,-.009],[.164,.063,-.017],[.18,.048,-.022],
-  [.187,.023,-.032],[.19,.002,-.049],
+  [.187,.023,-.032],[.19,.0001,-.055],
 ]
 const white='#fffef9',steel='#aec3dc',honey='#ffb32a',blue='#284a76'
 export function shoes(t:Tailor,foot:Bone,id:number,side:number,dye?:string){
@@ -20,16 +21,16 @@ export function shoes(t:Tailor,foot:Bone,id:number,side:number,dye?:string){
   const sole=slip?'#ffedd1':steel
   const a=size.ankle
   t.material=HARD
-  t.rows(sole,[[-a,.069,.132,.047,0,.873],[-a+.009,.076,.143,.049],[-a+.029,.076,.143,.049]],m,.701)
+  t.rows(sole,[[-a,.069,.132,.047,0,.873],[-a+.009,.076,.143,.049],[-a+.029,.076,.143,.049]],m,.701,false,weave.soles)
   // 신발목은 발등과 따로 접힌다. 발등은 발 관절, 깃과 자수는 종아리 관절에 고정한다.
   const y=foot.position.y
   if(boot){
     const edge=tone(upper,.54)
-    t.rows(upper,[[-.063,.076,.142,.049],[-.028,.077,.142,.049],[.003,.074,.128,.038],[.036,.072,.084,.005],[.049,.059,.059]],m,.805)
+    t.rows(upper,[[-.063,.076,.142,.049],[-.028,.077,.142,.049],[.003,.074,.128,.038],[.036,.072,.084,.005],[.049,.059,.059]],m,.805,false,weave.rubber)
     if(t.studio)t.rows(edge,[[-.062,.078,.145,.049],[-.053,.078,.145,.049]],m,.703)
     t.at(foot.parent as Bone)
-    t.rows(upper,[[y-.019,.061,.06],[y+.024,.074,.076],[y+.066,.071,.072],[y+.125,.076,.081]],m,.919)
-    t.rows(edge,[[y+.119,.078,.083],[y+.141,.078,.083],[y+.142,.053,.056,0,0,.53]],m,.899)
+    t.rows(upper,[[y-.019,.061,.06],[y+.024,.074,.076],[y+.066,.071,.072],[y+.125,.076,.081]],m,.919,false,weave.rubber)
+    t.rows(edge,[[y+.119,.078,.083],[y+.141,.078,.083],[y+.142,.053,.056,0,0,.53]],m,.899,false,weave.rubber)
     if(!t.low){
       t.star(white,0,y+.082,.076,.021,1)
       if(t.studio){
@@ -48,7 +49,7 @@ export function shoes(t:Tailor,foot:Bone,id:number,side:number,dye?:string){
     t.at(foot)
     return
   }
-  t.rows(slip?'#fff7d8':white,[[-.074,.0765,.144,.049],[-.06,.077,.144,.049],[-.049,.076,.142,.049]],m,.689)
+  t.rows(slip?'#fff7d8':white,[[-.074,.0765,.144,.049],[-.06,.077,.144,.049],[-.049,.076,.142,.049]],m,.689,false,weave.soles)
   t.rows(slip?honey:high?accent:'#d3dfed',[[-.065,.0774,.1445,.049],[-.061,.0773,.1444,.049]],m,.689)
   const bottom=-.058
   function shape(z:number){
@@ -59,25 +60,25 @@ export function shoes(t:Tailor,foot:Bone,id:number,side:number,dye?:string){
   }
   function top(x:number,z:number,off:number):XYZ{
     const [w,h]=shape(z)
-    return [x,bottom+(h-bottom)*Math.pow(sat(1-(x/w)**2),.359)+off,z]
+    return [x,bottom+(h-bottom)*Math.pow(sat(1-(x/w)**2),.359)*sat((.19-z)/.003)+off,z]
   }
   t.material=CLOTH
   t.surface(slip?accent:upper,t.studio?16:9,sections.length-1,(u,v)=>{
     const z=sections[Math.round(v*(sections.length-1))][0],w=shape(z)[0]
     return top(-w*Math.sin((u-.5)*Math.PI),z,0)
-  })
+  },0,(u,v)=>[(u-.5)*.202,sections[Math.round(v*(sections.length-1))][0],slip?weave.canvas:weave.mesh,v])
   t.material=HARD
   const heel=slip?'#375178':high?accent:'#d1e3ef'
   t.rows(heel,[[-.048,.071,.051,-.037],[-.012,.074,.058,-.033],
-    [.018,.069,.064,-.023],[.033,.056,.066,-.016]],m,.763)
+    [.018,.069,.064,-.023],[.033,.056,.066,-.016]],m,.763,false,weave.leather)
   t.at(foot.parent as Bone)
   if(high){
     t.rows(accent,[[y-.02,.07,.075],[y+.016,.075,.079,-.004],[y+.054,.068,.07,-.003],
       [y+.08,.066,.066,-.001],[y+.087,.061,.061,-.001]],m,.731)
-    t.rows(white,[[y+.062,.069,.072,-.002],[y+.074,.068,.069,-.002]],m,.735)
+    t.rows(white,[[y+.062,.069,.072,-.002],[y+.074,.068,.069,-.002]],m,.735,false,weave.leather)
     t.star(white,0,y+.032,-.087,.021,-1)
   }else{
-    t.rows(slip?'#fff3d5':'#cedaea',[[y-.013,.061,.064],[y+.031,.066,.069],[y+.043,.059,.062],[y+.041,.046,.049]],m,.78)
+    t.rows(slip?'#fff3d5':'#cedaea',[[y-.013,.061,.064],[y+.031,.066,.069],[y+.043,.059,.062],[y+.041,.046,.049]],m,.78,false,weave.leather)
   }
   t.at(foot)
   t.material=HARD
@@ -92,7 +93,7 @@ export function shoes(t:Tailor,foot:Bone,id:number,side:number,dye?:string){
     const tongue=high?blue:'#94afcc'
     const start=high?.066:.057
     const end=.132
-    t.surface(tongue,8,8,(u,v)=>top((.5-u)*(.074-.012*v),lerp(start,end,v),.004))
+    t.surface(tongue,8,8,(u,v)=>top((.5-u)*(.074-.012*v),lerp(start,end,v),.004),0,weave.clothUV(weave.mesh,.07,.104))
     t.material=HARD
     for(let i=0;i<3;i++){
       const z=start+.016+i*.023

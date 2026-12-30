@@ -9,6 +9,49 @@ import {avatarAssets} from '../src/avatar/catalog.ts'
 
 const differs=(a,b)=>Object.keys(a).filter(k=>a[k]!==b[k])
 const near=(x,y,eps=1e-5)=>assert.ok(Math.abs(x-y)<=eps,`${x}와 ${y}의 차이가 ${eps}를 넘음`)
+test('상의 12종과 하의 4종의 양쪽 팔꿈치·무릎은 굽혀도 같은 위치와 법선을 공유한다',t=>{
+  let count=0,worst=0,least=1
+  const u=new Vector3(),v=new Vector3()
+  for(const mode of [{studio:true},{},{lite:true}])for(const top of cards.top.keys()){
+    const actor=createAvatar({...defaultLook(top%2),top,bottom:top%4},mode)
+    const mesh=actor.root.children[0],bones=mesh.skeleton.bones
+    const {position,skinIndex,normal}=mesh.geometry.attributes
+    const indices=bones.map(()=>[])
+    for(let i=0;i<position.count;i++)indices[skinIndex.getX(i)].push(i)
+    actor.root.updateMatrixWorld(true)
+    const joints=bones.filter(b=>b.name==='팔꿈치'||b.name==='종아리')
+    assert.equal(joints.length,4)
+    const pairs=[]
+    for(const joint of joints){
+      const first=pairs.length,outer=indices[bones.indexOf(joint.parent)]
+      // 기본 자세에서 양쪽 옷본의 경계 정점을 짝짓고, 같은 쌍을 매번 다시 읽는다.
+      for(const j of indices[bones.indexOf(joint)]){
+        v.fromBufferAttribute(position,j).applyMatrix4(joint.matrix)
+        const i=outer.find(i=>u.fromBufferAttribute(position,i).distanceToSquared(v)<1e-12)
+        if(i!==undefined)pairs.push([joint,i,j])
+      }
+      const sections=mode.lite?6:mode.studio?(joint.name==='팔꿈치'&&[4,5].includes(top)?18:20):10
+      assert.equal(pairs.length-first,sections+1,top+' '+joint.name)
+    }
+    for(const pose of [{action:'walk'},{action:'sit'},{action:'pick'},{photo:'cheer'},{photo:'hello'},{}]){
+      actor.pose({...idle,phase:.462,time:1,move:1,...pose})
+      actor.root.updateMatrixWorld(true)
+      for(const [joint,i,j] of pairs){
+        u.fromBufferAttribute(position,i)
+        v.fromBufferAttribute(position,j).applyMatrix4(joint.matrix)
+        worst=Math.max(worst,u.distanceTo(v))
+        u.fromBufferAttribute(normal,i)
+        v.fromBufferAttribute(normal,j).applyQuaternion(joint.quaternion)
+        least=Math.min(least,u.dot(v))
+        count++
+      }
+    }
+    actor.dispose()
+  }
+  t.diagnostic(count+'쌍, 최대 틈 '+(worst*1000).toFixed(5)+'mm, 최소 법선 내적 '+least.toFixed(6))
+  assert.ok(worst<.000001&&least>.9999)
+})
+
 test('돋보기는 손잡이 본을 공유하고 그물·탐지기·빈손으로 바꾸면 그리기 범위에서 빠진다',()=>{
   for(const mode of [{lite:true},{},{studio:true}]){
     const a=createAvatar(defaultLook(),mode)

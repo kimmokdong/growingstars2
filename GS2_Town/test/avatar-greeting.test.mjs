@@ -21,14 +21,14 @@ function sample(mesh) {
    const bone=mesh.skeleton.bones[b.getX(i)]
    if(!upperBody.includes(bone.name))continue
    if(!groups.has(bone))groups.set(bone,[])
-   groups.get(bone).push(new Vector3().fromBufferAttribute(p,i))
+   groups.get(bone).push(i)
  }
  const point=new Vector3()
  return ()=>{
   let across=0,desk=Infinity,support=Infinity,part=''
   for(const [bone,vertices] of groups){
-   for(const v of vertices){
-    const {x,y,z}=point.copy(v).applyMatrix4(bone.matrixWorld)
+   for(const i of vertices){
+    const {x,y,z}=point.fromBufferAttribute(p,i).applyMatrix4(bone.matrixWorld)
     if(Math.abs(x)>across){part=bone.name;across=Math.abs(x)}
     // 실제 상판, 아래 장식 띠, 책상 밑 서랍을 포함하는 외접 상자.
     const lid=Math.max(Math.abs(x)-DESK.w/2,y-DESK.top,.679-y,edge-z)

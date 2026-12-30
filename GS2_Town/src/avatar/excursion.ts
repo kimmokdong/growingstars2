@@ -1,6 +1,7 @@
 import type { Bone } from 'three'
+import * as weave from './weave.ts'
 import { CLOTH, HARD, METAL, RIB, Tailor, mixTone, tone, type XYZ } from './shape.ts'
-import { cut, hill, lerp, piping, sat, stitch, tau } from './fabric.ts'
+import { cut, disc, hill, lerp, piping, sat, stitch, tau } from './fabric.ts'
 
 type Cloth = ReturnType<typeof cut>
 const cream='#fff9ee',navy='#243f60',brass='#ffb645',red='#ec5253'
@@ -99,7 +100,7 @@ function padded(t:Tailor,c:string,body:Cloth,n:number){
   t.material=HARD
   t.oval('#f9f3d0',[.011,.378,.153],[.009,.013,.006],8,5)
   const [x,y,z]=body.front(.058,.358,.006)
-  t.oval(welt,[x,y,z],[.027,.025,.008],12,5)
+  disc(t,welt,[x,y,z],.026,.008,12,5)
   t.star(cream,x,y,z+.008,.02,1)
 }
 
@@ -113,36 +114,36 @@ export function tripTorso(t:Tailor,c:string,winter:boolean){
     [.221,.156,.119,0,0,.718],[.24,.165,.128],[.267,.169,.132],[.298,.165,.128],
     [.316,.157,.119,0,0,.727],[.337,.167,.128],[.377,.171,.129],[.404,.169,.118],
     [.43,.152,.106,0,0,.808],[.453,.098,.083],[.461,.061,.067],
-  ],{n,steps:t.studio?2:1,round:.855,fold:(a,y)=>.0029*Math.cos(7*a+.562)*hill(y-.11,.107),
+  ],{n,steps:t.studio?2:1,round:.855,panel:[weave.nylon,.96],fold:(a,y)=>.0029*Math.cos(7*a+.562)*hill(y-.11,.107),
     tint:(a,y)=>1-.165*hill(Math.abs(a)-1.5,.422)*hill(y-.29,.107)}):
   cut(t,c,[
     [.044,.148,.116,0,0,.81],[.062,.162,.126],[.079,.168,.133,.004],
     [.116,.162,.127,.004],[.197,.154,.117,.003],[.255,.153,.117,.003],
     [.316,.158,.118],[.375,.16,.119],[.405,.159,.111],[.423,.151,.104],
     [.449,.126,.089],[.462,.084,.076],[.466,.061,.065],
-  ],{n,round:.87,steps:t.studio?2:1,fold:(a,y)=>.0037*Math.sin(7*a+.623)*hill(y-.095,.058),
+  ],{n,round:.87,panel:[weave.diamond,.917],steps:t.studio?2:1,fold:(a,y)=>.0037*Math.sin(7*a+.623)*hill(y-.095,.058),
     tint:(a,y)=>1-.211*hill(y-.423,.063)-.219*hill(Math.abs(a)-1.5,.379)*hill(y-.295,.113)})
   if(winter)padded(t,c,body,n)
   else knitted(t,c,body,n)
 }
 
 // 소맷단은 팔꿈치에, 어깨 부분은 기존 소매 관절에 각각 고정한다.
-export function tripSleeve(t:Tailor,c:string,winter:boolean,upper:Bone,s:number,length:number,forearm:number){
+export function tripSleeve(t:Tailor,c:string,winter:boolean,upper:Bone,s:number,length:number,forearm:number,shoulder:()=>void){
   const n=t.low?6:t.studio?18:10,steps=t.studio?2:1
   const edge=mixTone(navy,c,.238)
   t.material=CLOTH
   const sleeve=cut(t,winter?c:cream,winter?[
-    [-length-.041,.016,.016],[-length-.018,.069,.069],[-length+.023,.077,.078],
+    [-length,.072,.073],[-length+.023,.077,.078],
     [-.16,.08,.081],[-.129,.072,.073,0,0,.696],[-.11,.081,.081],
     [-.068,.088,.088],[-.038,.082,.083],[-.021,.076,.076,0,0,.827],
     [.004,.087,.085,-.002,-s*.006],[.029,.082,.077,-.003,-s*.01],
     [.045,.069,.068,-.004,-s*.014],[.061,.044,.043,-.005,-s*.019],[.069,.001,.001,-.005,-s*.023],
   ]:[
-    [-length-.036,.016,.016],[-length-.014,.059,.059],[-length+.011,.066,.068],[-.186,.071,.068],
+    [-length,.065,.066],[-length+.013,.066,.068],[-.186,.071,.068],
     [-.166,.066,.064],[-.128,.068,.069],[-.067,.076,.076],[-.017,.081,.08,-.001,-s*.005],
     [.015,.078,.078,-.001,-s*.009],[.039,.071,.064,-.003,-s*.015],
     [.057,.041,.043,-.004,-s*.019],[.064,.001,.001,-.005,-s*.025],
-  ],{n,steps,fold:(a,y)=>winter?0:.0056*Math.sin(72*y+1.2*Math.sin(3*a))*hill(y+.167,.036),
+  ],{n,steps,panel:[winter?weave.nylon:weave.cotton,winter?.45:.39,-length],fold:(a,y)=>winter?0:.0056*Math.sin(72*y+1.2*Math.sin(3*a))*hill(y+.167,.036)*sat((y+length)/.02),
     tint:(a,y)=>1-.211*hill(y-.012,.069)*sat(-s*Math.sin(a))})
   if(!t.low){
     if(winter){
@@ -155,21 +156,22 @@ export function tripSleeve(t:Tailor,c:string,winter:boolean,upper:Bone,s:number,
     }
     const crest=(a:number,r:number,h:number)=>sleeve.at(s*Math.PI*.464+Math.sin(a)*.316*r,-.071+.025*Math.cos(a)*r,h)
     t.material=HARD
-    t.surface(edge,14,3,(u,v)=>crest(tau*u,.002+v,.002))
-    t.surface(brass,14,2,(u,v)=>crest(tau*u,.002+.788*v,.004))
+    t.surface(edge,t.studio?26:14,3,(u,v)=>crest(tau*u,.002+v,.002))
+    t.surface(brass,t.studio?26:14,2,(u,v)=>crest(tau*u,.002+.788*v,.004))
     t.surface(cream,10,1,(u,v)=>crest(tau*u,.003+v*(Math.cos(tau*u*5)>0?.73:.31),.007))
   }
-  const lower=t.joint('팔꿈치',upper,0,-length)
+  shoulder()
+  const lower=t.joint('팔꿈치',upper,0,-length),from=t.vertexCount
   t.material=CLOTH
-  cut(t,winter?c:cream,winter?[
+  const cuff=cut(t,winter?c:cream,winter?[
     [-forearm+.025,.034,.033],[-.146,.071,.071],[-.128,.078,.078],
     [-.103,.076,.076],[-.082,.068,.068,0,0,.708],[-.056,.076,.077],
-    [-.027,.08,.079],[-.003,.077,.076],[.015,.066,.067],[.033,.043,.042],[.044,.005,.005],
+    [-.027,.078,.077],[0,.072,.073],
   ]:[
     [-forearm+.024,.033,.035],[-.148,.061,.063],[-.135,.065,.068],[-.118,.067,.069],
-    [-.097,.062,.065],[-.074,.069,.07],[-.037,.07,.069],[-.006,.069,.067],
-    [.019,.061,.061],[.032,.038,.038],[.04,.005,.005],
-  ],{n,steps,fold:(a,y)=>winter?0:.0046*Math.cos(113*y+.71*Math.cos(3*a))*hill(y+.119,.055)})
+    [-.097,.062,.065],[-.074,.069,.07],[-.037,.07,.069],[0,.065,.066],
+  ],{n,steps,panel:[winter?weave.nylon:weave.cotton,winter?.45:.39],fold:(a,y)=>winter?0:.0046*Math.cos(113*y+.71*Math.cos(3*a))*hill(y+.119,.055)*sat(-y/.027)})
+  t.joinEdges(sleeve.first,cuff.last,n)
   t.material=RIB
   t.rows(winter?edge:'#f3e9d9',[[-forearm,.057,.066],[-forearm+.006,.059,.067],
     [-forearm+.035,.059,.064],[-forearm+.041,.054,.055]],t.low?9:n)
@@ -180,5 +182,5 @@ export function tripSleeve(t:Tailor,c:string,winter:boolean,upper:Bone,s:number,
       t.oval(brass,[s*.027,-forearm+.032,.059],[.006,.006,.005],7,5)
     }
   }
-  return lower
+  return {lower,from}
 }

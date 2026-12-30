@@ -12,9 +12,9 @@
     "up": "+Y",
     "front": "+Z",
     "size": [
-      0.6271,
-      1.4506,
-      0.6142
+      0.7933,
+      1.4215,
+      0.8806
     ],
     "pivot": "학생 발밑 중심",
     "origin": [
@@ -28,10 +28,10 @@
     "lod": "편집, 월드, 원거리 3단계",
     "usage": "학생 리그 견본",
     "meshes": 1,
-    "bones": 29,
+    "bones": 28,
     "count": 1,
     "geometries": 1,
-    "triangles": 46126,
+    "triangles": 47938,
     "materials": 1,
     "materialTypes": [
       "MeshLambertMaterial"
@@ -39,21 +39,21 @@
     "textures": 0,
     "texels": 0,
     "views": [
-      46126,
-      46126,
-      46126,
-      46126
+      47938,
+      47938,
+      47938,
+      47938
     ],
     "footprint": [
-      9990,
-      8337,
-      9807,
-      8384
+      9103,
+      7756,
+      8889,
+      7819
     ],
-    "pixels": 9950,
+    "pixels": 9116,
     "calls": 1,
-    "visibleTriangles": 46126,
-    "hash": "ab9dcfd41a2ca32b63f99ee79e717d64035137dcf2fc2771498f5e44fc9b3321",
+    "visibleTriangles": 47938,
+    "hash": "66cf08f49d1945311fd4330f261b6c9068315270cafd537c449c879ed57fe07b",
     "status": "실제 3D 모델 4방향 렌더 확인 · 배치 검토 가능"
   },
   {
@@ -69,9 +69,9 @@
     "up": "+Y",
     "front": "+Z",
     "size": [
-      0.633,
-      1.4506,
-      0.6258
+      0.8418,
+      1.4081,
+      0.8431
     ],
     "pivot": "학생 발밑 중심",
     "origin": [
@@ -88,7 +88,7 @@
     "bones": 30,
     "count": 1,
     "geometries": 1,
-    "triangles": 44752,
+    "triangles": 44420,
     "materials": 1,
     "materialTypes": [
       "MeshLambertMaterial"
@@ -96,21 +96,21 @@
     "textures": 0,
     "texels": 0,
     "views": [
-      44752,
-      44752,
-      44752,
-      44752
+      44420,
+      44420,
+      44420,
+      44420
     ],
     "footprint": [
-      10083,
-      8796,
-      9999,
-      8832
+      9081,
+      7882,
+      9003,
+      7945
     ],
-    "pixels": 9997,
+    "pixels": 9027,
     "calls": 1,
-    "visibleTriangles": 44752,
-    "hash": "135ebdcda5389f61da5efcfc490f1e07d9b13325c63ff3a2c0226fae9acab31e",
+    "visibleTriangles": 44420,
+    "hash": "8de447b49693a0550f28eb6dc15a2422b5a62163d2d1ead20579e6c8b14d1890",
     "status": "실제 3D 모델 4방향 렌더 확인 · 배치 검토 가능"
   },
   {
@@ -126,9 +126,9 @@
     "up": "+Y",
     "front": "+Z",
     "size": [
-      0.6271,
-      1.4536,
-      0.5647
+      0.7958,
+      1.4234,
+      0.8312
     ],
     "pivot": "학생 발밑 중심",
     "origin": [
@@ -142,10 +142,10 @@
     "lod": "편집, 월드, 원거리 3단계",
     "usage": "학생 리그 견본",
     "meshes": 1,
-    "bones": 29,
+    "bones": 28,
     "count": 1,
     "geometries": 1,
-    "triangles": 40996,
+    "triangles": 45666,
     "materials": 1,
     "materialTypes": [
       "MeshLambertMaterial"
@@ -153,21 +153,21 @@
     "textures": 0,
     "texels": 0,
     "views": [
-      40996,
-      40996,
-      40996,
-      40996
+      45666,
+      45666,
+      45666,
+      45666
     ],
     "footprint": [
-      10284,
-      7697,
-      10169,
-      7633
+      9386,
+      7102,
+      9252,
+      7035
     ],
-    "pixels": 10318,
+    "pixels": 9384,
     "calls": 1,
-    "visibleTriangles": 40996,
-    "hash": "8ad2520048e2c62364d6f0e895f6a63c991b02fa21c4b6e92cbae84e00071bec",
+    "visibleTriangles": 45666,
+    "hash": "1f172bea469699e78cfe366a59aac0f4c7477d16e37464a56417c8a6daf5c83a",
     "status": "실제 3D 모델 4방향 렌더 확인 · 배치 검토 가능"
   },
   {
@@ -183,9 +183,9 @@
     "up": "+Y",
     "front": "+Z",
     "size": [
-      0.6182,
-      1.4506,
-      0.6962
+      0.8183,
+      1.4081,
+      0.8379
     ],
     "pivot": "학생 발밑 중심",
     "origin": [
@@ -202,7 +202,7 @@
     "bones": 29,
     "count": 1,
     "geometries": 1,
-    "triangles": 41756,
+    "triangles": 41462,
     "materials": 1,
     "materialTypes": [
       "MeshLambertMaterial"
@@ -210,28 +210,28 @@
     "textures": 0,
     "texels": 0,
     "views": [
-      41756,
-      41756,
-      41756,
-      41756
+      41462,
+      41462,
+      41462,
+      41462
     ],
     "footprint": [
-      10331,
-      9583,
-      10256,
-      9223
+      9508,
+      7930,
+      9512,
+      7883
     ],
-    "pixels": 10472,
+    "pixels": 9567,
     "calls": 1,
-    "visibleTriangles": 41756,
-    "hash": "5a8c87691d5d14ae9ac94f5ceec16db792ef140f93420ac317508a7ae3e5e30c",
+    "visibleTriangles": 41462,
+    "hash": "2ee6590831941e5eacf83f6b2e22fb869cc6b387e15d6f7ba51f89463e50c10c",
     "status": "실제 3D 모델 4방향 렌더 확인 · 배치 검토 가능"
   },
   {
     "id": "av-face-0",
     "group": "학생 · 얼굴",
     "name": "달걀형",
-    "notes": "얼굴형 · 머리 관절의 턱선과 볼 형태 · 4등신 공통 리그 · 발밑 원점 · 정면 +Z · 게임 내 이동 충돌은 본체 공용",
+    "notes": "얼굴형 · 정면의 광대·볼과 옆에서 턱 밑부터 목덜미까지 이어지는 곡면 · 4등신 공통 리그 · 발밑 원점 · 정면 +Z · 게임 내 이동 충돌은 본체 공용",
     "module": "src/avatar/face.ts",
     "source": "그로잉스타즈 2 · 자체 제작",
     "license": "그로잉스타즈 2 자체 제작",
@@ -240,9 +240,9 @@
     "up": "+Y",
     "front": "+Z",
     "size": [
-      0.6271,
-      1.4506,
-      0.6142
+      0.7933,
+      1.4215,
+      0.8806
     ],
     "pivot": "학생 발밑 중심",
     "origin": [
@@ -256,10 +256,10 @@
     "lod": "편집, 월드, 원거리 3단계",
     "usage": "학생 리그 견본",
     "meshes": 1,
-    "bones": 29,
+    "bones": 28,
     "count": 1,
     "geometries": 1,
-    "triangles": 46126,
+    "triangles": 47938,
     "materials": 1,
     "materialTypes": [
       "MeshLambertMaterial"
@@ -267,28 +267,28 @@
     "textures": 0,
     "texels": 0,
     "views": [
-      46126,
-      46126,
-      46126,
-      46126
+      47938,
+      47938,
+      47938,
+      47938
     ],
     "footprint": [
-      10478,
-      8676,
-      10411,
-      8744
+      9777,
+      8265,
+      9672,
+      8285
     ],
-    "pixels": 24642,
+    "pixels": 23428,
     "calls": 1,
-    "visibleTriangles": 46126,
-    "hash": "2180b51e021533b5324c5c55237da02ea6a0414835657ba6c2472db90ac768ad",
+    "visibleTriangles": 47938,
+    "hash": "132e3ebf561fd1456512121501d35dea4fd210ab35c2a9dfdecd9695d437b91c",
     "status": "실제 3D 모델 4방향 렌더 확인 · 배치 검토 가능"
   },
   {
     "id": "av-face-1",
     "group": "학생 · 얼굴",
     "name": "동그란형",
-    "notes": "얼굴형 · 머리 관절의 턱선과 볼 형태 · 4등신 공통 리그 · 발밑 원점 · 정면 +Z · 게임 내 이동 충돌은 본체 공용",
+    "notes": "얼굴형 · 정면의 광대·볼과 옆에서 턱 밑부터 목덜미까지 이어지는 곡면 · 4등신 공통 리그 · 발밑 원점 · 정면 +Z · 게임 내 이동 충돌은 본체 공용",
     "module": "src/avatar/face.ts",
     "source": "그로잉스타즈 2 · 자체 제작",
     "license": "그로잉스타즈 2 자체 제작",
@@ -297,9 +297,9 @@
     "up": "+Y",
     "front": "+Z",
     "size": [
-      0.6271,
-      1.4506,
-      0.6142
+      0.7933,
+      1.4215,
+      0.8806
     ],
     "pivot": "학생 발밑 중심",
     "origin": [
@@ -313,10 +313,10 @@
     "lod": "편집, 월드, 원거리 3단계",
     "usage": "학생 리그 견본",
     "meshes": 1,
-    "bones": 29,
+    "bones": 28,
     "count": 1,
     "geometries": 1,
-    "triangles": 46126,
+    "triangles": 47938,
     "materials": 1,
     "materialTypes": [
       "MeshLambertMaterial"
@@ -324,28 +324,28 @@
     "textures": 0,
     "texels": 0,
     "views": [
-      46126,
-      46126,
-      46126,
-      46126
+      47938,
+      47938,
+      47938,
+      47938
     ],
     "footprint": [
-      10490,
-      8676,
-      10424,
-      8746
+      9800,
+      8265,
+      9695,
+      8285
     ],
-    "pixels": 24714,
+    "pixels": 23618,
     "calls": 1,
-    "visibleTriangles": 46126,
-    "hash": "2fc67a912d224f35c41e7c9e90d1e965e2bae0adaa4ca806703c56907a3c6349",
+    "visibleTriangles": 47938,
+    "hash": "3145fb061e010a86a367e0f9be821b75b68573f0aa2c7c7a911a5485dfcb2315",
     "status": "실제 3D 모델 4방향 렌더 확인 · 배치 검토 가능"
   },
   {
     "id": "av-face-2",
     "group": "학생 · 얼굴",
     "name": "갸름한형",
-    "notes": "얼굴형 · 머리 관절의 턱선과 볼 형태 · 4등신 공통 리그 · 발밑 원점 · 정면 +Z · 게임 내 이동 충돌은 본체 공용",
+    "notes": "얼굴형 · 정면의 광대·볼과 옆에서 턱 밑부터 목덜미까지 이어지는 곡면 · 4등신 공통 리그 · 발밑 원점 · 정면 +Z · 게임 내 이동 충돌은 본체 공용",
     "module": "src/avatar/face.ts",
     "source": "그로잉스타즈 2 · 자체 제작",
     "license": "그로잉스타즈 2 자체 제작",
@@ -354,9 +354,9 @@
     "up": "+Y",
     "front": "+Z",
     "size": [
-      0.6271,
-      1.4506,
-      0.6142
+      0.7933,
+      1.4215,
+      0.8806
     ],
     "pivot": "학생 발밑 중심",
     "origin": [
@@ -370,10 +370,10 @@
     "lod": "편집, 월드, 원거리 3단계",
     "usage": "학생 리그 견본",
     "meshes": 1,
-    "bones": 29,
+    "bones": 28,
     "count": 1,
     "geometries": 1,
-    "triangles": 46126,
+    "triangles": 47938,
     "materials": 1,
     "materialTypes": [
       "MeshLambertMaterial"
@@ -381,28 +381,28 @@
     "textures": 0,
     "texels": 0,
     "views": [
-      46126,
-      46126,
-      46126,
-      46126
+      47938,
+      47938,
+      47938,
+      47938
     ],
     "footprint": [
-      10466,
-      8676,
-      10399,
-      8744
+      9747,
+      8265,
+      9642,
+      8284
     ],
-    "pixels": 24574,
+    "pixels": 23167,
     "calls": 1,
-    "visibleTriangles": 46126,
-    "hash": "da98354744029d4d61de7a248f00b1ec7bcf6495c6cc350048a57340afe704e3",
+    "visibleTriangles": 47938,
+    "hash": "92f5cbbb5798b5ffc9adb4f439ee73f12efafeda95ed719e2125eb3a45f906b7",
     "status": "실제 3D 모델 4방향 렌더 확인 · 배치 검토 가능"
   },
   {
     "id": "av-face-3",
     "group": "학생 · 얼굴",
     "name": "복숭아형",
-    "notes": "얼굴형 · 머리 관절의 턱선과 볼 형태 · 4등신 공통 리그 · 발밑 원점 · 정면 +Z · 게임 내 이동 충돌은 본체 공용",
+    "notes": "얼굴형 · 정면의 광대·볼과 옆에서 턱 밑부터 목덜미까지 이어지는 곡면 · 4등신 공통 리그 · 발밑 원점 · 정면 +Z · 게임 내 이동 충돌은 본체 공용",
     "module": "src/avatar/face.ts",
     "source": "그로잉스타즈 2 · 자체 제작",
     "license": "그로잉스타즈 2 자체 제작",
@@ -411,9 +411,9 @@
     "up": "+Y",
     "front": "+Z",
     "size": [
-      0.6271,
-      1.4506,
-      0.6142
+      0.7933,
+      1.4215,
+      0.8806
     ],
     "pivot": "학생 발밑 중심",
     "origin": [
@@ -427,10 +427,10 @@
     "lod": "편집, 월드, 원거리 3단계",
     "usage": "학생 리그 견본",
     "meshes": 1,
-    "bones": 29,
+    "bones": 28,
     "count": 1,
     "geometries": 1,
-    "triangles": 46126,
+    "triangles": 47938,
     "materials": 1,
     "materialTypes": [
       "MeshLambertMaterial"
@@ -438,28 +438,28 @@
     "textures": 0,
     "texels": 0,
     "views": [
-      46126,
-      46126,
-      46126,
-      46126
+      47938,
+      47938,
+      47938,
+      47938
     ],
     "footprint": [
-      10475,
-      8676,
-      10407,
-      8744
+      9777,
+      8265,
+      9667,
+      8285
     ],
-    "pixels": 24628,
+    "pixels": 23435,
     "calls": 1,
-    "visibleTriangles": 46126,
-    "hash": "5409649258d9f991c7f9a62eaebc1ccc1deb8f360b62f9963b73605f37aee4fd",
+    "visibleTriangles": 47938,
+    "hash": "5404206671be350aeb1605601853a63da266ee1fad85b14101d2d2cc4e30ec59",
     "status": "실제 3D 모델 4방향 렌더 확인 · 배치 검토 가능"
   },
   {
     "id": "av-face-4",
     "group": "학생 · 얼굴",
     "name": "부드러운 턱선",
-    "notes": "얼굴형 · 머리 관절의 턱선과 볼 형태 · 4등신 공통 리그 · 발밑 원점 · 정면 +Z · 게임 내 이동 충돌은 본체 공용",
+    "notes": "얼굴형 · 정면의 광대·볼과 옆에서 턱 밑부터 목덜미까지 이어지는 곡면 · 4등신 공통 리그 · 발밑 원점 · 정면 +Z · 게임 내 이동 충돌은 본체 공용",
     "module": "src/avatar/face.ts",
     "source": "그로잉스타즈 2 · 자체 제작",
     "license": "그로잉스타즈 2 자체 제작",
@@ -468,9 +468,9 @@
     "up": "+Y",
     "front": "+Z",
     "size": [
-      0.6271,
-      1.4506,
-      0.6142
+      0.7933,
+      1.4215,
+      0.8806
     ],
     "pivot": "학생 발밑 중심",
     "origin": [
@@ -484,10 +484,10 @@
     "lod": "편집, 월드, 원거리 3단계",
     "usage": "학생 리그 견본",
     "meshes": 1,
-    "bones": 29,
+    "bones": 28,
     "count": 1,
     "geometries": 1,
-    "triangles": 46126,
+    "triangles": 47938,
     "materials": 1,
     "materialTypes": [
       "MeshLambertMaterial"
@@ -495,28 +495,28 @@
     "textures": 0,
     "texels": 0,
     "views": [
-      46126,
-      46126,
-      46126,
-      46126
+      47938,
+      47938,
+      47938,
+      47938
     ],
     "footprint": [
-      10481,
-      8676,
-      10412,
-      8744
+      9771,
+      8265,
+      9672,
+      8285
     ],
-    "pixels": 24667,
+    "pixels": 23387,
     "calls": 1,
-    "visibleTriangles": 46126,
-    "hash": "d905a746c494699c0ac7788cb3ef6757e4cf47ffb00814206137addeb82dc686",
+    "visibleTriangles": 47938,
+    "hash": "412fb3f6d68cc3fdcb817d72e0536a88ac02ab4ddca4c03408b5d3f8e7aa8ed4",
     "status": "실제 3D 모델 4방향 렌더 확인 · 배치 검토 가능"
   },
   {
     "id": "av-face-5",
     "group": "학생 · 얼굴",
     "name": "통통한 볼",
-    "notes": "얼굴형 · 머리 관절의 턱선과 볼 형태 · 4등신 공통 리그 · 발밑 원점 · 정면 +Z · 게임 내 이동 충돌은 본체 공용",
+    "notes": "얼굴형 · 정면의 광대·볼과 옆에서 턱 밑부터 목덜미까지 이어지는 곡면 · 4등신 공통 리그 · 발밑 원점 · 정면 +Z · 게임 내 이동 충돌은 본체 공용",
     "module": "src/avatar/face.ts",
     "source": "그로잉스타즈 2 · 자체 제작",
     "license": "그로잉스타즈 2 자체 제작",
@@ -525,9 +525,9 @@
     "up": "+Y",
     "front": "+Z",
     "size": [
-      0.6271,
-      1.4506,
-      0.6142
+      0.7933,
+      1.4215,
+      0.8806
     ],
     "pivot": "학생 발밑 중심",
     "origin": [
@@ -541,10 +541,10 @@
     "lod": "편집, 월드, 원거리 3단계",
     "usage": "학생 리그 견본",
     "meshes": 1,
-    "bones": 29,
+    "bones": 28,
     "count": 1,
     "geometries": 1,
-    "triangles": 46126,
+    "triangles": 47938,
     "materials": 1,
     "materialTypes": [
       "MeshLambertMaterial"
@@ -552,21 +552,21 @@
     "textures": 0,
     "texels": 0,
     "views": [
-      46126,
-      46126,
-      46126,
-      46126
+      47938,
+      47938,
+      47938,
+      47938
     ],
     "footprint": [
-      10491,
-      8676,
-      10421,
-      8746
+      9813,
+      8265,
+      9710,
+      8286
     ],
-    "pixels": 24717,
+    "pixels": 23731,
     "calls": 1,
-    "visibleTriangles": 46126,
-    "hash": "2196f0ed8fb57bc1508b57609d4ef33dfdc57346d510eeab191621df5b565f7f",
+    "visibleTriangles": 47938,
+    "hash": "90c077e80e2299921200d77ce1522c69603712aacd94d9ec8950e0140d24b0ce",
     "status": "실제 3D 모델 4방향 렌더 확인 · 배치 검토 가능"
   },
   {
@@ -582,9 +582,9 @@
     "up": "+Y",
     "front": "+Z",
     "size": [
-      0.6271,
-      1.4506,
-      0.6142
+      0.7933,
+      1.4215,
+      0.8806
     ],
     "pivot": "학생 발밑 중심",
     "origin": [
@@ -598,10 +598,10 @@
     "lod": "편집, 월드, 원거리 3단계",
     "usage": "학생 리그 견본",
     "meshes": 1,
-    "bones": 29,
+    "bones": 28,
     "count": 1,
     "geometries": 1,
-    "triangles": 46126,
+    "triangles": 47938,
     "materials": 1,
     "materialTypes": [
       "MeshLambertMaterial"
@@ -609,21 +609,21 @@
     "textures": 0,
     "texels": 0,
     "views": [
-      46126,
-      46126,
-      46126,
-      46126
+      47938,
+      47938,
+      47938,
+      47938
     ],
     "footprint": [
-      10444,
-      8636,
-      10351,
-      8728
+      9734,
+      8236,
+      9627,
+      8268
     ],
-    "pixels": 43188,
+    "pixels": 31967,
     "calls": 1,
-    "visibleTriangles": 46126,
-    "hash": "c24b99571dcccbc7c65be9db1774fb03fa437ab39be7045844b8a6d9fa55250c",
+    "visibleTriangles": 47938,
+    "hash": "e2d73f3ca5d3d5f0bc8ad976f9d735a9b1a10f63a4c595c0f5207454d9c1c969",
     "status": "실제 3D 모델 4방향 렌더 확인 · 배치 검토 가능"
   },
   {
@@ -639,9 +639,9 @@
     "up": "+Y",
     "front": "+Z",
     "size": [
-      0.6271,
-      1.4506,
-      0.6142
+      0.7933,
+      1.4215,
+      0.8806
     ],
     "pivot": "학생 발밑 중심",
     "origin": [
@@ -655,10 +655,10 @@
     "lod": "편집, 월드, 원거리 3단계",
     "usage": "학생 리그 견본",
     "meshes": 1,
-    "bones": 29,
+    "bones": 28,
     "count": 1,
     "geometries": 1,
-    "triangles": 46126,
+    "triangles": 47938,
     "materials": 1,
     "materialTypes": [
       "MeshLambertMaterial"
@@ -666,21 +666,21 @@
     "textures": 0,
     "texels": 0,
     "views": [
-      46126,
-      46126,
-      46126,
-      46126
+      47938,
+      47938,
+      47938,
+      47938
     ],
     "footprint": [
-      10444,
-      8636,
-      10351,
-      8728
+      9734,
+      8235,
+      9627,
+      8269
     ],
-    "pixels": 43188,
+    "pixels": 31967,
     "calls": 1,
-    "visibleTriangles": 46126,
-    "hash": "08dfe788b8c63827eede7cd38ced61ef7a3182416ff2283cc208ee00761cea75",
+    "visibleTriangles": 47938,
+    "hash": "5cac933405c5acadd4410ad0fc4f53c6ef2d3cf757ff512747b3eeacbac92a38",
     "status": "실제 3D 모델 4방향 렌더 확인 · 배치 검토 가능"
   },
   {
@@ -696,9 +696,9 @@
     "up": "+Y",
     "front": "+Z",
     "size": [
-      0.6271,
-      1.4506,
-      0.6142
+      0.7933,
+      1.4215,
+      0.8806
     ],
     "pivot": "학생 발밑 중심",
     "origin": [
@@ -712,10 +712,10 @@
     "lod": "편집, 월드, 원거리 3단계",
     "usage": "학생 리그 견본",
     "meshes": 1,
-    "bones": 29,
+    "bones": 28,
     "count": 1,
     "geometries": 1,
-    "triangles": 46126,
+    "triangles": 47938,
     "materials": 1,
     "materialTypes": [
       "MeshLambertMaterial"
@@ -723,21 +723,21 @@
     "textures": 0,
     "texels": 0,
     "views": [
-      46126,
-      46126,
-      46126,
-      46126
+      47938,
+      47938,
+      47938,
+      47938
     ],
     "footprint": [
-      10444,
-      8636,
-      10351,
-      8728
+      9734,
+      8236,
+      9627,
+      8268
     ],
-    "pixels": 43188,
+    "pixels": 31967,
     "calls": 1,
-    "visibleTriangles": 46126,
-    "hash": "ada355c66384e6f921bbb495648c67715d7bb069915b5b0ab38881a548481443",
+    "visibleTriangles": 47938,
+    "hash": "9bf886bcd0d6bc65eef1e3dd18609b327935d1ca7e37b3c45378f8e49f57c2ba",
     "status": "실제 3D 모델 4방향 렌더 확인 · 배치 검토 가능"
   },
   {
@@ -753,9 +753,9 @@
     "up": "+Y",
     "front": "+Z",
     "size": [
-      0.6271,
-      1.4506,
-      0.6142
+      0.7933,
+      1.4215,
+      0.8806
     ],
     "pivot": "학생 발밑 중심",
     "origin": [
@@ -769,10 +769,10 @@
     "lod": "편집, 월드, 원거리 3단계",
     "usage": "학생 리그 견본",
     "meshes": 1,
-    "bones": 29,
+    "bones": 28,
     "count": 1,
     "geometries": 1,
-    "triangles": 46126,
+    "triangles": 47938,
     "materials": 1,
     "materialTypes": [
       "MeshLambertMaterial"
@@ -780,21 +780,21 @@
     "textures": 0,
     "texels": 0,
     "views": [
-      46126,
-      46126,
-      46126,
-      46126
+      47938,
+      47938,
+      47938,
+      47938
     ],
     "footprint": [
-      10444,
-      8636,
-      10351,
-      8728
+      9734,
+      8235,
+      9627,
+      8267
     ],
-    "pixels": 43188,
+    "pixels": 31967,
     "calls": 1,
-    "visibleTriangles": 46126,
-    "hash": "d983968b0bae5f64ff2973560dd28be34038b9b27d11d4b7de656072d9d2a3ea",
+    "visibleTriangles": 47938,
+    "hash": "31436665d479771eac42193be1b7bb3c892a36fc30ca3b985c84fe8d586e66d7",
     "status": "실제 3D 모델 4방향 렌더 확인 · 배치 검토 가능"
   },
   {
@@ -810,9 +810,9 @@
     "up": "+Y",
     "front": "+Z",
     "size": [
-      0.6271,
-      1.4506,
-      0.6142
+      0.7933,
+      1.4215,
+      0.8806
     ],
     "pivot": "학생 발밑 중심",
     "origin": [
@@ -826,10 +826,10 @@
     "lod": "편집, 월드, 원거리 3단계",
     "usage": "학생 리그 견본",
     "meshes": 1,
-    "bones": 29,
+    "bones": 28,
     "count": 1,
     "geometries": 1,
-    "triangles": 46126,
+    "triangles": 47938,
     "materials": 1,
     "materialTypes": [
       "MeshLambertMaterial"
@@ -837,21 +837,21 @@
     "textures": 0,
     "texels": 0,
     "views": [
-      46126,
-      46126,
-      46126,
-      46126
+      47938,
+      47938,
+      47938,
+      47938
     ],
     "footprint": [
-      10444,
-      8636,
-      10351,
-      8728
+      9734,
+      8235,
+      9627,
+      8268
     ],
-    "pixels": 43188,
+    "pixels": 31967,
     "calls": 1,
-    "visibleTriangles": 46126,
-    "hash": "ecdc7f85d4d1aeb1ece96f607e4d1599134f1b6464b778c88037a9e2b19447e9",
+    "visibleTriangles": 47938,
+    "hash": "3d919b91f23991fafb82c504b8311ed18fb3e03d45320b4023698547a6acc0e5",
     "status": "실제 3D 모델 4방향 렌더 확인 · 배치 검토 가능"
   },
   {
@@ -867,9 +867,9 @@
     "up": "+Y",
     "front": "+Z",
     "size": [
-      0.6271,
-      1.4506,
-      0.6142
+      0.7933,
+      1.4215,
+      0.8806
     ],
     "pivot": "학생 발밑 중심",
     "origin": [
@@ -883,10 +883,10 @@
     "lod": "편집, 월드, 원거리 3단계",
     "usage": "학생 리그 견본",
     "meshes": 1,
-    "bones": 29,
+    "bones": 28,
     "count": 1,
     "geometries": 1,
-    "triangles": 46126,
+    "triangles": 47938,
     "materials": 1,
     "materialTypes": [
       "MeshLambertMaterial"
@@ -894,21 +894,21 @@
     "textures": 0,
     "texels": 0,
     "views": [
-      46126,
-      46126,
-      46126,
-      46126
+      47938,
+      47938,
+      47938,
+      47938
     ],
     "footprint": [
-      10444,
-      8636,
-      10351,
-      8728
+      9734,
+      8236,
+      9627,
+      8268
     ],
-    "pixels": 43188,
+    "pixels": 31967,
     "calls": 1,
-    "visibleTriangles": 46126,
-    "hash": "62ec449f1e213abe3ac61e5b4c94cb0c3b58358ea7c4b7c681719e51fc89700c",
+    "visibleTriangles": 47938,
+    "hash": "06135bad2112e09db760615d94c894e272c57924db4840d43177786011c48090",
     "status": "실제 3D 모델 4방향 렌더 확인 · 배치 검토 가능"
   },
   {
@@ -924,9 +924,9 @@
     "up": "+Y",
     "front": "+Z",
     "size": [
-      0.6271,
-      1.4506,
-      0.6142
+      0.7933,
+      1.4215,
+      0.8806
     ],
     "pivot": "학생 발밑 중심",
     "origin": [
@@ -940,10 +940,10 @@
     "lod": "편집, 월드, 원거리 3단계",
     "usage": "학생 리그 견본",
     "meshes": 1,
-    "bones": 29,
+    "bones": 28,
     "count": 1,
     "geometries": 1,
-    "triangles": 46126,
+    "triangles": 47938,
     "materials": 1,
     "materialTypes": [
       "MeshLambertMaterial"
@@ -951,21 +951,21 @@
     "textures": 0,
     "texels": 0,
     "views": [
-      46126,
-      46126,
-      46126,
-      46126
+      47938,
+      47938,
+      47938,
+      47938
     ],
     "footprint": [
-      10406,
-      8606,
-      10301,
-      8689
+      9673,
+      8172,
+      9548,
+      8234
     ],
-    "pixels": 35679,
+    "pixels": 30374,
     "calls": 1,
-    "visibleTriangles": 46126,
-    "hash": "7450ad9772dcdc61e55acda238b2e772fa2cb524f3b0e8bbdc4ce87a17ce612f",
+    "visibleTriangles": 47938,
+    "hash": "5cdb9f53bb004e7d7370ba06b3261b05c0245709b24d7b9fd3940edaecee88f3",
     "status": "실제 3D 모델 4방향 렌더 확인 · 배치 검토 가능"
   },
   {
@@ -981,9 +981,9 @@
     "up": "+Y",
     "front": "+Z",
     "size": [
-      0.6271,
-      1.4506,
-      0.6142
+      0.7933,
+      1.4215,
+      0.8806
     ],
     "pivot": "학생 발밑 중심",
     "origin": [
@@ -997,10 +997,10 @@
     "lod": "편집, 월드, 원거리 3단계",
     "usage": "학생 리그 견본",
     "meshes": 1,
-    "bones": 29,
+    "bones": 28,
     "count": 1,
     "geometries": 1,
-    "triangles": 46126,
+    "triangles": 47938,
     "materials": 1,
     "materialTypes": [
       "MeshLambertMaterial"
@@ -1008,21 +1008,21 @@
     "textures": 0,
     "texels": 0,
     "views": [
-      46126,
-      46126,
-      46126,
-      46126
+      47938,
+      47938,
+      47938,
+      47938
     ],
     "footprint": [
-      10406,
-      8606,
-      10301,
-      8689
+      9673,
+      8172,
+      9548,
+      8234
     ],
-    "pixels": 35679,
+    "pixels": 30374,
     "calls": 1,
-    "visibleTriangles": 46126,
-    "hash": "9d1aacecf77f29ab7469fbf6319b195dd2f80748d6b4803d57b1cbe7eb95e90b",
+    "visibleTriangles": 47938,
+    "hash": "50283717fad9ab15100b90e34da966df077c52b26a48fe695842c235015c1a8b",
     "status": "실제 3D 모델 4방향 렌더 확인 · 배치 검토 가능"
   },
   {
@@ -1038,9 +1038,9 @@
     "up": "+Y",
     "front": "+Z",
     "size": [
-      0.6271,
-      1.4506,
-      0.6142
+      0.7933,
+      1.4215,
+      0.8806
     ],
     "pivot": "학생 발밑 중심",
     "origin": [
@@ -1054,10 +1054,10 @@
     "lod": "편집, 월드, 원거리 3단계",
     "usage": "학생 리그 견본",
     "meshes": 1,
-    "bones": 29,
+    "bones": 28,
     "count": 1,
     "geometries": 1,
-    "triangles": 46126,
+    "triangles": 47938,
     "materials": 1,
     "materialTypes": [
       "MeshLambertMaterial"
@@ -1065,21 +1065,21 @@
     "textures": 0,
     "texels": 0,
     "views": [
-      46126,
-      46126,
-      46126,
-      46126
+      47938,
+      47938,
+      47938,
+      47938
     ],
     "footprint": [
-      10406,
-      8606,
-      10301,
-      8689
+      9673,
+      8172,
+      9548,
+      8234
     ],
-    "pixels": 35679,
+    "pixels": 30374,
     "calls": 1,
-    "visibleTriangles": 46126,
-    "hash": "6c8d2db825bd11b264a93a8a33ae629891471e374ed3d88ac9c8efadfbff4673",
+    "visibleTriangles": 47938,
+    "hash": "6455433115071e418ca48685629696919a7a201767e8a987737044b7230271a5",
     "status": "실제 3D 모델 4방향 렌더 확인 · 배치 검토 가능"
   },
   {
@@ -1095,9 +1095,9 @@
     "up": "+Y",
     "front": "+Z",
     "size": [
-      0.6271,
-      1.4506,
-      0.6142
+      0.7933,
+      1.4215,
+      0.8806
     ],
     "pivot": "학생 발밑 중심",
     "origin": [
@@ -1111,10 +1111,10 @@
     "lod": "편집, 월드, 원거리 3단계",
     "usage": "학생 리그 견본",
     "meshes": 1,
-    "bones": 29,
+    "bones": 28,
     "count": 1,
     "geometries": 1,
-    "triangles": 46126,
+    "triangles": 47938,
     "materials": 1,
     "materialTypes": [
       "MeshLambertMaterial"
@@ -1122,21 +1122,21 @@
     "textures": 0,
     "texels": 0,
     "views": [
-      46126,
-      46126,
-      46126,
-      46126
+      47938,
+      47938,
+      47938,
+      47938
     ],
     "footprint": [
-      10406,
-      8606,
-      10301,
-      8689
+      9673,
+      8172,
+      9548,
+      8234
     ],
-    "pixels": 35679,
+    "pixels": 30374,
     "calls": 1,
-    "visibleTriangles": 46126,
-    "hash": "89552c724ed5c3f9964e11321bb02b4079490a76337b54f987f230fa548c016e",
+    "visibleTriangles": 47938,
+    "hash": "e7711e4a44da3f7ba3dfb2db0ec51b7ef3d2ab640300a6571119890933ec08cc",
     "status": "실제 3D 모델 4방향 렌더 확인 · 배치 검토 가능"
   },
   {
@@ -1152,9 +1152,9 @@
     "up": "+Y",
     "front": "+Z",
     "size": [
-      0.6271,
-      1.4506,
-      0.6142
+      0.7933,
+      1.4215,
+      0.8806
     ],
     "pivot": "학생 발밑 중심",
     "origin": [
@@ -1168,10 +1168,10 @@
     "lod": "편집, 월드, 원거리 3단계",
     "usage": "학생 리그 견본",
     "meshes": 1,
-    "bones": 29,
+    "bones": 28,
     "count": 1,
     "geometries": 1,
-    "triangles": 46126,
+    "triangles": 47938,
     "materials": 1,
     "materialTypes": [
       "MeshLambertMaterial"
@@ -1179,21 +1179,21 @@
     "textures": 0,
     "texels": 0,
     "views": [
-      46126,
-      46126,
-      46126,
-      46126
+      47938,
+      47938,
+      47938,
+      47938
     ],
     "footprint": [
-      10406,
-      8606,
-      10301,
-      8689
+      9673,
+      8172,
+      9548,
+      8234
     ],
-    "pixels": 35679,
+    "pixels": 30374,
     "calls": 1,
-    "visibleTriangles": 46126,
-    "hash": "3b100a9d11951081472c373bf1c9e8725f85ff89a567c6bcd5a6efaccbb0d46d",
+    "visibleTriangles": 47938,
+    "hash": "12f022e485bfd1f4b6e2b1b47b494a2c6ad590e88abe43e4f316ff6b24a2e88f",
     "status": "실제 3D 모델 4방향 렌더 확인 · 배치 검토 가능"
   },
   {
@@ -1209,9 +1209,9 @@
     "up": "+Y",
     "front": "+Z",
     "size": [
-      0.6271,
-      1.4506,
-      0.6142
+      0.7933,
+      1.4215,
+      0.8806
     ],
     "pivot": "학생 발밑 중심",
     "origin": [
@@ -1225,10 +1225,10 @@
     "lod": "편집, 월드, 원거리 3단계",
     "usage": "학생 리그 견본",
     "meshes": 1,
-    "bones": 29,
+    "bones": 28,
     "count": 1,
     "geometries": 1,
-    "triangles": 46126,
+    "triangles": 47938,
     "materials": 1,
     "materialTypes": [
       "MeshLambertMaterial"
@@ -1236,21 +1236,21 @@
     "textures": 0,
     "texels": 0,
     "views": [
-      46126,
-      46126,
-      46126,
-      46126
+      47938,
+      47938,
+      47938,
+      47938
     ],
     "footprint": [
-      10507,
-      8714,
-      10456,
-      8773
+      9830,
+      8302,
+      9728,
+      8346
     ],
-    "pixels": 41664,
+    "pixels": 32612,
     "calls": 1,
-    "visibleTriangles": 46126,
-    "hash": "7772635812255576a9ac41d4a2aba566444b277bec3cd9c4371c7f26790f103f",
+    "visibleTriangles": 47938,
+    "hash": "d4dc328430134d185bed94a08991ce2d4d307656716f0224621b7bbbbd015ddc",
     "status": "실제 3D 모델 4방향 렌더 확인 · 배치 검토 가능"
   },
   {
@@ -1266,9 +1266,9 @@
     "up": "+Y",
     "front": "+Z",
     "size": [
-      0.6271,
-      1.4506,
-      0.6142
+      0.7933,
+      1.4215,
+      0.8806
     ],
     "pivot": "학생 발밑 중심",
     "origin": [
@@ -1282,10 +1282,10 @@
     "lod": "편집, 월드, 원거리 3단계",
     "usage": "학생 리그 견본",
     "meshes": 1,
-    "bones": 29,
+    "bones": 28,
     "count": 1,
     "geometries": 1,
-    "triangles": 46126,
+    "triangles": 47938,
     "materials": 1,
     "materialTypes": [
       "MeshLambertMaterial"
@@ -1293,21 +1293,21 @@
     "textures": 0,
     "texels": 0,
     "views": [
-      46126,
-      46126,
-      46126,
-      46126
+      47938,
+      47938,
+      47938,
+      47938
     ],
     "footprint": [
-      10507,
-      8726,
-      10456,
-      8784
+      9830,
+      8311,
+      9728,
+      8355
     ],
-    "pixels": 41664,
+    "pixels": 32612,
     "calls": 1,
-    "visibleTriangles": 46126,
-    "hash": "47ed2354df8daa81fd5d4d79189a94100bd73b16d5ef9508bb0873245d030d7c",
+    "visibleTriangles": 47938,
+    "hash": "3e2da922ec76c252445b9b14734d8cd7c71db476601982fae2e5fdc601ada27d",
     "status": "실제 3D 모델 4방향 렌더 확인 · 배치 검토 가능"
   },
   {
@@ -1323,9 +1323,9 @@
     "up": "+Y",
     "front": "+Z",
     "size": [
-      0.6271,
-      1.4506,
-      0.6142
+      0.7933,
+      1.4215,
+      0.8806
     ],
     "pivot": "학생 발밑 중심",
     "origin": [
@@ -1339,10 +1339,10 @@
     "lod": "편집, 월드, 원거리 3단계",
     "usage": "학생 리그 견본",
     "meshes": 1,
-    "bones": 29,
+    "bones": 28,
     "count": 1,
     "geometries": 1,
-    "triangles": 46126,
+    "triangles": 47938,
     "materials": 1,
     "materialTypes": [
       "MeshLambertMaterial"
@@ -1350,21 +1350,21 @@
     "textures": 0,
     "texels": 0,
     "views": [
-      46126,
-      46126,
-      46126,
-      46126
+      47938,
+      47938,
+      47938,
+      47938
     ],
     "footprint": [
-      10507,
-      8716,
-      10456,
-      8774
+      9830,
+      8302,
+      9728,
+      8344
     ],
-    "pixels": 41664,
+    "pixels": 32612,
     "calls": 1,
-    "visibleTriangles": 46126,
-    "hash": "0564c3afb0cc9be1429060e58256c46dd3c4eef685139ac3cd33b69a2d4d11c8",
+    "visibleTriangles": 47938,
+    "hash": "4d4daa7836fa24eb633eb834f5dae1cfbd6fdaf7fea892dc56bd21ce13651f45",
     "status": "실제 3D 모델 4방향 렌더 확인 · 배치 검토 가능"
   },
   {
@@ -1380,9 +1380,9 @@
     "up": "+Y",
     "front": "+Z",
     "size": [
-      0.6271,
-      1.4506,
-      0.6142
+      0.7933,
+      1.4215,
+      0.8806
     ],
     "pivot": "학생 발밑 중심",
     "origin": [
@@ -1396,10 +1396,10 @@
     "lod": "편집, 월드, 원거리 3단계",
     "usage": "학생 리그 견본",
     "meshes": 1,
-    "bones": 29,
+    "bones": 28,
     "count": 1,
     "geometries": 1,
-    "triangles": 46126,
+    "triangles": 47938,
     "materials": 1,
     "materialTypes": [
       "MeshLambertMaterial"
@@ -1407,21 +1407,21 @@
     "textures": 0,
     "texels": 0,
     "views": [
-      46126,
-      46126,
-      46126,
-      46126
+      47938,
+      47938,
+      47938,
+      47938
     ],
     "footprint": [
-      10507,
-      8712,
-      10456,
-      8770
+      9830,
+      8300,
+      9728,
+      8344
     ],
-    "pixels": 41664,
+    "pixels": 32612,
     "calls": 1,
-    "visibleTriangles": 46126,
-    "hash": "b3a8545f182b8de1815161d90179b3a4047d131c4e132c628ca114b489577db2",
+    "visibleTriangles": 47938,
+    "hash": "40e049081bc33449927c47a414f54c9e05d66b0dadfff6c9f5992b1a9efae87a",
     "status": "실제 3D 모델 4방향 렌더 확인 · 배치 검토 가능"
   },
   {
@@ -1437,9 +1437,9 @@
     "up": "+Y",
     "front": "+Z",
     "size": [
-      0.6271,
-      1.4506,
-      0.6142
+      0.7933,
+      1.4215,
+      0.8806
     ],
     "pivot": "학생 발밑 중심",
     "origin": [
@@ -1453,10 +1453,10 @@
     "lod": "편집, 월드, 원거리 3단계",
     "usage": "학생 리그 견본",
     "meshes": 1,
-    "bones": 29,
+    "bones": 28,
     "count": 1,
     "geometries": 1,
-    "triangles": 46126,
+    "triangles": 47938,
     "materials": 1,
     "materialTypes": [
       "MeshLambertMaterial"
@@ -1464,21 +1464,21 @@
     "textures": 0,
     "texels": 0,
     "views": [
-      46126,
-      46126,
-      46126,
-      46126
+      47938,
+      47938,
+      47938,
+      47938
     ],
     "footprint": [
-      10620,
-      8816,
-      10586,
-      8858
+      9960,
+      8434,
+      9898,
+      8463
     ],
-    "pixels": 43107,
+    "pixels": 32919,
     "calls": 1,
-    "visibleTriangles": 46126,
-    "hash": "f88489229ca6f6b7f21f47ba6e32e929cf4c66e53613a08a912824cf6cbdefa6",
+    "visibleTriangles": 47938,
+    "hash": "0bb5aaa086311a19a5f7725107b1190da779f5f8940060f4953a0a24ff8eeda1",
     "status": "실제 3D 모델 4방향 렌더 확인 · 배치 검토 가능"
   },
   {
@@ -1494,9 +1494,9 @@
     "up": "+Y",
     "front": "+Z",
     "size": [
-      0.6271,
-      1.4506,
-      0.6142
+      0.7933,
+      1.4215,
+      0.8806
     ],
     "pivot": "학생 발밑 중심",
     "origin": [
@@ -1510,10 +1510,10 @@
     "lod": "편집, 월드, 원거리 3단계",
     "usage": "학생 리그 견본",
     "meshes": 1,
-    "bones": 29,
+    "bones": 28,
     "count": 1,
     "geometries": 1,
-    "triangles": 46126,
+    "triangles": 47938,
     "materials": 1,
     "materialTypes": [
       "MeshLambertMaterial"
@@ -1521,21 +1521,21 @@
     "textures": 0,
     "texels": 0,
     "views": [
-      46126,
-      46126,
-      46126,
-      46126
+      47938,
+      47938,
+      47938,
+      47938
     ],
     "footprint": [
-      10620,
-      8816,
-      10586,
-      8858
+      9960,
+      8434,
+      9898,
+      8463
     ],
-    "pixels": 43107,
+    "pixels": 32919,
     "calls": 1,
-    "visibleTriangles": 46126,
-    "hash": "6be1c567e67f078fa73e711a475c5dd86f963ac34bd1c56dcd0e156b2673c1a2",
+    "visibleTriangles": 47938,
+    "hash": "ace6400dba3a0a42c9cf5c48ec53e5bf9fa16871537938a5c5d6a07fe4fac211",
     "status": "실제 3D 모델 4방향 렌더 확인 · 배치 검토 가능"
   },
   {
@@ -1551,9 +1551,9 @@
     "up": "+Y",
     "front": "+Z",
     "size": [
-      0.6271,
-      1.4506,
-      0.6142
+      0.7933,
+      1.4215,
+      0.8806
     ],
     "pivot": "학생 발밑 중심",
     "origin": [
@@ -1567,10 +1567,10 @@
     "lod": "편집, 월드, 원거리 3단계",
     "usage": "학생 리그 견본",
     "meshes": 1,
-    "bones": 29,
+    "bones": 28,
     "count": 1,
     "geometries": 1,
-    "triangles": 46126,
+    "triangles": 47938,
     "materials": 1,
     "materialTypes": [
       "MeshLambertMaterial"
@@ -1578,21 +1578,21 @@
     "textures": 0,
     "texels": 0,
     "views": [
-      46126,
-      46126,
-      46126,
-      46126
+      47938,
+      47938,
+      47938,
+      47938
     ],
     "footprint": [
-      10620,
-      8816,
-      10586,
-      8858
+      9960,
+      8434,
+      9898,
+      8463
     ],
-    "pixels": 43107,
+    "pixels": 32919,
     "calls": 1,
-    "visibleTriangles": 46126,
-    "hash": "8f925454708e27ea2541c9add269ce0e523332477f21c5b377608643c1e7e639",
+    "visibleTriangles": 47938,
+    "hash": "9a12d53692dc7e568716b93afd3c3783f4ba05048992030eead738d43591380b",
     "status": "실제 3D 모델 4방향 렌더 확인 · 배치 검토 가능"
   },
   {
@@ -1608,9 +1608,9 @@
     "up": "+Y",
     "front": "+Z",
     "size": [
-      0.6271,
-      1.4506,
-      0.6142
+      0.7933,
+      1.4215,
+      0.8806
     ],
     "pivot": "학생 발밑 중심",
     "origin": [
@@ -1624,10 +1624,10 @@
     "lod": "편집, 월드, 원거리 3단계",
     "usage": "학생 리그 견본",
     "meshes": 1,
-    "bones": 29,
+    "bones": 28,
     "count": 1,
     "geometries": 1,
-    "triangles": 46126,
+    "triangles": 47938,
     "materials": 1,
     "materialTypes": [
       "MeshLambertMaterial"
@@ -1635,21 +1635,21 @@
     "textures": 0,
     "texels": 0,
     "views": [
-      46126,
-      46126,
-      46126,
-      46126
+      47938,
+      47938,
+      47938,
+      47938
     ],
     "footprint": [
-      10620,
-      8816,
-      10586,
-      8858
+      9960,
+      8434,
+      9898,
+      8463
     ],
-    "pixels": 43107,
+    "pixels": 32919,
     "calls": 1,
-    "visibleTriangles": 46126,
-    "hash": "0223de01a911a3054d6686754ceffc169851bbc7d0c9acde97ca56431a9343b1",
+    "visibleTriangles": 47938,
+    "hash": "b02d210466226e6e5a0d919a5ed1fe47039de5a9f006a690fcf8c94b01213dee",
     "status": "실제 3D 모델 4방향 렌더 확인 · 배치 검토 가능"
   },
   {
@@ -1665,9 +1665,9 @@
     "up": "+Y",
     "front": "+Z",
     "size": [
-      0.6271,
-      1.4506,
-      0.6142
+      0.7933,
+      1.4215,
+      0.8806
     ],
     "pivot": "학생 발밑 중심",
     "origin": [
@@ -1681,10 +1681,10 @@
     "lod": "편집, 월드, 원거리 3단계",
     "usage": "학생 리그 견본",
     "meshes": 1,
-    "bones": 29,
+    "bones": 28,
     "count": 1,
     "geometries": 1,
-    "triangles": 46126,
+    "triangles": 47938,
     "materials": 1,
     "materialTypes": [
       "MeshLambertMaterial"
@@ -1692,28 +1692,28 @@
     "textures": 0,
     "texels": 0,
     "views": [
-      46126,
-      46126,
-      46126,
-      46126
+      47938,
+      47938,
+      47938,
+      47938
     ],
     "footprint": [
-      10620,
-      8816,
-      10586,
-      8858
+      9960,
+      8434,
+      9898,
+      8463
     ],
-    "pixels": 43107,
+    "pixels": 32919,
     "calls": 1,
-    "visibleTriangles": 46126,
-    "hash": "11e627594f6c4faaca5171d7f3b9892e91bd0361594cf7b63d8e000fa1b34d69",
+    "visibleTriangles": 47938,
+    "hash": "3db2076031621710594cd6e61c3c30e44a548eb1f1b375469d02af06d7ff3616",
     "status": "실제 3D 모델 4방향 렌더 확인 · 배치 검토 가능"
   },
   {
     "id": "av-hair-0",
     "group": "학생 · 헤어",
     "name": "바람 숏컷",
-    "notes": "헤어 · 머리 관절에 맞춘 앞·옆·뒷머리 · 4등신 공통 리그 · 발밑 원점 · 정면 +Z · 게임 내 이동 충돌은 본체 공용",
+    "notes": "헤어 · 가르마에서 내려오는 결, 귀 앞의 잔머리와 목덜미 끝선 · 4등신 공통 리그 · 발밑 원점 · 정면 +Z · 게임 내 이동 충돌은 본체 공용",
     "module": "src/avatar/hair.ts",
     "source": "그로잉스타즈 2 · 자체 제작",
     "license": "그로잉스타즈 2 자체 제작",
@@ -1722,9 +1722,9 @@
     "up": "+Y",
     "front": "+Z",
     "size": [
-      0.6271,
-      1.4506,
-      0.6142
+      0.7933,
+      1.4215,
+      0.8806
     ],
     "pivot": "학생 발밑 중심",
     "origin": [
@@ -1738,10 +1738,10 @@
     "lod": "편집, 월드, 원거리 3단계",
     "usage": "학생 리그 견본",
     "meshes": 1,
-    "bones": 29,
+    "bones": 28,
     "count": 1,
     "geometries": 1,
-    "triangles": 46126,
+    "triangles": 47938,
     "materials": 1,
     "materialTypes": [
       "MeshLambertMaterial"
@@ -1749,28 +1749,28 @@
     "textures": 0,
     "texels": 0,
     "views": [
-      46126,
-      46126,
-      46126,
-      46126
+      47938,
+      47938,
+      47938,
+      47938
     ],
     "footprint": [
-      10021,
-      8350,
-      9848,
-      8406
+      9151,
+      7793,
+      8930,
+      7843
     ],
-    "pixels": 24122,
+    "pixels": 23378,
     "calls": 1,
-    "visibleTriangles": 46126,
-    "hash": "0984ce31707690e64d4e7df69e8d2974d4fc82b042090b4b743cf6ae9f3fb81b",
+    "visibleTriangles": 47938,
+    "hash": "b583bf1e5e55551d848bea99f1f163ec39767e34a344836b25cff4f68e616cf6",
     "status": "실제 3D 모델 4방향 렌더 확인 · 배치 검토 가능"
   },
   {
     "id": "av-hair-1",
     "group": "학생 · 헤어",
     "name": "포근한 앞머리",
-    "notes": "헤어 · 머리 관절에 맞춘 앞·옆·뒷머리 · 4등신 공통 리그 · 발밑 원점 · 정면 +Z · 게임 내 이동 충돌은 본체 공용",
+    "notes": "헤어 · 가르마에서 내려오는 결, 귀 앞의 잔머리와 목덜미 끝선 · 4등신 공통 리그 · 발밑 원점 · 정면 +Z · 게임 내 이동 충돌은 본체 공용",
     "module": "src/avatar/hair.ts",
     "source": "그로잉스타즈 2 · 자체 제작",
     "license": "그로잉스타즈 2 자체 제작",
@@ -1779,9 +1779,9 @@
     "up": "+Y",
     "front": "+Z",
     "size": [
-      0.6271,
-      1.4506,
-      0.6048
+      0.7933,
+      1.4133,
+      0.8806
     ],
     "pivot": "학생 발밑 중심",
     "origin": [
@@ -1795,10 +1795,10 @@
     "lod": "편집, 월드, 원거리 3단계",
     "usage": "학생 리그 견본",
     "meshes": 1,
-    "bones": 29,
+    "bones": 28,
     "count": 1,
     "geometries": 1,
-    "triangles": 45796,
+    "triangles": 48164,
     "materials": 1,
     "materialTypes": [
       "MeshLambertMaterial"
@@ -1806,28 +1806,28 @@
     "textures": 0,
     "texels": 0,
     "views": [
-      45796,
-      45796,
-      45796,
-      45796
+      48164,
+      48164,
+      48164,
+      48164
     ],
     "footprint": [
-      10039,
-      8333,
-      9855,
-      8386
+      9175,
+      7797,
+      8958,
+      7894
     ],
-    "pixels": 24140,
+    "pixels": 23461,
     "calls": 1,
-    "visibleTriangles": 45796,
-    "hash": "8bb6002cd1a9f5cac370bf85875e268e92bd5d5cabd16df03ebcde51cf61b215",
+    "visibleTriangles": 48164,
+    "hash": "8ffffd8f2ee8c4440e3ffe324f086f379732b2cc8748915a40f1a2ed3c63b999",
     "status": "실제 3D 모델 4방향 렌더 확인 · 배치 검토 가능"
   },
   {
     "id": "av-hair-2",
     "group": "학생 · 헤어",
     "name": "구름 곱슬",
-    "notes": "헤어 · 머리 관절에 맞춘 앞·옆·뒷머리 · 4등신 공통 리그 · 발밑 원점 · 정면 +Z · 게임 내 이동 충돌은 본체 공용",
+    "notes": "헤어 · 가르마에서 내려오는 결, 귀 앞의 잔머리와 목덜미 끝선 · 4등신 공통 리그 · 발밑 원점 · 정면 +Z · 게임 내 이동 충돌은 본체 공용",
     "module": "src/avatar/hair.ts",
     "source": "그로잉스타즈 2 · 자체 제작",
     "license": "그로잉스타즈 2 자체 제작",
@@ -1836,9 +1836,9 @@
     "up": "+Y",
     "front": "+Z",
     "size": [
-      0.6271,
-      1.4536,
-      0.6141
+      0.7933,
+      1.4234,
+      0.8806
     ],
     "pivot": "학생 발밑 중심",
     "origin": [
@@ -1852,10 +1852,10 @@
     "lod": "편집, 월드, 원거리 3단계",
     "usage": "학생 리그 견본",
     "meshes": 1,
-    "bones": 29,
+    "bones": 28,
     "count": 1,
     "geometries": 1,
-    "triangles": 46444,
+    "triangles": 49662,
     "materials": 1,
     "materialTypes": [
       "MeshLambertMaterial"
@@ -1863,28 +1863,28 @@
     "textures": 0,
     "texels": 0,
     "views": [
-      46444,
-      46444,
-      46444,
-      46444
+      49662,
+      49662,
+      49662,
+      49662
     ],
     "footprint": [
-      10055,
-      8402,
-      9887,
-      8439
+      9186,
+      7819,
+      9000,
+      7895
     ],
-    "pixels": 24404,
+    "pixels": 23703,
     "calls": 1,
-    "visibleTriangles": 46444,
-    "hash": "91456f387630567623dcae639449ae874f5157f65a06b4c990e377e81ab91c51",
+    "visibleTriangles": 49662,
+    "hash": "a418d69ff155de23963bd18f8e7bd9ad5492dc1a00773b3904e389f5696f195f",
     "status": "실제 3D 모델 4방향 렌더 확인 · 배치 검토 가능"
   },
   {
     "id": "av-hair-3",
     "group": "학생 · 헤어",
     "name": "가벼운 단발",
-    "notes": "헤어 · 머리 관절에 맞춘 앞·옆·뒷머리 · 4등신 공통 리그 · 발밑 원점 · 정면 +Z · 게임 내 이동 충돌은 본체 공용",
+    "notes": "헤어 · 가르마에서 내려오는 결, 귀 앞의 잔머리와 목덜미 끝선 · 4등신 공통 리그 · 발밑 원점 · 정면 +Z · 게임 내 이동 충돌은 본체 공용",
     "module": "src/avatar/hair.ts",
     "source": "그로잉스타즈 2 · 자체 제작",
     "license": "그로잉스타즈 2 자체 제작",
@@ -1893,9 +1893,9 @@
     "up": "+Y",
     "front": "+Z",
     "size": [
-      0.6271,
-      1.4506,
-      0.6132
+      0.7933,
+      1.4125,
+      0.8806
     ],
     "pivot": "학생 발밑 중심",
     "origin": [
@@ -1909,10 +1909,10 @@
     "lod": "편집, 월드, 원거리 3단계",
     "usage": "학생 리그 견본",
     "meshes": 1,
-    "bones": 29,
+    "bones": 28,
     "count": 1,
     "geometries": 1,
-    "triangles": 46096,
+    "triangles": 47440,
     "materials": 1,
     "materialTypes": [
       "MeshLambertMaterial"
@@ -1920,28 +1920,28 @@
     "textures": 0,
     "texels": 0,
     "views": [
-      46096,
-      46096,
-      46096,
-      46096
+      47440,
+      47440,
+      47440,
+      47440
     ],
     "footprint": [
-      10214,
-      8436,
-      10082,
-      8482
+      9386,
+      7889,
+      9211,
+      7972
     ],
-    "pixels": 24912,
+    "pixels": 24473,
     "calls": 1,
-    "visibleTriangles": 46096,
-    "hash": "2c777673b155bfa469dcc4e8d046f86e0944cff51c1ac0ea63347039a417b979",
+    "visibleTriangles": 47440,
+    "hash": "09a6e8e22152b9a9e87444f997201d2306629088429c9afda95b0403674dd55d",
     "status": "실제 3D 모델 4방향 렌더 확인 · 배치 검토 가능"
   },
   {
     "id": "av-hair-4",
     "group": "학생 · 헤어",
     "name": "높이 묶은 머리",
-    "notes": "헤어 · 머리 관절에 맞춘 앞·옆·뒷머리 · 4등신 공통 리그 · 발밑 원점 · 정면 +Z · 게임 내 이동 충돌은 본체 공용",
+    "notes": "헤어 · 가르마에서 내려오는 결, 귀 앞의 잔머리와 목덜미 끝선 · 4등신 공통 리그 · 발밑 원점 · 정면 +Z · 게임 내 이동 충돌은 본체 공용",
     "module": "src/avatar/hair.ts",
     "source": "그로잉스타즈 2 · 자체 제작",
     "license": "그로잉스타즈 2 자체 제작",
@@ -1950,9 +1950,9 @@
     "up": "+Y",
     "front": "+Z",
     "size": [
-      0.6271,
-      1.4506,
-      0.6258
+      0.7933,
+      1.4081,
+      0.8858
     ],
     "pivot": "학생 발밑 중심",
     "origin": [
@@ -1969,7 +1969,7 @@
     "bones": 29,
     "count": 1,
     "geometries": 1,
-    "triangles": 49188,
+    "triangles": 49632,
     "materials": 1,
     "materialTypes": [
       "MeshLambertMaterial"
@@ -1977,28 +1977,28 @@
     "textures": 0,
     "texels": 0,
     "views": [
-      49188,
-      49188,
-      49188,
-      49188
+      49632,
+      49632,
+      49632,
+      49632
     ],
     "footprint": [
-      9991,
-      8903,
-      9796,
-      8940
+      9179,
+      8221,
+      8978,
+      8305
     ],
-    "pixels": 24611,
+    "pixels": 23843,
     "calls": 1,
-    "visibleTriangles": 49188,
-    "hash": "95bfe825d6ae74cfa8f1d31630bee08eae8697047d7c1d27224c770bfc312495",
+    "visibleTriangles": 49632,
+    "hash": "b58479540382861fe8ca20be4605d9ce666563527c023099de653c890922a720",
     "status": "실제 3D 모델 4방향 렌더 확인 · 배치 검토 가능"
   },
   {
     "id": "av-hair-5",
     "group": "학생 · 헤어",
     "name": "긴 생머리",
-    "notes": "헤어 · 머리 관절에 맞춘 앞·옆·뒷머리 · 4등신 공통 리그 · 발밑 원점 · 정면 +Z · 게임 내 이동 충돌은 본체 공용",
+    "notes": "헤어 · 가르마에서 내려오는 결, 귀 앞의 잔머리와 목덜미 끝선 · 4등신 공통 리그 · 발밑 원점 · 정면 +Z · 게임 내 이동 충돌은 본체 공용",
     "module": "src/avatar/hair.ts",
     "source": "그로잉스타즈 2 · 자체 제작",
     "license": "그로잉스타즈 2 자체 제작",
@@ -2007,9 +2007,9 @@
     "up": "+Y",
     "front": "+Z",
     "size": [
-      0.6271,
-      1.4506,
-      0.6962
+      0.7933,
+      1.4081,
+      0.8806
     ],
     "pivot": "학생 발밑 중심",
     "origin": [
@@ -2026,7 +2026,7 @@
     "bones": 29,
     "count": 1,
     "geometries": 1,
-    "triangles": 49186,
+    "triangles": 49268,
     "materials": 1,
     "materialTypes": [
       "MeshLambertMaterial"
@@ -2034,28 +2034,28 @@
     "textures": 0,
     "texels": 0,
     "views": [
-      49186,
-      49186,
-      49186,
-      49186
+      49268,
+      49268,
+      49268,
+      49268
     ],
     "footprint": [
-      10601,
-      9733,
-      10503,
-      9430
+      9669,
+      8201,
+      9627,
+      8152
     ],
-    "pixels": 29992,
+    "pixels": 26229,
     "calls": 1,
-    "visibleTriangles": 49186,
-    "hash": "6dcdb115cad31d6d4b53720f12ce3c0c05235b5e01828345fb44d1ecb57df9ac",
+    "visibleTriangles": 49268,
+    "hash": "d29970ed465208f30c76f64f4f9470d8911e4fea3d07e15034ec67e61c473d73",
     "status": "실제 3D 모델 4방향 렌더 확인 · 배치 검토 가능"
   },
   {
     "id": "av-hair-6",
     "group": "학생 · 헤어",
     "name": "리본 양갈래",
-    "notes": "헤어 · 머리 관절에 맞춘 앞·옆·뒷머리 · 4등신 공통 리그 · 발밑 원점 · 정면 +Z · 게임 내 이동 충돌은 본체 공용",
+    "notes": "헤어 · 가르마에서 내려오는 결, 귀 앞의 잔머리와 목덜미 끝선 · 4등신 공통 리그 · 발밑 원점 · 정면 +Z · 게임 내 이동 충돌은 본체 공용",
     "module": "src/avatar/hair.ts",
     "source": "그로잉스타즈 2 · 자체 제작",
     "license": "그로잉스타즈 2 자체 제작",
@@ -2064,9 +2064,9 @@
     "up": "+Y",
     "front": "+Z",
     "size": [
-      0.6271,
-      1.4506,
-      0.6147
+      0.7933,
+      1.4124,
+      0.8806
     ],
     "pivot": "학생 발밑 중심",
     "origin": [
@@ -2083,7 +2083,7 @@
     "bones": 29,
     "count": 1,
     "geometries": 1,
-    "triangles": 48242,
+    "triangles": 49694,
     "materials": 1,
     "materialTypes": [
       "MeshLambertMaterial"
@@ -2091,28 +2091,28 @@
     "textures": 0,
     "texels": 0,
     "views": [
-      48242,
-      48242,
-      48242,
-      48242
+      49694,
+      49694,
+      49694,
+      49694
     ],
     "footprint": [
-      10507,
-      8373,
-      10341,
-      8406
+      9644,
+      7874,
+      9438,
+      7971
     ],
-    "pixels": 26120,
+    "pixels": 25804,
     "calls": 1,
-    "visibleTriangles": 48242,
-    "hash": "bd437cf980447e5d03200d50f3afaeedb2913ace867a2d1b8a38b5a9ad62e31b",
+    "visibleTriangles": 49694,
+    "hash": "0b43e0b84c71da9f39b065bcd49af4be16db33aa73464f91da8b3c63c8cfb6d9",
     "status": "실제 3D 모델 4방향 렌더 확인 · 배치 검토 가능"
   },
   {
     "id": "av-hair-7",
     "group": "학생 · 헤어",
     "name": "옆가르마 숏컷",
-    "notes": "헤어 · 머리 관절에 맞춘 앞·옆·뒷머리 · 4등신 공통 리그 · 발밑 원점 · 정면 +Z · 게임 내 이동 충돌은 본체 공용",
+    "notes": "헤어 · 가르마에서 내려오는 결, 귀 앞의 잔머리와 목덜미 끝선 · 4등신 공통 리그 · 발밑 원점 · 정면 +Z · 게임 내 이동 충돌은 본체 공용",
     "module": "src/avatar/hair.ts",
     "source": "그로잉스타즈 2 · 자체 제작",
     "license": "그로잉스타즈 2 자체 제작",
@@ -2121,9 +2121,9 @@
     "up": "+Y",
     "front": "+Z",
     "size": [
-      0.6271,
-      1.4506,
-      0.6048
+      0.7933,
+      1.4123,
+      0.8806
     ],
     "pivot": "학생 발밑 중심",
     "origin": [
@@ -2137,10 +2137,10 @@
     "lod": "편집, 월드, 원거리 3단계",
     "usage": "학생 리그 견본",
     "meshes": 1,
-    "bones": 29,
+    "bones": 28,
     "count": 1,
     "geometries": 1,
-    "triangles": 46126,
+    "triangles": 48070,
     "materials": 1,
     "materialTypes": [
       "MeshLambertMaterial"
@@ -2148,28 +2148,28 @@
     "textures": 0,
     "texels": 0,
     "views": [
-      46126,
-      46126,
-      46126,
-      46126
+      48070,
+      48070,
+      48070,
+      48070
     ],
     "footprint": [
-      10040,
-      8311,
-      9856,
-      8383
+      9178,
+      7781,
+      8961,
+      7881
     ],
-    "pixels": 24120,
+    "pixels": 23407,
     "calls": 1,
-    "visibleTriangles": 46126,
-    "hash": "771dbe7cb8ce9d688bdb5de2249a9683f921c28dbdca3fc5cff6df0cf96928ea",
+    "visibleTriangles": 48070,
+    "hash": "0aeb77e29b8d92c3e9cba697533f95ebd581218cdf55cf957768362d30e5ac0f",
     "status": "실제 3D 모델 4방향 렌더 확인 · 배치 검토 가능"
   },
   {
     "id": "av-hair-8",
     "group": "학생 · 헤어",
     "name": "사과 머리",
-    "notes": "헤어 · 머리 관절에 맞춘 앞·옆·뒷머리 · 4등신 공통 리그 · 발밑 원점 · 정면 +Z · 게임 내 이동 충돌은 본체 공용",
+    "notes": "헤어 · 가르마에서 내려오는 결, 귀 앞의 잔머리와 목덜미 끝선 · 4등신 공통 리그 · 발밑 원점 · 정면 +Z · 게임 내 이동 충돌은 본체 공용",
     "module": "src/avatar/hair.ts",
     "source": "그로잉스타즈 2 · 자체 제작",
     "license": "그로잉스타즈 2 자체 제작",
@@ -2178,9 +2178,9 @@
     "up": "+Y",
     "front": "+Z",
     "size": [
-      0.6271,
-      1.5528,
-      0.6048
+      0.7933,
+      1.4694,
+      0.8806
     ],
     "pivot": "학생 발밑 중심",
     "origin": [
@@ -2194,10 +2194,10 @@
     "lod": "편집, 월드, 원거리 3단계",
     "usage": "학생 리그 견본",
     "meshes": 1,
-    "bones": 29,
+    "bones": 28,
     "count": 1,
     "geometries": 1,
-    "triangles": 47124,
+    "triangles": 48686,
     "materials": 1,
     "materialTypes": [
       "MeshLambertMaterial"
@@ -2205,28 +2205,28 @@
     "textures": 0,
     "texels": 0,
     "views": [
-      47124,
-      47124,
-      47124,
-      47124
+      48686,
+      48686,
+      48686,
+      48686
     ],
     "footprint": [
-      8994,
-      7478,
-      8828,
-      7533
+      8581,
+      7308,
+      8358,
+      7374
     ],
-    "pixels": 19127,
+    "pixels": 20734,
     "calls": 1,
-    "visibleTriangles": 47124,
-    "hash": "6e58374dab9bad1f9c7f85d2f6bbaf54e66a38e9aa8370a51b032349bdbaf274",
+    "visibleTriangles": 48686,
+    "hash": "04e00f851e61229d3fcf805c1dda6d7cc731bbc701cd7c79d5aea9c493696f4b",
     "status": "실제 3D 모델 4방향 렌더 확인 · 배치 검토 가능"
   },
   {
     "id": "av-hair-9",
     "group": "학생 · 헤어",
     "name": "물결 단발",
-    "notes": "헤어 · 머리 관절에 맞춘 앞·옆·뒷머리 · 4등신 공통 리그 · 발밑 원점 · 정면 +Z · 게임 내 이동 충돌은 본체 공용",
+    "notes": "헤어 · 가르마에서 내려오는 결, 귀 앞의 잔머리와 목덜미 끝선 · 4등신 공통 리그 · 발밑 원점 · 정면 +Z · 게임 내 이동 충돌은 본체 공용",
     "module": "src/avatar/hair.ts",
     "source": "그로잉스타즈 2 · 자체 제작",
     "license": "그로잉스타즈 2 자체 제작",
@@ -2235,9 +2235,9 @@
     "up": "+Y",
     "front": "+Z",
     "size": [
-      0.6271,
-      1.4506,
-      0.6131
+      0.7933,
+      1.4072,
+      0.8806
     ],
     "pivot": "학생 발밑 중심",
     "origin": [
@@ -2251,10 +2251,10 @@
     "lod": "편집, 월드, 원거리 3단계",
     "usage": "학생 리그 견본",
     "meshes": 1,
-    "bones": 29,
+    "bones": 28,
     "count": 1,
     "geometries": 1,
-    "triangles": 47968,
+    "triangles": 49098,
     "materials": 1,
     "materialTypes": [
       "MeshLambertMaterial"
@@ -2262,28 +2262,28 @@
     "textures": 0,
     "texels": 0,
     "views": [
-      47968,
-      47968,
-      47968,
-      47968
+      49098,
+      49098,
+      49098,
+      49098
     ],
     "footprint": [
-      10245,
-      8438,
-      10112,
-      8481
+      9561,
+      8051,
+      9495,
+      8075
     ],
-    "pixels": 24979,
+    "pixels": 25348,
     "calls": 1,
-    "visibleTriangles": 47968,
-    "hash": "e2315952c7a0354c6dfcc3cccf78fe3302a33dfe1acaf1df326f04a87b2a8178",
+    "visibleTriangles": 49098,
+    "hash": "96d81892e4df22799368d3fd3a1f8bce277f12df211c877a16a44337eb03088b",
     "status": "실제 3D 모델 4방향 렌더 확인 · 배치 검토 가능"
   },
   {
     "id": "av-hair-10",
     "group": "학생 · 헤어",
     "name": "양쪽 당고",
-    "notes": "헤어 · 머리 관절에 맞춘 앞·옆·뒷머리 · 4등신 공통 리그 · 발밑 원점 · 정면 +Z · 게임 내 이동 충돌은 본체 공용",
+    "notes": "헤어 · 가르마에서 내려오는 결, 귀 앞의 잔머리와 목덜미 끝선 · 4등신 공통 리그 · 발밑 원점 · 정면 +Z · 게임 내 이동 충돌은 본체 공용",
     "module": "src/avatar/hair.ts",
     "source": "그로잉스타즈 2 · 자체 제작",
     "license": "그로잉스타즈 2 자체 제작",
@@ -2292,9 +2292,9 @@
     "up": "+Y",
     "front": "+Z",
     "size": [
-      0.6271,
-      1.4648,
-      0.6051
+      0.7933,
+      1.4236,
+      0.8806
     ],
     "pivot": "학생 발밑 중심",
     "origin": [
@@ -2308,10 +2308,10 @@
     "lod": "편집, 월드, 원거리 3단계",
     "usage": "학생 리그 견본",
     "meshes": 1,
-    "bones": 29,
+    "bones": 28,
     "count": 1,
     "geometries": 1,
-    "triangles": 47390,
+    "triangles": 48936,
     "materials": 1,
     "materialTypes": [
       "MeshLambertMaterial"
@@ -2319,28 +2319,28 @@
     "textures": 0,
     "texels": 0,
     "views": [
-      47390,
-      47390,
-      47390,
-      47390
+      48936,
+      48936,
+      48936,
+      48936
     ],
     "footprint": [
-      10077,
-      8289,
-      9862,
-      8316
+      9219,
+      7750,
+      8973,
+      7825
     ],
-    "pixels": 24421,
+    "pixels": 23765,
     "calls": 1,
-    "visibleTriangles": 47390,
-    "hash": "2f73b6babddb931532938bb61a5225f24b23e8f57e52cac2e418f00b2b4015e3",
+    "visibleTriangles": 48936,
+    "hash": "50d0545e00656a753431165c611137d502899bbc09c8c72369835a93bfff401a",
     "status": "실제 3D 모델 4방향 렌더 확인 · 배치 검토 가능"
   },
   {
     "id": "av-hair-11",
     "group": "학생 · 헤어",
     "name": "쉼표 머리",
-    "notes": "헤어 · 머리 관절에 맞춘 앞·옆·뒷머리 · 4등신 공통 리그 · 발밑 원점 · 정면 +Z · 게임 내 이동 충돌은 본체 공용",
+    "notes": "헤어 · 가르마에서 내려오는 결, 귀 앞의 잔머리와 목덜미 끝선 · 4등신 공통 리그 · 발밑 원점 · 정면 +Z · 게임 내 이동 충돌은 본체 공용",
     "module": "src/avatar/hair.ts",
     "source": "그로잉스타즈 2 · 자체 제작",
     "license": "그로잉스타즈 2 자체 제작",
@@ -2349,9 +2349,9 @@
     "up": "+Y",
     "front": "+Z",
     "size": [
-      0.6271,
-      1.4506,
-      0.6102
+      0.7933,
+      1.4123,
+      0.8806
     ],
     "pivot": "학생 발밑 중심",
     "origin": [
@@ -2365,10 +2365,10 @@
     "lod": "편집, 월드, 원거리 3단계",
     "usage": "학생 리그 견본",
     "meshes": 1,
-    "bones": 29,
+    "bones": 28,
     "count": 1,
     "geometries": 1,
-    "triangles": 45652,
+    "triangles": 47602,
     "materials": 1,
     "materialTypes": [
       "MeshLambertMaterial"
@@ -2376,28 +2376,28 @@
     "textures": 0,
     "texels": 0,
     "views": [
-      45652,
-      45652,
-      45652,
-      45652
+      47602,
+      47602,
+      47602,
+      47602
     ],
     "footprint": [
-      10027,
-      8334,
-      9855,
-      8396
+      9177,
+      7784,
+      8957,
+      7886
     ],
-    "pixels": 24119,
+    "pixels": 23407,
     "calls": 1,
-    "visibleTriangles": 45652,
-    "hash": "cf354e66163e8baaed61c9e1baa8b34da004b5f618a59934cca70e9b9cb66fc2",
+    "visibleTriangles": 47602,
+    "hash": "21f01aba05a425e69b4f557603e5fb238e64711d0ca1793def7479e64ac82329",
     "status": "실제 3D 모델 4방향 렌더 확인 · 배치 검토 가능"
   },
   {
     "id": "av-hair-12",
     "group": "학생 · 헤어",
     "name": "스포츠 컷",
-    "notes": "헤어 · 머리 관절에 맞춘 앞·옆·뒷머리 · 4등신 공통 리그 · 발밑 원점 · 정면 +Z · 게임 내 이동 충돌은 본체 공용",
+    "notes": "헤어 · 가르마에서 내려오는 결, 귀 앞의 잔머리와 목덜미 끝선 · 4등신 공통 리그 · 발밑 원점 · 정면 +Z · 게임 내 이동 충돌은 본체 공용",
     "module": "src/avatar/hair.ts",
     "source": "그로잉스타즈 2 · 자체 제작",
     "license": "그로잉스타즈 2 자체 제작",
@@ -2406,9 +2406,9 @@
     "up": "+Y",
     "front": "+Z",
     "size": [
-      0.6271,
-      1.4581,
-      0.6048
+      0.7933,
+      1.4093,
+      0.8806
     ],
     "pivot": "학생 발밑 중심",
     "origin": [
@@ -2422,10 +2422,10 @@
     "lod": "편집, 월드, 원거리 3단계",
     "usage": "학생 리그 견본",
     "meshes": 1,
-    "bones": 29,
+    "bones": 28,
     "count": 1,
     "geometries": 1,
-    "triangles": 44872,
+    "triangles": 47768,
     "materials": 1,
     "materialTypes": [
       "MeshLambertMaterial"
@@ -2433,28 +2433,28 @@
     "textures": 0,
     "texels": 0,
     "views": [
-      44872,
-      44872,
-      44872,
-      44872
+      47768,
+      47768,
+      47768,
+      47768
     ],
     "footprint": [
-      9761,
-      8088,
-      9552,
-      8134
+      9164,
+      7781,
+      8959,
+      7845
     ],
-    "pixels": 22614,
+    "pixels": 23320,
     "calls": 1,
-    "visibleTriangles": 44872,
-    "hash": "5fc6b68d203e208cd76338d2de91a8d948a76bc30e7095806d2a886584a5c8e8",
+    "visibleTriangles": 47768,
+    "hash": "2bf7a52293abe39edc20cc2fa528b1d221da26c1cfc992139f0bea510f5b51b2",
     "status": "실제 3D 모델 4방향 렌더 확인 · 배치 검토 가능"
   },
   {
     "id": "av-hair-13",
     "group": "학생 · 헤어",
     "name": "댄디 투블록",
-    "notes": "헤어 · 머리 관절에 맞춘 앞·옆·뒷머리 · 4등신 공통 리그 · 발밑 원점 · 정면 +Z · 게임 내 이동 충돌은 본체 공용",
+    "notes": "헤어 · 가르마에서 내려오는 결, 귀 앞의 잔머리와 목덜미 끝선 · 4등신 공통 리그 · 발밑 원점 · 정면 +Z · 게임 내 이동 충돌은 본체 공용",
     "module": "src/avatar/hair.ts",
     "source": "그로잉스타즈 2 · 자체 제작",
     "license": "그로잉스타즈 2 자체 제작",
@@ -2463,9 +2463,9 @@
     "up": "+Y",
     "front": "+Z",
     "size": [
-      0.6271,
-      1.4469,
-      0.623
+      0.7933,
+      1.4252,
+      0.8806
     ],
     "pivot": "학생 발밑 중심",
     "origin": [
@@ -2479,10 +2479,10 @@
     "lod": "편집, 월드, 원거리 3단계",
     "usage": "학생 리그 견본",
     "meshes": 1,
-    "bones": 29,
+    "bones": 28,
     "count": 1,
     "geometries": 1,
-    "triangles": 47302,
+    "triangles": 49128,
     "materials": 1,
     "materialTypes": [
       "MeshLambertMaterial"
@@ -2490,28 +2490,28 @@
     "textures": 0,
     "texels": 0,
     "views": [
-      47302,
-      47302,
-      47302,
-      47302
+      49128,
+      49128,
+      49128,
+      49128
     ],
     "footprint": [
-      9988,
-      8397,
-      9757,
-      8461
+      9130,
+      7764,
+      8914,
+      7841
     ],
-    "pixels": 24106,
+    "pixels": 23333,
     "calls": 1,
-    "visibleTriangles": 47302,
-    "hash": "ab91d3f838e0a1809a02c4d0dd8e7a5686d250ccfef025887bb6649c0c6b4b52",
+    "visibleTriangles": 49128,
+    "hash": "608f6456284b17fd5e47381f371cf6cb2d4176b9a651310fee3a89bc371ee8bb",
     "status": "실제 3D 모델 4방향 렌더 확인 · 배치 검토 가능"
   },
   {
     "id": "av-hair-14",
     "group": "학생 · 헤어",
     "name": "리젠트 컷",
-    "notes": "헤어 · 머리 관절에 맞춘 앞·옆·뒷머리 · 4등신 공통 리그 · 발밑 원점 · 정면 +Z · 게임 내 이동 충돌은 본체 공용",
+    "notes": "헤어 · 가르마에서 내려오는 결, 귀 앞의 잔머리와 목덜미 끝선 · 4등신 공통 리그 · 발밑 원점 · 정면 +Z · 게임 내 이동 충돌은 본체 공용",
     "module": "src/avatar/hair.ts",
     "source": "그로잉스타즈 2 · 자체 제작",
     "license": "그로잉스타즈 2 자체 제작",
@@ -2520,9 +2520,9 @@
     "up": "+Y",
     "front": "+Z",
     "size": [
-      0.6271,
-      1.4797,
-      0.6048
+      0.7933,
+      1.4372,
+      0.8806
     ],
     "pivot": "학생 발밑 중심",
     "origin": [
@@ -2536,10 +2536,10 @@
     "lod": "편집, 월드, 원거리 3단계",
     "usage": "학생 리그 견본",
     "meshes": 1,
-    "bones": 29,
+    "bones": 28,
     "count": 1,
     "geometries": 1,
-    "triangles": 47356,
+    "triangles": 48644,
     "materials": 1,
     "materialTypes": [
       "MeshLambertMaterial"
@@ -2547,28 +2547,28 @@
     "textures": 0,
     "texels": 0,
     "views": [
-      47356,
-      47356,
-      47356,
-      47356
+      48644,
+      48644,
+      48644,
+      48644
     ],
     "footprint": [
-      9641,
-      8042,
-      9500,
-      8067
+      8952,
+      7624,
+      8761,
+      7677
     ],
-    "pixels": 22313,
+    "pixels": 22562,
     "calls": 1,
-    "visibleTriangles": 47356,
-    "hash": "3fa73180f1cf7f59b8413bdc42104d7397436486ef3033f838cfc9a1aa1eb0c7",
+    "visibleTriangles": 48644,
+    "hash": "5198ba731909fb217b2b30f137fc1b629fa7bf409c767adf038c5e9143b9a823",
     "status": "실제 3D 모델 4방향 렌더 확인 · 배치 검토 가능"
   },
   {
     "id": "av-hair-15",
     "group": "학생 · 헤어",
     "name": "스파이키 컷",
-    "notes": "헤어 · 머리 관절에 맞춘 앞·옆·뒷머리 · 4등신 공통 리그 · 발밑 원점 · 정면 +Z · 게임 내 이동 충돌은 본체 공용",
+    "notes": "헤어 · 가르마에서 내려오는 결, 귀 앞의 잔머리와 목덜미 끝선 · 4등신 공통 리그 · 발밑 원점 · 정면 +Z · 게임 내 이동 충돌은 본체 공용",
     "module": "src/avatar/hair.ts",
     "source": "그로잉스타즈 2 · 자체 제작",
     "license": "그로잉스타즈 2 자체 제작",
@@ -2577,9 +2577,9 @@
     "up": "+Y",
     "front": "+Z",
     "size": [
-      0.6271,
-      1.4896,
-      0.6124
+      0.7933,
+      1.4451,
+      0.8806
     ],
     "pivot": "학생 발밑 중심",
     "origin": [
@@ -2593,10 +2593,10 @@
     "lod": "편집, 월드, 원거리 3단계",
     "usage": "학생 리그 견본",
     "meshes": 1,
-    "bones": 29,
+    "bones": 28,
     "count": 1,
     "geometries": 1,
-    "triangles": 47302,
+    "triangles": 49334,
     "materials": 1,
     "materialTypes": [
       "MeshLambertMaterial"
@@ -2604,21 +2604,21 @@
     "textures": 0,
     "texels": 0,
     "views": [
-      47302,
-      47302,
-      47302,
-      47302
+      49334,
+      49334,
+      49334,
+      49334
     ],
     "footprint": [
-      9652,
-      8041,
-      9478,
-      8087
+      8929,
+      7527,
+      8753,
+      7577
     ],
-    "pixels": 22444,
+    "pixels": 22407,
     "calls": 1,
-    "visibleTriangles": 47302,
-    "hash": "60f6e40e459936064f607f5d9f4946cc398a54b33196559d17e7b0fff9d6d9c6",
+    "visibleTriangles": 49334,
+    "hash": "018e9ffb2c312a9b717976715a319bb957bd77682f4da109a19718d066cbfe3e",
     "status": "실제 3D 모델 4방향 렌더 확인 · 배치 검토 가능"
   },
   {
@@ -2634,9 +2634,9 @@
     "up": "+Y",
     "front": "+Z",
     "size": [
-      0.6271,
-      1.4506,
-      0.4727
+      0.7933,
+      1.4215,
+      0.7391
     ],
     "pivot": "학생 발밑 중심",
     "origin": [
@@ -2650,10 +2650,10 @@
     "lod": "편집, 월드, 원거리 3단계",
     "usage": "학생 리그 견본",
     "meshes": 1,
-    "bones": 29,
+    "bones": 28,
     "count": 1,
     "geometries": 1,
-    "triangles": 41376,
+    "triangles": 43188,
     "materials": 1,
     "materialTypes": [
       "MeshLambertMaterial"
@@ -2661,21 +2661,21 @@
     "textures": 0,
     "texels": 0,
     "views": [
-      41376,
-      41376,
-      41376,
-      41376
+      43188,
+      43188,
+      43188,
+      43188
     ],
     "footprint": [
-      10235,
-      7093,
-      10065,
-      7161
+      9309,
+      6541,
+      9096,
+      6575
     ],
-    "pixels": 26111,
+    "pixels": 24172,
     "calls": 1,
-    "visibleTriangles": 41376,
-    "hash": "ec852ddb7f14e6c73ab2d7e502d696da07d77041c508ab017f399c25f42107db",
+    "visibleTriangles": 43188,
+    "hash": "0ba572e3be524e31fddce389872296ecb93fc93100c181648d3ef4525ca2c57f",
     "status": "실제 3D 모델 4방향 렌더 확인 · 배치 검토 가능"
   },
   {
@@ -2691,9 +2691,9 @@
     "up": "+Y",
     "front": "+Z",
     "size": [
-      0.633,
-      1.4506,
-      0.4196
+      0.7991,
+      1.4215,
+      0.641
     ],
     "pivot": "학생 발밑 중심",
     "origin": [
@@ -2707,10 +2707,10 @@
     "lod": "편집, 월드, 원거리 3단계",
     "usage": "학생 리그 견본",
     "meshes": 1,
-    "bones": 29,
+    "bones": 28,
     "count": 1,
     "geometries": 1,
-    "triangles": 36802,
+    "triangles": 37954,
     "materials": 1,
     "materialTypes": [
       "MeshLambertMaterial"
@@ -2718,21 +2718,21 @@
     "textures": 0,
     "texels": 0,
     "views": [
-      36802,
-      36802,
-      36802,
-      36802
+      37954,
+      37954,
+      37954,
+      37954
     ],
     "footprint": [
-      10077,
-      6668,
-      9982,
-      6701
+      9157,
+      6104,
+      9043,
+      6095
     ],
-    "pixels": 25198,
+    "pixels": 23052,
     "calls": 1,
-    "visibleTriangles": 36802,
-    "hash": "e7f558eb02c8cba27f390c9725564539a179ada798a8f27a3eb0f83a7915bcb1",
+    "visibleTriangles": 37954,
+    "hash": "e16d66c3a7bc8b905df4f942ff55c389d0f96bb38fd4809bfbf536ccab51bb40",
     "status": "실제 3D 모델 4방향 렌더 확인 · 배치 검토 가능"
   },
   {
@@ -2748,9 +2748,9 @@
     "up": "+Y",
     "front": "+Z",
     "size": [
-      0.6271,
-      1.4506,
-      0.4196
+      0.7958,
+      1.4215,
+      0.641
     ],
     "pivot": "학생 발밑 중심",
     "origin": [
@@ -2764,10 +2764,10 @@
     "lod": "편집, 월드, 원거리 3단계",
     "usage": "학생 리그 견본",
     "meshes": 1,
-    "bones": 29,
+    "bones": 28,
     "count": 1,
     "geometries": 1,
-    "triangles": 37362,
+    "triangles": 40474,
     "materials": 1,
     "materialTypes": [
       "MeshLambertMaterial"
@@ -2775,21 +2775,21 @@
     "textures": 0,
     "texels": 0,
     "views": [
-      37362,
-      37362,
-      37362,
-      37362
+      40474,
+      40474,
+      40474,
+      40474
     ],
     "footprint": [
-      10078,
-      6661,
-      9975,
-      6687
+      9145,
+      6053,
+      9015,
+      6033
     ],
-    "pixels": 25185,
+    "pixels": 23002,
     "calls": 1,
-    "visibleTriangles": 37362,
-    "hash": "66de4f7fe98f38adf45bf63fbb3e25edc974744e7c11a5707dc94fa62cb7ca25",
+    "visibleTriangles": 40474,
+    "hash": "758480bdb84b6e88e92fb72f4be9a62e72e7adaec85829fb1a7ef69b01134b9b",
     "status": "실제 3D 모델 4방향 렌더 확인 · 배치 검토 가능"
   },
   {
@@ -2805,9 +2805,9 @@
     "up": "+Y",
     "front": "+Z",
     "size": [
-      0.6182,
-      1.4506,
-      0.4196
+      0.7755,
+      1.4215,
+      0.641
     ],
     "pivot": "학생 발밑 중심",
     "origin": [
@@ -2821,10 +2821,10 @@
     "lod": "편집, 월드, 원거리 3단계",
     "usage": "학생 리그 견본",
     "meshes": 1,
-    "bones": 29,
+    "bones": 28,
     "count": 1,
     "geometries": 1,
-    "triangles": 35162,
+    "triangles": 36082,
     "materials": 1,
     "materialTypes": [
       "MeshLambertMaterial"
@@ -2832,21 +2832,21 @@
     "textures": 0,
     "texels": 0,
     "views": [
-      35162,
-      35162,
-      35162,
-      35162
+      36082,
+      36082,
+      36082,
+      36082
     ],
     "footprint": [
-      9823,
-      6639,
-      9747,
-      6657
+      8933,
+      5975,
+      8815,
+      5998
     ],
-    "pixels": 24312,
+    "pixels": 22196,
     "calls": 1,
-    "visibleTriangles": 35162,
-    "hash": "6d9f8b2c32c03744a8aeee0c7194fba0793c9257abdd49c77db2bd51edfbb356",
+    "visibleTriangles": 36082,
+    "hash": "8d408e4316435cf230567552f95a91a758aa5e09a0b01f8ae766dc7c086d5632",
     "status": "실제 3D 모델 4방향 렌더 확인 · 배치 검토 가능"
   },
   {
@@ -2862,9 +2862,9 @@
     "up": "+Y",
     "front": "+Z",
     "size": [
-      0.6182,
-      1.4506,
-      0.4196
+      0.7912,
+      1.4215,
+      0.641
     ],
     "pivot": "학생 발밑 중심",
     "origin": [
@@ -2878,10 +2878,10 @@
     "lod": "편집, 월드, 원거리 3단계",
     "usage": "학생 리그 견본",
     "meshes": 1,
-    "bones": 29,
+    "bones": 28,
     "count": 1,
     "geometries": 1,
-    "triangles": 38038,
+    "triangles": 39722,
     "materials": 1,
     "materialTypes": [
       "MeshLambertMaterial"
@@ -2889,21 +2889,21 @@
     "textures": 0,
     "texels": 0,
     "views": [
-      38038,
-      38038,
-      38038,
-      38038
+      39722,
+      39722,
+      39722,
+      39722
     ],
     "footprint": [
-      9980,
-      6685,
-      9894,
-      6702
+      9106,
+      6131,
+      8995,
+      6122
     ],
-    "pixels": 24831,
+    "pixels": 22859,
     "calls": 1,
-    "visibleTriangles": 38038,
-    "hash": "298480ab87dfa4c0f73e15376caf092bda163b5592bed827e9c8c72eff03db04",
+    "visibleTriangles": 39722,
+    "hash": "6e689abfb0d0c0053adea34c1de998aa64c55c64e996063001b64958a2e4bbe6",
     "status": "실제 3D 모델 4방향 렌더 확인 · 배치 검토 가능"
   },
   {
@@ -2919,9 +2919,9 @@
     "up": "+Y",
     "front": "+Z",
     "size": [
-      0.6295,
-      1.4506,
-      0.4196
+      0.7997,
+      1.4215,
+      0.6458
     ],
     "pivot": "학생 발밑 중심",
     "origin": [
@@ -2935,10 +2935,10 @@
     "lod": "편집, 월드, 원거리 3단계",
     "usage": "학생 리그 견본",
     "meshes": 1,
-    "bones": 29,
+    "bones": 28,
     "count": 1,
     "geometries": 1,
-    "triangles": 38402,
+    "triangles": 40114,
     "materials": 1,
     "materialTypes": [
       "MeshLambertMaterial"
@@ -2946,21 +2946,21 @@
     "textures": 0,
     "texels": 0,
     "views": [
-      38402,
-      38402,
-      38402,
-      38402
+      40114,
+      40114,
+      40114,
+      40114
     ],
     "footprint": [
-      10187,
-      6838,
-      10081,
-      6852
+      9359,
+      6320,
+      9241,
+      6295
     ],
-    "pixels": 25531,
+    "pixels": 23815,
     "calls": 1,
-    "visibleTriangles": 38402,
-    "hash": "d625fd8468a9fc1db0e46f0b4ad7c2c388f0e563af1ff935869777f48d908a9e",
+    "visibleTriangles": 40114,
+    "hash": "770010f9b4922fed9017c6ad476978baaf18c3c0a79c988648ad5c329dd79772",
     "status": "실제 3D 모델 4방향 렌더 확인 · 배치 검토 가능"
   },
   {
@@ -2976,9 +2976,9 @@
     "up": "+Y",
     "front": "+Z",
     "size": [
-      0.633,
-      1.4506,
-      0.4196
+      0.7964,
+      1.4215,
+      0.6414
     ],
     "pivot": "학생 발밑 중심",
     "origin": [
@@ -2992,10 +2992,10 @@
     "lod": "편집, 월드, 원거리 3단계",
     "usage": "학생 리그 견본",
     "meshes": 1,
-    "bones": 30,
+    "bones": 29,
     "count": 1,
     "geometries": 1,
-    "triangles": 37472,
+    "triangles": 38380,
     "materials": 1,
     "materialTypes": [
       "MeshLambertMaterial"
@@ -3003,21 +3003,21 @@
     "textures": 0,
     "texels": 0,
     "views": [
-      37472,
-      37472,
-      37472,
-      37472
+      38380,
+      38380,
+      38380,
+      38380
     ],
     "footprint": [
-      10562,
-      6965,
-      10474,
-      6988
+      9665,
+      6470,
+      9542,
+      6470
     ],
-    "pixels": 25162,
+    "pixels": 22993,
     "calls": 1,
-    "visibleTriangles": 37472,
-    "hash": "61ac4036f2cb149634dc531c6d2354f9843064dec2dffcd8131c0a44e3fda9ac",
+    "visibleTriangles": 38380,
+    "hash": "4b0c24e1bb9e4671e530bb6d25dfb77f36227367013a8629e3cd3de857fbcc87",
     "status": "실제 3D 모델 4방향 렌더 확인 · 배치 검토 가능"
   },
   {
@@ -3033,9 +3033,9 @@
     "up": "+Y",
     "front": "+Z",
     "size": [
-      0.633,
-      1.4506,
-      0.5392
+      0.7991,
+      1.4215,
+      0.8056
     ],
     "pivot": "학생 발밑 중심",
     "origin": [
@@ -3049,10 +3049,10 @@
     "lod": "편집, 월드, 원거리 3단계",
     "usage": "학생 리그 견본",
     "meshes": 1,
-    "bones": 30,
+    "bones": 29,
     "count": 1,
     "geometries": 1,
-    "triangles": 42996,
+    "triangles": 44216,
     "materials": 1,
     "materialTypes": [
       "MeshLambertMaterial"
@@ -3060,21 +3060,21 @@
     "textures": 0,
     "texels": 0,
     "views": [
-      42996,
-      42996,
-      42996,
-      42996
+      44216,
+      44216,
+      44216,
+      44216
     ],
     "footprint": [
-      10014,
-      7774,
-      9934,
-      7801
+      9034,
+      7235,
+      8934,
+      7226
     ],
-    "pixels": 25278,
+    "pixels": 23422,
     "calls": 1,
-    "visibleTriangles": 42996,
-    "hash": "4bdd0cde939281bdbecfea82f0eb4c179d726560a78a9cbb565644fde6e40e78",
+    "visibleTriangles": 44216,
+    "hash": "94bfb84dd72488d0f3853233db37e0afc8e9ab6f35962712bf33095badd00854",
     "status": "실제 3D 모델 4방향 렌더 확인 · 배치 검토 가능"
   },
   {
@@ -3090,9 +3090,9 @@
     "up": "+Y",
     "front": "+Z",
     "size": [
-      0.6598,
-      1.5217,
-      0.4286
+      0.8091,
+      1.4962,
+      0.6475
     ],
     "pivot": "학생 발밑 중심",
     "origin": [
@@ -3106,10 +3106,10 @@
     "lod": "편집, 월드, 원거리 3단계",
     "usage": "학생 리그 견본",
     "meshes": 1,
-    "bones": 31,
+    "bones": 30,
     "count": 1,
     "geometries": 1,
-    "triangles": 42110,
+    "triangles": 43178,
     "materials": 1,
     "materialTypes": [
       "MeshLambertMaterial"
@@ -3117,21 +3117,21 @@
     "textures": 0,
     "texels": 0,
     "views": [
-      42110,
-      42110,
-      42110,
-      42110
+      43178,
+      43178,
+      43178,
+      43178
     ],
     "footprint": [
-      9648,
-      6741,
-      9597,
-      6818
+      8626,
+      6068,
+      8547,
+      6109
     ],
-    "pixels": 24381,
+    "pixels": 22091,
     "calls": 1,
-    "visibleTriangles": 42110,
-    "hash": "4a7ad069b12ac7fb4682aef77b20e3053943f80fc7412ece630f86a911ab7d34",
+    "visibleTriangles": 43178,
+    "hash": "f5ecf05a457f36588ad4cf2700b8596b69d0c02f0c091f2da137e27f1f574b17",
     "status": "실제 3D 모델 4방향 렌더 확인 · 배치 검토 가능"
   },
   {
@@ -3147,9 +3147,9 @@
     "up": "+Y",
     "front": "+Z",
     "size": [
-      0.6507,
-      1.4506,
-      0.4196
+      0.8049,
+      1.4215,
+      0.6441
     ],
     "pivot": "학생 발밑 중심",
     "origin": [
@@ -3163,10 +3163,10 @@
     "lod": "편집, 월드, 원거리 3단계",
     "usage": "학생 리그 견본",
     "meshes": 1,
-    "bones": 30,
+    "bones": 29,
     "count": 1,
     "geometries": 1,
-    "triangles": 41052,
+    "triangles": 42424,
     "materials": 1,
     "materialTypes": [
       "MeshLambertMaterial"
@@ -3174,21 +3174,21 @@
     "textures": 0,
     "texels": 0,
     "views": [
-      41052,
-      41052,
-      41052,
-      41052
+      42424,
+      42424,
+      42424,
+      42424
     ],
     "footprint": [
-      10609,
-      7077,
-      10531,
-      7098
+      9669,
+      6528,
+      9562,
+      6538
     ],
-    "pixels": 25572,
+    "pixels": 23344,
     "calls": 1,
-    "visibleTriangles": 41052,
-    "hash": "2cc13907f31be22ddf59037af089fb12b7828dd13e283fa160b7c34117176fc6",
+    "visibleTriangles": 42424,
+    "hash": "825954fe79a8fecdb518390e1618803d1eb107e1d00ce92856a91e63ca47ee9b",
     "status": "실제 3D 모델 4방향 렌더 확인 · 배치 검토 가능"
   },
   {
@@ -3204,9 +3204,9 @@
     "up": "+Y",
     "front": "+Z",
     "size": [
-      0.633,
-      1.4887,
-      0.4196
+      0.7964,
+      1.4631,
+      0.641
     ],
     "pivot": "학생 발밑 중심",
     "origin": [
@@ -3220,10 +3220,10 @@
     "lod": "편집, 월드, 원거리 3단계",
     "usage": "학생 리그 견본",
     "meshes": 1,
-    "bones": 30,
+    "bones": 29,
     "count": 1,
     "geometries": 1,
-    "triangles": 37022,
+    "triangles": 38242,
     "materials": 1,
     "materialTypes": [
       "MeshLambertMaterial"
@@ -3231,21 +3231,21 @@
     "textures": 0,
     "texels": 0,
     "views": [
-      37022,
-      37022,
-      37022,
-      37022
+      38242,
+      38242,
+      38242,
+      38242
     ],
     "footprint": [
-      9705,
-      6537,
-      9665,
-      6594
+      8809,
+      5972,
+      8720,
+      6031
     ],
-    "pixels": 24507,
+    "pixels": 22265,
     "calls": 1,
-    "visibleTriangles": 37022,
-    "hash": "05c79575c96f4407faddfdf489d2a7743ffa3bd4bb23b867465b00ea9bec8a1c",
+    "visibleTriangles": 38242,
+    "hash": "ea7ab5293c69b1304fd2fcee3e7414b4c33e43d832966ef2003b96d9ad133335",
     "status": "실제 3D 모델 4방향 렌더 확인 · 배치 검토 가능"
   },
   {
@@ -3261,9 +3261,9 @@
     "up": "+Y",
     "front": "+Z",
     "size": [
-      0.642,
-      1.516,
-      0.4196
+      0.8008,
+      1.4904,
+      0.6532
     ],
     "pivot": "학생 발밑 중심",
     "origin": [
@@ -3277,10 +3277,10 @@
     "lod": "편집, 월드, 원거리 3단계",
     "usage": "학생 리그 견본",
     "meshes": 1,
-    "bones": 30,
+    "bones": 29,
     "count": 1,
     "geometries": 1,
-    "triangles": 38608,
+    "triangles": 39980,
     "materials": 1,
     "materialTypes": [
       "MeshLambertMaterial"
@@ -3288,21 +3288,21 @@
     "textures": 0,
     "texels": 0,
     "views": [
-      38608,
-      38608,
-      38608,
-      38608
+      39980,
+      39980,
+      39980,
+      39980
     ],
     "footprint": [
-      9801,
-      6542,
-      9762,
-      6613
+      8916,
+      6002,
+      8842,
+      6074
     ],
-    "pixels": 24036,
+    "pixels": 21791,
     "calls": 1,
-    "visibleTriangles": 38608,
-    "hash": "7c618aea184a8f5e94849fe3d8fe4aacfbde04b7a518c6da408b43a0425e0ae3",
+    "visibleTriangles": 39980,
+    "hash": "ef3b4145181bf7d6237e6ccb356a761a1cd7883cb3dfaac169e9218b08858529",
     "status": "실제 3D 모델 4방향 렌더 확인 · 배치 검토 가능"
   },
   {
@@ -3318,9 +3318,9 @@
     "up": "+Y",
     "front": "+Z",
     "size": [
-      0.6271,
-      1.4506,
-      0.6142
+      0.7933,
+      1.4215,
+      0.8806
     ],
     "pivot": "학생 발밑 중심",
     "origin": [
@@ -3334,10 +3334,10 @@
     "lod": "편집, 월드, 원거리 3단계",
     "usage": "학생 리그 견본",
     "meshes": 1,
-    "bones": 29,
+    "bones": 28,
     "count": 1,
     "geometries": 1,
-    "triangles": 46126,
+    "triangles": 47938,
     "materials": 1,
     "materialTypes": [
       "MeshLambertMaterial"
@@ -3345,21 +3345,21 @@
     "textures": 0,
     "texels": 0,
     "views": [
-      46126,
-      46126,
-      46126,
-      46126
+      47938,
+      47938,
+      47938,
+      47938
     ],
     "footprint": [
-      10171,
-      8432,
-      10011,
-      8506
+      9354,
+      7932,
+      9166,
+      7986
     ],
-    "pixels": 32806,
+    "pixels": 29942,
     "calls": 1,
-    "visibleTriangles": 46126,
-    "hash": "f163c13c8fc6eec71ca078e11ae68b526fea584916aeb74771d27fe7b77c4660",
+    "visibleTriangles": 47938,
+    "hash": "45ad717d4ab4e2d1112b429a726633d8d673ee75501b6605663d523c87663b37",
     "status": "실제 3D 모델 4방향 렌더 확인 · 배치 검토 가능"
   },
   {
@@ -3375,9 +3375,9 @@
     "up": "+Y",
     "front": "+Z",
     "size": [
-      0.6271,
-      1.4506,
-      0.6142
+      0.7933,
+      1.4215,
+      0.8806
     ],
     "pivot": "학생 발밑 중심",
     "origin": [
@@ -3391,10 +3391,10 @@
     "lod": "편집, 월드, 원거리 3단계",
     "usage": "학생 리그 견본",
     "meshes": 1,
-    "bones": 29,
+    "bones": 28,
     "count": 1,
     "geometries": 1,
-    "triangles": 46682,
+    "triangles": 48646,
     "materials": 1,
     "materialTypes": [
       "MeshLambertMaterial"
@@ -3402,21 +3402,21 @@
     "textures": 0,
     "texels": 0,
     "views": [
-      46682,
-      46682,
-      46682,
-      46682
+      48646,
+      48646,
+      48646,
+      48646
     ],
     "footprint": [
-      10549,
-      8599,
-      10390,
-      8679
+      9732,
+      8104,
+      9533,
+      8162
     ],
-    "pixels": 34354,
+    "pixels": 31708,
     "calls": 1,
-    "visibleTriangles": 46682,
-    "hash": "79599b7c94a78f8d0898f3d68a24a6f257b6dd15418f79d1af6ecc06541f1108",
+    "visibleTriangles": 48646,
+    "hash": "e7c79c71455fb31e962d87b8c7b022e23741695bd5e64e769c2a164f306315a3",
     "status": "실제 3D 모델 4방향 렌더 확인 · 배치 검토 가능"
   },
   {
@@ -3432,9 +3432,9 @@
     "up": "+Y",
     "front": "+Z",
     "size": [
-      0.6271,
-      1.4506,
-      0.6142
+      0.7933,
+      1.4215,
+      0.8806
     ],
     "pivot": "학생 발밑 중심",
     "origin": [
@@ -3448,10 +3448,10 @@
     "lod": "편집, 월드, 원거리 3단계",
     "usage": "학생 리그 견본",
     "meshes": 1,
-    "bones": 30,
+    "bones": 29,
     "count": 1,
     "geometries": 1,
-    "triangles": 47254,
+    "triangles": 48914,
     "materials": 1,
     "materialTypes": [
       "MeshLambertMaterial"
@@ -3459,21 +3459,21 @@
     "textures": 0,
     "texels": 0,
     "views": [
-      47254,
-      47254,
-      47254,
-      47254
+      48914,
+      48914,
+      48914,
+      48914
     ],
     "footprint": [
-      10386,
-      8845,
-      10247,
-      8943
+      9424,
+      8193,
+      9258,
+      8236
     ],
-    "pixels": 34173,
+    "pixels": 30419,
     "calls": 1,
-    "visibleTriangles": 47254,
-    "hash": "ecf8849ebac520244c444c7bb3ab44bed04df9a74924d9bfe19b9c897a433fad",
+    "visibleTriangles": 48914,
+    "hash": "f58a06581c46f7a8a26b6ebf1723c01498301e219f6e20622b815bd2e71d021b",
     "status": "실제 3D 모델 4방향 렌더 확인 · 배치 검토 가능"
   },
   {
@@ -3489,9 +3489,9 @@
     "up": "+Y",
     "front": "+Z",
     "size": [
-      0.6271,
-      1.4506,
-      0.6142
+      0.7933,
+      1.4215,
+      0.8806
     ],
     "pivot": "학생 발밑 중심",
     "origin": [
@@ -3505,10 +3505,10 @@
     "lod": "편집, 월드, 원거리 3단계",
     "usage": "학생 리그 견본",
     "meshes": 1,
-    "bones": 29,
+    "bones": 28,
     "count": 1,
     "geometries": 1,
-    "triangles": 46682,
+    "triangles": 48422,
     "materials": 1,
     "materialTypes": [
       "MeshLambertMaterial"
@@ -3516,21 +3516,21 @@
     "textures": 0,
     "texels": 0,
     "views": [
-      46682,
-      46682,
-      46682,
-      46682
+      48422,
+      48422,
+      48422,
+      48422
     ],
     "footprint": [
-      10677,
-      8661,
-      10518,
-      8733
+      9887,
+      8198,
+      9688,
+      8251
     ],
-    "pixels": 34766,
+    "pixels": 32395,
     "calls": 1,
-    "visibleTriangles": 46682,
-    "hash": "8893ae58ba516730dbb3ed32cea580befca57eb4953a76d17c070d7a9435908f",
+    "visibleTriangles": 48422,
+    "hash": "a2b83b59e347752623ddd3ba2ff29503ff499eafed1d9821637c6af504faf8e9",
     "status": "실제 3D 모델 4방향 렌더 확인 · 배치 검토 가능"
   },
   {
@@ -3546,9 +3546,9 @@
     "up": "+Y",
     "front": "+Z",
     "size": [
-      0.6271,
-      1.4506,
-      0.6142
+      0.7933,
+      1.4215,
+      0.8806
     ],
     "pivot": "학생 발밑 중심",
     "origin": [
@@ -3562,10 +3562,10 @@
     "lod": "편집, 월드, 원거리 3단계",
     "usage": "학생 리그 견본",
     "meshes": 1,
-    "bones": 29,
+    "bones": 28,
     "count": 1,
     "geometries": 1,
-    "triangles": 46126,
+    "triangles": 47938,
     "materials": 1,
     "materialTypes": [
       "MeshLambertMaterial"
@@ -3573,21 +3573,21 @@
     "textures": 0,
     "texels": 0,
     "views": [
-      46126,
-      46126,
-      46126,
-      46126
+      47938,
+      47938,
+      47938,
+      47938
     ],
     "footprint": [
-      9519,
-      8017,
-      9250,
-      8064
+      8426,
+      7328,
+      8063,
+      7360
     ],
-    "pixels": 27946,
+    "pixels": 25423,
     "calls": 1,
-    "visibleTriangles": 46126,
-    "hash": "1915dce5fb3492c9aaa7e30f4c3c190a7e73e071f5ca6b37c6f3cd32888b7962",
+    "visibleTriangles": 47938,
+    "hash": "7f1e609c80d235ab54941e81ee05b1b8f87eceb5339a375db525d4c9d4908ade",
     "status": "실제 3D 모델 4방향 렌더 확인 · 배치 검토 가능"
   },
   {
@@ -3603,9 +3603,9 @@
     "up": "+Y",
     "front": "+Z",
     "size": [
-      0.6271,
-      1.4506,
-      0.6142
+      0.7933,
+      1.4215,
+      0.8806
     ],
     "pivot": "학생 발밑 중심",
     "origin": [
@@ -3619,10 +3619,10 @@
     "lod": "편집, 월드, 원거리 3단계",
     "usage": "학생 리그 견본",
     "meshes": 1,
-    "bones": 29,
+    "bones": 28,
     "count": 1,
     "geometries": 1,
-    "triangles": 46378,
+    "triangles": 48190,
     "materials": 1,
     "materialTypes": [
       "MeshLambertMaterial"
@@ -3630,21 +3630,21 @@
     "textures": 0,
     "texels": 0,
     "views": [
-      46378,
-      46378,
-      46378,
-      46378
+      48190,
+      48190,
+      48190,
+      48190
     ],
     "footprint": [
-      9590,
-      8050,
-      9324,
-      8091
+      8489,
+      7359,
+      8136,
+      7385
     ],
-    "pixels": 29028,
+    "pixels": 26221,
     "calls": 1,
-    "visibleTriangles": 46378,
-    "hash": "17560248bb5b8ea40017b7ec3b6bf24f0fdc764639df070137af6c002b0daa36",
+    "visibleTriangles": 48190,
+    "hash": "f07fd8f607b57b020bb4021c700e9d211fadc4b83c7e621ee66fa5123a7c66c3",
     "status": "실제 3D 모델 4방향 렌더 확인 · 배치 검토 가능"
   },
   {
@@ -3660,9 +3660,9 @@
     "up": "+Y",
     "front": "+Z",
     "size": [
-      0.6271,
-      1.4506,
-      0.6142
+      0.7933,
+      1.4215,
+      0.8806
     ],
     "pivot": "학생 발밑 중심",
     "origin": [
@@ -3676,10 +3676,10 @@
     "lod": "편집, 월드, 원거리 3단계",
     "usage": "학생 리그 견본",
     "meshes": 1,
-    "bones": 29,
+    "bones": 28,
     "count": 1,
     "geometries": 1,
-    "triangles": 44910,
+    "triangles": 46722,
     "materials": 1,
     "materialTypes": [
       "MeshLambertMaterial"
@@ -3687,21 +3687,21 @@
     "textures": 0,
     "texels": 0,
     "views": [
-      44910,
-      44910,
-      44910,
-      44910
+      46722,
+      46722,
+      46722,
+      46722
     ],
     "footprint": [
-      9513,
-      8005,
-      9246,
-      8065
+      8423,
+      7316,
+      8061,
+      7361
     ],
-    "pixels": 27819,
+    "pixels": 25294,
     "calls": 1,
-    "visibleTriangles": 44910,
-    "hash": "2aaf528644424d527a6b1881afead4ab97044655e61cc75834c9beb1ec4373a4",
+    "visibleTriangles": 46722,
+    "hash": "f4cf36f7065e29c83934e46c043a25f935d2fdd3662531ce7ef36939f1fe0d98",
     "status": "실제 3D 모델 4방향 렌더 확인 · 배치 검토 가능"
   },
   {
@@ -3717,9 +3717,9 @@
     "up": "+Y",
     "front": "+Z",
     "size": [
-      0.6271,
-      1.4506,
-      0.6142
+      0.7933,
+      1.4215,
+      0.8806
     ],
     "pivot": "학생 발밑 중심",
     "origin": [
@@ -3733,10 +3733,10 @@
     "lod": "편집, 월드, 원거리 3단계",
     "usage": "학생 리그 견본",
     "meshes": 1,
-    "bones": 29,
+    "bones": 28,
     "count": 1,
     "geometries": 1,
-    "triangles": 43498,
+    "triangles": 45310,
     "materials": 1,
     "materialTypes": [
       "MeshLambertMaterial"
@@ -3744,21 +3744,21 @@
     "textures": 0,
     "texels": 0,
     "views": [
-      43498,
-      43498,
-      43498,
-      43498
+      45310,
+      45310,
+      45310,
+      45310
     ],
     "footprint": [
-      9714,
-      8135,
-      9441,
-      8181
+      8602,
+      7445,
+      8248,
+      7470
     ],
-    "pixels": 30607,
+    "pixels": 27785,
     "calls": 1,
-    "visibleTriangles": 43498,
-    "hash": "7c392fd2052bb57122e9ebd5d76574c0b1f6e07924dcda4661e9bc8d3a0c2ec0",
+    "visibleTriangles": 45310,
+    "hash": "0dee17187bf8b1f35ae8349ea7e0bdf8b7f97f93a1daf02adabcc4c9dd2704d3",
     "status": "실제 3D 모델 4방향 렌더 확인 · 배치 검토 가능"
   },
   {
@@ -3774,9 +3774,9 @@
     "up": "+Y",
     "front": "+Z",
     "size": [
-      0.6271,
-      1.4506,
-      0.6142
+      0.7933,
+      1.4215,
+      0.8806
     ],
     "pivot": "학생 발밑 중심",
     "origin": [
@@ -3790,10 +3790,10 @@
     "lod": "편집, 월드, 원거리 3단계",
     "usage": "학생 리그 견본",
     "meshes": 1,
-    "bones": 29,
+    "bones": 28,
     "count": 1,
     "geometries": 1,
-    "triangles": 46126,
+    "triangles": 47938,
     "materials": 1,
     "materialTypes": [
       "MeshLambertMaterial"
@@ -3801,21 +3801,21 @@
     "textures": 0,
     "texels": 0,
     "views": [
-      46126,
-      46126,
-      46126,
-      46126
+      47938,
+      47938,
+      47938,
+      47938
     ],
     "footprint": [
-      9551,
-      8235,
-      9773,
-      8181
+      8525,
+      7604,
+      8787,
+      7577
     ],
-    "pixels": 21360,
+    "pixels": 20161,
     "calls": 1,
-    "visibleTriangles": 46126,
-    "hash": "b56ccc8e21782fd3055b04f3fc5575cca705a9b46e1dc385439dc847f3ea4897",
+    "visibleTriangles": 47938,
+    "hash": "98dce072fc109d80ffe053138c3e0c72715bd14276d05a2f73c48fa5ec3ab311",
     "status": "실제 3D 모델 4방향 렌더 확인 · 배치 검토 가능"
   },
   {
@@ -3831,9 +3831,9 @@
     "up": "+Y",
     "front": "+Z",
     "size": [
-      0.6271,
-      1.4506,
-      0.5772
+      0.7933,
+      1.4215,
+      0.8436
     ],
     "pivot": "학생 발밑 중심",
     "origin": [
@@ -3847,10 +3847,10 @@
     "lod": "편집, 월드, 원거리 3단계",
     "usage": "학생 리그 견본",
     "meshes": 1,
-    "bones": 29,
+    "bones": 28,
     "count": 1,
     "geometries": 1,
-    "triangles": 44884,
+    "triangles": 46696,
     "materials": 1,
     "materialTypes": [
       "MeshLambertMaterial"
@@ -3858,21 +3858,21 @@
     "textures": 0,
     "texels": 0,
     "views": [
-      44884,
-      44884,
-      44884,
-      44884
+      46696,
+      46696,
+      46696,
+      46696
     ],
     "footprint": [
-      9620,
-      7981,
-      9851,
-      7908
+      8556,
+      7360,
+      8830,
+      7313
     ],
-    "pixels": 21149,
+    "pixels": 19854,
     "calls": 1,
-    "visibleTriangles": 44884,
-    "hash": "07c2eb1dc96286a8d8ff1427abc4c45d4643215b0f53dcbba9e6a0241b429304",
+    "visibleTriangles": 46696,
+    "hash": "83a2f23717766be99195727dd724de48e9285720f9348bc8ff543315e352288e",
     "status": "실제 3D 모델 4방향 렌더 확인 · 배치 검토 가능"
   },
   {
@@ -3888,9 +3888,9 @@
     "up": "+Y",
     "front": "+Z",
     "size": [
-      0.6271,
-      1.4506,
-      0.5648
+      0.7933,
+      1.4215,
+      0.8312
     ],
     "pivot": "학생 발밑 중심",
     "origin": [
@@ -3904,10 +3904,10 @@
     "lod": "편집, 월드, 원거리 3단계",
     "usage": "학생 리그 견본",
     "meshes": 1,
-    "bones": 29,
+    "bones": 28,
     "count": 1,
     "geometries": 1,
-    "triangles": 43884,
+    "triangles": 45696,
     "materials": 1,
     "materialTypes": [
       "MeshLambertMaterial"
@@ -3915,21 +3915,21 @@
     "textures": 0,
     "texels": 0,
     "views": [
-      43884,
-      43884,
-      43884,
-      43884
+      45696,
+      45696,
+      45696,
+      45696
     ],
     "footprint": [
-      9658,
-      7631,
-      9899,
-      7621
+      8647,
+      7005,
+      8943,
+      6996
     ],
-    "pixels": 21562,
+    "pixels": 20344,
     "calls": 1,
-    "visibleTriangles": 43884,
-    "hash": "32bfb1a556118f6d835ca6532a9839a79d8c266cd14a4b92e751d1968b505bec",
+    "visibleTriangles": 45696,
+    "hash": "30ad391b3dbc25a18ab636d51b189bdbb231c9ac444ba7c600eb6126eeddb71e",
     "status": "실제 3D 모델 4방향 렌더 확인 · 배치 검토 가능"
   },
   {
@@ -3945,9 +3945,9 @@
     "up": "+Y",
     "front": "+Z",
     "size": [
-      0.6271,
-      1.4506,
-      0.5392
+      0.7933,
+      1.4215,
+      0.8056
     ],
     "pivot": "학생 발밑 중심",
     "origin": [
@@ -3961,10 +3961,10 @@
     "lod": "편집, 월드, 원거리 3단계",
     "usage": "학생 리그 견본",
     "meshes": 1,
-    "bones": 29,
+    "bones": 28,
     "count": 1,
     "geometries": 1,
-    "triangles": 45764,
+    "triangles": 47576,
     "materials": 1,
     "materialTypes": [
       "MeshLambertMaterial"
@@ -3972,21 +3972,21 @@
     "textures": 0,
     "texels": 0,
     "views": [
-      45764,
-      45764,
-      45764,
-      45764
+      47576,
+      47576,
+      47576,
+      47576
     ],
     "footprint": [
-      9675,
-      7887,
-      9896,
-      7809
+      8622,
+      7253,
+      8896,
+      7219
     ],
-    "pixels": 21160,
+    "pixels": 19649,
     "calls": 1,
-    "visibleTriangles": 45764,
-    "hash": "2b42be8cb47ba88646dde31b06a136a4a775b40bf5ccaf5477f80f2c16d1fa3b",
+    "visibleTriangles": 47576,
+    "hash": "14cb200eb48ed570eafc263baf3c21b5b1300d4a079eb46178c277b65550869f",
     "status": "실제 3D 모델 4방향 렌더 확인 · 배치 검토 가능"
   },
   {
@@ -4002,9 +4002,9 @@
     "up": "+Y",
     "front": "+Z",
     "size": [
-      0.6751,
-      1.4497,
-      1.049
+      0.7902,
+      1.4212,
+      1.077
     ],
     "pivot": "학생 발밑 중심",
     "origin": [
@@ -4018,10 +4018,10 @@
     "lod": "편집, 월드, 원거리 3단계",
     "usage": "학생 리그 견본",
     "meshes": 1,
-    "bones": 29,
+    "bones": 28,
     "count": 1,
     "geometries": 1,
-    "triangles": 46744,
+    "triangles": 48556,
     "materials": 1,
     "materialTypes": [
       "MeshLambertMaterial"
@@ -4029,21 +4029,21 @@
     "textures": 0,
     "texels": 0,
     "views": [
-      46744,
-      46744,
-      46744,
-      46744
+      48556,
+      48556,
+      48556,
+      48556
     ],
     "footprint": [
-      9492,
-      9750,
-      9345,
-      9661
+      9155,
+      9327,
+      8990,
+      9220
     ],
-    "pixels": 9587,
+    "pixels": 9240,
     "calls": 1,
-    "visibleTriangles": 46744,
-    "hash": "a237310776ae238f498aa5f814ef81e9afa90d4493acf1d597d8bb7ff0ce9c94",
+    "visibleTriangles": 48556,
+    "hash": "75ff8ad3401a38c9692d4c91b83447b6fbd8ba73eef9d1284208ebc02ba92851",
     "status": "실제 3D 모델 4방향 렌더 확인 · 배치 검토 가능"
   },
   {
@@ -4059,8 +4059,8 @@
     "up": "+Y",
     "front": "+Z",
     "size": [
-      0.7942,
-      1.4497,
+      0.833,
+      1.4212,
       1.041
     ],
     "pivot": "학생 발밑 중심",
@@ -4075,10 +4075,10 @@
     "lod": "편집, 월드, 원거리 3단계",
     "usage": "학생 리그 견본",
     "meshes": 1,
-    "bones": 29,
+    "bones": 28,
     "count": 1,
     "geometries": 1,
-    "triangles": 47068,
+    "triangles": 48880,
     "materials": 1,
     "materialTypes": [
       "MeshLambertMaterial"
@@ -4086,21 +4086,21 @@
     "textures": 0,
     "texels": 0,
     "views": [
-      47068,
-      47068,
-      47068,
-      47068
+      48880,
+      48880,
+      48880,
+      48880
     ],
     "footprint": [
-      9878,
-      9557,
-      9816,
-      9451
+      9595,
+      9237,
+      9497,
+      9109
     ],
-    "pixels": 9953,
+    "pixels": 9682,
     "calls": 1,
-    "visibleTriangles": 47068,
-    "hash": "93d43a153ace9d3602d96315a58255353a1424068d65a2eaa5711074b8083412",
+    "visibleTriangles": 48880,
+    "hash": "b9133e33785851faeb6fa514506dafb7029d904b04c56410b6f2eeac65a65382",
     "status": "실제 3D 모델 4방향 렌더 확인 · 배치 검토 가능"
   },
   {
@@ -4116,9 +4116,9 @@
     "up": "+Y",
     "front": "+Z",
     "size": [
-      0.6271,
-      1.4506,
-      0.6142
+      0.7933,
+      1.4215,
+      0.8806
     ],
     "pivot": "학생 발밑 중심",
     "origin": [
@@ -4132,10 +4132,10 @@
     "lod": "편집, 월드, 원거리 3단계",
     "usage": "학생 리그 견본",
     "meshes": 1,
-    "bones": 29,
+    "bones": 28,
     "count": 1,
     "geometries": 1,
-    "triangles": 46126,
+    "triangles": 47938,
     "materials": 1,
     "materialTypes": [
       "MeshLambertMaterial"
@@ -4143,21 +4143,21 @@
     "textures": 0,
     "texels": 0,
     "views": [
-      46126,
-      46126,
-      46126,
-      46126
+      47938,
+      47938,
+      47938,
+      47938
     ],
     "footprint": [
-      10556,
-      8755,
-      10493,
-      8805
+      9878,
+      8353,
+      9795,
+      8397
     ],
-    "pixels": 26152,
+    "pixels": 24528,
     "calls": 1,
-    "visibleTriangles": 46126,
-    "hash": "d382c51597bcdfd5f82f63589480b92c77aec2e056bc4acd4274193626dd6a84",
+    "visibleTriangles": 47938,
+    "hash": "f3dafedef122782a2a11e084798a4cac3ed97b9c1e35cd81763073c9efb4cf07",
     "status": "실제 3D 모델 4방향 렌더 확인 · 배치 검토 가능"
   },
   {
@@ -4173,9 +4173,9 @@
     "up": "+Y",
     "front": "+Z",
     "size": [
-      0.6271,
-      1.4506,
-      0.6142
+      0.7933,
+      1.4215,
+      0.8806
     ],
     "pivot": "학생 발밑 중심",
     "origin": [
@@ -4189,10 +4189,10 @@
     "lod": "편집, 월드, 원거리 3단계",
     "usage": "학생 리그 견본",
     "meshes": 1,
-    "bones": 29,
+    "bones": 28,
     "count": 1,
     "geometries": 1,
-    "triangles": 46126,
+    "triangles": 47938,
     "materials": 1,
     "materialTypes": [
       "MeshLambertMaterial"
@@ -4200,21 +4200,21 @@
     "textures": 0,
     "texels": 0,
     "views": [
-      46126,
-      46126,
-      46126,
-      46126
+      47938,
+      47938,
+      47938,
+      47938
     ],
     "footprint": [
-      10556,
-      8755,
-      10493,
-      8805
+      9878,
+      8353,
+      9795,
+      8397
     ],
-    "pixels": 26152,
+    "pixels": 24528,
     "calls": 1,
-    "visibleTriangles": 46126,
-    "hash": "e0d951999525f2090a6477fb25ba4adf6e613cf082b0a5ca51ca35db8e0a1079",
+    "visibleTriangles": 47938,
+    "hash": "a51c347847955217e3b2e0bdeec03f3608797664acd07d487a89348d357ec8c5",
     "status": "실제 3D 모델 4방향 렌더 확인 · 배치 검토 가능"
   },
   {
@@ -4230,9 +4230,9 @@
     "up": "+Y",
     "front": "+Z",
     "size": [
-      0.6271,
-      1.4506,
-      0.6142
+      0.7933,
+      1.4215,
+      0.8806
     ],
     "pivot": "학생 발밑 중심",
     "origin": [
@@ -4246,10 +4246,10 @@
     "lod": "편집, 월드, 원거리 3단계",
     "usage": "학생 리그 견본",
     "meshes": 1,
-    "bones": 29,
+    "bones": 28,
     "count": 1,
     "geometries": 1,
-    "triangles": 46126,
+    "triangles": 47938,
     "materials": 1,
     "materialTypes": [
       "MeshLambertMaterial"
@@ -4257,21 +4257,21 @@
     "textures": 0,
     "texels": 0,
     "views": [
-      46126,
-      46126,
-      46126,
-      46126
+      47938,
+      47938,
+      47938,
+      47938
     ],
     "footprint": [
-      10556,
-      8755,
-      10493,
-      8805
+      9878,
+      8353,
+      9795,
+      8397
     ],
-    "pixels": 26152,
+    "pixels": 24528,
     "calls": 1,
-    "visibleTriangles": 46126,
-    "hash": "9f41a081e0ac45c4d3400f7343d532bcc73a3c20c82b91fddc4f67d8d3176dad",
+    "visibleTriangles": 47938,
+    "hash": "4ea294d04c708a52f6a0a5cc27afc374fe033f1f00f1d48bfe08b83dcba59bba",
     "status": "실제 3D 모델 4방향 렌더 확인 · 배치 검토 가능"
   },
   {
@@ -4287,9 +4287,9 @@
     "up": "+Y",
     "front": "+Z",
     "size": [
-      0.6271,
-      1.4506,
-      0.6142
+      0.7933,
+      1.4215,
+      0.8806
     ],
     "pivot": "학생 발밑 중심",
     "origin": [
@@ -4303,10 +4303,10 @@
     "lod": "편집, 월드, 원거리 3단계",
     "usage": "학생 리그 견본",
     "meshes": 1,
-    "bones": 29,
+    "bones": 28,
     "count": 1,
     "geometries": 1,
-    "triangles": 46126,
+    "triangles": 47938,
     "materials": 1,
     "materialTypes": [
       "MeshLambertMaterial"
@@ -4314,21 +4314,21 @@
     "textures": 0,
     "texels": 0,
     "views": [
-      46126,
-      46126,
-      46126,
-      46126
+      47938,
+      47938,
+      47938,
+      47938
     ],
     "footprint": [
-      10556,
-      8755,
-      10493,
-      8805
+      9878,
+      8353,
+      9795,
+      8398
     ],
-    "pixels": 26152,
+    "pixels": 24528,
     "calls": 1,
-    "visibleTriangles": 46126,
-    "hash": "0b54c010af2cca60df115b169f2aac3fba514e37dfd088552fdfab999512e763",
+    "visibleTriangles": 47938,
+    "hash": "b69c34322e82f41fd9b968bacb90e8fbd0caa9d774595ee57208a8b6b0e7eaa7",
     "status": "실제 3D 모델 4방향 렌더 확인 · 배치 검토 가능"
   },
   {
@@ -4344,9 +4344,9 @@
     "up": "+Y",
     "front": "+Z",
     "size": [
-      0.6271,
-      1.45,
-      0.6198
+      0.7999,
+      1.4208,
+      0.8975
     ],
     "pivot": "학생 발밑 중심",
     "origin": [
@@ -4360,10 +4360,10 @@
     "lod": "편집, 월드, 원거리 3단계",
     "usage": "학생 리그 견본",
     "meshes": 1,
-    "bones": 29,
+    "bones": 28,
     "count": 1,
     "geometries": 1,
-    "triangles": 46126,
+    "triangles": 47938,
     "materials": 1,
     "materialTypes": [
       "MeshLambertMaterial"
@@ -4371,21 +4371,21 @@
     "textures": 0,
     "texels": 0,
     "views": [
-      46126,
-      46126,
-      46126,
-      46126
+      47938,
+      47938,
+      47938,
+      47938
     ],
     "footprint": [
-      9985,
-      8334,
-      9821,
-      8389
+      9076,
+      7755,
+      8873,
+      7805
     ],
-    "pixels": 9945,
+    "pixels": 9089,
     "calls": 1,
-    "visibleTriangles": 46126,
-    "hash": "337840a356bf76181e392220ceb4c482a04fcf63e1fe367eb6fa31a08e8be54f",
+    "visibleTriangles": 47938,
+    "hash": "89e450f78840bd5aeb655b26bc9d004d1287276511348dd7f24baec7f7d29913",
     "status": "실제 3D 모델 4방향 렌더 확인 · 배치 검토 가능"
   },
   {
@@ -4401,8 +4401,8 @@
     "up": "+Y",
     "front": "+Z",
     "size": [
-      0.6313,
-      1.3903,
+      0.8556,
+      1.3721,
       0.7714
     ],
     "pivot": "학생 발밑 중심",
@@ -4417,10 +4417,10 @@
     "lod": "편집, 월드, 원거리 3단계",
     "usage": "학생 리그 견본",
     "meshes": 1,
-    "bones": 29,
+    "bones": 28,
     "count": 1,
     "geometries": 1,
-    "triangles": 46126,
+    "triangles": 47938,
     "materials": 1,
     "materialTypes": [
       "MeshLambertMaterial"
@@ -4428,21 +4428,21 @@
     "textures": 0,
     "texels": 0,
     "views": [
-      46126,
-      46126,
-      46126,
-      46126
+      47938,
+      47938,
+      47938,
+      47938
     ],
     "footprint": [
-      9973,
-      10522,
-      9822,
-      10654
+      9427,
+      9803,
+      9182,
+      9964
     ],
-    "pixels": 9833,
+    "pixels": 9350,
     "calls": 1,
-    "visibleTriangles": 46126,
-    "hash": "550d8c1061ceaa647c76a5478d1781d521b2990e62a8fd730b46e4b4cb2f06be",
+    "visibleTriangles": 47938,
+    "hash": "ff59612a5c3a6f45208227d95de74d779c740f30b84e8f3f78162703afda23ea",
     "status": "실제 3D 모델 4방향 렌더 확인 · 배치 검토 가능"
   },
   {
@@ -4458,9 +4458,9 @@
     "up": "+Y",
     "front": "+Z",
     "size": [
-      0.5853,
-      1.3828,
-      0.8823
+      0.8019,
+      1.3598,
+      0.8795
     ],
     "pivot": "학생 발밑 중심",
     "origin": [
@@ -4474,10 +4474,10 @@
     "lod": "편집, 월드, 원거리 3단계",
     "usage": "학생 리그 견본",
     "meshes": 1,
-    "bones": 29,
+    "bones": 28,
     "count": 1,
     "geometries": 1,
-    "triangles": 46126,
+    "triangles": 47938,
     "materials": 1,
     "materialTypes": [
       "MeshLambertMaterial"
@@ -4485,21 +4485,21 @@
     "textures": 0,
     "texels": 0,
     "views": [
-      46126,
-      46126,
-      46126,
-      46126
+      47938,
+      47938,
+      47938,
+      47938
     ],
     "footprint": [
-      9130,
-      10778,
-      9221,
-      10739
+      8769,
+      10142,
+      8785,
+      10136
     ],
-    "pixels": 9100,
+    "pixels": 8765,
     "calls": 1,
-    "visibleTriangles": 46126,
-    "hash": "6ace57342335f4796832d57859c3fceb0b8cd2b618e40af28b747db87a8e4147",
+    "visibleTriangles": 47938,
+    "hash": "15d1e577b281763cd44dc4dcbdfd5424d3f5823ec1670654cc7bf8e41f3ec864",
     "status": "실제 3D 모델 4방향 렌더 확인 · 배치 검토 가능"
   },
   {
@@ -4515,9 +4515,9 @@
     "up": "+Y",
     "front": "+Z",
     "size": [
-      0.5135,
-      1.3817,
-      1.0648
+      0.5936,
+      1.3525,
+      1.2889
     ],
     "pivot": "학생 발밑 중심",
     "origin": [
@@ -4531,10 +4531,10 @@
     "lod": "편집, 월드, 원거리 3단계",
     "usage": "학생 리그 견본",
     "meshes": 2,
-    "bones": 29,
+    "bones": 28,
     "count": 2,
     "geometries": 2,
-    "triangles": 47422,
+    "triangles": 49234,
     "materials": 2,
     "materialTypes": [
       "MeshLambertMaterial",
@@ -4543,21 +4543,21 @@
     "textures": 0,
     "texels": 0,
     "views": [
-      47422,
-      47422,
-      47422,
-      47422
+      49234,
+      49234,
+      49234,
+      49234
     ],
     "footprint": [
-      9299,
-      11634,
-      9054,
-      11752
+      8811,
+      11216,
+      8489,
+      11286
     ],
-    "pixels": 9676,
+    "pixels": 9174,
     "calls": 2,
-    "visibleTriangles": 47422,
-    "hash": "088f18b60c958b37b4697f782ef830331916fab408f86a0d1bc7f0f12af08696",
+    "visibleTriangles": 49234,
+    "hash": "2f851c4f5b30fe8ea5faa7ddd226201ff9b338513612509964faea29d648c1b8",
     "status": "실제 3D 모델 4방향 렌더 확인 · 배치 검토 가능"
   },
   {
@@ -4573,8 +4573,8 @@
     "up": "+Y",
     "front": "+Z",
     "size": [
-      0.7947,
-      1.2653,
+      0.7788,
+      1.2377,
       1.9551
     ],
     "pivot": "학생 발밑 중심",
@@ -4589,10 +4589,10 @@
     "lod": "편집, 월드, 원거리 3단계",
     "usage": "학생 리그 견본",
     "meshes": 1,
-    "bones": 29,
+    "bones": 28,
     "count": 1,
     "geometries": 1,
-    "triangles": 47688,
+    "triangles": 49500,
     "materials": 1,
     "materialTypes": [
       "MeshLambertMaterial"
@@ -4600,21 +4600,21 @@
     "textures": 0,
     "texels": 0,
     "views": [
-      47688,
-      47688,
-      47688,
-      47688
+      49500,
+      49500,
+      49500,
+      49500
     ],
     "footprint": [
-      10553,
-      8796,
-      10542,
-      8861
+      10336,
+      8352,
+      10287,
+      8394
     ],
-    "pixels": 11158,
+    "pixels": 11006,
     "calls": 1,
-    "visibleTriangles": 47688,
-    "hash": "d135e4115f75d28fc13eb268e66e6c2bc96369920583ad1ce507ebba5415a79c",
+    "visibleTriangles": 49500,
+    "hash": "5160efb5734d300c23e0d3aa2db004e63b2e5c355d49d4a988532d2ad11c9fe7",
     "status": "실제 3D 모델 4방향 렌더 확인 · 배치 검토 가능"
   },
   {
@@ -4630,9 +4630,9 @@
     "up": "+Y",
     "front": "+Z",
     "size": [
-      1.5158,
-      1.3782,
-      0.823
+      1.5525,
+      1.3505,
+      0.9165
     ],
     "pivot": "학생 발밑 중심",
     "origin": [
@@ -4646,10 +4646,10 @@
     "lod": "편집, 월드, 원거리 3단계",
     "usage": "학생 리그 견본",
     "meshes": 1,
-    "bones": 29,
+    "bones": 28,
     "count": 1,
     "geometries": 1,
-    "triangles": 46744,
+    "triangles": 48556,
     "materials": 1,
     "materialTypes": [
       "MeshLambertMaterial"
@@ -4657,21 +4657,21 @@
     "textures": 0,
     "texels": 0,
     "views": [
-      46744,
-      46744,
-      46744,
-      46744
+      48556,
+      48556,
+      48556,
+      48556
     ],
     "footprint": [
-      11591,
-      9161,
-      11647,
-      8915
+      11257,
+      8944,
+      11202,
+      8725
     ],
-    "pixels": 11492,
+    "pixels": 10884,
     "calls": 1,
-    "visibleTriangles": 46744,
-    "hash": "f3ffcc8336b12f88aa6454a3e9d31daa159151b90fb05bb7510b17ab11971990",
+    "visibleTriangles": 48556,
+    "hash": "a58246469bda092cd64404191494dae13b1ca7e41f6a7dde47aef1a9d05aa128",
     "status": "실제 3D 모델 4방향 렌더 확인 · 배치 검토 가능"
   },
   {
@@ -4687,8 +4687,8 @@
     "up": "+Y",
     "front": "+Z",
     "size": [
-      1.6754,
-      1.3322,
+      1.6778,
+      1.3031,
       0.7394
     ],
     "pivot": "학생 발밑 중심",
@@ -4703,10 +4703,10 @@
     "lod": "편집, 월드, 원거리 3단계",
     "usage": "학생 리그 견본",
     "meshes": 1,
-    "bones": 29,
+    "bones": 28,
     "count": 1,
     "geometries": 1,
-    "triangles": 46744,
+    "triangles": 48556,
     "materials": 1,
     "materialTypes": [
       "MeshLambertMaterial"
@@ -4714,21 +4714,21 @@
     "textures": 0,
     "texels": 0,
     "views": [
-      46744,
-      46744,
-      46744,
-      46744
+      48556,
+      48556,
+      48556,
+      48556
     ],
     "footprint": [
-      10841,
-      9386,
-      10966,
-      9129
+      10279,
+      9244,
+      10310,
+      9015
     ],
-    "pixels": 10388,
+    "pixels": 9842,
     "calls": 1,
-    "visibleTriangles": 46744,
-    "hash": "45e13dc027bf6a04b85d8801f626ccc68d4c052c68d08154a546259e4ebf4526",
+    "visibleTriangles": 48556,
+    "hash": "4aeaf146247261614343daf9b20e9d2f0870439b9fab4cee6be0eed9b959fe6a",
     "status": "실제 3D 모델 4방향 렌더 확인 · 배치 검토 가능"
   },
   {
@@ -4744,9 +4744,9 @@
     "up": "+Y",
     "front": "+Z",
     "size": [
-      0.9486,
-      1.0114,
-      1.3132
+      1.0052,
+      0.9759,
+      1.311
     ],
     "pivot": "학생 발밑 중심",
     "origin": [
@@ -4760,10 +4760,10 @@
     "lod": "편집, 월드, 원거리 3단계",
     "usage": "학생 리그 견본",
     "meshes": 1,
-    "bones": 29,
+    "bones": 28,
     "count": 1,
     "geometries": 1,
-    "triangles": 46744,
+    "triangles": 48556,
     "materials": 1,
     "materialTypes": [
       "MeshLambertMaterial"
@@ -4771,21 +4771,21 @@
     "textures": 0,
     "texels": 0,
     "views": [
-      46744,
-      46744,
-      46744,
-      46744
+      48556,
+      48556,
+      48556,
+      48556
     ],
     "footprint": [
-      11097,
-      15254,
-      11987,
-      15168
+      11156,
+      14462,
+      12054,
+      14341
     ],
-    "pixels": 11228,
+    "pixels": 11326,
     "calls": 1,
-    "visibleTriangles": 46744,
-    "hash": "15dc75201300fc5566bf4d3b9a64aa04e0dffdbd6138426c5b745fac105dcdca",
+    "visibleTriangles": 48556,
+    "hash": "89d55c7f49f84b2e0357d42b0e9b2962cb11afed4b508ba59174dbdc573ff26e",
     "status": "실제 3D 모델 4방향 렌더 확인 · 배치 검토 가능"
   },
   {
@@ -4801,9 +4801,9 @@
     "up": "+Y",
     "front": "+Z",
     "size": [
-      1.7213,
-      1.4211,
-      0.6607
+      1.7259,
+      1.401,
+      0.7094
     ],
     "pivot": "학생 발밑 중심",
     "origin": [
@@ -4817,10 +4817,10 @@
     "lod": "편집, 월드, 원거리 3단계",
     "usage": "학생 리그 견본",
     "meshes": 1,
-    "bones": 29,
+    "bones": 28,
     "count": 1,
     "geometries": 1,
-    "triangles": 46744,
+    "triangles": 48556,
     "materials": 1,
     "materialTypes": [
       "MeshLambertMaterial"
@@ -4828,21 +4828,21 @@
     "textures": 0,
     "texels": 0,
     "views": [
-      46744,
-      46744,
-      46744,
-      46744
+      48556,
+      48556,
+      48556,
+      48556
     ],
     "footprint": [
-      10211,
-      7922,
-      10427,
-      7744
+      9495,
+      7699,
+      9673,
+      7442
     ],
-    "pixels": 9882,
+    "pixels": 9187,
     "calls": 1,
-    "visibleTriangles": 46744,
-    "hash": "4dfe52aeb0b111202555c6a338f2e18715397967e816be064fa73af525a18728",
+    "visibleTriangles": 48556,
+    "hash": "7ef43ef5a155a54ff76c59d69bc9157a3387d1586b86c51ce38242ef5d107dde",
     "status": "실제 3D 모델 4방향 렌더 확인 · 배치 검토 가능"
   },
   {
@@ -4858,9 +4858,9 @@
     "up": "+Y",
     "front": "+Z",
     "size": [
-      1.1191,
-      1.2798,
-      0.7401
+      1.305,
+      1.2645,
+      1.0342
     ],
     "pivot": "학생 발밑 중심",
     "origin": [
@@ -4874,10 +4874,10 @@
     "lod": "편집, 월드, 원거리 3단계",
     "usage": "학생 리그 견본",
     "meshes": 1,
-    "bones": 29,
+    "bones": 28,
     "count": 1,
     "geometries": 1,
-    "triangles": 46126,
+    "triangles": 47938,
     "materials": 1,
     "materialTypes": [
       "MeshLambertMaterial"
@@ -4885,21 +4885,21 @@
     "textures": 0,
     "texels": 0,
     "views": [
-      46126,
-      46126,
-      46126,
-      46126
+      47938,
+      47938,
+      47938,
+      47938
     ],
     "footprint": [
-      12084,
-      9912,
-      11463,
-      10000
+      10669,
+      9311,
+      10203,
+      9488
     ],
-    "pixels": 12054,
+    "pixels": 10656,
     "calls": 1,
-    "visibleTriangles": 46126,
-    "hash": "b3a247d66f6ba365a60029f0d87f8364e5de690df088a0e9181504c72af7fb86",
+    "visibleTriangles": 47938,
+    "hash": "5cbc67ce732471a821baf10bac7bb47a1a4406d982925409a81c27e25650590a",
     "status": "실제 3D 모델 4방향 렌더 확인 · 배치 검토 가능"
   },
   {
@@ -4915,9 +4915,9 @@
     "up": "+Y",
     "front": "+Z",
     "size": [
-      1.0456,
-      1.4429,
-      0.6142
+      1.3072,
+      1.541,
+      0.8766
     ],
     "pivot": "학생 발밑 중심",
     "origin": [
@@ -4931,10 +4931,10 @@
     "lod": "편집, 월드, 원거리 3단계",
     "usage": "학생 리그 견본",
     "meshes": 1,
-    "bones": 29,
+    "bones": 28,
     "count": 1,
     "geometries": 1,
-    "triangles": 46126,
+    "triangles": 47938,
     "materials": 1,
     "materialTypes": [
       "MeshLambertMaterial"
@@ -4942,21 +4942,21 @@
     "textures": 0,
     "texels": 0,
     "views": [
-      46126,
-      46126,
-      46126,
-      46126
+      47938,
+      47938,
+      47938,
+      47938
     ],
     "footprint": [
-      10672,
-      8463,
-      10571,
-      8628
+      8469,
+      6764,
+      8256,
+      6929
     ],
-    "pixels": 10639,
+    "pixels": 8455,
     "calls": 1,
-    "visibleTriangles": 46126,
-    "hash": "7aec13a34836ab4de9038f4d5b91ca306cb0b99cab01f5e2f688fee880a4e4f5",
+    "visibleTriangles": 47938,
+    "hash": "4b8fd902aeb1e16d76f9618d0d38fa9f50e6b88f99ac26ba93d895524acc1274",
     "status": "실제 3D 모델 4방향 렌더 확인 · 배치 검토 가능"
   },
   {
@@ -4972,9 +4972,9 @@
     "up": "+Y",
     "front": "+Z",
     "size": [
-      0.5585,
-      1.3731,
-      0.8819
+      0.4907,
+      1.3446,
+      1.3174
     ],
     "pivot": "학생 발밑 중심",
     "origin": [
@@ -4988,10 +4988,10 @@
     "lod": "편집, 월드, 원거리 3단계",
     "usage": "학생 리그 견본",
     "meshes": 1,
-    "bones": 29,
+    "bones": 28,
     "count": 1,
     "geometries": 1,
-    "triangles": 46126,
+    "triangles": 47938,
     "materials": 1,
     "materialTypes": [
       "MeshLambertMaterial"
@@ -4999,21 +4999,21 @@
     "textures": 0,
     "texels": 0,
     "views": [
-      46126,
-      46126,
-      46126,
-      46126
+      47938,
+      47938,
+      47938,
+      47938
     ],
     "footprint": [
-      9509,
-      10579,
-      9533,
-      10521
+      8559,
+      10180,
+      8504,
+      10103
     ],
-    "pixels": 9653,
+    "pixels": 8699,
     "calls": 1,
-    "visibleTriangles": 46126,
-    "hash": "340ecd16231d57b43951b08aac9f58fb0e98e1c2e32e4cfc2e6c321ab4276cbb",
+    "visibleTriangles": 47938,
+    "hash": "d967b5a77314ac967a00288207254781edf5c6c40259066830de36e09e7e5619",
     "status": "실제 3D 모델 4방향 렌더 확인 · 배치 검토 가능"
   },
   {

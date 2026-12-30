@@ -1,3 +1,4 @@
+import * as fabric from './weave.ts'
 import { cut, hill, lerp, piping, stitch, tau } from './fabric.ts'
 import type { Bone } from 'three'
 import { CLOTH, HARD, METAL, RIB, Tailor, mixTone, tone, type XYZ } from './shape.ts'
@@ -12,10 +13,16 @@ export function costume(t:Tailor,id:number,c:string,body:Body){
   const accent=mixTone(c,navy,.52),light=mixTone(c,ivory,.31)
   const panel=(color:string,x:number,y:number,w:number,h:number,lift=.005,tip=0)=>{
     t.surface(color,t.low?4:10,t.low?2:t.studio?Math.max(4,Math.ceil(h/.018)):5,(u,v)=>
-      body.front(x+w*(u-.5),y+h*v-tip*(1-v)*(1-Math.abs(u*2-1)),lift))
+      body.front(x+w*(u-.5),y+h*v-tip*(1-v)*(1-Math.abs(u*2-1)),lift),0,fabric.clothUV(garden?fabric.overall:scout?w<.03?fabric.leather:fabric.canvas:knight?fabric.steel:fabric.cotton,w,h))
   }
   const pin=(color:string,x:number,y:number,r:number,off=.012)=>{
-    t.oval(color,body.front(x,y,off),[r,r,r*.43],t.studio?10:7,5)
+    const [cx,cy,cz]=body.front(x,y,off)
+    if(!t.studio){t.oval(color,[cx,cy,cz],[r,r,r*.43],7,5);return}
+    // 삼각형 96개 안에서 앞면의 테두리를 세분하고 뒤판은 옷 속에 묻는다.
+    t.surface(color,24,2,(u,v)=>{
+      const a=tau*u,w=r*Math.sin(1.62*v)
+      return [cx+w*Math.sin(a),cy+w*Math.cos(a),cz+r*(.425-.64*v*v)]
+    })
   }
   const seam=(color:string,a:XYZ,b:XYZ,width:number)=>{
     const point=(u:number)=>body.front(lerp(a[0],b[0],u),lerp(a[1],b[1],u),lerp(a[2],b[2],u))
@@ -68,8 +75,12 @@ export function costume(t:Tailor,id:number,c:string,body:Body){
       const y=lerp(.311-.081*hill(a,.575),.452,v)
       return body.at(a,y,.011+.013*Math.sin(Math.PI*v)+.005*Math.cos(a*10)*(1-v)+extra)
     }
-    t.surface((u,v)=>tone(plate,.841+.147*v+.1*Math.cos(tau*u*10)),n*2,6,(u,v)=>cape((u-.5)*tau,v))
-    for(const v of t.studio?[.025,.105]:[.025])piping(t,gold,path(n*2,k=>cape(tau*(k-.5),v,.004)),v<.05?.005:.002,[0,1,0])
+    t.surface((u,v)=>tone(plate,.841+.147*v+.1*Math.cos(tau*u*10)),n*2,6,(u,v)=>cape((u-.5)*tau,v),0,fabric.clothUV(knight?fabric.steel:fabric.velvet,.864,.153))
+    // 앞판에서만 겹판 위로 금실을 들어 올린다. 등판은 긴 머리가 닿는 원래 깊이를 지킨다.
+    for(const v of t.studio?[.025,.105]:[.025])piping(t,gold,path(n*2,k=>{
+      const a=tau*(k-.5)
+      return cape(a,v,.004+(knight?.01:.002)*Math.max(0,Math.cos(a)))
+    }),v<.05?.005:.002,[0,1,0])
     for(const s of [-1,1]){
       seam(gold,[s*.012,.084,.009],[s*.076,.263,.012],.004)
       if(knight){
@@ -89,10 +100,10 @@ export function costume(t:Tailor,id:number,c:string,body:Body){
           t.material=HARD
           t.surface((_,v)=>tone(plate,.46+.44*(1-v)),20,3,(u,v)=>{
             const a=(u-.5)*2.526
-            return body.at(a,y+.039*Math.abs(Math.sin(a))+.058*v,.014+.013*(1-v))
-          })
+            return body.at(a,y+.039*Math.abs(Math.sin(a))+.058*v,.012+.011*(1-v))
+          },0,fabric.clothUV(fabric.steel,.39,.058))
         }
-        t.rows('#bfd8ed',[[.436,.128,.105],[.456,.133,.103],[.471,.107,.098],[.48,.09,.091]],22)
+        t.rows('#bfd8ed',[[.436,.128,.105],[.456,.133,.103],[.471,.107,.098],[.48,.09,.091]],22,1,false,fabric.steel)
       }else{
         // 하단의 금사 자수와 어깨 망토의 별자리.
         for(const s of [-1,1]){
@@ -107,7 +118,7 @@ export function costume(t:Tailor,id:number,c:string,body:Body){
     }
     t.material=METAL
     t.surface('#543549',n*2,3,(u,v)=>body.at((u-.5)*tau,.077+.045*v,.009))
-    panel(gold,0,.074,.066,.054,.015)
+    panel(gold,0,.074,.066,.054,.017)
     panel(navy,0,.084,.045,.034,.02)
     pin(gold,0,.282,.043,.043)
     pin(knight?red:mint,0,.282,.031,.058)
@@ -115,7 +126,7 @@ export function costume(t:Tailor,id:number,c:string,body:Body){
   }else if(sailor){
     for(const s of [-1,1]){
       const collar=(u:number,v:number,off=.012)=>body.front(s*(lerp(.004,.089,v)+lerp(.012,.05,v)*u),.281+.139*v+.01*u,off)
-      t.surface(navy,6,9,(u,v)=>collar(s>0?u:1-u,v))
+      t.surface(navy,6,9,(u,v)=>collar(s>0?u:1-u,v),0,fabric.clothUV(fabric.cotton,.093,.148))
       for(const k of [.21,.49])piping(t,ivory,path(9,v=>collar(k,v,.016)),.0024)
       t.lock(red,[[0,.274,.143],[s*.038,.289,.156],[s*.068,.293,.14]],[.01,.03,.024],.48,[0,0,1])
       seam(red,[0,.27,.029],[s*.029,.193,.024],.013)
@@ -125,8 +136,8 @@ export function costume(t:Tailor,id:number,c:string,body:Body){
   }else if(snow){
     panel(ivory,0,.069,.043,.311,.009)
     t.material=RIB
-    t.surface(ivory,n*2,6,(u,v)=>body.at((u-.5)*tau,.039+.048*v,.012+.006*Math.sin(v*Math.PI)))
-    t.surface(ivory,n*2,6,(u,v)=>body.at((u-.5)*tau,.357+.089*v,.009+.015*Math.sin(v*Math.PI)))
+    t.surface(ivory,n*2,6,(u,v)=>body.at((u-.5)*tau,.039+.048*v,.012+.006*Math.sin(v*Math.PI)),0,fabric.clothUV(fabric.fur,.97,.048))
+    t.surface(ivory,n*2,6,(u,v)=>body.at((u-.5)*tau,.357+.089*v,.009+.015*Math.sin(v*Math.PI)),0,fabric.clothUV(fabric.fur,.86,.089))
     t.surface(navy,n*2,4,(u,v)=>body.at((u-.5)*tau,.111+.053*v,.015))
     panel(gold,0,.106,.076,.063,.02)
     panel(navy,0,.117,.055,.041,.026)
@@ -151,7 +162,7 @@ export function cuffDetail(t:Tailor,id:number,s:number,cloth:Body,coat:string){
       const rim=wide&&(v===0||v===1)
       const k=wide?Math.min(1,Math.max(0,(v*6-1)/4)):v
       return cloth.at((u-.5)*tau,y+h*k,rim?-.001:off+flare*(1-k))
-    })
+    },0,fabric.clothUV(h<.022?fabric.braid:id===9?fabric.steel:id===11?fabric.fur:fabric.velvet,.39,h))
   }
   if(id===9){
     t.material=HARD
@@ -197,9 +208,9 @@ export function costumeSleeve(t:Tailor,id:number,c:string,s:number,body:Body){
   t.material=armor?HARD:CLOTH
   if(armor||id===8){
     const color=armor?'#9bb5d5':mixTone(c,navy,.52)
-    t.surface(color,18,t.studio?7:5,(u,v)=>body.at((u-.5)*tau,-.067+v*.131,.006+.009*Math.sin(v*Math.PI)))
+    t.surface(color,18,t.studio?7:5,(u,v)=>body.at((u-.5)*tau,-.067+v*.131,.006+.009*Math.sin(v*Math.PI)),0,fabric.clothUV(armor?fabric.steel:fabric.velvet,.413,.131))
     if(armor&&t.studio)for(let i=0;i<2;i++){
-      t.surface((_,v)=>tone(color,.62+v*.52),18,3,(u,v)=>body.at((u-.5)*tau,-.126+.032*i+.044*v,.011-.007*v))
+      t.surface((_,v)=>tone(color,.62+v*.52),18,3,(u,v)=>body.at((u-.5)*tau,-.126+.032*i+.044*v,.011-.007*v),0,fabric.clothUV(fabric.steel,.423,.044))
     }
   }
   for(const k of [0,1]){

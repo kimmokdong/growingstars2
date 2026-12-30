@@ -1,3 +1,4 @@
+import * as weave from './weave.ts'
 import { Bone, CatmullRomCurve3, Vector3 } from 'three'
 import { pigment, type Look } from './options.ts'
 import { CANVAS,HARD,METAL,Tailor,mixTone,tone,type XYZ } from './shape.ts'
@@ -37,7 +38,7 @@ function shoulder(t:Tailor,s:number,c:string,hood:boolean,compact:boolean){
   }
   t.material=CANVAS
   const steps=(path.length-1)*(t.studio?2:1)
-  t.surface(u=>Math.cos((u-.5)*tau)>.53?edge:outline,t.low?4:t.studio?12:8,steps,at)
+  t.surface(u=>Math.cos((u-.5)*tau)>.53?edge:outline,t.low?4:t.studio?12:8,steps,at,0,weave.clothUV(weave.strap,.12,.79))
   if(t.low)return
   const trim=mixTone(c,'#fffddd',.163)
   for(const u of [.403,.597]){

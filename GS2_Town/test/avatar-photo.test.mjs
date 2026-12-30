@@ -54,22 +54,24 @@ function checkSkin(mesh){
  const twin=bones.find(b=>b.name==='묶음머리'),locks=[]
  for(let i=0;i<pos.count;i++){
    const b=bones[ids.getX(i)]
-   if(hands.has(b))hands.get(b).push(new Vector3().fromBufferAttribute(pos,i))
+   if(hands.has(b))hands.get(b).push(i)
    if(b===twin)locks.push(new Vector3().fromBufferAttribute(pos,i))
  }
- const sleeves=locks.length?arms.map(b=>shell(mesh,b)):[]
+ const sleeves=locks.length?arms:[]
  const transform=new Matrix4(),v=new Vector3()
  return ()=>{
    let max=-Infinity,into=''
    function check(b,group,target){
      transform.copy(target.bone.matrixWorld).invert().multiply(b.matrixWorld)
      for(const p of group){
-       const d=target.depth(v.copy(p).applyMatrix4(transform))*target.bone.scale.z
+       if(typeof p==='number')v.fromBufferAttribute(pos,p)
+       else v.copy(p)
+       const d=target.depth(v.applyMatrix4(transform))*target.bone.scale.z
        if(d>max){max=d;into=b.name+'→'+target.bone.name}
      }
    }
    for(const [b,points] of hands)check(b,points,face)
-   for(const target of sleeves)check(twin,locks,target)
+   for(const bone of sleeves)check(twin,locks,shell(mesh,bone))
    return {mm:Math.round(max*10000)/10,into}
  }
 }
@@ -141,12 +143,12 @@ test('양손 엄지와 네 손가락은 촬영 내내 손바닥에 연결된다'
        if(ids.getX(j)!==k)continue
        const v=new Vector3().fromBufferAttribute(pos,j)
        const at=groups.length===4?Math.min(3,Math.max(0,Math.round((.04-v.z)/.027))):0
-       groups[at].push(v)
+       groups[at].push(j)
      }
      for(const photo of postures){
        actor.pose(snap(photo));actor.root.updateMatrixWorld(true)
        for(const group of groups){
-         const depth=Math.max(...group.map(v=>surface.depth(v.clone().applyMatrix4(bone.matrix))))
+         const depth=Math.max(...group.map(j=>surface.depth(new Vector3().fromBufferAttribute(pos,j).applyMatrix4(bone.matrix))))
          assert.ok(depth>0,JSON.stringify({name:bone.name,photo,depth}))
          smallest=Math.min(smallest,depth);n++
        }

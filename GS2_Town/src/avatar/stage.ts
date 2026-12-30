@@ -150,7 +150,7 @@ export function openStage(host:HTMLElement,area:HTMLElement,initial:Look,step:St
     const h=face?faceSpan:outfitSpan
     const blend=!span||attack&&span<h?1:1-Math.exp(-dt*12)
     span+=(h-span)*blend
-    focus+=((face?1.224-.051*tailView:.735)-focus)*blend
+    focus+=((face?1.203-.051*tailView:.717)-focus)*blend
     pitch+=((face?.036:.144)-pitch)*blend
     const bias=wide&&face?-.069*Math.sin(yaw):0
     const m=span/ah

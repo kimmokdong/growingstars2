@@ -43,12 +43,12 @@ function add(id:string,name:string,group:string,file:string,notes:string,look:Lo
 
 const base=defaultLook()
 const parts:[Part,string,string,string][]=[
-  ['face','얼굴','face','머리 관절의 턱선과 볼 형태'],
+  ['face','얼굴','face','정면의 광대·볼과 옆에서 턱 밑부터 목덜미까지 이어지는 곡면'],
   ['eyes','눈매','face','각막 위 눈동자와 눈꺼풀'],
   ['brows','눈썹','face','표정에 따라 함께 움직이는 눈썹'],
   ['nose','코','face','옆으로 돌려 콧대와 코끝 확인'],
   ['mouth','입매','face','정면의 입꼬리와 입술선'],
-  ['hair','헤어','hair','머리 관절에 맞춘 앞·옆·뒷머리'],
+  ['hair','헤어','hair','가르마에서 내려오는 결, 귀 앞의 잔머리와 목덜미 끝선'],
   ['top','상의','shirt','소매와 팔꿈치, 상체 관절 · 가방 제외'],
   ['bottom','하의','wardrobe','허리와 양쪽 다리 관절'],
   ['shoes','신발','shoes','양발 운동화 관절 · 지면에 닿는 밑창'],

@@ -45,7 +45,7 @@ function shoesCheck(mesh,shoes){
   // 같은 종아리 위의 두 단면이 신발목보다 아래에서 밖으로 새지 않는지 본다.
   for(let i=0;i<p.count;i++){
     const bone=mesh.skeleton.bones[b.getX(i)]
-    if(['운동화','허벅지','종아리'].includes(bone.name))sole.push([bone,new Vector3().fromBufferAttribute(p,i)])
+    if(['운동화','허벅지','종아리'].includes(bone.name))sole.push([bone,i])
     if(bone.name!=='종아리'||f.getX(i)===HARD)continue
     const h=p.getY(i)-bone.getObjectByName('운동화').position.y
     const cuff=[.041,.087,.041,.142][shoes]
@@ -55,8 +55,8 @@ function shoesCheck(mesh,shoes){
     }
   }
   return pose=>{
-    for(const [bone,point] of sole){
-      const y=v.copy(point).applyMatrix4(bone.matrixWorld).y
+    for(const [bone,i] of sole){
+      const y=v.fromBufferAttribute(p,i).applyMatrix4(bone.matrixWorld).y
       if(y<-.0001){record('지면 '+bone.name,{shoes,y,action:pose.action,phase:pose.phase});break}
     }
   }
@@ -89,28 +89,40 @@ for(const mode of [{studio:true},{},{lite:true}]){
     cost.set(key,tri)
   }
   for(const hair of ids('hair'))for(const bag of ids('bag'))check({hair,bag},'h'+hair+bag)
+  // 단발과 긴 머리의 끝은 상의의 목선과 가방에 동시에 닿을 수 있다. 기본 후드티는 위에서 확인했다.
+  for(const hair of [3,5,9])for(const top of ids('top').slice(1))for(const bag of ids('bag')){
+    check({hair,top,bag},'l'+hair+'-'+top+'-'+bag)
+  }
   // 가방에 따라 묶음머리의 각도가 달라지므로 상의별 뒤판도 함께 검사한다.
   for(const top of ids('top').slice(1))for(const bag of ids('bag'))check({hair:4,top,bag},'p'+top+'-'+bag)
   for(const top of ids('top'))for(const bag of ids('bag'))check({top,bag,hair:0},'t'+top+'-'+bag)
   for(const bottom of ids('bottom'))for(const shoes of ids('shoes'))check({bottom,shoes},'s'+bottom+shoes,'feet')
   for(const weapon of ids('weapon'))check({weapon},'w'+weapon,'tool')
-  let count=0,peak=0
+  let count=0,peak=0,peakAlt=0
   const min=cost.get('w0')
   for(const hair of ids('hair'))for(const top of ids('top'))for(const bag of ids('bag'))
     for(const bottom of ids('bottom'))for(const shoes of ids('shoes'))for(const weapon of ids('weapon')){
       // 세 묶음에서 기준 착장과 공통인 부품을 빼고 해당 조합의 전체 면수를 재구성한다.
-      const n=cost.get('h'+hair+bag)+cost.get('t'+top+'-'+bag)-cost.get('h0'+bag)
+      // 긴 머리는 후드와 배낭 안에 가려질 면을 줄여 앞 가닥에 쓴다. 착장별 실제 면수를 쓴다.
+      const worn=cost.get(hair===4?'p'+top+'-'+bag:'l'+hair+'-'+top+'-'+bag)
+      const n=(worn??(cost.get('h'+hair+bag)+cost.get('t'+top+'-'+bag)-cost.get('h0'+bag)))
         +cost.get('s'+bottom+shoes)+cost.get('w'+weapon)-2*min
       assert.ok(n>0&&n<(mode.studio?54000:mode.lite?5400:21500))
       if(n>peak){
         const actor=createAvatar({...base,hair,top,bag,bottom,shoes,weapon},mode)
         assert.equal(n,actor.root.children[0].geometry.index.count/3)
         actor.dispose()
+        // 확대 화면의 속눈썹 수가 다른 유형도 같은 예산 안에서 그려야 한다.
+        const alt=createAvatar({...base,type:1,hair,top,bag,bottom,shoes,weapon},mode)
+        peakAlt=Math.max(peakAlt,alt.root.children[0].geometry.index.count/3)
+        assert.ok(peakAlt<(mode.studio?54000:mode.lite?5400:21500))
+        assert.ok(alt.root.children[0].skeleton.bones.length<32)
+        alt.dispose()
         peak=n
       }
       count++
     }
-  console.log(mode.studio?'확대':mode.lite?'저사양':'본편',{count,peak,sampled})
+  console.log(mode.studio?'확대':mode.lite?'저사양':'본편',{count,peak,peakAlt,sampled})
 }
 console.log('동작',actions.length,'자세',poses.length,'누적 착장별 표본',sampled,'문제 그룹',issues.size)
 for(const [key,{count,detail}] of [...issues].slice(0,32))console.log(key,count,JSON.stringify(detail))

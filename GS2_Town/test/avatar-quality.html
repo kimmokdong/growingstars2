@@ -8,7 +8,8 @@
 <script type="module">
 import {WebGLRenderer,Scene,OrthographicCamera,Vector3} from 'three'
 import {createAvatar,defaultLook} from '/src/avatar/index.ts'
-import {idle,ensembles} from '/src/avatar/options.ts'
+import {idle,ensembles,cards} from '/src/avatar/options.ts'
+import {HAIR,INK,SKIN} from '/src/avatar/shape.ts'
 import {frame,sunlight} from '/src/avatar/portrait.ts'
 import {studioLight} from '/src/avatar/finish.ts'
 const light=studioLight()
@@ -27,6 +28,13 @@ function draw(l,props={}){
   if(seat)a.root.add(seat)
   a.root.rotation.y=yaw
   a.pose({...idle,...pose})
+  if(props.silhouette){
+    const mesh=a.root.children[0],geo=mesh.geometry,tri=geo.index.array,keep=[]
+    for(let i=0;i<tri.length;i+=3)if(geo.attributes.finishType.getX(tri[i])===HAIR)
+      keep.push(tri[i],tri[i+1],tri[i+2])
+    geo.setIndex(keep)
+    geo.setDrawRange(0,keep.length)
+  }
   scene.add(a.root)
   const creation=performance.now()-start
   if(props.hand){
@@ -57,11 +65,115 @@ const looks=Array.from({length:12},(_,hair)=>({
 }))
 const shortCuts=[12,13,14,15].map((hair,i)=>({...sample,hair,hairColor:[0,1,2,3][i],bag:3}))
 const hairLooks=[...looks,...shortCuts]
+const honey={...girl,hair:4,hairColor:256+0xc6a16e,eyeColor:3,top:1,topColor:256+0xf2e6cb,bag:3}
+const inkLooks=[0,4,7,3,13,5].map((hair,i)=>({
+  ...(i%2?girl:sample),hair,hairColor:256+0x2a2226,eyeColor:0,top:2,topColor:256+(i%2?0x833643:0x273d62),
+  bag:3,eyes:[0,2,1,5,4,0][i],brows:i%2?1:0,face:[0,1,4,3,2,5][i],
+}))
+const portraitViews=[0,-.717,-1.57]
+const black=hair=>({...sample,hair,hairColor:256+0x2a2226,eyeColor:0,top:1,topColor:5,bag:3})
+const foreheadView={h:1.247,span:.562,pitch:0,pose:{...idle,expression:'neutral'}}
+// 머리색·조명·복장을 통일하고, 확대 사진과 교실에서 자주 보이는 내려다본 각도를 함께 비교한다.
+function haircut(yaw,pitch=.04,mode='detail'){
+  const near=mode==='detail'
+  return [4,near?364:254,hairLooks.map(({hair})=>[{
+    ...defaultLook([3,4,5,6,8,9,10].includes(hair)?1:0),hair,hairColor:2,top:1,topColor:5,bag:3,eyeColor:0,
+  },{
+    mode,yaw,pitch,h:near?(hair===5?1.126:1.245):.952,
+    span:near?(hair===4||hair===5?.846:hair===6?.74:.621):1.482,
+    x:near&&hair===4?-.086*Math.sin(yaw):0,
+  }])]
+}
 // 각 얼굴형은 동일한 표정과 헤어로 비교해 머리 볼륨에 가려지는 턱선을 판별한다.
 const contours=Array.from({length:12},(_,i)=>({
   ...defaultLook(i<6?0:1),face:i%6,bag:3,eyes:0,mouth:0,hairColor:2
 }))
+// 한 칸마다 캐릭터 자체를 10도씩 돌린다. 같은 조명과 카메라로 중간 각도도 비교한다.
+function spin(look,near=false){
+  return [6,432,Array.from({length:36},(_,i)=>{
+    const yaw=-i*Math.PI/18,tie=look.hair===4
+    return [look,{yaw,span:near?.495:tie?.799:.63,h:near?1.118:tie?1.158:1.2,
+      pitch:near?-.016:.027,x:tie?-.095*Math.sin(yaw):.029*Math.sin(yaw)}]
+  })]
+}
+// 같은 포즈와 카메라로 재단 전후를 비교한다. 얼굴과 어깨가 가려지지 않도록 가방은 벗는다.
+const outfits=[2,3,5,8].map((top,i)=>({
+  ...(i%2?girl:sample),...ensembles[top],top,topColor:[0,3,4,6][i],
+  hair:[0,4,13,6][i],hairColor:black(0).hairColor,eyeColor:0,bag:3,bottom:[1,0,3,2][i]
+}))
+const handPoses=[{},...['wave','cheer','hello'].map(photo=>({photo,time:1})),{armed:true,tool:'weapon'}]
+const lowerViews=[{}, {action:'walk',phase:.235,move:1},{action:'run',phase:.186,move:1},
+  {action:'sit'},{action:'pick',phase:.482},
+  {fishing:{cast:1,flick:0,pull:0,power:.7,reel:.5,dip:0}},{action:'dig',phase:.44,tool:'finder'}]
+const skirtLook={...outfits[0],bottom:2,shoes:0}
+const lowerPose=(pose,yaw)=>({yaw,h:pose.action==='sit'?.534:['pick','dig'].includes(pose.action)?.391:.537,
+  span:.825,pitch:.106,x:.048*Math.sin(yaw),pose})
 const frames={
+  skirt3:[2,384,lowerViews.flatMap(pose=>[Math.PI/2,Math.PI/4].map(yaw=>[skirtLook,lowerPose(pose,yaw)]))],
+  knee3:[3,416,[.53,1.57,-.85].map(yaw=>[skirtLook,{...lowerPose(lowerViews[4],yaw),span:.971,h:.445}])],
+  jeans3:[3,379,[0,1,2,4].flatMap(i=>[1.571,2.31,Math.PI].map(yaw=>[
+    {...outfits[1],bottom:3,shoes:0},lowerPose(lowerViews[i],yaw)]))],
+  outline3:[4,418,[0,1,2,13].map(hair=>[black(hair),{...foreheadView,h:1.259,span:.546,silhouette:true}])],
+  bodyReview:[4,418,outfits.flatMap(l=>[0,-Math.PI/4,-Math.PI/2,Math.PI].map(yaw=>
+    [l,{yaw,h:.864,span:.96,pitch:.024}]))],
+  shortReview:[4,418,[0,-Math.PI/4].flatMap(yaw=>[0,1,2,13].map(hair=>
+    [black(hair),{...foreheadView,yaw,h:1.259,span:.546}]))],
+  handReview:[5,368,[0,1,2].flatMap(row=>handPoses.map((pose,i)=>[
+    {...outfits[0],weapon:0},row===0?{yaw:0,h:i===4?.874:.973,span:1.221,pitch:.03,pose}:
+    {yaw:(row===1?[.285,0,0,-.42,-.26]:[1.5,.984,.817,.877,.884])[i],hand:true,span:.345,pitch:.083,pose}
+  ]))],
+  legReview:[4,384,[0,1,2,3].flatMap(bottom=>['idle','walk','sit','pick'].map((action,i)=>[
+    {...outfits[bottom%2],bottom,shoes:0},{yaw:(bottom<2?[0,-.734,-1.48,-1.2]:[-1.4,1.57,.68,.53])[i],
+      span:.948,h:i>1?.317:.385,x:i>1?-.064:0,pitch:.106,pose:{action,phase:i===1?.235:.482,move:i===1?1:0}}
+  ]))],
+  earReview:[4,383,[0,1].flatMap(i=>[.96,1.275,1.66,2.006].map(angle=>[
+    {...outfits[i],hair:i?4:12},{yaw:(i?-1:1)*angle,h:1.214,span:.244,pitch:.035,
+      x:(i?-1:1)*(-.155*Math.cos(angle)+.033*Math.sin(angle))}
+  ]))],
+  forehead:[4,380,cards.hair.flatMap((_,hair)=>[0,-Math.PI/4].map(yaw=>[black(hair),{...foreheadView,h:1.27,yaw}]))],
+  diagonal:haircut(-Math.PI/4),hairProfile:haircut(-Math.PI/2),back:haircut(Math.PI),
+  bobs:[4,352,[3,9].flatMap(hair=>[0,1].flatMap(top=>[-.66,-1.57,2.319,Math.PI].map(yaw=>
+    [{...black(hair),top},{yaw,h:1.128,span:.679,pitch:.068}])))],
+  shouldersHair:[4,345,[0,1].flatMap(top=>[0,2,3].flatMap(bag=>[-1.57,1.57,2.051,2.865].map(yaw=>
+    [{...black(5),top,bag},{yaw,h:1.068,span:.968,pitch:.026,x:-.094*Math.sin(yaw)}])))],
+  spinShort:spin(inkLooks[0]),spinTie:spin(inkLooks[1]),spinNape:spin({...inkLooks[1],hair:12},true),
+  curtain:[3,448,[{...inkLooks[5],hairColor:2},{...honey,hair:5,bag:0,top:0}].flatMap(l=>
+    [Math.PI,2.32,Math.PI/2].map(yaw=>[l,{yaw,h:1.093,span:.915,pitch:.132,x:-.087*Math.sin(yaw)}]))],
+  ink:[2,671,inkLooks.slice(0,2).map((l,i)=>[l,{yaw:i?-.491:.204,h:1.209,span:.606}])],
+  study:[3,466,inkLooks.slice(0,2).flatMap(l=>[0,-.791,-1.57].map(yaw=>[l,{yaw,h:1.226,span:.568}]))],
+  school:[3,416,inkLooks.map((l,i)=>[l,{yaw:[-.643,.102,-.995,-.353,.378,.855][i],h:1.206,span:.607}])],
+  turn:[4,364,inkLooks.slice(0,2).flatMap(l=>[0,-.325,-.596,-.861,-1.04,-1.172,-1.392,-1.57]
+    .map(yaw=>[l,{yaw,h:1.231,span:.539,pitch:.018}]))],
+  mood:[4,349,inkLooks.slice(0,3).flatMap((l,i)=>['neutral','smile','joy','focus'].map(expression=>
+    [l,{yaw:[.16,-.56,.842][i],h:1.176,span:.583,pose:{expression}}]))],
+  honey:[2,712,portraitViews.slice(0,2).map(yaw=>[honey,{yaw,h:1.219,span:.622}])],
+  honeyBack:[2,586,[-1.537,2.314].map(yaw=>[honey,{yaw,h:1.162,span:.789,x:-.097*Math.sin(yaw)}])],
+  skull:[3,484,[{...sample,hairColor:2},honey,{...girl,hair:12,hairColor:1}].flatMap(l=>
+    [Math.PI/2,-.93,.22].map((yaw,i)=>[l,{yaw,h:1.239,span:.612,pitch:i===2?1.204:.009,x:0}]))],
+  sideBySide:[2,558,[{...sample,hairColor:2},honey].map(l=>
+    [l,{yaw:-Math.PI/2,h:1.224,span:.701,pitch:.018,x:.061}])],
+  neck:[3,415,[0,4,12].flatMap(hair=>[Math.PI,2.37,1.442].map(yaw=>
+    [{...honey,hair,hairColor:2},{yaw,h:1.103,span:.448,pitch:-.014}]))],
+  neckline:[3,472,[0,1].flatMap(i=>[Math.PI,2.32,1.542].map(yaw=>
+    [{...inkLooks[i],hair:i?12:0},{yaw,h:1.126,span:.462,pitch:.002}]))],
+  neckPose:[4,387,[0,1,2].flatMap(i=>[{}, {greeting:'thanks',phase:.5},{photo:'wave',time:1},
+    {action:'happy',time:.5,phase:.5}].map((pose,j)=>[
+    {...inkLooks[0],face:[2,0,5][i],hair:12},
+    {yaw:[-1.57,2.43,Math.PI][i],h:j===3?1.292:1.163,span:.639,pitch:-.052,pose,
+      x:[-.069,.055,0][i]*(j===1?2.11:.524)}]))],
+  throat:[3,482,[0,1].flatMap(i=>[.05,-.85,-1.799].map(yaw=>[
+    {...inkLooks[i],hair:12,face:i?2:5},{yaw,h:1.168,span:.46,pitch:-.483}]))],
+  neckModes:[3,392,['detail','world','lite'].flatMap(mode=>[1.58,2.441,Math.PI].map(yaw=>
+    [{...inkLooks[1],hair:12},{yaw,h:1.141,span:.497,pitch:.042,mode}]))],
+  ties:[3,408,[6,8,10].flatMap(hair=>[.29,1.48,2.826].map(yaw=>
+    [{...honey,hair,hairColor:2},{yaw,h:1.288,span:.704,pitch:.284}]))],
+  gesture:[3,354,['hello','wave','cheer'].flatMap(photo=>[-.725,.075,1.269].map(yaw=>
+    [sample,{yaw,hand:true,span:.247,pitch:.073,pose:{photo,time:1}}]))],
+  detail:[2,536,[sample,girl,...[3,5,11,14].map(hair=>({...honey,hair,hairColor:2}))].map((l,i)=>
+    [l,{yaw:i%2?-.334:.128,h:1.258,span:.499,pitch:.093}])],
+  hairline:[3,472,[0,4,7,1,6,11].map(hair=>[{...honey,hair,hairColor:2},{yaw:-.62,h:1.338,span:.412,pitch:.43}])],
+  fringe:haircut(0),temples:haircut(-1.34),nape:haircut(2.86,.14),crown:haircut(.59,.84),
+  schoolHair:haircut(-.52,.691,'world'),classHair:haircut(-.52,.691,'lite'),
   ponytail:[3,448,[-1.57,2.32,Math.PI].map(yaw=>[lilac,{yaw,h:1.165,span:.788,pitch:.05,x:-.098*Math.sin(yaw)}])],
   shorts:[4,314,[0,-.92,1.63,2.89].flatMap(yaw=>shortCuts.map(l=>[l,{yaw,h:1.232,span:.581,pitch:.068}]))],
   distance:[5,248,['detail','world','lite'].flatMap(mode=>[lilac,...shortCuts].map((l,i)=>[l,
@@ -98,7 +210,7 @@ const frames={
     ),
   ]],
   hairFit:[4,402,[
-    ...[0,1,2,3].flatMap(bag=>[Math.PI,1.57,2.145,1.558].map((yaw,i)=>[
+      ...[0,1,2,3,4].flatMap(bag=>[Math.PI,1.57,2.145,1.558].map((yaw,i)=>[
       {...sample,hair:5,bag},{yaw,h:i===3?.881:1.008,span:1.213,pitch:.122,pose:{action:i===3?'sit':i===2?'run':'idle',move:i===2?1:0,phase:i===2?.155:0}}
     ])),
   ]],
@@ -150,12 +262,80 @@ function capture(name){
     ctx.fillStyle=sky
     ctx.fillRect(x,y,px,px)
     draw(look,props)
+    if(props?.silhouette){
+      ctx.clearRect(x,y,px,px)
+      ctx.drawImage(g.domElement,x,y)
+      ctx.globalCompositeOperation='source-in'
+      ctx.fillStyle='#14141a'
+      ctx.fillRect(0,0,board.width,board.height)
+      ctx.globalCompositeOperation='source-over'
+      return
+    }
     ctx.drawImage(g.domElement,x,y)
   })
   return board.toDataURL('image/png')
 }
-function crowd(){
-  const width=1366,height=768
+// 실제 보이는 머리칼을 빨간색으로 분리한다. 머리 뒤로 숨는 가닥, 피부 안쪽,
+// 농도 50% 미만의 잔털은 이마의 경계에 넣지 않는다. 표정은 중립, 카메라는 정면이다.
+function bands(){
+  const size=1024
+  board.width=board.height=size
+  g.setSize(size,size,false)
+  const {span,h,pitch,pose}=foreheadView
+  frame(camera,span,h,pitch,1,0)
+  camera.updateMatrixWorld()
+  return cards.hair.map((name,hair)=>{
+    const a=createAvatar(black(hair),{studio:true}),mesh=a.root.children[0]
+    a.pose(pose)
+    scene.add(a.root)
+    const original=mesh.material,mask=original.clone()
+    mask.customProgramCacheKey=()=>original.customProgramCacheKey()+'-forehead'
+    mask.onBeforeCompile=(shader,r)=>{
+      original.onBeforeCompile(shader,r)
+      shader.fragmentShader=shader.fragmentShader.replace('#include <colorspace_fragment>',
+        'gl_FragColor.rgb=vec3(abs(vFinish-'+HAIR+'.)<.25?1.:0.,0.,0.);')
+    }
+    mesh.material=mask
+    light.draw(g,scene,camera,a.root)
+    ctx.clearRect(0,0,size,size)
+    ctx.drawImage(g.domElement,0,0)
+    const data=ctx.getImageData(0,0,size,size).data
+    const {position:p,finishType:f,brush,skinIndex:b}=mesh.geometry.attributes
+    const head=mesh.skeleton.bones.findIndex(o=>o.name==='머리')
+    const rows=[[],[]],pt=new Vector3()
+    let chin=-Infinity
+    for(let i=0;i<p.count;i++){
+      if(b.getX(i)!==head)continue
+      const brow=f.getX(i)===INK&&brush.getZ(i)===1&&brush.getY(i)===1
+      if(!brow&&!(f.getX(i)===SKIN&&Math.abs(p.getX(i))<.025&&p.getZ(i)>.6))continue
+      mesh.applyBoneTransform(i,pt.fromBufferAttribute(p,i)).applyMatrix4(mesh.matrixWorld).project(camera)
+      const x=(1+pt.x)*size*.5,y=(1-pt.y)*size*.5
+      if(brow)rows[Number(p.getX(i)>0)].push([x,y])
+      else chin=Math.max(chin,y)
+    }
+    const ratios=[]
+    // 한쪽의 가장 긴 한 올 대신, 양 눈썹의 전체 너비에서 매 열의 비율을 측정한다.
+    for(const row of rows)for(let i=1;i<row.length;i++){
+      const [x0,y0]=row[i-1],[x1,y1]=row[i]
+      for(let x=Math.ceil(x0);x<x1;x++){
+        const brow=y0+(y1-y0)*(x-x0)/(x1-x0)
+        let edge=Math.round(brow+size*.09)
+        while(edge>0&&data[(edge*size+x)*4]<128)edge--
+        if(edge<=0||chin<=edge)throw Error('이마 경계 확인 필요 '+name)
+        ratios.push(100*(brow-edge)/(chin-edge))
+      }
+    }
+    ratios.sort((a,b)=>a-b)
+    const mean=ratios.reduce((a,b)=>a+b,0)/ratios.length
+    if(ratios.length<180||!Number.isFinite(mean))throw Error('눈썹 표본 부족 '+name)
+    mesh.material=original
+    mask.dispose()
+    a.dispose()
+    return {hair,name,columns:ratios.length,mean:+mean.toFixed(2),p10:+ratios[Math.floor(.1*ratios.length)].toFixed(2),
+      p90:+ratios[Math.floor(.9*ratios.length)].toFixed(2),overlap:+(100*ratios.filter(r=>r<0).length/ratios.length).toFixed(1)}
+  })
+}
+function crowd(width=1366,height=768){
   g.setSize(width,height,false)
   board.width=width;board.height=height
   const students=Array.from({length:24},(_,i)=>{
@@ -184,6 +364,6 @@ function numbers(){
   for(const mode of ['detail','world','lite'])draw(defaultLook(),{mode,save:true})
   return checks
 }
-window.review={capture,numbers,crowd}
+window.review={capture,numbers,crowd,bands}
 </script>
 </body></html>
