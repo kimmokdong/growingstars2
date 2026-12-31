@@ -94,6 +94,7 @@ async function school(){
   await change('top',top);await ed(p,'coordinate').click();await editorReady(p)
   await ed(p,'next').click()
   if(top===8)await p.getByRole('button',{name:'교실 둘러보기'}).click()
+  else{await p.locator('#s-overlay[data-page=bag]').waitFor();await keyin('Escape')}
   await wait(s=>s.unlocked&&s.look?.top===top)
  }
  const look=(await read(p)).look

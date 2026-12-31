@@ -141,7 +141,7 @@ try{
  await h.shot(p,'touch-spell',342)
  await teacher(t,'recall')
  await h.shot(p,'touch-recall',440)
- await waitState(p,s=>s.mode==='lesson'&&s.zone==='class',14000)
+ await waitState(p,s=>s.mode==='free'&&s.zone==='class',14000)
  const f=await read(p)
  mark(!f.hero.armed&&!f.activity&&f.hero.hp===100&&f.bag.includes('life'),'전투 중 수업 복귀, 임시 연필 해제와 소장품 유지')
  await h.shot(p,'touch-returned')

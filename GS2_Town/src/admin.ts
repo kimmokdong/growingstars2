@@ -18,7 +18,7 @@ function announce(link:Link<Teacher>){
   '보내기',fd=>link.send(String(fd.get('kind')),{text:fd.get('text')}))
  const text=d.querySelector('textarea')!
  d.querySelector('form')!.onchange=()=>{
-  text.maxLength=d.querySelector<HTMLInputElement>('[value=board]')!.checked?110:84
+  text.maxLength=d.querySelector<HTMLInputElement>('[value=board]')!.checked?160:84
  }
  const clear=d.querySelector<HTMLButtonElement>('[data-do=clear]')
  if(clear)clear.onclick=async()=>{if(await link.send('clear')){clear.parentElement!.remove();if(!text.value)d.close()}}
@@ -166,8 +166,6 @@ export async function start(){
   switch(b.dataset.do){
    case 'broadcast':return announce(link)
    case 'recall':case 'keep':return link.send(b.dataset.do)
-   case 'lesson':if(confirm('모두 교실로 돌아가서 수업을 시작할까요?'))await link.send('lesson');return
-   case 'free':return dialog('자유 활동 열기','clock','<label>활동 시간 (분)<input autofocus name="minutes" type="number" min="0" max="120" required value="0"></label><p>0분은 시간 제한이 없습니다. 최대 120분까지 정할 수 있습니다.</p>','열기',fd=>link.send('free',{minutes:Number(fd.get('minutes'))}))
    case 'tag':return showTag(tag.hidden)
    case 'roles':return assign(link)
    case 'all-roles':return done(roles(link.state),true)

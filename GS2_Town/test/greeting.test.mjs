@@ -23,13 +23,13 @@ test('인사는 가상 학급의 정해진 세 문구만 허용하고 점수·�
  assert.equal(JSON.stringify(r.s),before)
  assert.ok(!JSON.stringify(r.snapshot('tv','s01')).includes('다른 내용'))
 })
-test('복귀·수업·활동 중 인사 차단 및 초기화 전후의 방 구분',()=>{
+test('모이기·활동 중 인사 차단 및 초기화 전후의 방 구분',()=>{
  const {r,cmd,id}=state()
  const tell=(epoch=id)=>r.greet('s01',{epoch,kind:'wave',zone:r.pupil('s01').zone},21000)
  cmd('recall',{},'teacher')
  assert.equal(tell(),undefined)
- r.tick(18000);assert.equal(r.s.mode,'lesson')
- assert.equal(tell(),undefined)
+ r.tick(18000);assert.equal(r.s.mode,'free')
+ assert.equal(tell().kind,'wave')
  cmd('reset',{confirm:true},'teacher')
  assert.equal(tell(),undefined)
  cmd('join',{look:defaultLook()})

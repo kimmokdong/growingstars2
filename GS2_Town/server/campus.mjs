@@ -73,16 +73,19 @@ export function fieldSuccess(room,p,type,result){
 }
 const trim=(x,max)=>typeof x==='string'&&x.length<=max?x.replace(/[\u0000-\u001f\u007f]+/g,' ').trim():''
 export function campusStudent(room,p,type,data,need){
+ if(type==='school-plot')return workPlot(room,p,data,need,earn)
  const s=room.s,c=s.campus,j=p.journal
+ need(s.mode==='free','교실로 모이는 중이에요.')
+ need(!p.activity,'진행 중인 활동을 먼저 마쳐 주세요.')
  switch(type){
-  case 'school-plot':return workPlot(room,p,data,need,earn)
   case 'lake-card':
   case 'lake-visit':{
    const keeping=type==='lake-card'
    if(keeping)need(cardIds.includes(data.card),'그림에서 발견한 것을 골라 주세요.')
    const site=keeping?cardSite(data.card):data.site
    const spot=lakeSpots.find(q=>q.id===site),pos=p.position
-   need(room.persistent&&p.zone==='town'&&s.mode==='free'&&!p.activity&&s.enabled.explore,'자유 활동 시간에 호수공원에서 관찰해요.')
+   need(s.enabled.explore,'지금은 탐험이 닫혀 있어요.')
+   need(room.persistent&&p.zone==='town','호수공원에서 관찰해요.')
    need(spot&&pos&&Math.hypot(pos.x-spot.x,pos.z-spot.z)<=spot.radius+.45,'관찰 지점 가까이에서 다시 시도해요.')
    need(!room.closedDistrict(pos)&&!room.closedDistrict(spot),'지금은 이 산책 구역이 닫혀 있어요.')
    if(keeping){
@@ -101,7 +104,8 @@ export function campusStudent(room,p,type,data,need){
   }
   case 'tend':{
    const pos=p.position
-   need(s.mode==='free'&&p.zone==='town'&&!p.activity&&s.enabled.life,'자유 활동 때 정원에서 돌봐 주세요.')
+   need(s.enabled.life,'지금은 생활 활동이 닫혀 있어요.')
+   need(p.zone==='town','교문 앞 정원에서 돌봐 주세요.')
    need(pos&&Math.hypot(pos.x-garden.x,pos.z-garden.z)<=garden.radius+.45,'교문 앞 꽃밭에 조금 더 가까이 다가가요.')
    need(!room.closedDistrict(pos)&&!room.closedDistrict(garden),'지금은 정원 구역이 닫혀 있어요.')
    if(!earn(room,p,'tend'))return false
@@ -109,7 +113,7 @@ export function campusStudent(room,p,type,data,need){
    return true
   }
   case 'mission':{
-   need(s.mode!=='recall'&&!p.activity&&c.day===data.day,'오늘의 교실을 다시 열어 주세요.')
+   need(c.day===data.day,'오늘의 교실을 다시 열어 주세요.')
    need(missions.some(m=>m.id===data.mission),'임무를 다시 골라 주세요.')
    if(j.mission===data.mission)return false
    need(!j.complete,'오늘의 임무를 이미 마쳤어요.')
@@ -118,7 +122,7 @@ export function campusStudent(room,p,type,data,need){
    return true
   }
   case 'diary':{
-   need(p.zone==='class'&&!p.activity&&s.mode!=='recall','교실에서 기록을 남겨 주세요.')
+   need(p.zone==='class','교실에서 기록을 남겨 주세요.')
    need(data.day===c.day,'날짜가 바뀌었어요. 오늘의 질문을 다시 확인하세요.')
    const text=trim(data.text,180)
    need(text.length>=2,'두 글자 이상 180자 안에서 적어 주세요.')

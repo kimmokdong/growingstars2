@@ -188,7 +188,7 @@ export class Game{
    this.playing=true;this.current=''
    this.field.refresh()
    if(this.active)this.beginTrial()
-   this.nav.set(this.zone==='gallery'?'none':this.s.mode==='free'?'life':'board')
+   this.nav.set(this.zone==='gallery'?'none':'life')
    this.announce('등교했어요')
    this.fx.play('open')
    this.controls.clear()
@@ -261,8 +261,8 @@ export class Game{
       veil.animate([{opacity:1},{opacity:1,offset:.28},{opacity:0}],{duration:1250,fill:'forwards'}).finished.then(()=>veil.remove())
       window.setTimeout(()=>toast('교실에서 눈을 떴어요. 횡단보도에서 초록불과 차가 멈춘 걸 확인해요.',5200),860)
      }
-     this.nav.set(s.mode==='lesson'?'board':'life')
-     this.announce(s.mode==='lesson'?'수업 준비':'내 책상')
+     this.nav.set('life')
+     this.announce('내 책상')
      this.fx.play('open')
     }else if(moved){
      if(sceneKey(s.me.zone)==='town'&&!this.stage.town){
@@ -294,7 +294,6 @@ export class Game{
   }
   if(old.mode!==s.mode){
     this.clearCrossing()
-    if(s.mode==='free'&&this.nav.option==='board')this.nav.set('life')
     if(s.mode==='recall'){
       this.fx.play('notice');this.controls.clear()
       if(this.zone==='gallery'){this.ui.clear();this.galleryGoal='exit'}
@@ -393,7 +392,7 @@ export class Game{
  async portalTo(zone:Zone,index=0){
    if(this.busy||this.active)return
    if(this.s.mode!=='free'&&(zone==='gallery'||zone==='gym'||zone==='lab'||zone==='yard'&&this.zone==='hall'||zone==='hall'&&this.zone==='class')){
-    toast('지금은 교실에서 수업을 준비해요.');return
+    toast('교실로 모이는 중이에요.');return
    }
    this.controls.clear();this.busy=true
    const id=++this.request
@@ -682,7 +681,7 @@ export class Game{
    ambience.update(outside?this.fx.bus:undefined,this.hero,this.stage.viewDirection)
   }
    if(document.hidden||this.stage.forceStop){this.lastFrame=0;return}
-   // 현관에서 입장을 기다릴 때만 배경 그리기를 줄인다. 수업 중 미리 준비할 때는 입력을 계속 처리한다.
+   // 현관에서 입장을 기다릴 때만 배경 그리기를 줄인다. 미리 준비할 때는 입력을 계속 처리한다.
    if(this.busy&&this.progress&&!this.stage.town&&!this.stage.needsFrame){
     if(now-this.loadingFrame<96)return
     this.loadingFrame=now

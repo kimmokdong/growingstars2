@@ -24,7 +24,6 @@
 .admin .t-switch[aria-checked=true]{border-color:#afd7be;background:#edf8ee}
 #ad-live,#ad-tag{margin-top:16px;border-radius:12px;overflow-wrap:anywhere}
 #ad-tag{border-top:var(--stroke);padding:16px 4px 0}
-#ad-tag button[value=lesson]{display:none}
 #ad-grid,.ad-local{display:grid;gap:10px;grid-template-columns:repeat(8,minmax(0,1fr))}
 .ad-local{margin-top:20px;grid-template-columns:repeat(5,minmax(0,1fr))}
 #ad-grid button{position:relative;display:grid;justify-items:center;align-content:center;gap:4px;min-height:96px;background:#f6f8f5;border:1px solid #e3e9e1;border-radius:14px;color:#50665e;padding:26px 5px 11px;overflow-wrap:anywhere}

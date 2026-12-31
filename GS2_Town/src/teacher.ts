@@ -4,11 +4,11 @@ import {mountField} from './teacher-field'
 import {pieceInfo,workCaption} from './artworks'
 import {Link} from './sync'
 import {seatGrid} from './school/layout'
-import {online,demo,demoNote,byId,esc,toast,clock,dateText,pad,left,lessonLabel,room,className,programNames,zones,seasons,modes,layouts,categories,activities,names,labels,items,type Layout,type Item,type Person,type Teacher,type Entry} from './data'
+import {online,demo,demoNote,byId,esc,toast,clock,dateText,pad,secondsLeft,lessonLabel,room,className,programNames,zones,seasons,modes,layouts,categories,activities,names,labels,items,type Layout,type Item,type Person,type Teacher,type Entry} from './data'
 import {icon,picture} from './icons'
 
 const title = (i:string,text:string)=>icon(i)+'<span>'+text+'</span>'
-const keys:Record<string,string>={presence:'등교와 접속',area:'구역 이동',return:'교실 복귀',notice:'안내와 방송',role:'개인 역할',campus:'하루 기록·성장',desk:'책상 전시·착석',share:'반 공유',seats:'좌석',mode:'운영 모드',style:'외모',...labels}
+const keys:Record<string,string>={presence:'등교와 접속',area:'구역 이동',return:'교실 복귀',notice:'안내와 방송',role:'개인 역할',campus:'하루 기록·성장',desk:'책상 전시·착석',share:'반 공유',seats:'좌석',mode:'학급 활동',style:'외모',...labels}
 const input=(name:string,value:string,len:number,placeholder='')=>`<input name="${name}" value="${esc(value)}" maxlength="${len}" placeholder="${placeholder}" autocomplete="off" required>`
 const options=(list:[string,string][],value:string)=>list.map(([k,v])=>`<option value="${k}" ${k===value?'selected':''}>${esc(v)}</option>`).join('')
 const tag=(p:Person)=>p.empty?'미등록':p.online?p.simulation?'모의':p.activity?labels[p.activity.item]+' 중':p.sit?'착석':zones[p.zone]:'비접속'
@@ -32,8 +32,6 @@ export async function start(){
  <div class="t-main">
   <div class="t-controls">
    <div class="t-row">
-    <button class="t-btn" data-do="lesson">${title('board','수업 시작')}</button>
-    <button class="t-btn" data-do="free">${title('clock','자유 활동')}</button>
     <div id="t-open" class="t-row"></div>
    </div>
    <div class="t-row">
@@ -95,18 +93,18 @@ export async function start(){
   el('mode').innerHTML=`<span class="t-mode ${s.mode}"><i></i>${modes[s.mode]} <b id="t-left"></b></span>`
   el('count').innerHTML=`${icon('users')}<b>${s.count}</b> / ${s.size??s.pupils.length}명 ${room==='class24'?'<small>접속 시험</small>':active.some(p=>p.simulation)?`<small>모의 ${active.filter(p=>p.simulation).length}명 포함</small>`:''}`
   el('call').dataset.do=s.mode==='recall'?'keep':'recall'
-  el('call').innerHTML=s.mode==='recall'?title('revert','복귀 취소'):title('bell','교실로 모이기')
+  el('call').innerHTML=s.mode==='recall'?title('revert','모이기 취소'):title('bell','교실로 모이기')
   el('open').innerHTML=categories.map(k=>`<button role="switch" class="t-switch" data-do="toggle" data-val="${k}" aria-checked="${s.enabled[k]}" title="${activities[k]} ${s.enabled[k]?'닫기':'열기'}"><i></i>${labels[k]}${s.doing[k]?' '+s.doing[k]:''}</button>`).join('')
   const recall=s.mode==='recall'
   el('status').hidden=!s.broadcast&&!recall
-  el('status').innerHTML=(recall?`<div class="t-return">${icon('bell')} 복귀 완료 ${home}명 <b>정리 중 ${active.length-home}명</b> 비접속 ${(s.size??s.pupils.length)-s.count}명 <button data-do="lesson">바로 수업 시작</button></div>`:'')+(s.broadcast?`<div class="t-live">${icon('broadcast')}<b>방송 중</b><span>${esc(s.broadcast.text)}</span><button data-do="clear">방송 내리기</button></div>`:'')
+  el('status').innerHTML=(recall?`<div class="t-return">${icon('bell')} 모인 학생 ${home}명 · 오는 중 ${active.length-home}명</div>`:'')+(s.broadcast?`<div class="t-live">${icon('broadcast')}<b>방송 중</b><span>${esc(s.broadcast.text)}</span><button data-do="clear">방송 내리기</button></div>`:'')
   el('shares').innerHTML=title('star','반 전시 '+s.shares.length+(s.shares.length>4?'점':'/4'))
   tick()
  }
  function tick(){
   const t=link.now(),s=link.state
   el('clock').innerHTML=dateText(t)+'　<b>'+clock(t,true)+'</b>'
-  el('left').textContent=(s.until||s.returnAt)?left(s.until||s.returnAt,t):''
+  el('left').textContent=s.returnAt?secondsLeft(s.returnAt,t):''
  }
  const seats=()=>{
   const s=link.state,grid=el('seats')
@@ -204,7 +202,7 @@ export async function start(){
   const s=link.state
   show('tv','tv','교실 TV 편성',`<div class="t-row">현재 화면 <a href="${tvUrl}" target="_blank" rel="noopener">새 창에서 열기 ${icon('arrow')}</a></div>${preview()}
    <div class="t-tabs">${Object.entries(programNames).map(([k,v])=>`<button type="button" data-do="program" data-val="${k}" aria-pressed="${s.program===k}">${v}</button>`).join('')}</div>
-   <p>화면을 선택하면 즉시 반영됩니다. 수업·복귀 안내와 방송은 항상 우선합니다.</p>
+   <p>화면을 선택하면 즉시 반영됩니다. 모이기 안내와 방송은 항상 우선합니다.</p>
    <button type="button" data-do="schedule" class="t-btn">시간표와 생활 안내 수정</button>`,undefined,true)
  }
  function showNotes(){
@@ -236,10 +234,7 @@ export async function start(){
     return
    case 'program':
     if(await link.send('program',{value:v}))dialog.querySelectorAll<HTMLElement>('[data-do=program]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.val===v)));return
-   case 'board':return show('board','board','칠판 안내',`<label>교실 칠판과 TV에 표시할 문장 <small>최대 110자</small><textarea rows="4" name="text" maxlength="110" required>${esc(s.board)}</textarea></label>`,'칠판에 쓰기')
-   case 'free':return show('free','clock','자유 활동 열기',`<label>활동 시간 (분)<input type="number" name="minutes" min="0" max="120" step="1" value="10" required></label><div class="t-tabs">${[5,10,15,20,0].map(n=>`<button data-do="minutes" type="button" data-val="${n}">${n?n+'분':'제한 없음'}</button>`).join('')}</div><p>시간이 끝나면 10초간 정리 후 교실로 돌아옵니다. 0분은 시간 제한이 없습니다.</p>`,'자유 활동 시작')
-   case 'minutes':dialog.querySelector<HTMLInputElement>('[name=minutes]')!.value=v;return
-   case 'lesson':return show('lesson','board','바로 수업을 시작할까요?','<p>진행 중인 활동을 정리하고 학생을 내 자리로 옮깁니다. 10초의 정리 시간을 주려면 ‘교실로 모이기’를 사용하세요.</p>','바로 수업 시작')
+   case 'board':return show('board','board','칠판 안내',`<label>교실 칠판과 TV에 표시할 문장 <small>최대 160자</small><textarea rows="4" name="text" maxlength="160" required>${esc(s.board)}</textarea></label>`,'칠판에 쓰기')
    case 'recall':case 'keep':case 'clear':if(await link.send(action)&&dialog.open)close();return
    case 'toggle':return link.send('toggle',{item:v,enabled:!s.enabled[v as Item]})
    case 'seat':return seat(v)
@@ -273,8 +268,6 @@ export async function start(){
     switch(key){
      case 'question':return link.send('question',{day:field('day'),question:field('question')})
      case 'campus':return link.send('review',{ids:fd.getAll('review'),reply:field('reply')})
-     case 'free':return link.send('free',{minutes:+field('minutes')})
-     case 'lesson':return link.send('lesson')
      case 'reset':return link.send('reset',{confirm:fd.has('ok')})
      case 'exchange':return link.send('swap',{a:field('a'),b:field('b'),from:+field('from'),to:+field('to')})
      case 'broadcast':case 'board':return link.send(key,{text:field('text')})

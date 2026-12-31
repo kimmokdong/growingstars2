@@ -138,7 +138,7 @@ try{
  await waitState(p,q=>q.mode==='recall')
  assert.equal(await p.locator(lens).count(),0)
  await shot(p,'recall')
- await waitState(p,q=>q.mode==='lesson'&&q.zone==='class'&&q.unlocked,14000)
+ await waitState(p,q=>q.mode==='free'&&q.zone==='class'&&q.unlocked,14000)
  await shot(p,'class')
  assert.equal((await state('tv')).shares.length,0)
  mark('교사 복귀 신호 즉시 촬영 해제 및 정리 시간 뒤 내 자리 복귀')

@@ -44,7 +44,6 @@ for(let day=0;day<7;day++){
  room.tick(now,false)
  const date=room.s.campus.day
  const weekend=day>=5,notes=[]
- teach('free',{minutes:0})
  const morning=people.map(id=>row(id).journal.xp)
  const active=people.filter((_,i)=>weekend?i%3===0:!(day===2&&i%5===0))
  for(const who of active){
@@ -110,7 +109,7 @@ for(let day=0;day<7;day++){
  }
  teach('recall')
  now+=11000;room.tick(now,false)
- assert.equal(room.s.mode,'lesson')
+ assert.equal(room.s.mode,'free')
  for(const who of active)assert.equal(row(who).zone,'class')
  const end=people.map(who=>row(who).journal)
  const snapshot=JSON.stringify(end)

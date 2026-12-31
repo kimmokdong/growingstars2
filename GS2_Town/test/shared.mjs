@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import {harness,reset,quick,btn,teacher,delay,press,read,waitState} from './driver.mjs'
-import {send,free} from './classroom.mjs'
+import {send} from './classroom.mjs'
 const h=await harness('shared')
 const log={browser:h.browser.version(),checks:[],errors:h.errors}
 const ok=(x,n)=>{assert.ok(x,n);log.checks.push(n);console.log('✓',n)}
@@ -48,7 +48,7 @@ try{
  await waitState(p1,s=>s.mode==='recall')
  await teacher(teacherPage,'keep')
  await waitState(p2,s=>s.mode==='free')
- ok((await h.state()).returnAt===0,'교사 복귀 취소와 양방향 반영')
+ ok((await h.state()).returnAt===0,'교사 모이기 취소와 양방향 반영')
  await p2.close();await delay(6100)
  ok((await h.state()).count===5,'가상 둘째 학생 종료 후 실제 반영')
  await reset(teacherPage)

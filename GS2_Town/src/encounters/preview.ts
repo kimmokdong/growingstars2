@@ -23,7 +23,7 @@ function sample():Student {
     battleLog:{},catchBook:{},position:null,samples:{},featured:null,galleryFrom:null,
   }
   return {
-    season:'spring',epoch:'preview',rev:1,mode:'free',serverTime:0,returnAt:0,until:0,board:'',program:'auto',layout:'pairs',broadcast:null,
+    season:'spring',epoch:'preview',rev:1,mode:'free',serverTime:0,returnAt:0,board:'',program:'auto',layout:'pairs',broadcast:null,
     enabled:{life:true,quest:true,battle:true,fish:true,explore:true},doing:{life:0,quest:0,battle:1,fish:0,explore:0},
     timetable:[],menu:'',weather:'',count:1,shares:[],me,
     seats:Array.from({length:24},(_,i)=>({id:'s'+String(i+1).padStart(2,'0'),name:i?String(i+1):'한별',online:!i,display:null})),

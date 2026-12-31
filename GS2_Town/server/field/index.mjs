@@ -124,7 +124,7 @@ export class Field{
   this.room.now=now
   let result
   if(!p.online)result=fail('먼저 등교해 주세요.')
-  else if(this.room.s.mode!=='free')result=fail('자유 활동 시간에 할 수 있어요.')
+  else if(this.room.s.mode!=='free')result=fail('교실로 모이는 중이에요.')
   else if(this.room.persistent&&p.position&&(sameZone(p.zone,'town')||p.zone==='tag')&&this.room.closedDistrict(p.position))result=fail('닫힌 구역에서는 활동할 수 없어요.')
   else if(typeof type!=='string'||!data||typeof data!=='object'||Array.isArray(data))result=fail('요청 내용을 확인해 주세요.')
   else if(this.modules.tag.has(p)&&!type.startsWith('tag-'))result=fail('경기를 마치고 이용해 주세요.')

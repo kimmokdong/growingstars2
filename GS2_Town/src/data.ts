@@ -11,7 +11,7 @@ export const seasons:Record<Season,string>={spring:'봄',summer:'여름',autumn:
 export type Item='life'|'explore'|'quest'|'battle'|'fish'
 export type BattleRecord={wins:number;fastest:number;clean:boolean;dodges:number}
 export type CatchRecord={count:number;best:number}
-export type Mode='free'|'recall'|'lesson'
+export type Mode='free'|'recall'
 export type Layout='pairs'|'groups'|'single'|'u'
 export type Greeting='wave'|'thanks'|'cheer'
 export type Gesture={id:string;zone:Zone;kind:Greeting;ts:number;epoch:string}
@@ -35,10 +35,10 @@ export interface Base{
  // 학급 없이 실행하는 전투 연습 화면에는 동네 활동이 없다.
  size?:number;field?:FieldState;layoutRev?:number;closedDistricts?:string[];campus?:Campus;persistent?:boolean
  season:Season;epoch:string;rev:number;serverTime:number;mode:Mode;layout:Layout;program:'auto'|'home'|'exhibit'|'lesson'|'terrarium';board:string;
- broadcast:{text:string;at:number}|null;until:number;returnAt:number;enabled:Record<Item,boolean>;doing:Record<Item,number>;
+ broadcast:{text:string;at:number}|null;returnAt:number;enabled:Record<Item,boolean>;doing:Record<Item,number>;
  timetable:Schedule[];menu:string;weather:string;count:number
 }
-export interface Public extends Base{seats:Seat[];shares:Exhibit[]}
+export interface Public extends Base{seats:Seat[];shares:(Exhibit&{by:string})[]}
 export interface Student extends Public{me:Me;plots?:Record<string,import('./field/shared/plotPlan').PlotLook>}
 export interface Teacher extends Base{desk:FieldState;seats:string[];pupils:Person[];shares:(Exhibit&{owner:string})[];logs:Entry[];canUndo:boolean;reviews?:Review[]}
 export type State=Public|Student|Teacher
@@ -49,9 +49,9 @@ export const items={life:'곤충 장식',explore:'동네 엽서',quest:'완주 �
 export const names:Record<string,string>={...items,plant:'작은 화분',star:'별 모형',books:'책 꾸러미'}
 export const zones:Record<Zone,string>={class:'우리 교실',hall:'복도와 현관',lab:'컴퓨터실',gym:'실내체육관',yard:'운동장',town:'한빛마을',gallery:'반 전시관',tag:'얼음땡',puzzle:'나만의 모험'}
 export const layouts={pairs:'짝꿍 자리',groups:'4인 모둠',single:'개별 자리',u:'ㄷ자 자리'}
-export const programNames={auto:'자동 전환',home:'기본 화면',exhibit:'반 전시',lesson:'수업 화면',terrarium:'테라리움'}
+export const programNames={auto:'자동 전환',home:'기본 화면',exhibit:'반 전시',lesson:'칠판 안내',terrarium:'테라리움'}
 export const className='6학년 2반'
-export const modes={free:'자유 활동',recall:'교실 복귀',lesson:'수업 중'}
+export const modes={free:'활동 중',recall:'모이는 중'}
 export function esc(x:unknown){return String(x??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;').replaceAll("'",'&#39;')}
 export const pad=(n:number)=>String(n).padStart(2,'0')
 export const kst=(t:number)=>new Date(t+9*3600000)
@@ -62,10 +62,7 @@ export function clock(t:number,secs=false){
 export function dateText(t:number){
  const d=kst(t);return (d.getUTCMonth()+1)+'월 '+d.getUTCDate()+'일 '+'일월화수목금토'[d.getUTCDay()]+'요일'
 }
-export function left(t:number,now:number){
- const v=Math.max(0,Math.ceil((t-now)/1000))
- return pad(Math.floor(v/60))+':'+pad(v%60)
-}
+export const secondsLeft=(t:number,now:number)=>Math.max(0,Math.ceil((t-now)/1000))+'초'
 export function timetable(t:number,rows:Schedule[]){
  const v=clock(t)
  const current=rows.findIndex(s=>s.start<=v&&s.end>v)

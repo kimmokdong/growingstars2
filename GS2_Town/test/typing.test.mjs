@@ -80,8 +80,8 @@ test('재전송·재도전에도 하루에 한 번 지급하고 친구와 TV에�
   assert.equal(book().xp, 4)
 })
 
-test('교실 밖에서는 시작할 수 없고 복귀·수업·연결 종료 후에는 이전 편지를 보낼 수 없다', () => {
-  for (const action of ['recall','lesson','disconnect','hall']) {
+test('교실 밖에서는 시작할 수 없고 모이기·연결 종료 후에는 이전 편지를 보낼 수 없다', () => {
+  for (const action of ['recall','disconnect','hall']) {
     const {room,send,time} = classroom()
     send('typing-start',{letter:0},'run-01')
     if (action === 'disconnect') {
@@ -94,7 +94,7 @@ test('교실 밖에서는 시작할 수 없고 복귀·수업·연결 종료 후
     } else {
       send(action,{},'change-mode',1000,'teacher')
       assert.throws(() => send('typing-start',{letter:0},'run-02',1500), ActionError)
-      send('free',{minutes:5},'change-free',2000,'teacher')
+      send('keep',{},'change-keep',2000,'teacher')
     }
     assert.throws(() => send('typing-finish',{run:'run-01',lines:typingLetters[0].lines},'finish-2',5000), ActionError)
     assert.equal(room.pupil('s01').journal.xp, 0)

@@ -1,4 +1,4 @@
-import {type Exhibit,type Item,type Me,items} from './data.ts'
+import {type Exhibit,type Item,type Me,items,esc} from './data.ts'
 import {icon,picture} from './icons.ts'
 import {itemArt,specimenArt,supplySticker} from './student-art.ts'
 import {portrait} from './field/portrait.ts'
@@ -44,9 +44,10 @@ export function pieceInfo(r:Work,sticker=false){
  const url=r.photo||(art?'/catalog/'+art+'.webp':'')
  return {name,caption:items[r.item],art:url?`<img src="${url}" alt="${name}">`:picture(r.item)}
 }
-export function workCaption(r:Exhibit){
+export function finderCaption(by:string){return '찾은 친구 · '+esc(by)}
+export function workCaption(r:Exhibit&{by?:string}){
  const {name,caption}=pieceInfo(r)
- return name===caption?name:`${name}<small>${caption}</small>`
+ return name+(name===caption?'':`<small>${caption}</small>`)+(r.by?`<small>${finderCaption(r.by)}</small>`:'')
 }
 // 옛 저장의 숫자 장식과 미등록 키는 보존하되 소장·전시·도감의 선택지에는 넣지 않는다.
 export function samplesFor(me:Me,id:Item){

@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import {harness,quick,reset,depart,choose,waitState,read,btn,follow,walk,captureBug,delay,teacher,submit} from './driver.mjs'
-import {first,send,free} from './classroom.mjs'
+import {first,send} from './classroom.mjs'
 import {runCourse} from './course.mjs'
 import {enterBattle,clearBattle} from './battle.mjs'
 
@@ -47,7 +47,7 @@ try{
  await first(p)
  await send(t,'나비와 놀이터를 관찰해 보고, 마음에 드는 작품을 교실에 전시해요.')
  await waitState(p,s=>s.playing&&s.unlocked&&s.look.skin===1)
- await teacher(t,'clear');await free(t,15)
+ await teacher(t,'clear')
  await step('내 캐릭터로 등교')
  await depart(p)
  await follow(p,23000);await captureBug(p,photo,true)
@@ -115,15 +115,14 @@ try{
  await teacher(t,'recall')
  await waitState(p,s=>s.mode==='recall')
  await snapAll('return')
- await Promise.all([p,b].map(v=>waitState(v,s=>s.mode==='lesson'&&s.zone==='class',12500)))
+ await Promise.all([p,b].map(v=>waitState(v,s=>s.mode==='free'&&s.zone==='class',12500)))
  await v.reload()
- await v.locator('#v-mode').getByText('수업 중').waitFor()
- await step('두 학생 수업 복귀와 TV 재실행')
- await free(t,10)
+ await v.locator('#v-mode').getByText('우리 반 전시').waitFor()
+ await step('두 학생 복귀와 TV 재실행 후 수동 편성 유지')
  await waitState(p,s=>s.mode==='free'&&s.at===13&&s.prompt==='내 책상')
  await p.keyboard.press('b');await photo(p,'all-collection',550)
  await p.keyboard.press('Escape')
- await step('자리와 가방 보존, 자유 활동 재개')
+ await step('자리와 가방 보존, 즉시 활동 재개')
  assert.deepEqual(h.errors,[])
  report.passed=true
 } catch(e){

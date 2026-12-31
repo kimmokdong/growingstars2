@@ -281,17 +281,16 @@ test('다른 포트에서 먼저 갱신한 학급을 오래된 학급이 덮어�
  assert.equal(new StarsRoom(file,noon).s.board,'먼저 저장')
 })
 
-test('접속 종료 중 수업이 시작되면 문고 모험의 이전 야외 위치로 돌아가지 않는다',t=>{
+test('접속 종료 중 모이기가 끝나면 문고 모험의 이전 야외 위치로 돌아가지 않는다',t=>{
  const {file}=temp(t)
  const {room,p,event,teacher,act}=lesson(file)
  room.field.move(p,'town',{x:59.3,z:13.1})
  assert.ok(act('puzzle-start').ok)
  room.disconnect(p.id,noon)
- teacher('lesson')
+ teacher('recall');room.tick(room.s.returnAt,false)
  event('join')
  assert.equal(p.zone,'class')
  assert.equal(p.position,null)
- teacher('free',{minutes:0})
  assert.ok(act('puzzle-start').ok)
  teacher('recall')
  assert.equal(room.field.modules.puzzle.reopen(p),true)

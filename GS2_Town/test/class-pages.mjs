@@ -130,7 +130,7 @@ try{
  const since=now()
  await teacher(t,'recall')
  await waitAll(s=>s.mode==='recall','복귀 예고')
- await waitAll(s=>s.mode==='lesson'&&s.zone==='class'&&s.stats.actors===24,'전원 복귀')
+ await waitAll(s=>s.mode==='free'&&s.zone==='class'&&s.stats.actors===24,'전원 복귀')
  const returned=await state('teacher',lab)
  report.recall={elapsed:now()-since,students:returned.pupils.filter(v=>v.zone==='class'&&v.online&&v.returnNo>0).length}
  assert.equal(report.recall.students,24)

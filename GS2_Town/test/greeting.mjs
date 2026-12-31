@@ -88,11 +88,11 @@ try{
  await p.keyboard.press('g')
  assert.equal(await p.locator('.hello-grid').count(),0)
  await shot(p,'recall')
- await waitState(p,x=>x.mode==='lesson'&&x.zone==='class',14500)
+ await waitState(p,x=>x.mode==='free'&&x.zone==='class',14500)
  await p.keyboard.press('g')
- assert.equal(await p.locator('.hello-grid').count(),0)
+ await p.locator('.hello-grid').waitFor()
  assert.equal((await read(p)).greetings.length,0)
- done('교사 복귀 신호에 말풍선과 자세 즉시 해제, 수업 중 차단')
+ done('교사 복귀 신호에 말풍선과 자세 즉시 해제, 복귀 직후 인사 가능')
  assert.deepEqual(h.errors,[])
  report.passed=true
 } catch(e){

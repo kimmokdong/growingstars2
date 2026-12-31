@@ -1,10 +1,10 @@
 import {harness,reset,quick,teacher,submit,btn,choose,follow,waitState,delay} from './driver.mjs'
-import {send,free} from './classroom.mjs'
+import {send} from './classroom.mjs'
 import assert from 'node:assert/strict'
 const h=await harness('notice')
 const q=s=>s.repeat(4)
 const lesson=q('학교 주변 자연 탐구').slice(0,12)
-const board=q('오늘은 함께 관찰한 것을 친구들과 나누고, 기록 중에서 기억에 남는 장면을 한 가지 골라 문장으로 써 보세요. ').slice(0,110)
+const board=q('오늘은 함께 관찰한 것을 친구들과 나누고, 기록 중에서 기억에 남는 장면을 한 가지 골라 문장으로 써 보세요. ').slice(0,160)
 const msg=q('운동장과 동네에서 발견한 모습 중에 가장 마음에 든 장소를 한 곳 골라 반에 공유해 주세요. ').slice(0,84)
 const report={overflows:[],cases:[],errors:h.errors}
 try{
@@ -42,9 +42,11 @@ try{
  await v.locator('#v-bottom').getByText(msg.trim()).waitFor()
  await h.shot(p,'long')
  for(const [w,ht] of [[1366,768],[1280,720],[1024,768],[1920,1080]])await shot('broadcast',w,ht)
- await teacher(t,'lesson');await submit(t);await waitState(p,s=>s.mode==='lesson')
+ await teacher(t,'tv');await t.locator('[data-do=program][data-val=lesson]').click()
+ await v.locator('[data-view=lesson]').waitFor()
  for(const [w,ht] of [[1280,720],[1024,768],[1920,1080]])await shot('lesson',w,ht)
- await free(t,120)
+ await t.locator('[data-do=program][data-val=auto]').click();await t.keyboard.press('Escape')
+ await v.locator('[data-view=break]').waitFor()
  await shot('break',1280,720)
  await teacher(t,'recall');await waitState(p,s=>s.mode==='recall')
  await shot('return',1366,768)

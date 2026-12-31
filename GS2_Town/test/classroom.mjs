@@ -47,12 +47,6 @@ export async function send(t,text){
  await t.locator('[name=text]').fill(text)
  await submit(t)
 }
-export async function free(t,mins=10){
- await teacher(t,'free')
- await t.locator('[name=minutes]').fill(String(mins))
- await submit(t)
- await t.locator('#t-dialog').waitFor({state:'hidden'})
-}
 export async function inspectTV(p){
  const cdp=await p.context().newCDPSession(p)
  const packets=[]
@@ -103,8 +97,7 @@ export async function classroom(){
    mark(packets.length>=3&&!packets.join('').includes(token)&&!JSON.stringify(await state('tv')).includes(token)&&!JSON.stringify(await state('student')).includes(token)&&!(await v.locator('body').innerText()).includes(token),'교사 메모가 실제 TV 전송·공개 상태·화면에 없음')
    report.tvPackets=packets.length
    await teacher(t,'clear')
-   await free(t,10)
-   await shot(v,'tv-free')
+   await shot(v,'tv-active')
    const travel=Date.now()
    await depart(p,shot)
    const filming=!!process.env.GS2_FILM
@@ -148,11 +141,10 @@ export async function classroom(){
    await teacher(t,'recall')
    await waitState(p,s=>s.mode==='recall')
    await Promise.all([shot(p,'recall-student'),shot(t,'recall-teacher'),shot(v,'recall-tv')])
-   await waitState(p,s=>s.mode==='lesson'&&!s.hero.sit&&s.zone==='class',13000)
-   await v.reload();await v.locator('#v-mode').getByText('수업 중').waitFor()
-   await shot(v,'lesson-reopened')
-   mark((await state()).mode==='lesson','앉은 상태 10초 복귀, TV 재연결 일치')
-   await free(t,5)
+   await waitState(p,s=>s.mode==='free'&&!s.hero.sit&&s.zone==='class',13000)
+   await v.reload();await v.locator('#v-mode').getByText('활동 중').waitFor()
+   await shot(v,'returned-reopened')
+   mark((await state()).mode==='free','앉은 상태 10초 복귀, TV 재연결 일치')
    await waitState(p,s=>s.mode==='free')
    const prev=await read(p)
    await p.keyboard.press('p');await btn(p,'face');await editorReady(p)

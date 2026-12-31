@@ -176,9 +176,10 @@ try{
  await t.goto(base+'/teacher?room=stars&qa=1')
  await t.locator('#t-call').click()
  await p.bringToFront()
- await p.waitForFunction(()=>window.__gs2.read().mode==='lesson'&&window.__gs2.read().zone==='class',null,{timeout:30000})
+ await p.waitForFunction(()=>window.__gs2.read().mode==='recall')
  await p.waitForFunction(()=>!window.musicTracks().length&&window.outputLevels()[1].rms===0)
- console.log('교실 소집 뒤 배경음악 정지 확인')
+ await p.waitForFunction(()=>window.__gs2.read().mode==='free'&&window.__gs2.read().zone==='class',null,{timeout:30000})
+ console.log('모이는 동안 배경음악 정지와 복귀 확인')
  const files=clipNames.flatMap(k=>Array.from({length:variants[k]??1},(_,i)=>clipFile(k,i))).concat(Object.keys(songs).map(songFile))
  const result=await p.evaluate(async list=>{
   const decoder=new OfflineAudioContext(2,1,48000)

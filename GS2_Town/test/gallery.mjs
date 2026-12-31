@@ -132,10 +132,10 @@ try{
  await teacher(t,'recall')
  await waitState(p,q=>q.mode==='recall'&&!q.paused)
  await shot(p,'recall',350)
- const restored=await waitState(p,q=>q.zone==='class'&&q.mode==='lesson'&&!q.paused,14500)
+ const restored=await waitState(p,q=>q.zone==='class'&&q.mode==='free'&&!q.paused,14500)
  assert.equal(restored.shares,2)
  assert.equal((await read(b)).zone,'class')
- await shot(p,'lesson',360)
+ await shot(p,'gathered',360)
  results.recall=true
  await save('results',results)
  console.log(results)

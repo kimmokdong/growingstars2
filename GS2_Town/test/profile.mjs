@@ -225,10 +225,7 @@ async function stress(){
  // 6번째 탭은 같은 학생이 열린 또 다른 창이다. TV 편성 대화상자의
  // 미리보기까지 열고 난 뒤 실제 교사 버튼과 7번째 탭 탐색을 시도한다.
  const sample=report.stress={queued:false,restored:false}
- await teacher(t,'free')
- await t.locator('[name=minutes]').fill('0')
- await submit(t)
- await Promise.all([textAt(v,'#v-mode','자유 활동'),textAt(a,'#s-time','자유 활동'),textAt(b,'#s-time','자유 활동')])
+ await Promise.all([textAt(v,'#v-mode','활동 중'),...[a,b].map(p=>textAt(p,'#s-zone','우리 교실'))])
  extra=await fromHub('중복 한별','student')
  await extra.locator('[data-pick=continue]').click()
  await textAt(extra,'#s-overlay','다른 창')
@@ -256,7 +253,7 @@ async function stress(){
  if(!sample.queued){
    const tv2=await seventh
    assert.ok(tv2&&tv2.context()===context)
-   await Promise.all([textAt(v,'#v-mode','오늘의 교실'),textAt(tv2,'#v-mode','오늘의 교실'),previewText('#v-mode','오늘의 교실')])
+   await Promise.all([textAt(v,'#v-mode','활동 중'),textAt(tv2,'#v-mode','활동 중'),previewText('#v-mode','활동 중')])
    sample.sevenTabs=context.pages().length
    sample.sevenSse=openStreams().length
    await mark('TV 두 대와 미리보기에서 같은 기본 편성 확인')
@@ -317,14 +314,12 @@ async function separateClasses(){
  const oldTV=report.streams.filter(s=>s.role==='tv'&&s.room==='demo')
  assert.equal(liveTV('demo'),1)
  assert.ok(oldTV.some(s=>s.ended&&s.page==='교실 TV'))
- await teacher(t,'lesson');await submit(t)
- await Promise.all([textAt(v,'#v-mode','수업 중'),textAt(a,'#s-time','수업 중'),textAt(b,'#s-time','수업 중')])
- await shot(v,'remaining-lesson')
- await teacher(t,'free')
- await t.locator('[name=minutes]').fill('0')
- await submit(t)
- await Promise.all([textAt(v,'#v-mode','자유 활동'),textAt(a,'#s-time','자유 활동'),textAt(b,'#s-time','자유 활동')])
- await mark('연결 인계 후 수업과 자유 활동 전환')
+ await teacher(t,'recall')
+ await Promise.all([textAt(v,'#v-mode','모이는 중'),...[a,b].map(p=>textAt(p,'#s-time','모이는 중'))])
+ await shot(v,'remaining-recall')
+ await teacher(t,'keep')
+ await Promise.all([textAt(v,'#v-mode','우리 반 전시'),...[a,b].map(p=>textAt(p,'#s-zone','우리 교실'))])
+ await mark('연결 인계 후 교실로 모이기와 취소')
  await preview()
  await t.locator('[data-do=program][data-val=exhibit]').click()
  await textAt(v,'#v-mode','우리 반 전시')
@@ -354,7 +349,7 @@ async function separateClasses(){
  await other.locator('footer a[href="/tv?room=neighbor"]').click()
  const neighbor=await next
  await neighbor.locator('#v-main').waitFor()
- await textAt(neighbor,'#v-mode','오늘의 교실')
+ await textAt(neighbor,'#v-mode','활동 중')
  const otherNotice='옆 반에만 보내는 준비물 안내입니다.'
  await teacher(other,'broadcast')
  await other.locator('[name=text]').fill(otherNotice);await submit(other)
@@ -452,12 +447,12 @@ try{
  if(process.argv.includes('--strict'))assert.ok(gap>.65&&gap<1.7,'같은 문에서 등장한 두 학생이 겹치지 않는 거리')
  const call=ms()
  await teacher(t,'recall')
- await Promise.all([textAt(v,'#v-mode','교실 복귀'),...[a,b].map(p=>textAt(p,'#s-recall','교실로 모여요'))])
+ await Promise.all([textAt(v,'#v-mode','모이는 중'),...[a,b].map(p=>textAt(p,'#s-recall','교실로 모여요'))])
  await mark('교실로 모이기 방송',{noticeMs:ms()-call})
  await Promise.all([shot(v,'recall-tv'),shot(t,'recall-teacher'),shot(a,'recall-a'),shot(b,'recall-b')])
- await Promise.all([textAt(v,'#v-mode','수업 중'),...[a,b].flatMap(p=>[textAt(p,'#s-zone','우리 교실'),textAt(p,'#s-time','수업 중')])])
+ await Promise.all([textAt(v,'#v-mode','활동 중'),...[a,b].map(p=>textAt(p,'#s-zone','우리 교실'))])
  const elapsed=ms()-call
- await mark('두 학생 자동 복귀와 수업 시작',{elapsed})
+ await mark('두 학생 자동 복귀와 활동 재개',{elapsed})
  assert.ok(elapsed>=9800&&elapsed<14500)
  await Promise.all([shot(a,'returned-a'),shot(b,'returned-b')])
  assert.deepEqual(h.errors,[])

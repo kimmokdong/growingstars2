@@ -74,12 +74,12 @@ test('24명이 첫 화면의 모습으로 등교해도 교실용 삼각형 예�
  assert.ok(average<=3200&&Math.max(...counts)<=4300)
 })
 
-for(const mode of ['lesson','recall'])test(mode+' 중 첫 모습과 같은 모습으로 등교할 수 있고 외모 변경은 막는다',()=>{
+test('모이는 중 첫 모습과 같은 모습으로 등교할 수 있고 외모 변경은 막는다',()=>{
  const room=new Classroom(),look={...startingLook(1),face:5,nose:3}
  let n=0
  const send=(as,type,data={})=>room.command(as,'s01',{type,id:'first-'+ ++n,epoch:room.s.epoch,data})
  const student=(type,look)=>send('student',type,{look})
- send('teacher',mode)
+ send('teacher','recall')
  student('join',look)
  assert.deepEqual(room.pupil('s01').look,look)
  const changed={...look,hair:6}
@@ -99,7 +99,7 @@ for(const mode of ['lesson','recall'])test(mode+' 중 첫 모습과 같은 모�
  room.pupil('s01').look=old
  assert.equal(student('join',{...old}).changed,false)
  assert.equal(room.pupil('s01').look,old)
- send('teacher','free',{minutes:0})
+ room.tick(room.s.returnAt)
  student('look',changed)
  assert.deepEqual(room.pupil('s01').look,changed)
  student('join',look)

@@ -11,7 +11,7 @@ assert.match(process.env.GS2_URL??'',/^http:\/\/127\.0\.0\.1:\d+$/)
 assert.ok(room==='test'&&Number(new URL(base).port)>5500)
 const health=await fetch(base+'/api/health').then(r=>r.json())
 assert.ok(health.app==='gs2-town'&&health.port===Number(new URL(base).port)&&!health.dev)
-process.env.GS2_EVIDENCE='evidence/tv-art'
+process.env.GS2_EVIDENCE??='evidence/tv-art'
 const h=await harness('tv-art'),flat=process.argv.includes('--flat')
 const start=performance.now(),ms=()=>Math.round(performance.now()-start)
 const report={
@@ -28,7 +28,7 @@ async function mark(name,data={}){
 const classroom=new Classroom(Date.now(),true)
 const trial=classroom.s
 const labels=[
- ['배추흰나비 · 한 점','곤충 장식'],['덕이근린공원 축구장','동네 엽서'],['책장 올빼미','방해꾼 모형'],
+ ['배추흰나비','곤충 장식'],['덕이근린공원 축구장','동네 엽서'],['책장 올빼미','방해꾼 모형'],
  ['별꼬리잉어','물결 유리병'],['완주 배지','모험']
 ]
 const counts=[0,1,2,3,4,5,120]
@@ -89,7 +89,7 @@ async function feed(n,gallery,live,change='new'){
  trial.rev++
  Object.assign(trial,{program:gallery?'exhibit':'auto',mode:'free',board,broadcast:live?{text:announcement,at:now}:null})
  const data=classroom.snapshot('tv','s01')
- assert.ok(data.shares.every(work=>!('owner' in work)))
+ assert.ok(data.shares.every((work,i)=>!('owner' in work)&&work.by===trial.pupils[Math.floor(i/5)].name))
  await t.evaluate(s=>window.playTVExample(s),data)
  return now
 }
@@ -129,7 +129,8 @@ async function geometry(){
    const tx=document.createRange();tx.selectNodeContents(title)
    const r=box(media)
    const strings=[...tx.getClientRects()].filter(x=>x.width>0&&x.height>0)
-   cards.push({index:Number(fig.dataset.artIndex),name:title.textContent,category:small?.textContent,
+   cards.push({index:Number(fig.dataset.artIndex),name:title===text?text.firstChild.textContent:title.textContent,category:small?.textContent,
+     finder:text.querySelector('span')?.textContent,
      captionSize:parseFloat(getComputedStyle(title).fontSize),lines:strings.length,media:[Math.round(r.width),Math.round(r.height)],
      natural:media instanceof HTMLImageElement?[media.naturalWidth,media.naturalHeight]:undefined,
      decoded:!(media instanceof HTMLImageElement)||media.complete&&media.naturalWidth>0,
@@ -158,6 +159,7 @@ async function inspect(target,where,n,gallery,live,page=0){
  for(const c of result.cards){
    const [name,category]=labels[(c.index+offset)%5]
    if(c.name!==name||gallery&&c.category!==category)err.push('이름 또는 종류 '+c.name)
+   if(c.finder!=='찾은 친구 · '+trial.pupils[Math.floor(c.index/5)].name)err.push('찾은 친구 '+c.index)
    if(!c.decoded||Math.min(...c.media)<15||!c.lines)err.push('비어 있는 그림 또는 글 '+c.index)
    if(Math.max(c.overflow,c.frameClip,c.cardClip)>2)err.push('잘림 '+JSON.stringify(c))
  }

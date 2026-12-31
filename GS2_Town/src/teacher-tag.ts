@@ -43,7 +43,7 @@ const winners={seekers:'술래 팀 승리',runners:'도망자 팀 승리',void:'
 const buttons={
  none:['open'],invite:['start','cancel'],ready:['end'],play:['pause','end'],paused:['resume','end'],result:[]
 }
-const labels={open:'초대 보내기',start:'경기 시작',cancel:'초대 취소',end:'경기 종료',pause:'일시 정지',resume:'다시 시작',lesson:'긴급 소집'}
+const labels={open:'초대 보내기',start:'경기 시작',cancel:'초대 취소',end:'경기 종료',pause:'일시 정지',resume:'다시 시작'}
 
 export const tagSection:FieldSection={
  key:'tag',title:'얼음땡',
@@ -87,17 +87,16 @@ export const tagSection:FieldSection={
    if(actions.dataset.phase!==key){
     actions.dataset.phase=key
     actions.replaceChildren()
-    for(const type of [...buttons[phase],'lesson']){
+    for(const type of buttons[phase]){
      const button=document.createElement('button')
      button.type='button'
      button.className='t-btn'+(['open','start','resume'].includes(type)?' primary':'')
      button.value=type
      button.textContent=type==='open'&&played?'한 판 더':labels[type as keyof typeof labels]
      button.onclick=async()=>{
-      if(type==='lesson'&&!confirm('모두 교실로 돌아가서 바로 수업을 시작할까요?'))return
       waiting=true
       controls()
-      await link.send(type==='lesson'?'lesson':'tag-'+type,type==='open'?{arena:arena.value,minutes:Number(minutes.value)}:{},false,undefined,result=>{
+      await link.send('tag-'+type,type==='open'?{arena:arena.value,minutes:Number(minutes.value)}:{},false,undefined,result=>{
        if(!result.ok)info.textContent=result.reason
       })
       waiting=false
@@ -162,7 +161,7 @@ export const tagSection:FieldSection={
    }
    title.textContent=game.winner?winners[game.winner]:phases[phase]
    counts.textContent=locked&&c?'참가 '+joined+'명 · 자유 '+c.free+'명 · 얼음 '+c.ice+'명 · 술래 '+c.seekers+'명 · 구출 '+game.rescues+'회 '+(game.reason??''):
-    s.mode!=='free'?'자유 활동 시간에 열 수 있어요.':''
+    s.mode!=='free'?'교실로 모이는 중이에요.':''
    roster.replaceChildren(...desk.players.map(p=>{
     const row=document.createElement('span')
     row.textContent=p.name+' · '+(!p.online?'재접속 대기':phase==='invite'?'참가':p.role==='seeker'?'술래':p.state==='ice'?'얼음':'자유')

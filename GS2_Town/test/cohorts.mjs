@@ -351,19 +351,19 @@ async function run(){
     '기한 뒤 전달된 취소 활동과 늦은 재전송 여섯 건이 상태·공지·복귀 시한을 바꾸지 않음')
  report.reconnect={dropped:4,noticeWhileOffline:{studentStreams:20,allRecipients:recipients,presenceCount:msg.count},
    graceMs:5500,warm:{count:2,afterMs:warmTime},expired:{afterMs:expiryTime,count:2,remaining:expired.count},
-   rejoined:{afterMs:coldTime,count:cold.length,online:returned.count,untilLessonMs:due-returned.serverTime},staleNoChange:ignored.length}
+   rejoined:{afterMs:coldTime,count:cold.length,online:returned.count,untilReturnMs:due-returned.serverTime},staleNoChange:ignored.length}
  mark('유예 후 복귀 대기 중 재등교',report.reconnect.rejoined)
- await wait(()=>teacher.view.mode==='lesson','실시간 복귀 시한 완료',11500)
- const lesson=await synced(teacher)
+ await wait(()=>teacher.view.mode==='free','실시간 복귀 시한 완료',11500)
+ const gathered=await synced(teacher)
  const all=students(main)
- const elapsed=lesson.serverTime-(due-10000)
+ const elapsed=gathered.serverTime-(due-10000)
  const completed=all.filter(p=>p.view.me.online&&p.view.me.zone==='class'&&
    p.view.me.returnNo===startedReturns.get(p.id)+1&&p.view.me.activity===null&&p.view.me.position===null)
- check(lesson.count===24&&completed.length===24&&lesson.mode==='lesson'&&lesson.returnAt===0&&elapsed>=10000&&
-   lesson.logs.filter(v=>v.text==='내 자리로 복귀').length===24&&tv.view.seats.filter(v=>v.online&&!v.seated).length===24,
-   '24명 모두 시한 후 수업 모드에서 한 번씩 복귀, 진행 활동·좌표 제거')
+ check(gathered.count===24&&completed.length===24&&gathered.mode==='free'&&gathered.returnAt===0&&elapsed>=10000&&
+   gathered.logs.filter(v=>v.text==='내 자리로 복귀').length===24&&tv.view.seats.filter(v=>v.online&&!v.seated).length===24,
+   '24명 모두 시한 후 한 번씩 복귀, 진행 활동·좌표 제거')
  check(all.every(p=>p.view.me.look&&p.view.me.look.skin===1&&p.view.broadcast?.text===finalMessage&&p.view.shares[0].photo===card)&&
-   lesson.pupils.find(p=>p.id==='s24').note===marker&&lesson.seats[1]==='s24'&&lesson.seats[23]==='s02',
+   gathered.pupils.find(p=>p.id==='s24').note===marker&&gathered.seats[1]==='s24'&&gathered.seats[23]==='s02',
    '교사 전용 메모와 교환한 좌석을 유지하며 모든 학생에게 최신 안내와 전시가 일치')
  const cast=live(main).length
  const clear=await teacher.event('clear')
@@ -382,9 +382,9 @@ async function run(){
    '옆 반에서만 보낸 변경도 본반 상태에 영향 없음')
  report.adjacent={activeStreams:3,teacherCount:side.count,simulatedByGame:4,startRev:side.rev,
     endBeforeOwnClear:sideFinal.rev,unwantedEvents:0,isolatedBothWays:true}
- report.recall={actualMs:elapsed,allOnline:lesson.count,returnedOnce:completed.length,
-   reachedObservers:cast,finishedRevision:lesson.rev,finalRevision:lastMain,activityRemaining:lesson.pupils.filter(p=>p.activity).length,
-   uniqueShares:lesson.shares.length,joins:lesson.logs.filter(v=>v.text==='등교했어요').length,exits:lesson.logs.filter(v=>v.text==='접속 종료').length}
+ report.recall={actualMs:elapsed,allOnline:gathered.count,returnedOnce:completed.length,
+   reachedObservers:cast,finishedRevision:gathered.rev,finalRevision:lastMain,activityRemaining:gathered.pupils.filter(p=>p.activity).length,
+   uniqueShares:gathered.shares.length,joins:gathered.logs.filter(v=>v.text==='등교했어요').length,exits:gathered.logs.filter(v=>v.text==='접속 종료').length}
  report.continuity=streams.map(p=>({room:p.room,role:p.role,slot:p.role==='student'?p.number:undefined,
     from:p.revs[0],to:p.revs.at(-1),received:p.revs.length,firstCard:p.firstHadCard}))
  check(report.continuity.every(p=>p.to-p.from+1===p.received)&&traffic.firstWithCard===26&&traffic.referencePictures>0,

@@ -342,13 +342,12 @@ test('닫힌 자리 근처로 도구와 함께 복귀하고 다음 판에는 술
  assert.equal(f.room.snapshot('tv').field.tag.phase,'play')
 })
 
-test('소집과 수업 시작은 즉시 내 자리로 옮겨 경기와 효과를 지운다',()=>{
- for(const type of ['recall','lesson']){
+test('모이기를 누르면 즉시 내 자리로 옮겨 경기와 효과를 지운다',()=>{
   const f=fixture(),[a,b]=f.people
   f.play()
   f.hit()
   f.help()
-  f.room.command('teacher','',{id:'수업시작-1',type,epoch:f.room.s.epoch},f.now())
+  f.room.command('teacher','',{id:'gather-1',type:'recall',epoch:f.room.s.epoch},f.now())
   assert.equal(f.open().phase,'none')
   assert.equal(f.room.snapshot('tv').field.tag.phase,'none')
   assert.equal(a.zone,'class')
@@ -357,7 +356,6 @@ test('소집과 수업 시작은 즉시 내 자리로 옮겨 경기와 효과를
   assert.equal(f.mine(b).state,undefined)
   assert.equal(f.mine(a).cooldownUntil,undefined)
   assert.equal(f.room.field.inspect().tag.players.length,0)
- }
 })
 
 test('초대 취소와 지도 변경은 남은 경기 상태를 정리한다',()=>{

@@ -15,9 +15,9 @@ test('응답이 사라져도 같은 번호로 두 번만 다시 보내고 거절
  const ids=[],link={state:{epoch:'one'},async act(type,data,id){
   ids.push(id)
   if(ids.length<3)throw Error('응답이 끊겼어요.')
-  return {ok:false,reason:'지금은 수업 중이에요.'}
+  return {ok:false,reason:'교실로 모이는 중이에요.'}
  }}
- assert.deepEqual(await request(link,'tool',{tool:'net'}),{ok:false,reason:'지금은 수업 중이에요.'})
+ assert.deepEqual(await request(link,'tool',{tool:'net'}),{ok:false,reason:'교실로 모이는 중이에요.'})
  assert.equal(ids.length,3)
  assert.equal(new Set(ids).size,1)
  link.act=async()=>{link.state.epoch='two';throw Error()}
@@ -111,7 +111,7 @@ test('방송·복귀·수업이 활동 화면보다 앞서고 우선순위가 �
  tv.update(s,{b:4})
  assert.deepEqual(log,['높음',3,3])
  assert.equal(main.hidden,true)
- for(const override of [{broadcast:{}},{mode:'recall'},{mode:'lesson'},{program:'lesson'}]){
+ for(const override of [{broadcast:{}},{mode:'recall'},{program:'lesson'}]){
   tv.update({...s,...override})
   assert.equal(main.hidden,false)
   assert.equal(log.at(-1),'닫기')

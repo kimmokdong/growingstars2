@@ -42,7 +42,7 @@ export interface EditorOptions {
 
 export const skinTone='#ffc79f'
 export const fixedLook=(look:Look):Look=>({...look,bottomColor:look.bottomColor??0,shoesColor:look.shoesColor??0,skin:1,face:4,nose:0})
-export const lookHint='자유 활동 때 모습을 바꿀 수 있어요.'
+export const lookHint='교실로 모이는 중이에요.'
 export const hairColors = ['#242f53','#372c31','#684135','#924d39','#b97848','#79518a','#2e5b61','#484c6c']
 export const eyeColors = ['#76412d','#3b3549','#437955','#436cac','#724f93','#b77628']
 export const topColors = ['#ffbf16','#f27399','#73dfbf','#a683eb','#4279da','#fafff9','#f76b4a','#2e5465']

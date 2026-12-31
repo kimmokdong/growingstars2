@@ -1,4 +1,4 @@
-// 교사 화면에서만 조작: 구역 닫기/열기, 얼음땡 열기→시작→잠시 멈춤→종료, 기증 곤충 이름 숨기기, 긴급 소집
+// 교사 화면에서만 조작: 구역 닫기/열기, 얼음땡 열기→시작→잠시 멈춤→종료, 기증 곤충 이름 숨기기, 교실로 모이기
 import { start, wait, Pad } from './lib.mjs'
 const [,, cwd, out] = process.argv; process.chdir(cwd); const g = await start(cwd, out)
 try {
@@ -17,5 +17,5 @@ try {
   for (const n of ['확인하기', '검사', '미리 보기', '초대', '모집', '열기']) if (names.some(v => v.includes(n))) { console.log('누름', n); await b(n); await g.shot(t, '7-' + n); if ((await g.state()).field.tag.phase !== 'none') break }
   console.log('단계', (await g.state()).field.tag.phase); for (const p of ps) { await p.locator('[data-pick="tag-join"]:visible').first().click().catch(e => console.log('참가 버튼 없음')); await wait(200) } await wait(1800); await g.shot(t, '8-joined'); console.log('버튼', (await t.locator('#t-field button:visible').allInnerTexts()).join(' | '))
   await b('시작'); await wait(3600); console.log('단계', (await g.state()).field.tag.phase); await g.shot(t, '9-play'); await b('멈춤').catch(async () => b('일시')); console.log('단계', (await g.state()).field.tag.phase); await g.shot(t, '10-pause')
-  const t0 = Date.now(); await b('긴급 소집'); console.log('확인', (await t.locator('dialog:visible').count())); await Promise.all(ps.map(p => g.until(p, s => s.zone === 'class' && s.mode === 'lesson', 9000, '착석'))).then(() => console.log('전원 착석', Date.now() - t0, 'ms')); await wait(400); await g.shot(ps[1], '11-recall'); for (const p of ps) { const s = await g.read(p); console.log(p.tag, s.zone, s.mode, JSON.stringify(s.hero.sit), s.hero.x.toFixed(1), s.hero.z.toFixed(1), s.hero.action) } console.log('경기', (await g.state()).field.tag.phase)
+  const t0 = Date.now(); await t.keyboard.press('Escape'); await t.locator('#t-call').click(); await g.until(ps[0], s => s.mode === 'recall'); console.log('확인', (await t.locator('dialog:visible').count())); await Promise.all(ps.map(p => g.until(p, s => s.zone === 'class' && s.mode === 'free', 15000, '착석'))).then(() => console.log('전원 착석', Date.now() - t0, 'ms')); await wait(400); await g.shot(ps[1], '11-recall'); for (const p of ps) { const s = await g.read(p); console.log(p.tag, s.zone, s.mode, JSON.stringify(s.hero.sit), s.hero.x.toFixed(1), s.hero.z.toFixed(1), s.hero.action) } console.log('경기', (await g.state()).field.tag.phase)
 } catch (e) { console.log('실패', e.stack.slice(0, 600)) } finally { await g.close() }

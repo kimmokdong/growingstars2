@@ -145,15 +145,15 @@ export function deskHTML(s:Student,index:number){
  const shared=!!k&&s.me.shared.includes(k)
  const options=s.me.bag.map(id=>choicesForDesk(s.me,id)).join('')
   return `<div class="s-current" ${k?'data-desk-focus tabindex="0" autofocus role="status"':''}>${detail?.art??icon('desk')}<div><small>${k&&detail?.name!==names[k]?names[k]:'내 책상에 올린 기념품'}</small><h3>${name}</h3></div></div>
- ${k?`<div class="s-desk-actions">${action('share',shared?'반에 공유했어요':'반에 공유',shared?'check':'star','s-major',shared?'disabled':'')+action('take','회수','bag')}</div><p class="s-privacy">${shared?'처음 공유한 작품은 책상을 바꿔도 반 전시에 남아요.':'이 작품 한 점만 반 전시와 TV에 공유해요. 기록과 점수는 나만 봐요.'}</p>`:''}
+ ${k?`<div class="s-desk-actions">${action('share',shared?'반에 공유했어요':'반에 공유',shared?'check':'star','s-major',shared?'disabled':'')+action('take','회수','bag')}</div><p class="s-privacy">${shared?'작품과 내 별명이 반 전시와 TV에 나와요. 책상을 바꿔도 전시에는 남아요.':'공유하면 작품과 내 별명이 반 전시와 TV에 나와요. 기록과 점수는 나만 봐요.'}</p>`:''}
   ${summary}
-  <div class="s-grid ds-links">${action('decorate','책상 꾸미기','pencil','',s.mode==='free'?'':'disabled title="자유 활동 시간에 꾸밀 수 있어요."')+action('campus','오늘의 교실','book')}</div>
+  <div class="s-grid ds-links">${action('decorate','책상 꾸미기','pencil','',s.mode==='recall'?'disabled title="'+lookHint+'"':s.me.activity?'disabled title="활동을 마친 뒤 꾸며 주세요."':'')+action('campus','오늘의 교실','book')}</div>
   ${options?`<h3>${k?'바꿔 놓기':'책상에 올리기'}</h3><div class="s-display">${options}</div>`:'<p>동네에서 발견한 기념품을 여기에 놓을 수 있어요. 반에 공유하면 뒤쪽 전시대에도 올라가요.</p>'}
  <div class="s-grid">${action('sit',s.me.sit?'일어나기':'앉기','desk')+action('close','그만 보기','back')}</div>`
 }
 export function exhibitHTML(s:Student){
  const n=s.shares.length
- return `${pathsButton(s)}${s.mode==='free'?action('visit','작은 전시관에 들어가기','album','s-major'):''}<p>함께 모은 작품 <b>${(n>4?n+'점':n+' / 4')+(n>=4?' · 목표 달성':'')}</b></p>${n?`<div class="s-exhibit">${s.shares.map((r,i)=>`<figure>${pieceInfo(r,true).art}<figcaption>${workCaption(r)}</figcaption></figure>`).join('')}</div>`:'<p>책상에 기념품을 올리고 ‘반에 공유’를 누르면 여기에서 함께 볼 수 있어요.</p>'}${action('close','돌아가기','back')}`
+ return `${pathsButton(s)}${s.mode==='free'?action('visit','작은 전시관에 들어가기','album','s-major'):''}<p>함께 모은 작품 <b>${(n>4?n+'점':n+' / 4')+(n>=4?' · 목표 달성':'')}</b></p>${n?`<div class="s-exhibit">${s.shares.map(r=>`<figure>${pieceInfo(r,true).art}<figcaption>${workCaption(r)}</figcaption></figure>`).join('')}</div>`:'<p>책상에 기념품을 올리고 ‘반에 공유’를 누르면 여기에서 함께 볼 수 있어요.</p>'}${action('close','돌아가기','back')}`
 }
 const tips:Record<Item,string>={
  fish:(fullTown?'가까운 한빛 실개천이나 소리천':'소리천')+' 체험 데크에서 찌를 던져요. 입질이 오면 낚싯대를 들고, 물고기가 쉴 때 줄을 감아 보세요. 물고기는 관찰 후 놓아줘요.',

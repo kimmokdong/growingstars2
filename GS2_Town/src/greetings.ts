@@ -11,7 +11,7 @@ export const greetings:Record<Greeting,{text:string;answer:string;hint:string;ma
 }
 export function greetPanel(){
  return `<div class="hello-grid">${Object.entries(greetings).map(([key,v])=>`<button data-pick="salute:${key}">${sticker(key==='wave'?'wave':key==='thanks'?'gift':'notice')}<b>${v.text}</b><small>${v.hint}</small></button>`).join('')}</div>
- <p>같은 공간에 있는 친구에게 잠깐 보여요. 교실에서는 가까운 모의 친구도 답해 줘요.</p>`
+ <p>같은 곳에 있는 친구에게 잠깐 보여요.</p>`
 }
 // 동시 인사 때 첫째로 내 말풍선을 보장한다. 가까운 세 개까지 겹치지 않게 표시한다.
 export function greetingsLayer(root:HTMLElement){

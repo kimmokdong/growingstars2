@@ -106,7 +106,7 @@ test('첫 설정, 등록 검증, 인원과 공개 범위, 쿠키 수명 및 즉�
  assert.ok(!JSON.stringify(view).includes('한별'))
  const tv=await teacher.ok(state+'?as=tv')
  assert.ok(!tv.pupils&&!tv.me)
- await status(teacher,403,'/api/event?as=tv',{type:'lesson'})
+ await status(teacher,403,'/api/event?as=tv',{type:'recall'})
  await status(teacher,403,'/api/position',{})
  await status(teacher,404,state+'?room=demo')
  const a=f.client(),b=f.client(),row=pupils[0]
@@ -131,7 +131,7 @@ test('첫 설정, 등록 검증, 인원과 공개 범위, 쿠키 수명 및 즉�
  for(const q of ['?as=teacher','?as=tv','?who=s02','?who=teacher'])await status(a,403,state+q)
  await status(a,403,accounts)
  await status(a,403,accounts,{action:'rotate'})
- for(const body of [{type:'lesson'},{type:'memo'},{type:'look',data:{who:'s02'}},{type:'join',as:'teacher'}])await status(a,403,'/api/event',body)
+ for(const body of [{type:'recall'},{type:'memo'},{type:'look',data:{who:'s02'}},{type:'join',as:'teacher'}])await status(a,403,'/api/event',body)
  await status(a,403,'/api/field',{who:'s02'})
  const streams=await Promise.all([a,a,a,a,b].map(c=>c.request('/api/stream',undefined,{'accept-encoding':'br'},true)))
  const ended=Promise.all(streams.map(revoked))

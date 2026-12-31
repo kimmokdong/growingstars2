@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict'
-import {harness,reset,teacher,submit,delay,room} from './driver.mjs'
+import {harness,reset,teacher,delay,room} from './driver.mjs'
 assert.equal(room,'test')
 const h=await harness('tv-day')
 const report={browser:h.browser.version(),zone:'Asia/Seoul',cases:[],errors:h.errors,ok:false}
@@ -47,8 +47,10 @@ try{
  await inspect('00:00','등교 전','국어',undefined,'midnight',3)
  assert.equal((await h.state()).count,0)
  // 교사 메시지가 오면 서버 시간으로 보정하므로 보정이 끝난 다음에 새 시험 시각을 적용한다.
- await teacher(t,'lesson');await submit(t)
+ await teacher(t,'tv');await t.locator('[data-do=program][data-val=lesson]').click()
  await v.locator('[data-view=lesson]').waitFor()
+ await t.keyboard.press('Escape')
+ await v.locator('#v-mode').getByText('칠판 안내',{exact:true}).waitFor()
  await v.clock.setFixedTime(new Date())
  await v.reload()
  await v.locator('[data-view=lesson] #v-number').waitFor()

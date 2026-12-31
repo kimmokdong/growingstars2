@@ -1,4 +1,4 @@
-import {categories,labels,zones,esc,online,className,clock,left,modes,byId,type Teacher,type Person} from './data'
+import {categories,labels,zones,esc,online,className,clock,secondsLeft,modes,byId,type Teacher,type Person} from './data'
 import {icon} from './icons'
 import type {Link} from './sync'
 import {protectIME} from './sign-in'
@@ -29,7 +29,7 @@ export const template=()=>`
      ${heading('play','활동 열고 닫기','<span>켠 활동만 학생에게 열립니다.</span>')}
      <div class="ad-actions">
       <div class="t-row">${categories.map(k=>`<button class="t-switch" role="switch" data-item="${k}"><i></i>${labels[k]}<b>0</b></button>`).join('')}</div>
-      <div class="t-row">${button('lesson','수업 시작','teacher')+button('free','자유 활동 열기','clock')+button('tag','얼음땡 열기','wave')}</div>
+      <div class="t-row">${button('tag','얼음땡 열기','wave')}</div>
      </div>
      <div id="ad-live" hidden></div>
      <div id="ad-tag" hidden></div>
@@ -82,8 +82,8 @@ export function dialog(title:string,symbol:string,content:string,ok:string,submi
 function setText(el:Element,text:string){if(el.textContent!==text)el.textContent=text}
 const where=(p:Person)=>p.online?zones[p.zone]:'비접속'
 export function updateTime(link:Link<Teacher>){
- const s=link.state,until=s.until||s.returnAt
- setText(byId('t-mode').querySelector('b')!,until?left(until,link.now()):'')
+ const {returnAt}=link.state
+ setText(byId('t-mode').querySelector('b')!,returnAt?secondsLeft(returnAt,link.now()):'')
 }
 export function update(s:Teacher&{saveWarning?:boolean}){
  const list=pupils(s),notes=diaries(s),pending=roles(s)
@@ -95,11 +95,11 @@ export function update(s:Teacher&{saveWarning?:boolean}){
  const recall=s.mode==='recall',call=byId('t-call')
  if(call.dataset.do!==(recall?'keep':'recall')){
   call.dataset.do=recall?'keep':'recall'
-  call.innerHTML=recall?icon('revert')+'복귀 취소':icon('bell')+'교실로 모이기'
+  call.innerHTML=recall?icon('revert')+'모이기 취소':icon('bell')+'교실로 모이기'
  }
  const home=list.filter(p=>p.online&&p.zone==='class').length
  byId('ad-recall').hidden=!recall
- setText(byId('ad-recall'),`복귀 완료 ${home}명　·　정리 중 ${s.count-home}명`)
+ setText(byId('ad-recall'),`모인 학생 ${home}명 · 오는 중 ${s.count-home}명`)
  const count=notes.length+pending.length,badge=byId('ad-badge')
  if(badge.textContent!==String(count)){
   badge.hidden=count===0
@@ -163,7 +163,7 @@ export function update(s:Teacher&{saveWarning?:boolean}){
   setText(row.querySelector('strong')!,p.name)
   setText(row.querySelector('span')!,p.role)
  }
- for(const [key,off] of [['all-notes',!notes.length],['all-roles',!pending.length],['roles',!list.length],['lesson',s.mode==='lesson']] as const)
+ for(const [key,off] of [['all-notes',!notes.length],['all-roles',!pending.length],['roles',!list.length]] as const)
   document.querySelector<HTMLButtonElement>('[data-do="'+key+'"]')!.disabled=off
 }
 

@@ -48,7 +48,7 @@ import {openEditor,portrait,type Look} from './avatar'
 import {mapView,place,outside,nearestBus,observationNotes,closedGoal,type Travel} from './navigation'
 import {distance} from './activities/life'
 import {getData} from './town/map'
-import {online,demo,demoNote,byId,esc,toast,left,items,activities,labels,zones,className,who,type Student,type Item} from './data'
+import {online,demo,demoNote,byId,esc,toast,secondsLeft,items,activities,labels,zones,className,who,type Student,type Item} from './data'
 import {action,albumHTML,boardHTML,controlsHTML,deskHTML,exhibitHTML,hudHTML,infoHTML,introHTML,menuHTML,pathsResult,photoHTML,prizeHTML,profileHTML,routesHTML,treasures} from './student-view'
 import './student-art/theme.css'
 import './student-art/backpack.css'
@@ -258,6 +258,7 @@ export async function start(){
   if(game.active||game.editor||game.busy||game.hero.live&&game.hero.action!=='happy'){
    toast('동작을 마친 뒤 바꿀 수 있어요.');return
   }
+  const origin=screen
   cancelWelcome()
   dismiss();game.editor=true;input.clear();studio.hidden=false;hud.hidden=true;front.hidden=true
   const epoch=state().epoch
@@ -268,7 +269,7 @@ export async function start(){
     game.controls.clear()
   }
   editing=openEditor(studio,{look,step,first,
-   onCancel:()=>{leave();if(first)menu('first');else menu(step==='face'?'profile':'bag')},
+   onCancel:()=>{leave();if(first)menu('first');else if(origin)menu(origin)},
    onApply:async next=>{
     leave()
     if(epoch!==state().epoch)return
@@ -276,6 +277,7 @@ export async function start(){
     if(state().mode!=='free'){toast(lookHint);return}
     if(await link.send('look',{look:next})){
       updateFace();fx.play('star');toast('새 모습을 적용했어요.')
+      if(origin&&!screen&&game.unlocked&&state().epoch===epoch)menu(origin)
     }
    }},drafts.open(look,first))
  }
@@ -386,6 +388,7 @@ export async function start(){
   const back=stack.at(-1)==='bag'&&['item','treasures','album','lake-album','profile'].includes(key)
     ?`<button class="s-pack-back" data-pick="bag" aria-label="가방으로 돌아가기">${icon('back')}<span>가방</span></button>`:''
   panel.innerHTML=`<header><h2 id="s-panel-title">${coverArt(key,i)}${heading}</h2>${back}<span class="s-charm" aria-hidden="true">${sticker('charm')}</span><button class="s-cross" aria-label="닫기" data-pick="close">${icon('close')}</button></header><div class="s-body">${body}</div>`
+  if(key==='decorate')panel.append(panel.querySelector('.ds-actions')!)
   const slot=key==='bag'?restorePocket(panel,priorPocket,fromBug?pageId:undefined):null
   const preferred=pick?panel.querySelector<HTMLButtonElement>('[data-pick="'+pick+'"]:not(:disabled)'):null
   const focus=slot??preferred??panel.querySelector<HTMLElement>('.s-body [autofocus]:not(:disabled)')??panel.querySelector<HTMLButtonElement>('.s-body button:not(:disabled)')??panel.querySelector('button')
@@ -397,7 +400,7 @@ export async function start(){
   const view=(title:string,i:string,body:string,v='')=>display(key,title,i,body,v,keep)
   switch(key){
    case 'first':
-    view('우리 반 확인','student',`<div class="s-intro-id">${sticker('school')}<div><span>운정초${demo?' · 체험용 학급':s.persistent?'':' · 가상 학급'}</span><h3>${className}　${esc(s.me.name)}</h3></div></div><p>얼굴과 머리를 먼저 고르고, 다음에 옷과 가방을 맞춰요. 등교 후에는 자유 활동 때 다시 바꿀 수 있어요.</p>${action('setup','내 모습 만들기','arrow','s-major')+action('close','뒤로','back')}`)
+    view('우리 반 확인','student',`<div class="s-intro-id">${sticker('school')}<div><span>운정초${demo?' · 체험용 학급':s.persistent?'':' · 가상 학급'}</span><h3>${className}　${esc(s.me.name)}</h3></div></div><p>얼굴과 머리를 먼저 고르고, 다음에 옷과 가방을 맞춰요. 등교 후에도 언제든 다시 바꿀 수 있어요.</p>${action('setup','내 모습 만들기','arrow','s-major')+action('close','뒤로','back')}`)
     break
    case 'menu':{
     const options=game.field.modules.tag.active()?tagMenu(!!s.me.field?.tag?.watching):menuHTML(!!game.active,!game.active&&s.mode==='free')
@@ -405,7 +408,7 @@ export async function start(){
     break
    }
    case 'greet':{
-    if(s.mode!=='free'||game.active){toast('자유 활동 때 잠깐 멈춰서 인사해요.');return}
+    if(s.mode!=='free'||game.active){toast(s.mode==='recall'?lookHint:'활동을 마친 뒤 인사해요.');return}
     view('친구에게 인사하기','wave',greetPanel())
     break
    }
@@ -440,7 +443,7 @@ export async function start(){
     break
    }
    case 'campus':
-    if(s.mode==='recall'||game.active||!s.campus||!s.me.journal){toast(s.mode==='recall'?'교실로 돌아간 뒤 열어 주세요.':'활동을 마친 뒤 열어 주세요.');return}
+    if(s.mode==='recall'||game.active||!s.campus||!s.me.journal){toast(s.mode==='recall'?lookHint:'활동을 마친 뒤 열어 주세요.');return}
     view('오늘의 교실','book',schoolBook(s),'cp-panel');break
    case 'notebook':{
     if(!s.me.journal||!s.campus||s.me.zone!=='class'||s.mode==='recall')return
@@ -894,9 +897,12 @@ export async function start(){
  }
  function updateClock(){
   const s=state(),t=link.now()
-  const label=s.mode==='lesson'?'수업 중':s.mode==='recall'?'복귀 중':s.until?left(s.until,t):'자유 활동'
-  if(el('time').textContent!==label)el('time').textContent=label
-  if(s.mode==='recall'&&document.getElementById('s-sec'))el('sec').textContent=Math.max(0,Math.ceil((s.returnAt-t)/1000))+'초'
+  const label=s.mode==='recall'?secondsLeft(s.returnAt,t):''
+  el('zone').hidden=!!label
+  el('time').hidden=!label
+  const text=label?'모이는 중 '+label:''
+  if(el('time').textContent!==text)el('time').textContent=text
+  if(label&&document.getElementById('s-sec'))el('sec').textContent=label
  }
  function marker(id:string,text:string,x:number,y:number,z:number){
   const elmt=el(id)
@@ -1009,7 +1015,6 @@ export async function start(){
     const p=game.prompt.place
     marker('spotmark',icon('camera')+p.name,p.x,1.9,p.z);mark=true
   }else if(game.zone==='class'&&arrival&&s.mode==='free'&&!game.active)note='내 책상을 살펴보거나 복도로 나가요. 길 찾기에서 목적지를 고를 수 있어요.'
-  else if(s.mode==='lesson'&&!game.active)note='수업 시간이에요. 오늘의 칠판을 확인해 보세요.'
   if(game.zone!=='puzzle'&&(game.active==='battle'||game.active==='quest')){
     const site=place(game.me.activity!.site)
     if(distance(site,h)>6.65&&!game.sending)note='조금 더 걸어가면 활동을 마치고 산책을 이어가요.'

@@ -69,7 +69,7 @@
 #s-panel p{color:color-mix(in srgb,var(--line) 78%,#9daabb);line-height:1.47}
 #s-panel small{color:color-mix(in srgb,var(--line) 70%,#a0b2b8)}
 #s-panel h3{letter-spacing:-.038em}
-#s-panel .s-role,#s-panel .s-board,#s-panel .s-current,#s-panel .s-intro-id,#s-panel .s-guide{
+#s-panel .s-role,#s-panel .s-current,#s-panel .s-intro-id,#s-panel .s-guide{
  border:1.7px dashed #827a5959;background:#fff1c2;border-radius:.78em;box-shadow:0 .19em #85692a1b
 }
 .s-current>.s-sticker,.s-intro-id>.s-sticker{width:4.2em;height:4.2em}
@@ -125,8 +125,13 @@
 #s-overlay[data-skin=journal] .s-body .s-choice.s-major{
  color:var(--paper);background:var(--moss);box-shadow:inset 0 .14em #fff2,0 .17em #152f26,0 .22em .27em #4f321733
 }
-#s-panel :is(.s-privacy,.s-board){font-family:var(--hand)}
-#s-panel .s-board{font-size:1.33em;rotate:-.75deg}
+#s-panel .s-board{
+ font-family:var(--hand);
+ display:block;background:#194c40;color:#fff;line-height:1.46;font-size:1.33em;padding:.95em;
+ border:.32em solid #c6935c;border-radius:.65em;box-shadow:inset 0 0 0 .09em #103c32,0 .16em #905e38;
+ overflow-wrap:anywhere;word-break:keep-all
+}
+#s-top-left .s-loc #s-zone[hidden]+#s-time{border:0;padding:0}
 #s-panel .s-body .s-choice:hover:enabled{border-color:var(--royal)}
 #s-panel :is(.s-display,.s-album,.s-open,.s-exhibit,.s-samples)>:is(button,figure,div){
  position:relative;border:1px solid #d8cba4;background:#fffef8;color:var(--line);border-radius:.4em;

@@ -1,7 +1,7 @@
 // node test/one.mjs schoolday · 같은 브라우저의 세 화면, 실제 시계, 연속 두 차시
 import assert from 'node:assert/strict'
 import {base,room,harness,read,waitState,depart,follow,walk,captureBug,delay,teacher} from './driver.mjs'
-import {keyButton,editorReady,send,free} from './classroom.mjs'
+import {keyButton,editorReady,send} from './classroom.mjs'
 assert.equal(room,'test')
 assert.equal(new URL(base).hostname,'127.0.0.1')
 assert.ok(process.env.GS2_URL&&Number(new URL(base).port)>5500)
@@ -162,9 +162,11 @@ async function display(i){
  await teacher(t,'tv')
  await t.locator('[data-do=program][data-val=exhibit]').click()
  await v.locator('.v-gallery').waitFor()
+ assert.equal(await v.locator('.v-gallery figure').count(),i)
  await t.keyboard.press('Escape')
  await snap('show-'+i)
- assert.equal(await v.locator('.v-gallery figure').count(),i)
+ await teacher(t,'tv');await t.locator('[data-do=program][data-val=auto]').click()
+ await t.keyboard.press('Escape')
  await step('공유 뒤 TV 전시',{target,count:i})
 }
 async function recall(i){
@@ -173,7 +175,7 @@ async function recall(i){
  await press('e');await waitState(p,s=>s.zone==='hall'&&s.unlocked)
  await teacher(t,'recall')
  await waitState(p,s=>s.mode==='recall')
- await v.locator('#v-mode').filter({hasText:'교실 복귀'}).waitFor()
+ await v.locator('#v-mode').filter({hasText:'모이는 중'}).waitFor()
  const start=await h.state(),deadline=start.returnAt
  const audit={deadline,remaining:deadline-Date.now(),ticks:[]}
  R.returns.push(audit)
@@ -183,8 +185,8 @@ async function recall(i){
   audit.ticks.push({remaining:deadline-Date.now(),student:parseInt(a),tv:parseInt(b)})
   await delay(260)
  }
- await waitState(p,s=>s.mode==='lesson'&&s.zone==='class'&&s.unlocked&&s.prompt==='내 책상',10000)
- await v.locator('#v-mode').getByText('수업 중').waitFor()
+ await waitState(p,s=>s.mode==='free'&&s.zone==='class'&&s.unlocked&&s.prompt==='내 책상',10000)
+ await v.locator('#v-mode').getByText('활동 중').waitFor()
  audit.afterMs=Date.now()-deadline
  const state=await h.state()
  assert.equal(state.logs.filter(r=>r.text==='내 자리로 복귀').length,i)
@@ -232,13 +234,12 @@ try{
  assert.equal((await h.state()).shares.length,0)
  await step('같은 학급 세 화면 연결',{at})
  for(let i=1;i<=2;i++){
-   if(i===2){await free(t,15);await waitState(p,s=>s.mode==='free')}
+   if(i===2)await waitState(p,s=>s.mode==='free')
    await dress(i)
    await notify(i)
-   if(i===1)await free(t,15)
    await display(i)
    await recall(i)
-   await sample('수업 '+i,true)
+   await sample('복귀 '+i,true)
    // 뒤의 장시간 계측에 앞서 본문 탐색과 학급 연결을 분리해 기록했는지 확인한다.
    for(const role of roles){
      const l=R.links[role]
@@ -256,7 +257,7 @@ try{
      await press('Escape');await ready()
    }
    const s=await h.state()
-   assert.deepEqual([s.mode,s.shares.length,s.pupils[0].look.hair,s.pupils[0].look.skin],['lesson',2,7,1])
+   assert.deepEqual([s.mode,s.shares.length,s.pupils[0].look.hair,s.pupils[0].look.skin],['free',2,7,1])
    await sample('유지 '+n,n%9===0)
  }
  await sample('수업 종료',true)

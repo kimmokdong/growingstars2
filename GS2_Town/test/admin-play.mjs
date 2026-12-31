@@ -5,7 +5,7 @@ import {join} from 'node:path'
 import {chromium} from 'playwright'
 import {fixture,pupils,secret} from './online-fixture.mjs'
 
-const started=performance.now(),dir='evidence/admin/'
+const started=performance.now(),dir=(process.env.GS2_EVIDENCE||'evidence/admin')+'/'
 mkdirSync(dir,{recursive:true})
 const f=await fixture(),errors=[],dialogs=[]
 const rows=[...pupils.slice(0,5),pupils[23]]
@@ -145,20 +145,17 @@ try{
   }
  }
  await click('#t-call')
- await wait(t,'#ad-recall',/복귀 완료 6명.*정리 중 0명/)
+ await wait(t,'#ad-recall',/모인 학생 6명 · 오는 중 0명/)
  await wait(a,'#s-recall','교실로 모여요')
- await wait(tv,'#v-mode','교실 복귀')
+ await wait(tv,'#v-mode','모이는 중')
  await click('#t-call')
- await wait(t,'#t-mode','자유 활동')
- await act('lesson')
- await wait(tv,'#v-mode','수업 중')
- assert.equal((await state(b)).mode,'lesson')
- for(const minutes of [8,0]){
-  await act('free')
-  await t.fill('[name=minutes]',String(minutes))
-  await submit()
-  assert.equal(!!(await state(a)).until,!!minutes)
- }
+ await wait(t,'#t-mode','활동 중')
+ await click('#t-call')
+ await wait(t,'#t-mode','모이는 중')
+ await tv.locator('#v-mode').filter({hasText:'모이는 중'}).waitFor()
+ await tv.locator('#v-mode').filter({hasText:'활동 중'}).waitFor({timeout:15000})
+ assert.equal((await state(b)).mode,'free')
+ assert.ok(!('until' in await state(a)))
  const announce=async(kind,text)=>{
   await act('broadcast')
   await t.fill('#t-dialog textarea',text)
@@ -174,7 +171,7 @@ try{
  await announce('board','새로운 정원 이야기')
  assert.equal((await state(b)).board,'새로운 정원 이야기')
  await shot(tv,'tv')
- console.log('다섯 활동 · 소집 취소 · 수업 · 자유 활동 · 방송과 칠판 통과')
+ console.log('다섯 활동 · 모이기 취소 · 복귀 직후 활동 · 방송과 칠판 통과')
  await act('tag')
  const tag=k=>click('#ad-tag button[value='+k+']')
  await t.waitForSelector('#ad-tag button[value=open]:enabled')

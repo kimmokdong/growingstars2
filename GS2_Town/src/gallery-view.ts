@@ -2,7 +2,7 @@ import {type Item,type Student,activities,items} from './data'
 import {type GallerySpot,exhibits,labels} from './gallery/layout'
 import {picture,icon} from './icons'
 import {action} from './student-view'
-import {pieceInfo} from './artworks'
+import {pieceInfo,finderCaption} from './artworks'
 
 const questions:Record<Item,string>={
  life:'가까이에서 곤충의 등과 다리, 더듬이를 살펴봐요.',
@@ -23,8 +23,8 @@ export function labelCard(s:Student,p:GallerySpot){
  const k=p.id
  if(k==='exit')return ''
  const shared=s.shares.filter(r=>r.item===k)
- const names=[...new Set(shared.map(r=>pieceInfo(r).name))]
- const title=shared.length?`<div class="g-caption"><small>우리 반이 공유한 작품 · ${shared.length}점</small><h3>${names.join(' · ')}</h3></div>
+ const works=shared.map(r=>`<h3>${pieceInfo(r).name}</h3><small>${finderCaption(r.by)}</small>`).join('')
+ const title=shared.length?`<div class="g-caption"><small>우리 반이 공유한 작품 · ${shared.length}점</small>${works}</div>
  <p>${questions[k]}</p>`:
  `<div class="g-caption"><small>첫 작품을 기다려요</small><h3>${items[k]}</h3></div>
  <p>동네에서 ‘${activities[k]}’을 마친 뒤 내 책상에 기념품을 올리고 ‘반에 공유’를 눌러 보세요.</p>`

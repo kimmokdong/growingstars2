@@ -35,6 +35,7 @@ try{
     await h.shot(p,'look-'+top,420)
     await ed(p,'next').click()
     if(top===8)await p.getByRole('button',{name:'교실 둘러보기'}).click()
+    else{await p.locator('#s-overlay[data-page=bag]').waitFor();await p.keyboard.press('Escape')}
     const current=await waitState(p,s=>s.playing&&s.unlocked&&s.look?.top===top,16000)
     const look=current.look
     assert.deepEqual(look,{...look,...chosen,face:4,nose:0,eyeColor:4,top,...ensembles[top]})

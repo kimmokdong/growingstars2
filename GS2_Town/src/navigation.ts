@@ -138,7 +138,6 @@ export class Navigator{
   let action=this.option
   if(s.mode==='recall')action='desk'
   if(action==='none')return null
-  if(zone==='class'&&s.mode==='lesson'&&!['shelf','desk','board'].includes(action))action='board'
   const goal=(a:SchoolSpot,label:string,key:string,dest:Point=a)=>({x:dest.x,z:dest.z,label,key,range:.265})
   if(zone==='class'){
    if(action==='desk'||action==='entrance')return {...seat,label:'내 책상',key:'desk',range:.17}

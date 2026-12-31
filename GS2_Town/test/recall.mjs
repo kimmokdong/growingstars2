@@ -14,7 +14,7 @@ assert.ok(target.protocol === 'http:' && target.hostname === '127.0.0.1' && targ
 process.env.GS2_URL = target.origin
 const { base, room, harness, reset, quick, waitState, teacher, submit, read, btn, delay,
   choose, depart, follow, walk, press } = await import('./driver.mjs')
-const { free, send, editorReady, ed, pick, part, inspectTV } = await import('./classroom.mjs')
+const { send, editorReady, ed, pick, part, inspectTV } = await import('./classroom.mjs')
 const { enterBattle } = await import('./battle.mjs')
 const cases = { edit, notice, quest, battle, finish, edge }
 const keys = process.argv.length > 2 ? process.argv.slice(2) : Object.keys(cases)
@@ -62,43 +62,42 @@ async function scene(name, ms = 100) {
 const textIn = (page, selector, text, timeout = 5000) =>
   page.locator(selector).getByText(text, { exact: false }).first().waitFor({ timeout })
 const mode = async label => v.locator('#v-mode').filter({ hasText: label }).waitFor({ timeout: 5500 })
-const lessonState = s => s.zone === 'class' && s.mode === 'lesson' && !s.hero.sit && !s.activity && !s.trial && s.unlocked
+const readyAtDesk = s => s.zone === 'class' && s.mode === 'free' && !s.hero.sit && !s.activity && !s.trial && s.unlocked
 async function cleanClass(linger = 300) {
-  const end = await waitState(p, lessonState, 13500)
-  await mode('수업 중')
+  const end = await waitState(p, readyAtDesk, 13500)
+  await mode('활동 중')
   const frames = []
   const until = Date.now() + linger
   do {
     const q = await read(p)
     frames.push(q.hero.hp)
-    assert.ok(lessonState(q) && q.hero.hp === 100 && !q.hero.armed)
+    assert.ok(readyAtDesk(q) && q.hero.hp === 100 && !q.hero.armed)
     await delay(75)
   } while (Date.now() < until)
-  const arrived = await waitState(p, s => lessonState(s) && s.prompt === '내 책상')
+  const arrived = await waitState(p, s => readyAtDesk(s) && s.prompt === '내 책상')
   const st = await state()
   const me = st.pupils.find(person => person.id === 's01')
-  mark(me.zone === 'class' && !me.activity && !me.sit && st.mode === 'lesson' && arrived.at === st.seats.indexOf('s01'),
-    '수업 전환 후 내 책상 옆에서 HP 100, 미완료 활동과 장비 해제',
+  mark(me.zone === 'class' && !me.activity && !me.sit && st.mode === 'free' && arrived.at === st.seats.indexOf('s01'),
+    '모이기 완료 후 내 책상 옆에서 HP 100, 미완료 활동과 장비 해제',
     { samples: frames.length, minHp: Math.min(...frames), maxHp: Math.max(...frames), seat: end.at + 1, zone: end.zone })
   return arrived
 }
-async function reopen() {
-  await free(t, 10)
-  await mode('자유 활동')
+async function walkAgain() {
+  await mode('활동 중')
   const start = await waitState(p, s => s.mode === 'free' && s.unlocked)
   await p.keyboard.down('Space')
   let walked
   try {
     walked = await waitState(p, s => Math.hypot(s.hero.x - start.hero.x, s.hero.z - start.hero.z) > .18, 2000)
   } finally { await p.keyboard.up('Space') }
-  mark(walked.zone === 'class' && walked.hero.hp === 100, '자유 활동 재개 뒤 키보드 이동 확인')
+  mark(walked.zone === 'class' && walked.hero.hp === 100, '복귀 직후 키보드 이동 확인')
 }
 async function recall() {
   const began = Date.now()
   await teacher(t, 'recall')
   const [s] = await Promise.all([
     waitState(p, q => q.mode === 'recall'),
-    mode('교실 복귀'),
+    mode('모이는 중'),
     p.locator('#s-recall').waitFor(),
     t.locator('#t-call[data-do=keep]').waitFor(),
   ])
@@ -107,10 +106,6 @@ async function recall() {
   mark(pub.mode === 'recall' && pub.returnAt > pub.serverTime, '교사·학생·TV가 같은 복귀 상태 수신',
     { elapsed, remainingMs: pub.returnAt - pub.serverTime, zone: s.zone, active: s.activity })
   return pub.returnAt
-}
-async function forceLesson() {
-  await teacher(t, 'lesson')
-  await submit(t)
 }
 async function go(target) {
   await choose(p, target)
@@ -139,32 +134,32 @@ async function edit() {
   const deadline = await recall()
   await scene('draft-recall')
   await tv()
-  await Promise.all([textIn(v, '#v-bottom', message), mode('교실 복귀')])
+  await Promise.all([textIn(v, '#v-bottom', message), mode('모이는 중')])
   const reopened = await state('tv')
   mark(reopened.returnAt === deadline && reopened.count === 0 && await pick(p, 1).getAttribute('aria-pressed') === 'true',
     '방송 중 TV 닫고 다시 열어도 복귀 시각과 학생 초안 유지')
   await scene('reopened')
-  await waitState(p, s => s.editor && !s.playing && s.mode === 'lesson', 13000)
-  await mode('수업 중')
-  const inLesson = await state()
-  mark(!inLesson.pupils[0].look && !inLesson.count && await pick(p, 1).getAttribute('aria-pressed') === 'true',
+  await waitState(p, s => s.editor && !s.playing && s.mode === 'free', 13000)
+  await mode('활동 중')
+  const gathered = await state()
+  mark(!gathered.pupils[0].look && !gathered.count && await pick(p, 1).getAttribute('aria-pressed') === 'true',
     '정리 종료 후 첫 등교 초안 유지, 저장하기 전에는 접속·외형 미확정', { deltaMs: Date.now() - deadline })
-  await scene('draft-lesson')
+  await scene('draft-returned')
   await ed(p, 'next').click()
   await p.getByRole('button', { name: '교실 둘러보기' }).click()
   const joined = await cleanClass()
   mark(joined.look.hair === 2 && joined.look.bag === 1 && joined.look.skin === 1,
-    '외형과 착장을 적용하면 수업 중인 교실로 등교', joined.look)
+    '외형과 착장을 적용하면 교실로 등교', joined.look)
   await scene('joined')
   await p.keyboard.press('m')
-  const locked = p.locator('#s-panel [data-pick="go:battle"]')
-  await locked.waitFor()
-  mark(await locked.isDisabled(), '수업 시간 신규 전투 시작 불가')
+  const battleRoute = p.locator('#s-panel [data-pick="go:battle"]')
+  await battleRoute.waitFor()
+  mark(await battleRoute.isEnabled(), '모이기 직후 전투 길 찾기 가능')
   await p.keyboard.press('Escape')
   await teacher(t, 'clear')
   await p.locator('#s-broadcast').waitFor({ state: 'hidden' })
-  await v.locator('#v-bottom').waitFor({ state: 'hidden' })
-  await reopen()
+  await textIn(v, '#v-bottom', (await state()).board)
+  await walkAgain()
   const token = '가상메모_복귀화면검수_2471'
   await t.locator('[data-do=seat][data-val=s01]').click()
   await t.locator('[name=memo]').fill(token)
@@ -173,7 +168,7 @@ async function edit() {
   const privateState = await state()
   await waitState(p, q => q.rev >= privateState.rev)
   await v.reload()
-  await mode('자유 활동')
+  await mode('활동 중')
   mark(privateState.pupils[0].note === token && packets.length > 2 &&
     !packets.join('').includes(token) && !JSON.stringify(await state('tv')).includes(token) &&
     !JSON.stringify(await state('student')).includes(token) && !(await v.locator('body').innerText()).includes(token),
@@ -199,20 +194,21 @@ async function edit() {
   await recall()
   await teacher(t, 'keep')
   await waitState(p, s => s.editor && s.mode === 'free')
-  mark(await pick(p, next).getAttribute('aria-pressed') === 'true', '복귀 취소 뒤 재편집 선택 유지')
+  mark(await pick(p, next).getAttribute('aria-pressed') === 'true', '모이기 취소 뒤 재편집 선택 유지')
   await recall()
   await scene('reedit')
-  await waitState(p, s => s.editor && s.mode === 'lesson', 13500)
-  await mode('수업 중')
+  await waitState(p, s => s.editor && s.mode === 'free', 13500)
+  await mode('활동 중')
   const st = await state()
   mark(st.count === 5 && st.pupils[0].look.eyes === joined.look.eyes && await pick(p, next).getAttribute('aria-pressed') === 'true',
-    '재편집 중 수업 전환 후 초안은 남고 저장된 모습과 접속 수는 유지')
-  await scene('reedit-lesson')
+    '재편집 중 모이기 완료 후 초안은 남고 저장된 모습과 접속 수는 유지')
+  await scene('reedit-returned')
   await ed(p, 'next').click()
-  await p.locator('#toast').filter({hasText:'자유 활동 때 모습을 바꿀 수 있어요.'}).waitFor()
+  await p.locator('#s-overlay[data-page=profile]').waitFor()
+  await p.keyboard.press('Escape')
   const applied = await cleanClass()
-  mark(applied.look.eyes === joined.look.eyes && applied.look.hair === 2 && applied.look.bag === 1, '수업 전환 후 기존 모습 유지')
-  await reopen()
+  mark(applied.look.eyes === next && applied.look.hair === 2 && applied.look.bag === 1, '모인 뒤에는 수정한 모습 적용')
+  await walkAgain()
   await t.locator('#t-layout').selectOption('single')
   await waitState(p, s => s.prompt === '내 책상')
   await scene('single', 470)
@@ -230,11 +226,9 @@ async function edit() {
   await shot(p, 'edit-single24-student', 500)
   const present = await state()
   mark(seated.peers.length === 23 && present.pupils[0].sit && present.count === initial.count &&
-    seated.look.hair === 2 && seated.look.eyes === joined.look.eyes && seated.look.skin === 1,
+    seated.look.hair === 2 && seated.look.eyes === next && seated.look.skin === 1,
     '같은 학생이 개별 24석에서 외형을 유지하고 앉아도 실제 등교 인원은 처음과 동일')
   await recall()
-  await forceLesson()
-  await waitState(p, lessonState)
   await cleanClass()
   await shot(p, 'edit-single24-return', 100)
 }
@@ -296,8 +290,7 @@ async function notice() {
   await send(t, long)
   await recall()
   await capture('outfit', long)
-  await forceLesson()
-  await waitState(p, s => s.mode === 'lesson' && s.editor)
+  await waitState(p, s => s.mode === 'free' && s.editor, 13500)
   await ed(p, 'next').click()
   await p.getByRole('button', { name: '교실 둘러보기' }).click()
   const after = await cleanClass()
@@ -333,9 +326,9 @@ async function quest() {
   const end = await cleanClass(1200)
   const after = await state()
   mark(!end.bag.length && !after.doing.quest && !after.logs.some(e => e.kind === 'quest' && e.text.includes('완료')),
-    '정리 시간 종료 시 미완주 모험은 보상·패널티 없이 종료', { lateMs: end.mode === 'lesson' ? after.logs.find(e => e.kind === 'mode').ts - deadline : null })
-  await scene('lesson')
-  await reopen()
+    '정리 시간 종료 시 미완주 모험은 보상·패널티 없이 종료', { lateMs: end.mode === 'free' ? after.logs.find(e => e.kind === 'mode').ts - deadline : null })
+  await scene('returned')
+  await walkAgain()
 }
 const toggle = () => t.locator('[data-do=toggle][data-val=battle]').click()
 const signal = () => waitState(p, s => s.field.foes.enemies.some(e => e.phase === 'signal' && e.age < .39), 11000)
@@ -369,17 +362,14 @@ async function battle() {
   mark(!during.activity && !during.field.foes.combat, '복귀 명령을 받으면 전투를 정리해요.',
     { enemyPhases: during.field.foes.enemies.map(e => e.phase), hp: during.hero.hp })
   await scene('recall', 0)
-  await teacher(t, 'lesson')
-  await t.locator('#t-submit').waitFor()
   const latest = await read(p)
-  await submit(t)
   const end = await cleanClass(2450)
   const after = await state()
-  mark(!end.bag.length && !after.doing.battle && Date.now() - 2450 < deadline,
-    '추가 공격 예고 중 바로 수업 시작, 교실에서 이전 공격 영향·잔류 보상 없음',
+  mark(!end.bag.length && !after.doing.battle && Date.now() - 2450 >= deadline,
+    '추가 공격 예고 중 모이기, 교실에서 이전 공격 영향·잔류 보상 없음',
     { hpBefore: latest.hero.hp, hpAfter: end.hero.hp, attacks: latest.field.foes.attacks })
-  await scene('lesson')
-  await reopen()
+  await scene('returned')
+  await walkAgain()
 }
 async function finish() {
   const goal = await go('explore')
@@ -412,18 +402,17 @@ async function finish() {
   mark(!!manual && manual.ts < deadline && deadline - manual.ts < 1100, '정리 완료 직전 마지막 1초에 직접 귀환',
     { inputLeftMs: left, serverLeftMs: manual ? deadline - manual.ts : null })
   await scene('late-home', 0)
-  const lesson = await cleanClass(640)
-  mark(lesson.bag.length === 1 && lesson.bag[0] === 'explore' && lesson.photos.includes(location.point),
-    '귀환 완료와 수업 전환이 이어져도 획득한 엽서 한 점을 보존')
-  await scene('lesson')
+  const returned = await cleanClass(640)
+  mark(returned.bag.length === 1 && returned.bag[0] === 'explore' && returned.photos.includes(location.point),
+    '귀환 완료와 자동 복귀가 이어져도 획득한 엽서 한 점을 보존')
+  await scene('returned')
   await p.keyboard.press('e')
   await btn(p, 'put:explore:' + location.point)
   await waitState(p, q => q.display === 'explore')
   const prior = await state('tv')
   const before = prior.seats.find(s => s.id === 's01')
   mark(!prior.shares.length && !before.photo && !before.display, '개인 책상에 놓은 엽서는 공유 전까지 TV에서 제외')
-  await free(t, 10)
-  await mode('자유 활동')
+  await mode('활동 중')
   const share = p.locator('#s-panel [data-pick=share]')
   await share.waitFor()
   const rect = await share.boundingBox()
@@ -475,16 +464,15 @@ async function edge() {
   } finally { resume() }
   const home = await waitState(p, q => q.zone === 'class' && q.mode === 'recall' && q.unlocked)
   mark(home.hero.hp === 100 && !home.activity, '응답이 늦은 귀환 뒤에도 학생 입력이 복구됨', { latencyWindowMs: Date.now() - issued })
-  await scene('returned')
-  await forceLesson()
+  await scene('manual-return')
   await cleanClass(550)
-  await scene('lesson')
-  await reopen()
+  await scene('returned')
+  await walkAgain()
   run.beforeReset = (await state()).logs
   await reset(t)
   const initial = await waitState(p, q => !q.playing && !q.editor && q.mode === 'free')
   const clean = await state()
-  await mode('오늘의 교실')
+  await mode('활동 중')
   mark(clean.epoch !== run.epoch && !clean.logs.length && !clean.count && !clean.shares.length && !initial.bag.length,
     '해당 가상 시험 방만 초기화한 뒤 세 창 모두 시작 화면으로 복원')
   run.resetEpoch = clean.epoch
@@ -497,7 +485,7 @@ async function execute() {
   if (key !== 'edit' && key !== 'notice') {
     await quick(p)
     await tv()
-    await mode('자유 활동')
+    await mode('활동 중')
   }
   const initial = await state()
   run.epoch = initial.epoch

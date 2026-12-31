@@ -147,7 +147,7 @@ export function create(game:Game,field:FieldPlay):FieldModule{
   if(where&&game.s.enabled[where.water?'fish':'life'])return where
  }
  function use(kind:Habitat=site()?.water?'aquarium':'terrarium'){
-  if(game.s.mode!=='free'){game.say('자유 활동 시간에 살펴봐요.');return}
+  if(game.s.mode!=='free'){game.say('교실로 모이는 중이에요.');return}
   const {x,z,yaw}=game.hero
   const outside=game.zone==='town'
   void link.position({x,z,yaw,zone:game.zone,move:false})

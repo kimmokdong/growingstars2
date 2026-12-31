@@ -1,4 +1,4 @@
-// 다섯 창(A~E) + 교사 + TV: 닫힌 구역 경기장 거절, 관찰자 E, 전원 동결 판, 방송 중 정지·재개, 자리 교환 뒤 긴급 소집
+// 다섯 창(A~E) + 교사 + TV: 닫힌 구역 경기장 거절, 관찰자 E, 전원 동결 판, 방송 중 정지·재개, 자리 교환 뒤 교실로 모이기
 import { start, wait, Pad } from './lib.mjs'
 const [,, cwd, out] = process.argv; process.chdir(cwd); const g = await start(cwd, out); const ids = ['s01', 's06', 's07', 's08'], E = 's09', D = (a, b) => Math.hypot(a.x - b.x, a.z - b.z)
 try {
@@ -16,7 +16,7 @@ try {
   await pe.stop(); const e0 = (await g.read(P[E])).hero; await wait(3000); const e1 = (await g.read(P[E])).hero; console.log('E가 선수에게 밀린 거리', D(e0, e1).toFixed(3))
   // 5. 방송 중 정지와 재개
   await g.teach('tag-pause'); await g.teach('broadcast', { text: '물을 한 모금 마시고 이어서 해요.' }); await wait(900); const L1 = (await g.state()).field.tag; await g.shot(tv, 'pause-broadcast-tv'); await g.shot(P.s01, 'pause-broadcast-a'); await wait(1500); const L2 = (await g.state()).field.tag; console.log('정지', L1.phase, '남은 시간 변화', (L1.left ?? 0) - (L2.left ?? 0)); await g.teach('clear'); await g.teach('tag-resume'); await wait(900); await g.shot(tv, 'resume-tv'); console.log('재개', (await g.state()).field.tag.phase)
-  // 7. 자리를 바꾼 뒤 긴급 소집
-  const before = (await g.state()).seats; await g.teach('swap', { a: ids[0], b: ids[2], from: before.indexOf(ids[0]), to: before.indexOf(ids[2]) }); const seats = (await g.state()).seats; console.log('자리 바뀜', before.indexOf(ids[0]), '→', seats.indexOf(ids[0])); await P.s06.keyboard.down('d'); const t0 = Date.now(); await g.teach('lesson'); await Promise.all([...ids, E].map(id => g.until(P[id], s => s.zone === 'class' && s.mode === 'lesson' && s.unlocked, 14000, '소집'))); console.log('소집', Date.now() - t0, 'ms'); await P.s06.keyboard.up('d'); await wait(700)
+  // 7. 자리를 바꾼 뒤 교실로 모이기
+  const before = (await g.state()).seats; await g.teach('swap', { a: ids[0], b: ids[2], from: before.indexOf(ids[0]), to: before.indexOf(ids[2]) }); const seats = (await g.state()).seats; console.log('자리 바뀜', before.indexOf(ids[0]), '→', seats.indexOf(ids[0])); await P.s06.keyboard.down('d'); const t0 = Date.now(); await g.teach('recall'); await g.until(P.s01, s => s.mode === 'recall'); await Promise.all([...ids, E].map(id => g.until(P[id], s => s.zone === 'class' && s.mode === 'free' && s.unlocked, 14000, '소집'))); console.log('소집', Date.now() - t0, 'ms'); await P.s06.keyboard.up('d'); await wait(700)
   const at = async id => (await g.read(P[id])).hero; const spots = {}; for (const id of [...ids, E]) { const h = await at(id); spots[id] = [h.x.toFixed(2), h.z.toFixed(2)] } console.log('자리', JSON.stringify(spots)); await wait(800); console.log('남은 입력으로 움직임', D(await at('s06'), { x: +spots.s06[0], z: +spots.s06[1] }).toFixed(3)); const end = await g.state(); console.log('경기', end.field.tag.phase, '구역', end.pupils.filter(p => p.online).map(p => p.id + ':' + p.zone).join(' '), '도구', end.pupils.filter(p => p.online && !p.simulation).map(p => p.tool ?? '-').join(' ')); await g.shot(P.s01, 'recall-a'); await g.shot(tv, 'recall-tv'); await g.shot(t, 'recall-t')
 } catch (e) { console.log('실패', e.stack.slice(0, 700)) } finally { await g.close() }

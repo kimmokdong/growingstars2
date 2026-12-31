@@ -59,7 +59,7 @@ test('꾸미기 화면은 잠금과 선택을 표시하고 임시 선택을 학�
   assert.doesNotMatch(deskSummary(s.me.id, style), /button|data-pick|Lv\./)
 })
 
-test('수업 잠금과 개인 성장 조건을 확인하고 옮긴 책상의 꾸미기만 친구에게 보여 준다', () => {
+test('모이기 중 제한과 개인 성장 조건을 확인하고 옮긴 책상의 꾸미기만 친구에게 보여 준다', () => {
   const room = new Classroom()
   let seq = 0
   const send = (type, data = {}, as = 'student') => room.command(as, 's01', { id: 'style-' + seq++, type, data, epoch: room.s.epoch })
@@ -69,7 +69,7 @@ test('수업 잠금과 개인 성장 조건을 확인하고 옮긴 책상의 꾸
   send('swap', { a:'s01', b:'s06', from:0, to:5 }, 'teacher')
   room.pupil('s01').journal.xp = 20
   send('decorate', { decor: special })
-  send('lesson', {}, 'teacher')
+  send('recall', {}, 'teacher')
   assert.throws(() => send('decorate', { decor: basic }))
   room.disconnect('s01')
   const friend = room.snapshot('student', 's06').seats[5]

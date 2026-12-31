@@ -395,7 +395,7 @@ export function create(ctx){
   tick(now)
   if(type==='check')return check(data)
   if(type==='open'){
-   if(room.s.mode!=='free')return fail('자유 활동 시간에 열 수 있어요.')
+   if(room.s.mode!=='free')return fail('교실로 모이는 중이에요.')
    if(game)return fail('지금 열린 경기를 먼저 마쳐 주세요.')
    const minutes=data.minutes===undefined?3:data.minutes
    if(!Number.isInteger(minutes)||minutes<1||minutes>5)return fail('1~5분 중에서 골라 주세요.')

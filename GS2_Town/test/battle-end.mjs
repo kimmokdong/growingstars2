@@ -2,7 +2,6 @@
 // 독립 임시 서버에서 학생의 실제 이동과 공격, 교사의 정리 시간만 사용한다.
 import assert from 'node:assert/strict'
 import {base,room,harness,quick,read,teacher,waitState,delay,hold,screenDir} from './driver.mjs'
-import {free} from './classroom.mjs'
 import {reach} from './routes.mjs'
 import {strikeInField,openBattleReceipt,clearBattle} from './battle.mjs'
 
@@ -26,7 +25,6 @@ const finishLog=s=>s.logs.filter(q=>q.kind==='battle'&&q.student==='s01'&&q.text
 const elapsed=start=>Date.now()-start
 
 async function openBattle(site){
-  if((await read(p)).mode!=='free')await free(t,0)
   await wait(s=>s.mode==='free'&&s.unlocked)
   await reach(p,site)
   // 같은 잔디밭에서 방금 승리했으면 새 개체가 나타난 뒤 버튼을 직접 누른다.
@@ -180,7 +178,7 @@ async function verify(){
     await press('e')
   }
   if(run.name==='edge'){
-    const returned=await wait(s=>s.zone==='class'&&s.mode==='lesson'&&!s.trial&&s.unlocked)
+    const returned=await wait(s=>s.zone==='class'&&s.mode==='free'&&!s.trial&&s.unlocked)
     assert.ok(returned.bag.includes('battle')&&!returned.hero.armed&&returned.hero.hp===100)
     await delay(1490)
     const final=await read(p)
@@ -239,7 +237,7 @@ try{
       }
       if(name==='edge'){
         await teacher(t,'recall')
-        await wait(s=>s.zone==='class'&&s.mode==='lesson',14000)
+        await wait(s=>s.zone==='class'&&s.mode==='free',14000)
         assert.ok((await read(p)).bag.includes('battle'))
         assert.equal(await p.locator('.gs-foe:visible,#s-field-card:visible').count(),0)
       }

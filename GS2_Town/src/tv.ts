@@ -5,29 +5,28 @@ import {TVField,screens} from './tv-field'
 import {terrariumScreen} from './field/terrarium/tv.ts'
 import './field/terrarium/style.css'
 import type {Summary} from './field/shared/litter.ts'
-import {pieceInfo} from './artworks'
+import {pieceInfo,finderCaption} from './artworks'
 import {Link} from './sync'
 import {icon,picture} from './icons'
-import {online,className,byId,clock,dateText,left,lessonLabel,timetable,labels,categories,esc,toast,query,type Public,type Exhibit} from './data'
+import {online,className,byId,clock,dateText,lessonLabel,timetable,labels,categories,esc,toast,query,type Public} from './data'
 import {seatGrid} from './school/layout'
 import {createTVClass} from './school'
 
 type Screen='home'|'lesson'|'recall'|'exhibit'|'break'
 function screen(s:Public):Screen{
  if(s.mode==='recall')return 'recall'
- if(s.mode==='lesson'||s.program==='lesson')return 'lesson'
  if(s.program==='terrarium')return 'home'
  if(s.program!=='auto')return s.program
- return s.until||s.count?'break':'home'
+ return s.count?'break':'home'
 }
-const phrases={home:'오늘의 교실',lesson:'수업 중',recall:'교실 복귀',exhibit:'우리 반 전시',break:'자유 활동'}
-const works=(list:Exhibit[],start=0,amount=4)=>{
+const phrases={home:'활동 중',lesson:'칠판 안내',recall:'모이는 중',exhibit:'우리 반 전시',break:'활동 중'}
+const works=(list:Public['shares'],start=0,amount=4)=>{
  const full=amount===4
  return Array.from({length:Math.min(amount,list.length)},(_,i)=>{
    const index=list.length-1-(i+start)%list.length,p=list[index],{name,art,caption}=pieceInfo(p)
    const title=name===caption?labels[p.item]:caption
    const media=full?`<div class="v-paper">${art}</div>`:art
-   return `<figure data-art-index="${index}" data-type="${p.item}" style="--r:${[1.34,-1.42,-.95,1.08][i%4]}deg">${media}<figcaption title="${caption}">${full?`<small>${title}</small><strong>${name}</strong>`:name}</figcaption></figure>`
+   return `<figure data-art-index="${index}" data-type="${p.item}" style="--r:${[1.34,-1.42,-.95,1.08][i%4]}deg">${media}<figcaption title="${caption}">${full?`<small>${title}</small><strong>${name}</strong>`:name}<span>${finderCaption(p.by)}</span></figcaption></figure>`
  }).join('')
 }
 export async function start(){
@@ -124,8 +123,8 @@ export async function start(){
   }
   const name=online?phrases[kind]:timetable(t,s.timetable).name
   const isBreak=kind==='break', recall=kind==='recall'
-  el('now').innerHTML=`<span>${recall?'정리할 시간':isBreak?s.until?'남은 자유 시간':'지금은 자유 활동':name}</span><strong id="v-number"></strong>${recall?'<small>초 후에 교실로 돌아가요</small>':''}`
-  el('banner').innerHTML=kind==='lesson'?`<span>${icon('board')} 선생님 안내</span><p data-words="${s.board.length>58?'many':s.board.length>30?'medium':'few'}">${esc(s.board)}</p>`:kind==='recall'?`${icon('bell')}<strong>교실로 모여요</strong><p>하던 일을 정리하고<br>‘내 자리로’를 눌러 주세요.</p>`:''
+  el('now').innerHTML=`<span>${recall?'정리할 시간':isBreak?'활동 중':name}</span><strong id="v-number"></strong>${recall?'<small>초 후에 교실로 돌아가요</small>':''}`
+  el('banner').innerHTML=kind==='lesson'?`<span>${icon('board')} 선생님 안내</span><p data-words="${s.board.length>110?'long':s.board.length>58?'many':s.board.length>30?'medium':'few'}">${esc(s.board)}</p>`:kind==='recall'?`${icon('bell')}<strong>교실로 모여요</strong><p>하던 일을 정리하고<br>‘지금 복귀’를 눌러 주세요.</p>`:''
  }
  function showWorks(s:Public,kind:Screen,t:number){
   const n=s.shares.length,isGallery=kind==='exhibit',limit=isGallery?4:3
@@ -167,7 +166,7 @@ export async function start(){
    const msg=s.broadcast?.text??s.board
    const quiet=kind==='recall'||kind==='lesson'
    el('bottom').hidden=quiet&&!s.broadcast
-   el('bottom').dataset.words=msg.length>63?'many':msg.length>34?'medium':'few'
+   el('bottom').dataset.words=msg.length>110?'long':msg.length>63?'many':msg.length>34?'medium':'few'
    el('bottom').innerHTML=`<span>${icon(s.broadcast?'broadcast':'board')}${s.broadcast?'선생님 방송':'오늘의 안내'}</span><p>${esc(msg)}</p>`
    const n=s.shares.length
    el('goal').innerHTML=`<div><span>${n>=4?'목표 달성':'우리 반 전시'}</span><strong>${n}<small>${n>4?'점':'/4'}</small></strong></div><div class="v-stars">${Array.from({length:4},(_,i)=>`<span class="${i<n?'filled':''}">${icon('star')}</span>`).join('')}</div>`
@@ -177,8 +176,8 @@ export async function start(){
    el('date').textContent=dateText(t);el('clock').textContent=minute
    schedule(s,t,kind)
   }
-  const recall=kind==='recall',timed=kind==='break'&&!!s.until
-  const value=recall?String(Math.max(0,Math.ceil((s.returnAt-t)/1000))):timed?left(s.until,t):minute
+  const recall=kind==='recall'
+  const value=recall?String(Math.max(0,Math.ceil((s.returnAt-t)/1000))):minute
   if(el('number').textContent!==value)el('number').textContent=value
   showWorks(s,kind,t)
  }

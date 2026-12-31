@@ -24,7 +24,7 @@ const shared=['season','board','layout','timetable','seats','enabled','logs','pr
 const personal=['id','look','role','checked','note','bag','battleLog','catchBook','display','samples','featured','exhibitPoint','journal','decor']
 const check=ok=>{if(!ok)throw Error('학급 기록의 형식이 올바르지 않아요.')}
 
-// 접속, 위치, 진행 중 모험, 수업 타이머, 방송, 요청 번호는 새 실행에서 이어받지 않는다.
+// 접속, 위치, 진행 중 모험, 모이기 상태, 방송, 요청 번호는 새 실행에서 이어받지 않는다.
 // 개인별 생태 관찰과 도전 재개 시각은 절대 시각으로 저장한다.
 // 개인 소유와 반의 기증 기록을 같은 세대의 파일에 담는다.
 function capture(room,picture){

@@ -33,7 +33,7 @@ const avatarCounts={type:2,face:6,eyes:6,brows:5,nose:4,mouth:5,hair:16,skin:6,h
 const choices=(v,list)=>{if(!list.includes(v))throw new ActionError('선택할 수 없는 값이에요.');return v}
 export class ActionError extends Error {}
 const need=(ok,reason)=>{if(!ok)throw new ActionError(reason)}
-const lookHint='자유 활동 때 모습을 바꿀 수 있어요.'
+const recallHint='교실로 모이는 중이에요.'
 function clean(s,n=80,allowBlank=false){
  need(typeof s==='string','내용을 입력해 주세요.')
  const text=s.replace(/[\u0000-\u001f\u007f]/g,' ').trim().slice(0,n)
@@ -70,7 +70,7 @@ function initial(now,lab=false,roster=names){
   samples:{life:[],fish:[],battle:[]},featured:null,galleryFrom:null,exhibitPoint:null,at:now,position:null,returnNo:0,latest:'접속 전'
  }))
  return {
-  epoch:randomUUID(),rev:0,season:'spring',at:now,mode:'free',until:0,returnAt:0,campus:newCampus(now),board:'오늘 발견한 작은 이야기를 교실 뒤 전시대에 모아 보세요.',
+  epoch:randomUUID(),rev:0,season:'spring',at:now,mode:'free',returnAt:0,campus:newCampus(now),board:'오늘 발견한 작은 이야기를 교실 뒤 전시대에 모아 보세요.',
   broadcast:null,program:'auto',layout:'pairs',timetable:schedule(),seats:pupils.map(p=>p.id),
   enabled:Object.fromEntries(activities.map(k=>[k,true])),pupils,shares:[],logs:[],previousLayout:null,
   menu:'현미밥 · 미역국 · 닭갈비 · 배추김치 · 귤',weather:'맑음 · 낮 18℃',
@@ -93,7 +93,7 @@ import {trafficRoad} from '../src/field/shared/traffic.ts'
 export class Classroom {
  constructor(now=Date.now(),lab=false,world,options){
   this.now=now
-  this.lab=lab;this.s=initial(now,lab,options?.roster);this.events=new Map();this.greetings=new Map();this.seq=0;this.beforeRecall=null
+  this.lab=lab;this.s=initial(now,lab,options?.roster);this.events=new Map();this.greetings=new Map();this.seq=0
   this.field=new Field(this,world,options)
   this.districtAccess=this.field.world.layout.closedDistricts??[]
  }
@@ -175,18 +175,20 @@ export class Classroom {
    this.field.modules.terrarium.leave(p)
    delete p.field.typing
   }
-  this.beforeRecall={mode:s.mode,until:s.until>this.now?s.until:0}
-  s.mode='recall';s.returnAt=this.now+10000;s.until=0
+  s.mode='recall';s.returnAt=this.now+10000
   this.field.modules.tag.recall()
   this.log(null,'교실로 모이기 · 10초 정리','return')
   return true
  }
- lesson(){
+ finishRecall(){
   const s=this.s
-  s.mode='lesson';s.until=s.returnAt=0;this.beforeRecall=null
+  s.mode='free';s.returnAt=0
   this.field.modules.tag.recall()
-  for(const p of s.pupils.filter(p=>p.online&&!p.simulation))this.home(p,'내 자리로 복귀')
-  this.log(null,'수업 시작 · 자유 활동 종료','mode')
+  for(const p of s.pupils){
+   if(p.online&&!p.simulation)this.home(p,'내 자리로 복귀')
+   else if(!p.online)this.field.modules.puzzle.leave(p,'recall')
+  }
+  this.log(null,'모두 자기 자리로 모였어요.','mode')
  }
  tick(now=Date.now(),advance=true){
   this.now=now
@@ -195,8 +197,7 @@ export class Classroom {
    this.s.season=seasonFor(this.s.campus.day)
    this.s.campus.question=questionFor(this.s.campus.day)
   }
-  if(this.s.mode==='recall'&&now>=this.s.returnAt){this.lesson();changed=true}
-  else if(this.s.mode==='free'&&this.s.until>0&&now>=this.s.until){this.recall();changed=true}
+  if(this.s.mode==='recall'&&now>=this.s.returnAt){this.finishRecall();changed=true}
   if(!advance)this.field.syncLayout()
   const dirty=advance?this.field.tick(now):this.field.flush()
   if(!dirty&&!changed)return false
@@ -230,14 +231,14 @@ export class Classroom {
  teacher(type,d){
   const s=this.s
   if(this.size!==undefined){
-   need(['broadcast','clear','board','role','roles','memo','toggle','free','recall','keep','lesson','review',
+   need(['broadcast','clear','board','role','roles','memo','toggle','recall','keep','review',
     'tag-check','tag-open','tag-start','tag-cancel','tag-end','tag-pause','tag-resume'].includes(type),'온라인 학급에서 사용할 수 없는 설정이에요.')
    if(type==='memo'||type==='role')need(this.accepts(d.student),'등록된 학생을 선택해 주세요.')
   }
   switch(type){
    case 'reset':
     need(d.confirm===true,'초기화 확인이 필요해요.')
-    this.s=initial(this.now,this.lab);this.seq=0;this.events.clear();this.greetings.clear();this.beforeRecall=null
+    this.s=initial(this.now,this.lab);this.seq=0;this.events.clear();this.greetings.clear()
     this.field.reset();break
    case 'broadcast':{
     const text=clean(d.text,84)
@@ -246,7 +247,7 @@ export class Classroom {
    }
    case 'clear':if(!s.broadcast)return false;s.broadcast=null;this.log(null,'방송 내리기','notice');break
    case 'board':{
-    const text=clean(d.text,110)
+    const text=clean(d.text,160)
     if(text===s.board)return false
     s.board=text;this.log(null,'칠판 안내 변경','notice',text);break
    }
@@ -309,13 +310,6 @@ export class Classroom {
     }
     this.log(null,activityName[item]+(active?' 열기':' 닫기'),'mode');break
    }
-   case 'free':{
-    const mins=d.minutes
-    need(Number.isInteger(mins)&&mins>=0&&mins<=120,'0~120분을 선택해 주세요.')
-    s.mode='free';s.until=mins>0?this.now+mins*60000:0;s.returnAt=0;this.beforeRecall=null
-    s.program='auto'
-    this.log(null,mins?'자유 활동 '+mins+'분 시작':'자유 활동 열기','mode');break
-   }
    case 'season':{
     const next=choices(d.season,Object.keys(seasons))
     if(s.season===next)return false
@@ -325,11 +319,8 @@ export class Classroom {
    case 'recall':return this.recall()
    case 'keep':
     if(s.mode!=='recall')return false
-    s.returnAt=0;s.mode=this.beforeRecall?.mode??'free';s.until=this.beforeRecall?.until>this.now?this.beforeRecall.until:0
-    this.beforeRecall=null;this.log(null,'교실 복귀 취소','mode');break
-   case 'lesson':
-    if(s.mode==='lesson')return false
-    this.lesson();break
+    s.returnAt=0;s.mode='free'
+    this.log(null,'모이기 취소','mode');break
    case 'schedule':{
     const rows=d.rows
     need(Array.isArray(rows)&&rows.length===7,'시간표 일곱 칸을 확인해주세요.')
@@ -360,7 +351,10 @@ export class Classroom {
    const look=d.look?appearance(d.look):p.look
    // 예전 피부 번호는 등교할 때 바꾸지 않는다. 실제 선택 항목은 키 순서와 무관하게 비교한다.
    const same=look===p.look||p.look&&Object.keys(avatarCounts).every(key=>key==='skin'||look[key]===p.look[key])
-   need(!p.look||same||s.mode==='free',lookHint)
+   if(p.look&&!same){
+    need(s.mode==='free',recallHint)
+    need(!p.activity&&!this.field.modules.tag.has(p),'활동을 마친 뒤 모습을 바꿀 수 있어요.')
+   }
    if(p.online&&same)return false
    if(!same)p.look=look
    if(!p.online){
@@ -371,12 +365,13 @@ export class Classroom {
    }else this.log(p,'새 모습으로 등교','style')
    return true
   }
-  if(type==='look')need(s.mode==='free',lookHint)
+  if(['look','decorate','typing-start','typing-finish','start'].includes(type))need(s.mode==='free',recallHint)
   need(p.online,'먼저 등교해 주세요.')
   need(!this.field.modules.tag.has(p)||type==='home','경기를 마치고 이용해 주세요.')
   switch(type){
    case 'typing-start':case 'typing-finish':{
-    need(s.mode==='free'&&p.zone==='class'&&!p.activity,'자유 활동 때 교실에서 편지를 써 주세요.')
+    need(!p.activity,'활동을 마친 뒤 편지를 써 주세요.')
+    need(p.zone==='class','교실에서 편지를 써 주세요.')
     if(type==='typing-start'){
      const run=beginTyping(d.letter,id,this.now)
      need(run,'편지를 다시 골라 주세요.')
@@ -390,7 +385,8 @@ export class Classroom {
     break
    }
    case 'decorate':{
-    need(s.mode==='free'&&p.zone==='class'&&!p.activity,'자유 활동 때 교실에서 꾸며 주세요.')
+    need(!p.activity,'활동을 마친 뒤 꾸며 주세요.')
+    need(p.zone==='class','교실에서 책상을 꾸며 주세요.')
     need(validDeskStyle(d.decor,levelOf(p.journal.xp),p.journal.cards),'아직 사용할 수 없는 장식이에요.')
     const {mat,plant,charm}=d.decor
     if(p.decor?.mat===mat&&p.decor.plant===plant&&p.decor.charm===charm)return false
@@ -415,7 +411,7 @@ export class Classroom {
     }else{
      const returning=indoorParent[p.zone]===zone
      need(returning||indoorParent[zone]===p.zone,'문이나 교문으로 이동해 주세요.')
-     need(s.mode==='free'||returning,'지금은 교실로 돌아갈 시간이에요.')
+     need(s.mode==='free'||returning,recallHint)
     }
     this.field.leave(p,'zone')
     p.zone=zone;p.sit=false;p.position=null;this.log(p,locationName[zone]+' 이동','area')
@@ -430,7 +426,7 @@ export class Classroom {
    case 'start':{
     const item=choices(d.item,activities)
     need(item!=='life','잠자리채를 들고 J로 휘둘러요.')
-    need(s.mode==='free'&&s.enabled[item],'지금은 이 활동을 시작할 수 없어요.')
+    need(s.enabled[item],'지금은 이 활동을 시작할 수 없어요.')
     need(p.zone==='town','교문 밖 활동 지점에서 시작해 주세요.')
     if(p.activity?.item===item)return false
     need(!p.activity,'진행 중인 활동을 먼저 정리해 주세요.')
@@ -467,7 +463,7 @@ export class Classroom {
     if(type==='cancel'){
      this.log(p,activityName[item]+' 정리',item);p.activity=null;return true
     }
-    need(s.mode!=='lesson'&&s.enabled[item]&&(s.mode!=='recall'||this.now<s.returnAt),'활동 시간이 끝났어요.')
+    need(s.enabled[item]&&(s.mode!=='recall'||this.now<s.returnAt),'활동 시간이 끝났어요.')
     allowSite(this,p,activitySite(p.activity))
     if(item==='explore'){
       const target=choices(d.point,views)
@@ -584,7 +580,7 @@ export class Classroom {
    persistent:!!this.persistent,...(this.size!==undefined&&{size:this.size}),campus:campusView(s.campus),
    ...(this.field.world.layout.closedDistricts&&{closedDistricts:this.field.world.layout.closedDistricts}),
    layoutRev:this.field.world.revision,field:this.field.snapshot('open',undefined,as),
-   season:s.season,epoch:s.epoch,rev:s.rev,serverTime:Date.now(),mode:s.mode,until:s.until,returnAt:s.returnAt,layout:s.layout,
+   season:s.season,epoch:s.epoch,rev:s.rev,serverTime:Date.now(),mode:s.mode,returnAt:s.returnAt,layout:s.layout,
    board:s.board,broadcast:s.broadcast,program:s.program,enabled:s.enabled,timetable:this.size===undefined?s.timetable:[],menu:s.menu,weather:s.weather,
    count:online.length,doing:Object.fromEntries(activities.map(k=>[k,online.filter(p=>p.activity?.item===k).length]))
   }
@@ -599,7 +595,7 @@ export class Classroom {
    }),
     logs:s.logs,seats:s.seats,canUndo:!!s.previousLayout}
   }
-  const shares=exhibits.map(({owner,...exhibit})=>exhibit)
+  const shares=exhibits.map(({owner,...exhibit})=>({...exhibit,by:this.pupil(owner).name}))
   const seats=s.seats.map(id=>{
    const p=this.pupil(id),display=deskItem(p)
    if(p.empty)return {id,name:p.name,online:false,display:null}

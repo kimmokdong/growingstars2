@@ -53,7 +53,10 @@ export function supplyReward(room,p,stamp){
 export function workPlot(room,p,d,need,earn){
  need(hasPlot(p.id),noPlot)
  const {day}=room.s.campus,v=p.journal.plot??freshPlot()
- need(room.persistent&&room.s.mode==='free'&&room.s.enabled.life&&p.zone==='yard'&&!p.activity,'저장 학급의 자유 활동 시간에 운동장으로 나와 주세요.')
+ need(room.s.mode==='free','교실로 모이는 중이에요.')
+ need(!p.activity,'진행 중인 활동을 먼저 마쳐 주세요.')
+ need(room.s.enabled.life,'지금은 생활 활동이 닫혀 있어요.')
+ need(room.persistent&&p.zone==='yard','저장 학급의 운동장으로 나와 주세요.')
  need(p.id===d.owner,'내 텃밭만 돌볼 수 있어요.')
  need(day===schoolDay(room.now)&&d.day===day&&d.revision===v.revision,'날짜나 텃밭이 바뀌었어요. 다시 확인해 주세요.')
  const site=p.position&&atPlotSite(p.position)

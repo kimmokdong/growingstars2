@@ -163,7 +163,7 @@ body:has(#s-overlay.s-reward:not([hidden])) #toast{bottom:auto;top:max(8px,env(s
 .s-body>*{flex:none}
 .s-body button{touch-action:pan-y}
 @keyframes s-appear{from{opacity:0;transform:scale(.965)}}
-.s-intro-id,.s-current,.s-card-id,.s-loadout,.s-role,.s-guide,.s-board{display:flex;gap:1em;align-items:center;background:#eff4e8;padding:1.04em;border-radius:1.2em}
+.s-intro-id,.s-current,.s-card-id,.s-loadout,.s-role,.s-guide{display:flex;gap:1em;align-items:center;background:#eff4e8;padding:1.04em;border-radius:1.2em}
 .s-intro-id img,.s-current>svg,.s-current>img{width:3.9em;max-height:4.42em;border-radius:.56em;object-fit:cover}
 .s-current>img{width:6em}.s-current{background:#fff1c9}
 .s-grid,.s-bag,.s-album,.s-exhibit,.s-desk-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.66em}
@@ -176,7 +176,6 @@ body:has(#s-overlay.s-reward:not([hidden])) #toast{bottom:auto;top:max(8px,env(s
 .s-choice.s-warn{background:#ffe3c8;color:#71411e}
 .s-guide,.s-loadout,.s-role{flex-direction:column;align-items:stretch;gap:.53em}
 .s-guide>div,.s-role>div{display:flex;align-items:center;justify-content:space-between;gap:.42em}
-.s-board{padding:1.39em;border:.32em solid #c6935c;background:#235448;color:white;font-size:1.14em;overflow-wrap:anywhere}
 .s-role i{font-style:normal;color:#167055;margin-left:auto;padding:.23em .56em;background:#fffdf1;border-radius:2em;font-size:.87em}
 .s-role em{font-style:normal;font-size:.81em;color:#7b8064}
 .s-card-id{background:#dcefe7;gap:1.15em}
@@ -192,12 +191,13 @@ body:has(#s-overlay.s-reward:not([hidden])) #toast{bottom:auto;top:max(8px,env(s
 .s-display button{background:white;min-width:0;overflow-wrap:anywhere;line-height:1.2}
 .s-display button span{font-size:.95em}
 .s-exhibit figcaption small{display:block;color:#527464;font-size:.82em}
-.s-desk-panel #s-panel .s-privacy{font-size:.88em;line-height:1.36;color:#457361;margin:.11em 0}
+.s-desk-panel #s-panel .s-privacy{font-size:max(14px,1em);line-height:1.45;color:#305848;margin:.11em 0}
 .s-current>img{object-fit:contain}
 .s-display button:disabled{border:2px solid #2a8668;opacity:.84}
 .s-open div{display:flex;align-items:center}
 .s-exhibit figure{border-radius:.89em}
-.s-exhibit figure img{width:100%}
+.s-exhibit figure img:not(.s-sticker){width:100%}
+#s-panel .s-exhibit figcaption small:last-child,#s-panel .g-caption h3+small{font-size:max(14px,.94em);color:#305848;overflow-wrap:anywhere}
 .s-album button,.s-album>div{position:relative;font-size:.91em;border-radius:1em;min-height:9em}
 .s-album img{width:92%;height:7.8em;object-fit:cover;border-radius:.74em}
 .s-album svg{width:2.1em;height:2.1em}
