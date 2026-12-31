@@ -73,7 +73,7 @@ export function paintSprigs(c:CanvasRenderingContext2D){
  * 모델의 UV 2 이상은 투명 윤곽을 가진 잎으로 표시하고 재질 생성 때 아틀라스 좌표로 옮긴다. */
 export function crownFans(
   center:THREE.Vector3,half:THREE.Vector3,tint:THREE.Vector3,
-  rng:()=>number,tri:Face,small=false
+  rng:()=>number,tri:Face,small=false,hedge=false
 ){
   const phase=rng()*TAU
   const tintAt=(light:number,variation=0)=>v(
@@ -81,7 +81,10 @@ export function crownFans(
     tint.y*(.53+light*.534),
     tint.z*(1.18+light*.149-variation*.498)
   ).multiplyScalar(light)
-  const layers=[
+  const layers=hedge?[
+    [3,.51,-.09,-.59,.904,2.31,1.93],
+    [2,.31,.44,.46,1.14,1.93,1.68]
+  ]:[
     // 나뭇가지 끝에서는 비스듬히 처지고, 위에서는 볕을 향해 다시 솟는다.
     [small?5:7,.548,-.294,-.901,.733,1.204,1.269],
     [small?5:8,.682,.065,-.295,.928,1.321,1.251],
@@ -113,7 +116,7 @@ export function crownFans(
 }
 
 /** 기둥 없이 밑동을 공유하는 관목도 가로수와 같은 잎을 쓴다. */
-export function shrub(tall:boolean){
+export function shrub(tall:boolean,hedge=false){
   const rng=random(tall?437:1543),scale=tall?1:.698
   const data={position:[] as number[],normal:[] as number[],color:[] as number[],uv:[] as number[]}
   const tri:Face=(a,b,c)=>{
@@ -130,7 +133,7 @@ export function shrub(tall:boolean){
     const y=i===4?.465:.204+rng()*.074
     const center=v(cos(angle)*r,y*scale,sin(angle)*r)
     const tint=v(.141+rng()*.052,.31+rng()*.137,.072+rng()*.031)
-    crownFans(center,v(.237+rng()*.065,(.18+y*.299)*scale,.272),tint,rng,tri,true)
+    crownFans(center,v(.237+rng()*.065,(.18+y*.299)*scale,.272),tint,rng,tri,true,hedge)
   }
   const g=new THREE.BufferGeometry()
   for(const k of ['position','normal','color','uv'] as const)

@@ -396,7 +396,7 @@ export class Tailor {
   }
 
   link(c: string, a: XYZ, b: XYZ, r: number, end = r, n = 6, flat = false) {
-    if (this.low) n = Math.min(n,4)
+    if (this.low) n = Math.min(n,3)
     const dir = new Vector3(b[0]-a[0], b[1]-a[1], b[2]-a[2]).normalize()
     const side = Math.abs(dir.y) < .95 ? new Vector3(0,1,0) : new Vector3(1,0,0)
     const right = new Vector3().crossVectors(dir, side).normalize()
@@ -410,7 +410,7 @@ export class Tailor {
         this.vertex(p[0]+u*side.x+v*right.x,p[1]+u*side.y+v*right.y,p[2]+u*side.z+v*right.z,c)
       }
     }
-    this.close(start,n,2,flat,Math.max(r,end)>.002)
+    this.close(start,n,2,flat,Math.max(r,end)>(this.low?.016:.002))
   }
 
   // 굵기가 변하고 휘는 머리카락과 천 주름. 앞쪽으로 둥글게 솟은 가운데 능선을 낸다.

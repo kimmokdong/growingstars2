@@ -30,19 +30,19 @@ function leaves(p: Parts, beds: Bush[], x:number, z:number, scale:number, random
     const a = i*2.399+spin, r = (.081+random()*.186)*scale
     const u = x+Math.cos(a)*r, v = z+Math.sin(a)*r
     const h = ground+(rise*.721+random()*.072)*scale
-    p.rod(0x728f41,[u,h-.168,v],[u,h,v],.007,3)
+    p.face(0x728f41,[u,h-.168,v],[u+.007,h,v],[u-.007,h,v])
     const tip = (t:number,l:number,dy:number):V=>[u+Math.cos(t)*l,h+dy,v+Math.sin(t)*l]
     for (let j=0;j<5;j++) {
       const t=j*tau/5+a
-      p.face(color,[u,h,v],tip(t+.49,.044,.016),tip(t+.18,.063,.019),tip(t-.21,.058,.017))
+      p.face(color,[u,h,v],tip(t+.54,.061,.019),tip(t-.26,.059,.018))
     }
-    p.gem(0xf1a83e,[u,h+.009,v],[.021,.013,.021])
+    p.disc(0xf1a83e,[u,h+.012,v],.021,4)
   }
 }
 
 // 교실과 복도의 화단 한 줄을 묶어서 마을과 같은 재질로 그린다.
 function hedge(root: Group, beds: Bush[]) {
-  const master=shrub(true)
+  const master=shrub(true,true)
   const shades=[0xfff7d9,0xd3f3ed,0xf3fff1,0xfffcd9].map(n=>new Color(n))
   const pieces=beds.map(({x,z,spin,scale,hue,rise})=>{
     const g=master.clone(), c=g.getAttribute('color'),tint=shades[hue]

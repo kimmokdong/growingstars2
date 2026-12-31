@@ -24,6 +24,16 @@ function section(cuts:Cut[],value:number){
 
 // 높이별 옷본을 부드럽게 보간하고 여밈·주름과 봉제선도 같은 표면을 참조한다.
 export function cut(t:Tailor,color:string,cuts:Cut[],{n,steps=1,round=1,fold,tint,panel}:Options){
+  // 양끝은 관절과 공유한다. 그 사이에서 보간 오차가 반 픽셀보다 작은 단면만 생략한다.
+  if(t.low&&cuts.length>2&&(panel||cuts.length>4)){
+    const kept=[cuts[0]]
+    for(let i=1;i<cuts.length-1;i++){
+      const a=kept[kept.length-1],b=cuts[i],c=cuts[i+1]
+      const f=(b[0]-a[0])/(c[0]-a[0])
+      if(!(f>0&&f<1)||[1,2,3,4].some(j=>Math.abs((b[j]??0)-lerp(a[j]??0,c[j]??0,f))>.005))kept.push(b)
+    }
+    cuts=[...kept,cuts[cuts.length-1]]
+  }
   const count=(cuts.length-1)*steps
   const rings=Array.from({length:count+1},(_,i)=>section(cuts,i/steps))
   const position=(row:ReturnType<typeof section>,a:number,off=0):XYZ=>{
@@ -64,7 +74,8 @@ export function cut(t:Tailor,color:string,cuts:Cut[],{n,steps=1,round=1,fold,tin
     const j=Math.round(v*count)
     // 팔꿈치와 무릎은 위아래 두 옷본의 원점과 실 방향을 일치시킨다.
     const along=warp[j]-(below?warp[count]:0)
-    return [(weft[Math.round(u*n)]/weft[n]-.5)*panel[1],along,panel[0],rings[j].y-(panel[2]??0)]
+    const across=t.low&&u===.5?0:(weft[Math.round(u*n)]/weft[n]-.5)*panel[1]
+    return [across,along,panel[0],rings[j].y-(panel[2]??0)]
   }:undefined)
   return {
     first,last:first+(n+1)*count,

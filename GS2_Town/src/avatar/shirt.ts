@@ -28,12 +28,12 @@ function hood(t:Tailor,c:string,m:number){
     return [x*(.143+r*Math.cos(b)),y+r*.973*Math.sin(b)-.005*Math.cos(b*2),
       -.048+z*(.153+r*Math.cos(b))]
   }
-  const n=t.low?16:t.studio?60:28
+  const n=t.low?10:t.studio?60:28
   t.surface((u,v)=>{
     const a=(u-.5)*tau,b=(v-.5)*tau
     const seam=.119*hill(b-.694,.194)
     return tone(c,.971+.083*Math.sin(b+.272)+.146*Math.cos(b)-seam+.038*Math.sin(a*5))
-  },n,t.low?5:t.studio?16:10,(u,v)=>rim((u-.5)*tau,(v-.5)*tau),0,cloth.clothUV(cloth.hood,.94,.246))
+  },n,t.low?4:t.studio?16:10,(u,v)=>rim((u-.5)*tau,(v-.5)*tau),0,cloth.clothUV(cloth.hood,.94,.246))
   if(t.low)return
   if(t.studio){
     // 고개를 숙이면 보이는 후드 안쪽에서 등판까지 중간의 접힌 천을 잇는다.
@@ -139,7 +139,27 @@ export function torso(t:Tailor,look:Look){
     costume(t,look.top,coat,body)
     return
   }
-  if(t.low)return
+  if(t.low){
+    // 얇은 앞섶과 가슴 문양을 옷본의 앞면에 맞춘다.
+    t.material=CLOTH
+    const jacket=hoodie||varsity
+    const x=hoodie?.063:varsity?.068:0,y=hoodie?.272:varsity?.287:.26,r=jacket?.031:.063
+    const patch=hoodie?'#286964':varsity?pearl:tee?'#235570':'#f9faf3'
+    t.surface(patch,3,1,(u,v)=>{
+      const a=Math.PI*(.125+.75*u)
+      return body.front(x-r*Math.cos(a),y+r*(2*v-1)*Math.sin(a),.004)
+    })
+    if(jacket){
+      t.surface(hoodie?hem:tone(coat,.43),1,4,(u,v)=>
+        body.front((u-.5)*(hoodie?.014:.024),lerp(.043,hoodie?.352:.409,v),.005))
+      t.surface(hoodie?'#ffdc52':'#f6b733',1,1,(u,v)=>body.front(x+.018*(u+v-1),y+.018*(v-u),.009))
+    }else{
+      const start=t.vertexCount
+      t.star(tee?'#fff1bc':'#fdae28',x,y,0,.048,1)
+      t.fit(start,(u,v,z)=>body.front(u,v,.009+z*.25))
+    }
+    return
+  }
   t.material=CLOTH
   if(varsity){
     // 겹쳐 잠그는 앞섶과 이중 테두리의 금속 스냅.
@@ -224,7 +244,7 @@ export function torso(t:Tailor,look:Look){
 }
 
 function glove(t:Tailor,side:number,hand:Bone){
-  const m=t.low?7:t.studio?16:10
+  const m=t.low?5:t.studio?16:10
   t.material=SKIN
   // 손바닥의 새끼손가락 쪽은 일찍 가늘어지고, 검지에서 손목으로 이어지는 쪽에 엄지두덩이 남는다.
   const thenar=(a:number,y:number)=>hill(Math.cos(a)-.66,.49)*sat(-side*Math.sin(a)*1.67)*hill(y-.002,.034)
@@ -380,7 +400,10 @@ export function arm(t:Tailor,look:Look,spine:Bone,side:number){
     t.joinEdges(edge,cuff.last,m)
     cuffDetail(t,look.top,side,cuff,coat)
     t.material=RIB
-    if(varsity){
+    if(t.low){
+      t.rows(look.top===11?pearl:tone(coat,varsity?.761:.752),[[-forearm+.001,.052,.052],
+        [-forearm+.046,.059,.06]],m,1,false,look.top===11?cloth.fur:KNIT)
+    }else if(varsity){
       cut(t,tone(coat,.761),[[-.195,.026,.031,0,0,.4],[-.193,.05,.05],[-.181,.053,.054],
         [-.154,.058,.059],[-.149,.058,.059],[-.146,.053,.054,0,0,.58]],
         {n:m,steps:t.studio?2:1,panel:[KNIT,.336]})

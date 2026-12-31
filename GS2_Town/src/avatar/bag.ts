@@ -37,7 +37,7 @@ function shoulder(t:Tailor,s:number,c:string,hood:boolean,compact:boolean){
     return [sample(0)-.0227*softSquare(Math.sin(angle)),sample(1)+depth*z/l,sample(2)-depth*y/l]
   }
   t.material=CANVAS
-  const steps=(path.length-1)*(t.studio?2:1)
+  const steps=t.low?7:(path.length-1)*(t.studio?2:1)
   t.surface(u=>Math.cos((u-.5)*tau)>.53?edge:outline,t.low?4:t.studio?12:8,steps,at,0,weave.clothUV(weave.strap,.12,.79))
   if(t.low)return
   const trim=mixTone(c,'#fffddd',.163)
@@ -132,7 +132,7 @@ function satchel(t:Tailor,c:string,w:number,l:number,m:number){
   t.rows(f,[[-l*.637,w*.797,.021,-.118],[-l*.536,w*.952,.03,-.113],[-.04,w*.969,.033,-.097],[-.013,w*.78,.024,-.079]],m,.448)
   t.material=HARD
   t.rows('#623c35',[[-l*.819,.013,.014,-.118],[-l*.767,.024,.016,-.129],
-    [-l*.645,.024,.018,-.141],[-l*.397,.024,.013,-.146]],10,.453)
+    [-l*.645,.024,.018,-.141],[-l*.397,.024,.013,-.146]],t.low?4:10,.453)
   if(!t.low){
     t.material=METAL
     t.oval('#ffcc63',[0,-l*.624,-.159],[.017,.017,.007],12,6)
@@ -146,7 +146,7 @@ function satchel(t:Tailor,c:string,w:number,l:number,m:number){
 
 // 현장학습용 작은 각진 배낭. 금구와 덮개를 모두 본체에 붙여 책상 고리에 걸어도 모양이 같다.
 function tripBag(t:Tailor,c:string){
-  const n=t.low?8:t.studio?20:12
+  const n=t.low?4:t.studio?20:12
   const edge=tone(c,.48),light=mixTone(c,'#fffbbe',.104)
   const leather='#984e39',tan='#d9874a'
   t.material=CANVAS
@@ -208,7 +208,7 @@ function tripBag(t:Tailor,c:string){
 }
 
 export function bag(t:Tailor,look:Look,pelvis:Bone,spine:Bone){
-  const m=t.low?7:t.studio?26:12
+  const m=t.low?4:t.studio?26:12
   const c=pigment('bagColor',look.bagColor),edge=tone(c,.479)
   const small=look.bag===2,flap=look.bag===1
   const straps=t.joint('어깨끈',spine)
@@ -232,11 +232,17 @@ export function bag(t:Tailor,look:Look,pelvis:Bone,spine:Bone){
   const w=small?.126:flap?.181:.172,l=small?.191:flap?.299:.346
   const p=flap?.356:small?.597:.467
   const inside=t.studio?w*.926:w
-  t.rows(t.studio?tone(c,.754):edge,[[-l,inside*.731,.051],[-l+.021,inside*.951,.077],[-l+.061,inside,.085],
-    [-.053,inside,.082],[-.019,inside*.897,.071],[.002,inside*.621,.046]],m,p)
-  t.rows(c,[[-l+.004,w*.719,.054,-.037],[-l+.027,w*.964,.079,-.037],[-l+.047,w,.084,-.039],
-    [-.064,w,.081,-.044],[-.036,w*.943,.079,-.041],[-.009,w*.817,.059,-.038],
-    [.001,w*.58,.046,-.033]],m,p)
+  if(t.low){
+    // 배낭 안판과 겉판의 바깥 윤곽을 한 단면에 잇는다.
+    t.rows(c,[[-l,w*.82,.071,-.02],[-l+.036,w*1.08,.121,-.02],
+      [-.051,w*1.08,.122,-.021],[.002,w*.78,.069,-.012]],6,p)
+  }else{
+    t.rows(t.studio?tone(c,.754):edge,[[-l,inside*.731,.051],[-l+.021,inside*.951,.077],[-l+.061,inside,.085],
+      [-.053,inside,.082],[-.019,inside*.897,.071],[.002,inside*.621,.046]],m,p)
+    t.rows(c,[[-l+.004,w*.719,.054,-.037],[-l+.027,w*.964,.079,-.037],[-l+.047,w,.084,-.039],
+      [-.064,w,.081,-.044],[-.036,w*.943,.079,-.041],[-.009,w*.817,.059,-.038],
+      [.001,w*.58,.046,-.033]],m,p)
+  }
   if(small||flap)satchel(t,c,w,l,m)
   else starPocket(t,c,l,w,m)
   return {anchor,pack,hook,straps}

@@ -22,7 +22,7 @@ export function frameGym(camera:PerspectiveCamera, x:number, z:number, aspect:nu
 }
 
 function roof(root:Group){
-  const p=new Parts(), light=new Parts()
+  const p=new Parts('overhead'), light=new Parts()
   // 상현재와 하현재 사이를 삼각 가새로 잇고, 양쪽 벽의 기둥 위로 하중을 내린다.
   for(const s of [-1,1]){
     p.box(0xc4cdd1,[s*6.5,11.86,0],[13.21,.19,42.1],[0,0,-s*.118])
@@ -77,7 +77,14 @@ function envelope(root:Group,p:Parts){
     p.box(iron,[s*12.84,2.15,25],[.27,.081,8],'metal')
     p.box(iron,[s*12.81,5.36,21.04],[.379,10.71,.358],'metal')
     p.box(0xbe8b51,[s*12.955,2.863,0],[.09,5.61,42],'wood')
-    for(let i=0;i<169;i++)p.box(0x98623b,[s*12.889,3.609,-21+i*.25],[.032,3.55,.019])
+    // 벽에 붙은 흡음재와 와이어는 실내를 향하는 면과 양쪽 모서리만 남긴다.
+    const slat=(c:number,x:number,y:number,z:number,w:number,h:number,d:number)=>{
+      const a=s*(x-w/2),b=s*(x+w/2),l=z-s*d/2,r=z+s*d/2,lo=y-h/2,hi=y+h/2
+      p.face(c,[a,lo,l],[a,lo,r],[a,hi,r],[a,hi,l])
+      p.face(c,[b,lo,l],[a,lo,l],[a,hi,l],[b,hi,l])
+      p.face(c,[a,lo,r],[b,lo,r],[b,hi,r],[a,hi,r])
+    }
+    for(let i=0;i<169;i++)slat(0x98623b,12.889,3.609,-21+i*.25,.032,3.55,.019)
     for(let j=0;j<42;j++)p.box(j%2?blue:0x306f8a,[s*12.82,.937,-20.5+j],[.169,1.807,.986],'mat')
     for(const y of [1.89,5.11,8.66])p.box(iron,[s*12.794,y,0],[.277,.114,42],'metal')
     for(let j=0;j<9;j++){
@@ -87,7 +94,7 @@ function envelope(root:Group,p:Parts){
       for(let k=-2;k<=2;k++)p.box(ivory,[s*12.736,6.894,z+k],[.158,3.346,.083],'metal')
       for(let k=0;k<4;k++)p.box(0x8baeb2,[s*12.536,8.561-k*.079,z],[.319,.055,4.091],[0,0,s*.132])
       // 창문 보호망 고정 와이어
-      for(let k=0;k<14;k++)p.box(0xa0b9bb,[s*12.49,6.835,z-1.95+k*.3],[.009,3.606,.009])
+      for(let k=0;k<14;k++)slat(0xa0b9bb,12.49,6.835,z-1.95+k*.3,.009,3.606,.009)
     }
     for(const z of [-13.69,13.74]){
       p.box(iron,[s*12.596,1.386,z],[.151,2.776,2.532],'metal')
@@ -263,7 +270,7 @@ function entranceWall(p:Parts) {
 
 export function gymnasium(root:Group,focus:Vector3,distant=false){
   mapleCourt(root,distant?28:60)
-  const shell=new Parts(),furniture=new Parts()
+  const shell=new Parts(),furniture=new Parts('overhead')
   if(distant){
     // 복도 시점은 지붕과 카메라 쪽 벽을 걷어내고 코트와 실제 시설 위치를 유지한다.
     entranceWall(shell)

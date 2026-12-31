@@ -119,6 +119,24 @@ export class Stage{
  private skyLight=new T.HemisphereLight(0xe8f4ff,0xc6cec9,1.92)
  hero=new Hero()
  avatar!:Avatar
+ private titleAvatar!:Avatar
+ private playAvatar!:Avatar
+ private lastPose?:Pose
+ // 전환 직후의 동작 판정도 화면에 붙은 학생의 손끝과 같은 뼈를 읽는다.
+ private showAvatar(next:Avatar){
+   const prev=this.avatar
+   if(next===prev)return
+   if(prev){
+     next.root.position.copy(prev.root.position)
+     // subject는 다음 프레임부터 y만 바꾼다. ±90°를 지나도 x와 z가 뒤집히지 않게 한다.
+     next.root.rotation.copy(prev.root.rotation)
+     next.root.visible=prev.root.visible
+     if(this.lastPose)next.pose(this.lastPose)
+     prev.root.removeFromParent()
+   }
+   this.avatar=next
+   this.scene.add(next.root)
+ }
  tagPose?:(id:string,pose:Pose)=>Pose
  currentLook:Look|null=null
  peers=new Map<string,Friend>()
@@ -192,6 +210,11 @@ export class Stage{
  get deskFocus(){return this.focusedDesk}
  set deskFocus(index:number){
   if(index<0&&this.deskDraft)this.previewDesk(undefined)
+  if((index>=0)!==(this.focusedDesk>=0)){
+   const room=this.active==='class'?this.school:this.interiors.get('class')
+   room?.root.userData.setDeskDetail?.(index>=0)
+   this.renderer.shadowMap.needsUpdate=true
+  }
   this.focusedDesk=index
  }
  previewDesk(style?:DeskStyle){
@@ -212,7 +235,12 @@ export class Stage{
   return Math.max(width/Math.min(1.7,this.aspect),width*.62)
  }
  time=0
- intro=true
+ private onTitle=true
+ get intro(){return this.onTitle}
+ set intro(value:boolean){
+   this.onTitle=value
+   this.showAvatar(value?this.titleAvatar:this.playAvatar)
+ }
  forceStop=false
  flow='title'
  fps:number[]=[]
@@ -393,9 +421,13 @@ export class Stage{
   if(this.school?.update(this.schoolData))this.renderer.shadowMap.needsUpdate=true
   const look=looks(s.me.id,s.me.look)
   if(!same(this.currentLook,look)){
-    if(this.avatar){this.avatar.root.removeFromParent();this.avatar.dispose()}
-    this.avatar=createAvatar(look)
-    this.scene.add(this.avatar.root);this.currentLook=look
+    const oldTitle=this.titleAvatar,oldPlay=this.playAvatar
+    this.titleAvatar=createAvatar(look)
+    this.playAvatar=createAvatar(look,{lite:true})
+    this.showAvatar(this.intro?this.titleAvatar:this.playAvatar)
+    oldTitle?.dispose()
+    oldPlay?.dispose()
+    this.currentLook=look
   }
   if(!this.intro&&this.school&&this.active==='class'&&(changed||old.me.sit!==s.me.sit)){
    this.seatPosition(s.me.sit)
@@ -779,6 +811,7 @@ export class Stage{
   const action:Pose=this.intro?{action:'idle',time:t,phase:0,move:0,combo:0,expression:'smile'}:this.greetPose(this.data.me.id,h.pose(t,sit))
   if(sit&&t-this.wakeAt<2.3)action.wake=Math.max(0,Math.min(1,(2.3-t+this.wakeAt)/1.37))
   const motion=this.tagPose?.(this.data.me.id,action)??action
+  this.lastPose=motion
   this.avatar.pose(motion)
   if(this.active==='town')this.town?.umbrellas?.wear(o,motion,this.at,h,this.viewDirection,true)
  }

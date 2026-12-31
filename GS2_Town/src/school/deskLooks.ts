@@ -113,9 +113,76 @@ function mascot(p: Parts, x: number, z: number, charm: DeskStyle['charm'], color
   if (!star) p.orb(bunny ? 0xa66659 : 0xed753a, at(0, -.004, .052), [bunny ? .006 : .019, .006, .011])
 }
 
+// 전신 화면에서는 5~10픽셀인 소품의 외곽과 각 장식의 대표색을 남긴다.
+function miniatures(p:Parts,seat:Seat,{plant,charm,mat}:DeskStyle){
+  if(plant!=='none'){
+    const {x,z}=local(seat,-.276,-.137)
+    p.rod(0xe58860,[x,.739,z],[x,.81,z],.055)
+    p.disc(0x684234,[x,.81,z],.052,6)
+    p.rod(0x487e47,[x,.81,z],[x,.923,z],.005)
+    for(let i=0;i<4;i++){
+      const a=i*2.4,u=.078*Math.cos(a),v=.078*Math.sin(a),y=.836+i*.014
+      p.face([0x329467,0x89c753,0x539d60,0xa6cb44][i],[x,y,z],[x+.5*u-.34*v,y+.012,z+.5*v+.34*u],
+        [x+u,y+.034,z+v],[x+.5*u+.34*v,y+.012,z+.5*v-.34*u])
+    }
+    if(plant==='berry')p.bud(0xe54848,[x,.909,z],[.039,.046,.039])
+    else if(plant==='daisy'){
+      p.disc(0xfff8dd,[x,.925,z],.057,8)
+      p.disc(0xffba38,[x,.936,z],.024,5)
+    }else p.bud(0x8ed056,[x,.927,z],[.061,.029,.024])
+  }
+  if(charm==='none')return
+  const {x,z}=local(seat,['whale','mail','mill'].includes(charm)?.316:.348,.147)
+  p.disc(deskOptions.mat[mat].edge,[x,.752,z],.052,6)
+  if(charm==='mill'||charm==='mail'){
+    const mill=charm==='mill'
+    p.box(mill?0xffdea0:0xea514c,[x,.805,z],[.09,.106,.079])
+    p.bud(mill?0xff7452:0xf47e62,[x,.863,z],[.06,.047,.06])
+    if(mill)for(let i=0;i<4;i++){
+      const a=i*tau/4+.46
+      p.face(0xfff7d4,[x,.845,z+.061],[x+.063*Math.sin(a),.845+.063*Math.cos(a),z+.061],
+        [x+.066*Math.sin(a-.36),.845+.066*Math.cos(a-.36),z+.061])
+    }
+    else p.face(0x482f40,[x-.034,.84,z+.041],[x+.034,.84,z+.041],[x+.034,.853,z+.041],[x-.034,.853,z+.041])
+    return
+  }
+  if(charm==='star'){
+    for(let i=0;i<10;i++){
+      const at=(j:number):V=>{
+        const a=j*tau/10,r=j%2?.036:.072
+        return [x-r*Math.sin(a),.821+r*.8*Math.cos(a),z-r*.6*Math.cos(a)]
+      }
+      p.face(i%2?0xffed72:0xffbf38,[x,.845,z+.04],at(i),at(i+1))
+    }
+    return
+  }
+  const whale=charm==='whale',bunny=charm==='bunny'
+  p.orb(whale?0x5dc5e0:bunny?0xfff3d9:0xffcc48,[x,.805,z],[.056,.059,.054])
+  for(const s of [-1,1]){
+    if(bunny)p.bud(0xfff3d9,[x+s*.023,.87,z-.02],[.016,.045,.018])
+    if(whale)p.bud(0x2c8bbf,[x+.058,.831,z+s*.018],[.027,.014,.022])
+    p.disc(0x402e31,[x+.016+s*.019,.85,z+.028],.006,4)
+  }
+  if(charm==='duck')p.bud(0xed753a,[x+.021,.839,z+.042],[.019,.007,.014])
+}
+
 export function deskTheme(p: Parts, seat: Seat, decor: DeskStyle) {
   const mat = deskOptions.mat[decor.mat]
   const cross = Math.abs(Math.sin(seat.yaw)) > .5
+  if(p.detail==='play'){
+    p.top(mat.edge,[seat.x,.737,seat.z],cross?.476:.777,cross?.777:.476)
+    p.top(mat.color,[seat.x,.7384,seat.z],cross?.451:.752,cross?.752:.451)
+    for(const side of [-1,1])for(let j=-5;j<=5;j++){
+      const a=local(seat,j*.063,side*.207)
+      p.top(0xffefcc,[a.x,.7395,a.z],cross?.004:.037,cross?.037:.004)
+    }
+    if(decor.mat==='dusk')for(const [u,v,r] of [[-.165,-.13,.018],[-.141,-.089,.009],[.112,.07,.012]]){
+      const a=local(seat,u,v)
+      p.disc(0xffde71,[a.x,.741,a.z],r,4)
+    }
+    miniatures(p,seat,decor)
+    return
+  }
   p.slab(mat.edge, mat.edge, [seat.x, .736, seat.z], cross ? [.476, .002, .777] : [.777, .002, .476], .033)
   p.slab(mat.color, mat.color, [seat.x, .7377, seat.z], cross ? [.451, .0014, .752] : [.752, .0014, .451], .024)
   for (const side of [-1, 1]) {

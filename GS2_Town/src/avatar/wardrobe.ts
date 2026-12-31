@@ -17,7 +17,9 @@ function skirt(t:Tailor,look:Look,pelvis:Bone){
   const waist=t.joint('허리',pelvis)
   const k=pigment('bottomColor',look.bottomColor,pants[look.bottom])
   t.material=CLOTH
-  if(look.bottom===3){
+  if(t.low&&look.bottom!==3){
+    t.rows(k,[[-.081,.099,.075],[-.023,.154,.113],[.076,.12,.087]],6,.861,false,look.bottom===1?weave.jogger:weave.twill)
+  }else if(look.bottom===3){
     // 뒤판은 바지통 사이에서 둥글게 끝낸다. 평평한 마감 면을 엉덩이 밖에 남기지 않는다.
     cut(t,k,[[-.084,.061,.034,.006],[-.071,.106,.069,.004],[-.044,.139,.092,.002],
       [-.011,.15,.107],[.027,.143,.107],[.069,.123,.087]],{n:t.low?8:t.studio?20:12,round:.882,
@@ -32,7 +34,7 @@ function skirt(t:Tailor,look:Look,pelvis:Bone){
   // 안감은 밑단의 밝은 줄무늬를 포함하지 않은 원래 염색 색상을 쓴다.
   const lining=tint(k)
   // 열 주름의 산과 골을 유지하면서 겉감과 안감을 같은 격자로 표현한다.
-  const n=t.low?20:40,rows=t.low?5:t.studio?9:6
+  const n=t.low?20:40,rows=t.low?4:t.studio?9:6
   const fold=4
   // 첫 대기 자세에서도 양면이 공유하는 법선을 바깥쪽으로 맞춘다.
   let seated:boolean|undefined,left=0,right=0

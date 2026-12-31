@@ -16,8 +16,8 @@ function mark(t:Tailor,side:number,flat:boolean,z:number,r:number){
 function pencil(t:Tailor) {
   t.material=HARD
   t.link('#fb8316',[0,0,-.062],[0,0,.394],.037,.037,6,true)
-  t.link('#ffdc54',[0,.032,-.059],[0,.032,.392],.007,.007,5)
   if(!t.low){
+    t.link('#ffdc54',[0,.032,-.059],[0,.032,.392],.007,.007,5)
     t.material=METAL
     t.link('#217a82',[0,0,.054],[0,0,.085],.038,.038,8)
     t.link(gold,[0,0,.079],[0,0,.088],.039,.039,8)
@@ -48,7 +48,8 @@ function ruler(t:Tailor) {
   t.link('#223e68',[0,0,-.151],[0,0,.105],.033,.033,8)
   t.link('#ffcd51',[0,0,-.15],[0,0,-.111],.038,.038,8)
   t.link('#ffbe36',[0,0,.079],[0,0,.123],.046,.048,8)
-  t.rows('#28ccc6',[[-.017,.056,.207,.308],[-.011,.063,.211,.306],[.012,.063,.211,.306],[.017,.057,.209,.308]],8,.108)
+  if(t.low)t.rows('#28ccc6',[[-.017,.064,.217,.308],[.017,.064,.217,.308]],4,.108)
+  else t.rows('#28ccc6',[[-.017,.056,.207,.308],[-.011,.063,.211,.306],[.012,.063,.211,.306],[.017,.057,.209,.308]],8,.108)
   t.material=METAL
   for(const s of [-1,1]){
     t.link('#167fa2',[s*.057,0,.121],[s*.057,0,.486],.018,.018,6)
@@ -101,8 +102,17 @@ function magnifier(t:Tailor){
     const a=tau*(u+.5/n),[r,y]=rim[Math.round(v*3)]
     return [Math.sin(a)*r,y,.328+Math.cos(a)*r]
   })
-  t.rows('#9fe8e0',[[-.008,.155,.155,.328],[.008,.155,.155,.328]],t.low?10:n)
-  t.oval('#f6fffe',[-.072,.009,.382],[.052,.005,.019],6,3)
+  if(t.low){
+    // 렌즈의 옆면은 테두리 속에 묻힌다. 같은 팔각형을 앞뒤 각각 여섯 면으로 채운다.
+    for(const side of [-1,1])t.surface('#9fe8e0',3,1,(u,v)=>{
+      const a=Math.PI*(.125+.75*u)
+      return [-.155*Math.cos(a),side*.008,.328+side*(1-2*v)*.155*Math.sin(a)]
+    })
+    t.surface('#f6fffe',1,1,(u,v)=>[-.072+.052*(u+v-1),.01,.382+.019*(u-v)])
+  }else{
+    t.rows('#9fe8e0',[[-.008,.155,.155,.328],[.008,.155,.155,.328]],n)
+    t.oval('#f6fffe',[-.072,.009,.382],[.052,.005,.019],6,3)
+  }
 }
 
 function bugNet(t:Tailor) {
@@ -114,19 +124,34 @@ function bugNet(t:Tailor) {
   const n=t.low?8:t.studio?18:10
   const point=(a:number,d:number):XYZ=>[Math.sin(a)*.247*(1-d*d*.743),d*.287,.876+Math.cos(a)*.247*(1-d*d*.743)]
   t.material=HARD
-  t.surface((u,v)=>v>.23&&v<.367?cream:Math.round(u*n)%2?'#ffad31':'#ffd755',n,t.low?4:t.studio?8:6,(u,v)=>{
+  t.surface((u,v)=>v>.23&&v<.367?cream:Math.round(u*n)%2?'#ffad31':'#ffd755',n,t.low?3:t.studio?8:6,(u,v)=>{
     const a=tau*u,b=tau*v,r=.247+.016*Math.cos(b)
     return [Math.sin(a)*r,.016*Math.sin(b),.876+Math.cos(a)*r]
   })
   t.material=CLOTH
+  if(t.low){
+    // 그물코 두 개가 한 매듭을 공유한다. 손목이 돌아가도 실의 양면이 보인다.
+    const strand=(a:XYZ,b:XYZ,angle:number)=>{
+      for(const side of [-1,1])t.surface('#bde9e5',1,1,(u,v)=>{
+        const w=side*(u-.5)*.011
+        return [a[0]+(b[0]-a[0])*v+w*Math.cos(angle),a[1]+(b[1]-a[1])*v,
+          a[2]+(b[2]-a[2])*v-w*Math.sin(angle)]
+      })
+    }
+    for(let i=0;i<n;i+=2){
+      const angle=(i+.5)*tau/n,knot=point(angle,.69)
+      strand(point(i*tau/n,0),knot,angle)
+      strand(point((i+1)*tau/n,0),knot,angle)
+      strand(knot,[0,.292,.876],angle)
+    }
+    return
+  }
   for(let i=0;i<n;i++) {
     const a=i/n*tau,b=(i+1)/n*tau
     t.link('#bde9e5',point(a,0),point(b,.69),.004,.004,3)
     t.link('#bde9e5',point(b,.69),[0,.292,.876],.004,.003,3)
-    if(!t.low) {
-      t.link('#ecfffc',point(b,0),point(a,.69),.004,.004,3)
-      t.link('#a4d8d6',point(b,.69),point(a,.69),.004,.004,3)
-    }
+    t.link('#ecfffc',point(b,0),point(a,.69),.004,.004,3)
+    t.link('#a4d8d6',point(b,.69),point(a,.69),.004,.004,3)
   }
 }
 

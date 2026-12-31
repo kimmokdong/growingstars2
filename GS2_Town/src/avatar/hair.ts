@@ -538,7 +538,8 @@ export function makeHair(t:Tailor,head:Bone,spine:Bone,look:Look,collar:Bone){
   }
 
   // 별도 고리 대신 원래 두피의 세로 표본을 늘려 S자의 굴곡을 따라 광택을 잇는다.
-  const nx=low?(wave?24:26):studio?76:54,ny=wave?(low?13:studio?27:20):curls?(low?9:studio?18:14):low?6:studio?13:9
+  const nx=low?(wave?24:bob||long||cropped?26:22):studio?76:54
+  const ny=wave?(low?13:studio?27:20):curls?(low?7:studio?18:14):low?(bob||long||cropped?6:5):studio?13:9
   t.surface((u,v)=>{
     const theta=(u-.5)*tau
     const mod=Math.cos(theta*count+1.143*Math.sin(3*theta+3*v)+.962*Math.sin(7.62*v-.38))
@@ -646,8 +647,8 @@ export function makeHair(t:Tailor,head:Bone,spine:Bone,look:Look,collar:Bone){
   let tuftID=0
   function tuft(color:string,nodes:Knot[],fine=false,fringe=false){
     if(fine&&low)return
-    const id=tuftID++,n=low?5:studio?(fine?6:8):6
-    const m=curls?(low?6:studio?13:10):low?4:studio?10:7
+    const id=tuftID++,n=low?(wave?5:4):studio?(fine?6:8):6
+    const m=curls?(low?4:studio?13:10):low?(wave?4:3):studio?10:7
     const [tipAngle,tipY]=nodes[0]
     const bang=Math.abs(tipAngle)<.868&&tipY>.353
     const side=tipAngle<0?-1:1
@@ -833,7 +834,7 @@ export function makeHair(t:Tailor,head:Bone,spine:Bone,look:Look,collar:Bone){
     t.at(head)
     t.material=METAL
     t.fixedPart([.684,.656,.699],.747,()=>{
-      t.oval('#e1a232',[0,0,-.029],[.096,.044,.078],9,6)
+      t.oval('#e1a232',[0,0,-.029],[.096,.044,.078],low?5:9,low?3:6)
       t.star('#ac621f',0,-.007,.026,.152,1,.652)
       t.star('#ffce46',0,0,.038,.143,1,.652)
       if(!low)t.oval('#fff3bb',[-.019,.016,.063],[.022,.014,.018])

@@ -173,8 +173,9 @@ export function tripSleeve(t:Tailor,c:string,winter:boolean,upper:Bone,s:number,
   ],{n,steps,panel:[winter?weave.nylon:weave.cotton,winter?.45:.39],fold:(a,y)=>winter?0:.0046*Math.cos(113*y+.71*Math.cos(3*a))*hill(y+.119,.055)*sat(-y/.027)})
   t.joinEdges(sleeve.first,cuff.last,n)
   t.material=RIB
-  t.rows(winter?edge:'#f3e9d9',[[-forearm,.057,.066],[-forearm+.006,.059,.067],
-    [-forearm+.035,.059,.064],[-forearm+.041,.054,.055]],t.low?9:n)
+  if(t.low)t.rows(winter?edge:'#f3e9d9',[[-forearm,.059,.067],[-forearm+.041,.059,.064]],6)
+  else t.rows(winter?edge:'#f3e9d9',[[-forearm,.057,.066],[-forearm+.006,.059,.067],
+    [-forearm+.035,.059,.064],[-forearm+.041,.054,.055]],n)
   if(!t.low){
     t.rows(winter?cream:edge,[[-forearm+.011,.061,.069],[-forearm+.017,.061,.069]],n)
     if(!winter){

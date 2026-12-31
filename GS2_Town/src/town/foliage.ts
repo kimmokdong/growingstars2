@@ -3,7 +3,7 @@ import {plantedShade} from './groundShade'
 import {riseAt} from './terrain.ts'
 import * as THREE from 'three'
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js'
-import {roundBoulder} from './rockGarden.ts'
+import {softenStone} from './rockGarden.ts'
 import { roundTrees } from './roundTrees'
 import { shrub } from './groveLeaves'
 import { surfaceDetail } from './grove'
@@ -136,7 +136,7 @@ async function models(art:TownArt,only?:Flora) {
     if(!obj)throw Error('수목·암석 파일의 형상을 찾을 수 없습니다. '+key)
     const geometry=obj.geometry.applyMatrix4(obj.matrixWorld)
     if(trees.includes(key as Tree))roundTrees(geometry,key==='birch'||key==='sapling',key==='apple')
-    else roundBoulder(geometry)
+    else softenStone(geometry)
     const mat=art.occluder(new THREE.MeshLambertMaterial({
       map:obj.material.map,vertexColors:true,side:THREE.DoubleSide
     }))

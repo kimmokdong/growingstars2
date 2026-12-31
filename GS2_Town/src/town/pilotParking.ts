@@ -1,6 +1,6 @@
 import type {TownArt} from './art'
 import {detailPilot,type Pair} from './map.ts'
-import {type Paint,corners,offset,point,shade,sun,type V} from './paint'
+import {type Paint,corners,offset,point,shade,sun,type V} from './paint.ts'
 
 const ink=0x253746,rubber=0x222b39,metal=0xc3d3da,ivory=0xfff8df,amber=0xffbc44
 type Body='compact'|'sedan'|'suv'|'shuttle'|'van'|'truck'
@@ -29,7 +29,23 @@ export function drawVehicle(p:Paint,x:number,z:number,[type,paint,yaw]:Vehicle,a
  const at=(a:number,y:number,b:number)=>point(xy(a,b),y)
  const box=(a:number,y:number,b:number,width:number,h:number,d:number,c:number)=>{
   const [u,v]=xy(a,b)
-  p.box(u,y,v,width,h,d,c,yaw,shade(c,.2))
+  // 마을의 투영 그림자는 위에서 모든 삼각형을 찍는다. 옆면과 윗면으로 닫힌 실루엣을 남긴다.
+  const edge=corners(u,v,width,d,yaw)
+  p.sides(edge,y-h/2,y+h/2,c,shade(c,.2))
+  p.floor(u,y+h/2,v,width,d,c,yaw)
+ }
+ // 차체에 붙은 얇은 장식은 바깥 면에만 색을 입힌다.
+ const trim=(a:number,y:number,b:number,width:number,h:number,d:number,c:number)=>{
+  if(h<width&&h<d&&Math.abs(a)+width/2<w){
+   const [u,v]=xy(a,b)
+   p.floor(u,y+h/2,v,width,d,c,yaw)
+  }else if(width<d){
+   const u=a+Math.sign(a)*width/2
+   p.quad(at(u,y-h/2,b-d/2),at(u,y-h/2,b+d/2),at(u,y+h/2,b+d/2),at(u,y+h/2,b-d/2),c)
+  }else{
+   const [u,v]=xy(a,b+Math.sign(b)*d/2)
+   p.panel(u,y,v,width,h,yaw,c)
+  }
  }
  // 모서리를 둥글린 차체의 범퍼, 어깨선과 경사진 유리창을 서로 다른 단면으로 잇는다.
  function ring(y:number,a:number,back:number,front:number,f:number){
@@ -65,8 +81,8 @@ export function drawVehicle(p:Paint,x:number,z:number,[type,paint,yaw]:Vehicle,a
    if(!truck){
     for(const q of [-1.31,-.37,.589])bar(q,.112,ink)
     bar(.695,.054,paint)
-    box(s*(w-.02),shoulder-.206,-.346,.062,.048,2.429,shade(paint,.31))
-    box(s*(w+.002),shoulder-.126,.374,.065,.051,.231,metal)
+    trim(s*(w-.02),shoulder-.206,-.346,.062,.048,2.429,shade(paint,.31))
+    trim(s*(w+.002),shoulder-.126,.374,.065,.051,.231,metal)
    }
    box(s*(b-.14),top+.037,(fz-rz)/2,.048,.063,rz+fz-.191,sun(roof,.49))
   }
@@ -74,12 +90,12 @@ export function drawVehicle(p:Paint,x:number,z:number,[type,paint,yaw]:Vehicle,a
    // 3면 폴딩 적재함. 칸막이와 짐끈, 인쇄 없는 종이상자로 생활 풍경을 남긴다.
    const tray=-.857
    box(0,shoulder+.004,tray,1.64,.035,2.359,0x7e9294)
-   for(let i=-3;i<=3;i++)box(i*.206,shoulder+.024,tray,.044,.023,2.276,metal)
+   for(let i=-3;i<=3;i++)trim(i*.206,shoulder+.024,tray,.044,.023,2.276,metal)
    for(const side of [-1,1]){
     box(side*.845,shoulder+.173,tray,.067,.385,2.382,paint)
     box(side*.845,shoulder+.376,tray,.087,.033,2.401,metal)
-    for(const v of [-1.959,-.921,.235])box(side*.884,shoulder+.173,v,.027,.408,.064,metal)
-    for(const y of [.113,.226])box(side*.882,shoulder+y,tray,.02,.023,2.318,sun(paint,.365))
+    for(const v of [-1.959,-.921,.235])trim(side*.884,shoulder+.173,v,.027,.408,.064,metal)
+    for(const y of [.113,.226])trim(side*.882,shoulder+y,tray,.02,.023,2.318,sun(paint,.365))
    }
    box(0,shoulder+.18,-2.05,1.766,.384,.08,paint)
    box(0,shoulder+.391,-2.053,1.769,.037,.091,metal)
@@ -87,25 +103,27 @@ export function drawVehicle(p:Paint,x:number,z:number,[type,paint,yaw]:Vehicle,a
    for(const u of [-.717,.717])box(u,1.258,.373,.048,.683,.062,metal)
    for(const [u,v,h,c] of [[-.348,-.223,.641,0xcc8e58],[.332,-.433,.526,0xeebf79],[-.36,-1.029,.443,0xe3bc8b]]){
     box(u,shoulder+.039+h/2,v,.619,h,.688,c)
-    box(u,shoulder+.042+h,v,.1,.013,.677,0xf2d59f)
+    trim(u,shoulder+.042+h,v,.1,.013,.677,0xf2d59f)
     box(u,shoulder+h,v+.346,.107,.139,.011,0xf2d59f)
-    box(u+.141,shoulder+.043+h,v+.177,.118,.014,.163,ivory)
+    trim(u+.141,shoulder+.043+h,v+.177,.118,.014,.163,ivory)
    }
   }else{
    box(0,top+.064,-.824,.921,.098,.827,shade(roof,.23))
    box(0,top+.128,-.824,.837,.067,.743,ivory)
-   for(let j=-2;j<=2;j++)box(0,top+.166,-.824+.103*j,.62,.021,.048,0x8b9ca0)
+   for(let j=-2;j<=2;j++)trim(0,top+.166,-.824+.103*j,.62,.021,.048,0x8b9ca0)
   }
   if(shuttle){
    // 학원 이름을 임의로 만들지 않고 통학 표지와 어린이 승하차등만 넣는다.
    for(const s of [-1,1]){
     for(const end of [-1,1])for(let j=0;j<2;j++){
      const [u,v]=xy(s*(b-.166-.161*j),end===1?fz-.241:-rz+.213)
-     p.post(u,v,top+.012,.044,.082,ink)
-     p.post(u,v,top+.056,.079,.071,j?0xffb22c:0xcf573b,8,.052)
+     const lamp=j?0xffb22c:0xcf573b
+     p.rod([u,top,v],[u,top+.056,v],.082,ink,4,.082,false)
+     p.rod([u,top+.056,v],[u,top+.135,v],.071,lamp,5,.052,false)
+     p.disk(u,top+.135,v,.052,.052,lamp,5)
     }
-    box(s*w,shoulder-.094,-.512,.033,.103,2.897,0x344553)
-    box(s*w,shoulder-.158,.788,.054,.064,.217,metal)
+    trim(s*w,shoulder-.094,-.512,.033,.103,2.897,0x344553)
+    trim(s*w,shoulder-.158,.788,.054,.064,.217,metal)
    }
    box(0,top+.107,fz-.191,1.043,.221,.216,ink)
    art?.sign('어린이',...at(0,top+.115,fz-.069),.727,.179,yaw,0xffdf73)
@@ -126,23 +144,23 @@ export function drawVehicle(p:Paint,x:number,z:number,[type,paint,yaw]:Vehicle,a
    at(-w*.27,shoulder+.006,l-.221),at(-w*.44,shoulder+.006,l-.221),sun(paint,.173))
  const grille=long?.724:suv?.812:.732
  box(0,.518,l-.015,grille,.212,.064,ink)
- for(const y of [.478,.55])box(0,y,l+.021,grille-.072,.019,.018,metal)
+ for(const y of [.478,.55])trim(0,y,l+.021,grille-.072,.019,.018,metal)
  box(0,.689,l-.014,.126,.056,.056,ivory)
  for(const s of [-1,1]){
    box(0,.335,s*(l-.04),w*1.59,.081,.084,shade(paint,.62))
-   box(0,.391,s*(l+.014),.428,.122,.026,0xecf3eb)
-   box(0,.392,s*(l+.031),.254,.028,.009,0x526069)
+   trim(0,.391,s*(l+.014),.428,.122,.026,0xecf3eb)
+   trim(0,.392,s*(l+.031),.254,.028,.009,0x526069)
    box(s*(w-.313),shoulder-.249,l-.021,.336,.151,.075,ink)
-   box(s*(w-.31),shoulder-.226,l+.022,.285,.094,.029,0xfff6c1)
-   box(s*(w-.18),shoulder-.261,l+.03,.048,.117,.029,amber)
+   trim(s*(w-.31),shoulder-.226,l+.022,.285,.094,.029,0xfff6c1)
+   trim(s*(w-.18),shoulder-.261,l+.03,.048,.117,.029,amber)
    box(s*(w-.314),shoulder-.233,-l+.014,.362,.193,.074,0xad3540)
-   box(s*(w-.304),shoulder-.246,-l-.031,.24,.041,.028,0xffb07b)
+   trim(s*(w-.304),shoulder-.246,-l-.031,.24,.041,.028,0xffb07b)
    if(!long)p.beam(at(s*a,shoulder+.032,-.26),at(s*b,top-.043,-.265),.086,.066,ink)
    const mirror=truck?1.479:long?1.112:.73
    p.beam(at(s*(w-.023),shoulder-.165,mirror),at(s*(w+.09),shoulder+.067,mirror-.006),.055,.054,ink)
    box(s*(w+.098),shoulder+.091,mirror,.171,long?.191:.113,.154,paint)
-   box(s*(w+.098),shoulder+.091,mirror-.081,.13,long?.138:.073,.013,metal)
-  box(s*(w-.299),.552,-l-.052,.171,.02,.015,0xffd3a5)
+   trim(s*(w+.098),shoulder+.091,mirror-.081,.13,long?.138:.073,.013,metal)
+  trim(s*(w-.299),.552,-l-.052,.171,.02,.015,0xffd3a5)
   p.beam(at(s*(w+.006),shoulder-.137,-l+.347),at(s*(w+.006),shoulder-.137,l-.36),.014,.027,sun(paint,.46))
   for(const q of truck?[.903]:long?[-1.641,-.81,.139,.891]:[-1.1,.006]){
    const b0=at(s*(a+.007),shoulder+.05,q),b1=at(s*(b+.007),top-.077,q+.116)
@@ -150,22 +168,28 @@ export function drawVehicle(p:Paint,x:number,z:number,[type,paint,yaw]:Vehicle,a
   }
   if(!truck)p.beam(at(s*w,.32,-.228),at(s*w,shoulder-.134,-.228),.012,.016,shade(paint,.42))
   p.beam(at(s*(w-.351),shoulder+.008,nose+.068),at(s*(w-.293),shoulder+.008,l-.246),.014,.016,shade(paint,.22))
-   for(const q of truck?[.947]:[-.943,-.027])box(s*w,shoulder-.179,q,.028,.048,.182,metal)
+   for(const q of truck?[.947]:[-.943,-.027])trim(s*w,shoulder-.179,q,.028,.048,.182,metal)
    if(suv)box(s*(b-.076),top+.041,(fz-rz)/2,.053,.088,rz+fz-.25,0x718187)
    for(const v of [-l+.657,l-.672]){
     const hub=(out:number)=>at(s*(w+out),r,v)
     const rim=(j:number,extra:number)=>at(s*(w+.012),r+(r+extra)*Math.sin(j*Math.PI/9),v+(r+extra)*Math.cos(j*Math.PI/9))
     for(let j=0;j<9;j++)p.quad(rim(j,.007),rim(j+1,.007),rim(j+1,.061),rim(j,.061),suv?ink:shade(paint,.41))
+    // 같은 축에 포개진 원통 대신 타이어 한 개와 휠의 동심 원판을 쓴다.
     p.rod(hub(-.167),hub(.023),r,rubber,12)
-    p.rod(hub(.024),hub(.041),r*.673,metal,12)
-    p.rod(hub(.042),hub(.045),r*.506,ink,10)
+    const wheelFace=(out:number,radius:number,color:number,n:number)=>{
+     const edge=(i:number)=>at(s*(w+out),r+radius*Math.sin(i*2*Math.PI/n),v+radius*Math.cos(i*2*Math.PI/n))
+     for(let i=0;i<n;i++)p.tri(hub(out),edge(i),edge(i+1),color)
+    }
+    wheelFace(.041,r*.673,metal,12)
+    wheelFace(.045,r*.506,ink,10)
     for(let j=0;j<5;j++){
      const t=j*Math.PI*.4
-     p.beam(hub(.053),at(s*(w+.053),r+r*.531*Math.sin(t),v+r*.531*Math.cos(t)),.044,.032,metal)
+     const spoke=(len:number,d:number)=>at(s*(w+.06),r+len*Math.sin(t)+d*Math.cos(t),v+len*Math.cos(t)-d*Math.sin(t))
+     p.quad(spoke(0,-.022),spoke(r*.531,-.022),spoke(r*.531,.022),spoke(0,.022),metal)
     }
     if(detailPilot){
-     p.rod(hub(.061),hub(.075),r*.219,0x91a9b4,7)
-     p.rod(hub(.076),hub(.083),r*.129,ink,6)
+     wheelFace(.075,r*.219,0x91a9b4,7)
+     wheelFace(.083,r*.129,ink,6)
     }
     art?.shadow(...xy(s*(w-.02),v),.278,.45,yaw)
    }
@@ -173,9 +197,9 @@ export function drawVehicle(p:Paint,x:number,z:number,[type,paint,yaw]:Vehicle,a
  if(detailPilot){
   // 전조등과 후미등 안에 광원을 나누고 사이드 스커트와 리어 스포일러를 더한다.
   for(const s of [-1,1]){
-   box(s*(w-.348),shoulder-.247,l+.046,.213,.021,.013,0xf9f7e5)
-   box(s*(w-.297),shoulder-.276,-l-.044,.334,.022,.018,0xff7158)
-   box(s*(w-.241),.372,l+.022,.16,.056,.018,0xabc7ce)
+   trim(s*(w-.348),shoulder-.247,l+.046,.213,.021,.013,0xf9f7e5)
+   trim(s*(w-.297),shoulder-.276,-l-.044,.334,.022,.018,0xff7158)
+   trim(s*(w-.241),.372,l+.022,.16,.056,.018,0xabc7ce)
    box(s*(w-.041),.264,-.02,.048,.074,2*l-2.109,ink)
    if(!long){
     const start=at(s*a,shoulder+.036,.325),end=at(s*b,top-.068,.193)
@@ -183,17 +207,17 @@ export function drawVehicle(p:Paint,x:number,z:number,[type,paint,yaw]:Vehicle,a
     p.beam(at(s*a,shoulder+.038,-.911),at(s*b,top-.091,-.814),.034,.053,ink)
    }
   }
-  box(0,.611,l+.017,grille-.041,.015,.026,metal)
-  box(0,.325,l+.022,grille,.061,.024,ink)
+  trim(0,.611,l+.017,grille-.041,.015,.026,metal)
+  trim(0,.325,l+.022,grille,.061,.024,ink)
   if(!truck){
    p.beam(at(-b*.846,top-.045,-rz-.042),at(b*.846,top-.045,-rz-.042),.109,.036,roof)
    p.beam(at(-.136,top-.061,-rz-.042),at(.136,top-.061,-rz-.042),.128,.02,0xe45845)
   }
  }
  if(!mini&&!long){
-  box(0,top+.008,(fz-rz)*.5,.933,.015,.655,ink)
-  box(0,top+.018,(fz-rz)*.5,.862,.009,.591,0x406275)
-  box(0,top+.025,(fz-rz)*.5-.203,.849,.011,.053,0x5b8490)
+  trim(0,top+.008,(fz-rz)*.5,.933,.015,.655,ink)
+  trim(0,top+.018,(fz-rz)*.5,.862,.009,.591,0x406275)
+  trim(0,top+.025,(fz-rz)*.5-.203,.849,.011,.053,0x5b8490)
  }
  box(0,top+.048,-rz+.105,.069,.099,.141,shade(roof,.32))
  if(!art)return

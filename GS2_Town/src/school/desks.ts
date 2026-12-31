@@ -1,5 +1,5 @@
 import {
-  BufferGeometry, Color, Float32BufferAttribute, Group, InstancedMesh, Matrix4,
+  BufferGeometry, Color, DoubleSide, Float32BufferAttribute, Group, InstancedMesh, Matrix4,
   Mesh, MeshBasicMaterial, MeshLambertMaterial, PlaneGeometry, RingGeometry, Vector3,
   type Texture,
 } from 'three'
@@ -40,8 +40,8 @@ export function grain() {
   })
 }
 
-export function desk(finish: SchoolFinish = 'maple') {
-  const b = new Parts()
+export function desk(finish: SchoolFinish = 'maple', lite = false, distant = false) {
+  const b = new Parts(lite?'play':'full')
   const mint = finish === 'lagoon', dark = finish === 'walnut'
   const shade = mint ? 0x2b8b80 : dark ? 0x684335 : 0xbc7952
   const frame = mint ? 0x3a8276 : dark ? 0x535b64 : ink
@@ -54,7 +54,8 @@ export function desk(finish: SchoolFinish = 'maple') {
     for (let i = 0; i < 7; i++) b.rod(frame, [-.307 + .102 * i, .541, .199], [-.307 + .102 * i, .668, .199], .007)
   } else {
     b.box(frame, [0, .607, .2], [.657, .137, .021])
-    b.box(dark ? 0x8f5437 : 0x668e87, [0, .6, .213], [.611, .103, .009])
+    if(lite)b.face(0x668e87,[-.3055,.5485,.2175],[.3055,.5485,.2175],[.3055,.6515,.2175],[-.3055,.6515,.2175])
+    else b.box(dark ? 0x8f5437 : 0x668e87, [0, .6, .213], [.611, .103, .009])
     if (dark) for (const side of [-1, 1]) b.post(0xeeb060, [side * .227, .609, .222], .017, .013, 8, [Math.PI / 2, 0, 0])
   }
   for (const side of [-1, 1]) {
@@ -63,8 +64,10 @@ export function desk(finish: SchoolFinish = 'maple') {
     for (const end of [-1, 1]) {
       if (mint) b.rod(0x77c5ab, [x, .53, .166 * end], [x, .356, .032], .021)
       else if (dark) b.box(frame, [x, .298, end * .177], [.044, .542, .045])
-      else b.rod(silver, [x, .61, .167 * end], [x, .024, .191 * end], .023)
-      b.post(foot, [x, .027, .191 * end], .029, .054, 6)
+      else b.rod(silver, [x, .61, .167 * end], [x, distant?0:.024, .191 * end], .023)
+      if(distant)continue
+      if(lite)b.rod(foot,[x,0,.191*end],[x,.054,.191*end],.029)
+      else b.post(foot, [x, .027, .191 * end], .029, .054, 6)
     }
     if (mint) {
       b.rod(frame, [x, .445, .029], [x, .045, .007], .036, 8)
@@ -75,7 +78,7 @@ export function desk(finish: SchoolFinish = 'maple') {
       b.post(0xeeb060, [x, .28, 0], .031, .045, 8, [0, 0, Math.PI / 2])
     }
     b.box(frame, [x, mint ? .042 : .065, 0], [mint ? .063 : .043, .038, .38])
-    b.box(frame, [x, .53, 0], [.041, .039, .429])
+    if(!distant)b.box(frame, [x, .53, 0], [.041, .039, .429])
   }
   const geometry = b.geometry()
   const { position, normal } = geometry.attributes
@@ -89,23 +92,25 @@ export function desk(finish: SchoolFinish = 'maple') {
   return geometry
 }
 
-export function chair(finish: SchoolFinish = 'maple') {
-  const b = new Parts()
+export function chair(finish: SchoolFinish = 'maple', lite = false, distant = false) {
+  const b = new Parts(lite?'play':'full')
   const mint = finish === 'lagoon', dark = finish === 'walnut'
   const seat = mint ? 0x98d9bf : dark ? 0xb87548 : 0xe7b077
   const edge = mint ? 0x519887 : dark ? 0x76432e : 0x9e644c
   const frame = dark ? 0x535b64 : mint ? 0x428479 : ink
-  b.slab(seat, edge, [0, CHAIR.height - .023, .008], [.425, .046, .4], mint ? .078 : .043)
+  b.slab(seat, edge, [0, CHAIR.height - .023, .008], [.425, .046, .4], mint ? .078 : .043, undefined, !distant)
   b.slab(seat, edge, [0, .374, .004], [.393, .047, .365])
   for (const side of [-1, 1]) {
     const x = .164 * side
     for (const end of [-1, 1]) {
-      b.rod(frame, [x, .36, end * .139], [x * 1.12, .018, end * .183], .018)
-      b.post(foot, [x * 1.12, .023, end * .183], .024, .045, 5)
+      b.rod(frame, [x, .36, end * .139], [x * 1.12, distant?.0005:.018, end * .183], .018)
+      if(distant)continue
+      if(lite)b.rod(foot,[x*1.12,.0005,end*.183],[x*1.12,.0455,end*.183],.024)
+      else b.post(foot, [x * 1.12, .023, end * .183], .024, .045, 5)
     }
     b.rod(frame, [x, .344, -.146], [x, .787, -.268], .021)
     if (mint) b.rod(frame, [x * 1.12, .027, -.184], [x * 1.12, .027, .184], .022, 8)
-    else b.rod(dark ? frame : silver, [x, .138, -.161], [x, .138, .161], .014, 5)
+    else if(!distant)b.rod(dark ? frame : silver, [x, .138, -.161], [x, .138, .161], .014, 5)
   }
   if (mint) {
     b.slab(seat, edge, [0, .648, -.245], [.418, .115, .053], .018)
@@ -125,9 +130,23 @@ export function chair(finish: SchoolFinish = 'maple') {
   return b.geometry()
 }
 
-export function notebook() {
-  const b = new Parts()
+export function notebook(lite = false, distant = false) {
+  const b = new Parts(lite?'play':'full')
   b.box(0xfaf7ea, [.042, .744, -.08], [.271, .015, .186])
+  if(lite){
+    b.top(0xa1beb3,[.042,.7535,-.08],.006,.184)
+    if(distant){
+      b.rod(0xe5942e,[.08,.76,-.148],[.165,.76,-.009],.008)
+      return b.geometry()
+    }
+    b.top(0xf39366,[-.019,.753,-.018],.085,.009)
+    b.top(0x7abac1,[.137,.7535,.014],.029,.042)
+    for(let i=0;i<4;i++)b.top(0x9cbbc4,[-.021,.75275,-.143+i*.031],.086,.004)
+    b.rod(0xe5942e,[.087,.76,-.137],[.156,.76,-.025],.008)
+    b.face(0xf4c885,[.152,.76,-.022],[.165,.76,-.009],[.16,.76,-.028])
+    b.rod(0xe99a9c,[.08,.76,-.148],[.088,.76,-.136],.008)
+    return b.geometry()
+  }
   b.box(0xa1beb3, [.042, .752, -.08], [.006, .003, .184])
   b.box(0xf39366, [-.019, .752, -.018], [.085, .002, .009])
   b.box(0x7abac1, [.137, .751, .014], [.029, .005, .042])
@@ -143,6 +162,7 @@ export function notebook() {
 
 function furniture(parent: Group, name: string, geometry: BufferGeometry, focus: Vector3 | null, count: number, casts = true, map: Texture | null = null) {
   const material = new MeshLambertMaterial({ vertexColors: true, map })
+  if (casts) material.shadowSide = DoubleSide
   const out = new InstancedMesh(geometry, material, count)
   if (focus) keepInView(out, focus)
   out.name = name
@@ -156,10 +176,10 @@ function furniture(parent: Group, name: string, geometry: BufferGeometry, focus:
 // 복도에서는 교실과 같은 가구와 배치를 사용하되 이름표와 개인 전시는 만들지 않는다.
 export function distantDesks(root: Group, layout: Layout, count: number) {
   const row = group(root, '문 너머 책상', [-WING_OFFSET, -.011, 0])
-  const desks = furniture(row, '개인 책상', desk(), null, count, true, grain())
-  const chairs = furniture(row, '개인 의자', chair(), null, count, true)
-  const books = furniture(row, '펼친 공책', notebook(), null, count, false)
-  const mat = new Matrix4(), kit = new Parts()
+  const desks = furniture(row, '개인 책상', desk('maple',true,true), null, count, true, grain())
+  const chairs = furniture(row, '개인 의자', chair('maple',true,true), null, count, true)
+  const books = furniture(row, '펼친 공책', notebook(true,true), null, count, false)
+  const mat = new Matrix4(), kit = new Parts('door')
   for (const [i, seat] of seatsFor(layout, count).entries()) {
     const c = local(seat, 0, -CHAIR.pulled)
     mat.makeRotationY(seat.yaw)
@@ -235,6 +255,11 @@ export function labels(parent: Group, seats: Seat[], data: SchoolData, p: Parts)
 }
 
 export function deskMat(kit: Parts, x: number, z: number, tint: number) {
+  if(kit.detail!=='full'){
+    kit.disc(0xb67c49,[x,.743,z],.142,10)
+    kit.disc(tint,[x,.746,z],.135,10)
+    return
+  }
   kit.post(0xb67c49, [x, .739, z], .142, .008, 14)
   kit.post(tint, [x, .744, z], .135, .004, 14)
 }
@@ -243,20 +268,28 @@ export function pencilCase(kit: Parts, seat: Seat, tint: number) {
   const pencil = local(seat, .281, -.048)
   kit.slab(tint, 0x526375, [pencil.x, .759, pencil.z],
     Math.abs(Math.sin(seat.yaw)) > .5 ? [.237, .048, .099] : [.099, .048, .237], .021)
+  if(kit.detail==='door')return
   const start = local(seat, .281, -.152), end = local(seat, .281, .052)
+  if(kit.detail==='play'){
+    const cross=Math.abs(Math.sin(seat.yaw))>.5
+    kit.top(0xffe4bb,[pencil.x,.787,pencil.z],cross?.204:.008,cross?.008:.204)
+    kit.top(0xffb946,[(start.x+pencil.x)/2,.791,(start.z+pencil.z)/2],cross?.104:.012,cross?.012:.104)
+    kit.disc(0xfff1ac,[start.x,.791,start.z],.014,5)
+    return
+  }
   kit.rod(0xffe4bb, [start.x, .783, start.z], [end.x, .783, end.z], .004, 4)
   kit.rod(0xffb946, [start.x, .785, start.z], [pencil.x, .785, pencil.z], .006, 4)
   kit.post(0xfff1ac, [start.x, .787, start.z], .014, .007, 6)
 }
 
-function personal(parent: Group, seats: Seat[], data: SchoolData, redraw?: () => void) {
-  const kit = new Parts()
+function personal(parent: Group, seats: Seat[], data: SchoolData, detail: boolean, redraw?: () => void) {
+  const kit = new Parts(detail?'full':'play')
   seats.forEach((seat, i) => {
     const person = data.seats[i]
     if (!person) return
     const pos = displayPoint(seat)
     if (person.display) {
-      const obj = souvenir(person.display, person.photo, 0, person.detail)
+      const obj = souvenir(person.display, person.photo, 0, person.detail, !detail)
       obj.name = person.id + ' · ' + obj.name
       obj.position.set(pos.x, .746, pos.z)
       obj.rotation.y = .63
@@ -265,7 +298,8 @@ function personal(parent: Group, seats: Seat[], data: SchoolData, redraw?: () =>
     }
     if (person.online) {
       const marker = local(seat, -.042, .166)
-      kit.orb(0x27b88b, [marker.x, .751, marker.z], [.023, .022, .023])
+      if(detail)kit.orb(0x27b88b, [marker.x, .751, marker.z], [.023, .022, .023])
+      else kit.bud(0x27b88b,[marker.x,.751,marker.z],[.023,.022,.023])
     }
   })
   labels(parent, seats, data, kit)
@@ -283,9 +317,10 @@ function stationery(p: Parts, seat: Seat, style: DeskStyle) {
 export function setupDesks(parent: Group, occupied: boolean[], focus: Vector3, redraw?: () => void) {
   const count = occupied.length
   const root = group(parent, '우리 반 ' + count + '석')
-  const desks = furniture(root, '개인 책상', desk(), focus, count, true, grain())
-  const chairs = furniture(root, '개인 의자', chair(), focus, count, false)
-  const books = furniture(root, '펼친 공책', notebook(), focus, count, false)
+  let detail=false
+  const desks = furniture(root, '개인 책상', desk('maple',true), focus, count, true, grain())
+  const chairs = furniture(root, '개인 의자', chair('maple',true), focus, count, false)
+  const books = furniture(root, '펼친 공책', notebook(true), focus, count, false)
   // 그림자를 생략하는 기기에서도 가구 다리가 바닥에 닿는 위치가 보이도록 한다.
   const film = art(192, 192, ctx => {
     glow(ctx, 96, 96, 96, 94, '#653c214f')
@@ -307,7 +342,7 @@ export function setupDesks(parent: Group, occupied: boolean[], focus: Vector3, r
     if (own) { release(own); own = undefined }
     const i = data.seats.findIndex(s => s.id === data.me)
     if (i < 0) return
-    const parts = new Parts()
+    const parts = new Parts(detail?'full':'play')
     stationery(parts, seats[i], draft ?? data.seats[i].decor ?? initialDeskStyle(data.me))
     own = parts.mesh(root, '내 책상 꾸미기', false)
     keepInView(own, focus)
@@ -322,7 +357,7 @@ export function setupDesks(parent: Group, occupied: boolean[], focus: Vector3, r
     seats = plan
     paintMine()
     if (classmates) release(classmates)
-    const parts = new Parts()
+    const parts = new Parts(detail?'full':'play')
     seats.forEach((seat, i) => {
       const student = data.seats[i]
       if (!student || student.id === data.me) return
@@ -373,10 +408,7 @@ export function setupDesks(parent: Group, occupied: boolean[], focus: Vector3, r
       marker.position.set(s.x, .015, s.z)
     }
     marker.visible = mine >= 0
-    if (decor) release(decor)
-    decor = group(root, '학급 개인 소유물')
-    personal(decor, seats, data, redraw)
-    keepInView(decor, focus)
+    refreshPersonal()
     for (let i = 0; i < seats.length; i++) {
       const p = seats[i]
       mat.makeRotationY(p.yaw).setPosition(p.x, 0, p.z)
@@ -389,6 +421,28 @@ export function setupDesks(parent: Group, occupied: boolean[], focus: Vector3, r
     if (desks.instanceColor) desks.instanceColor.needsUpdate = true
     previous.length = 0
     seatChairs()
+  }
+  function refreshPersonal(){
+    if (decor) release(decor)
+    decor = group(root, '학급 개인 소유물')
+    personal(decor, seats, data, detail, redraw)
+    keepInView(decor, focus)
+  }
+  // 모든 자리의 행렬, 착석 상태와 가림 처리를 유지하고 형상만 교체한다.
+  parent.userData.setDeskDetail=(close:boolean)=>{
+    if(detail===close)return
+    detail=close
+    const swap=(mesh:typeof desks, geometry:BufferGeometry)=>{
+      mesh.geometry.dispose()
+      mesh.geometry=geometry
+      mesh.material.shadowSide=mesh.castShadow&&!detail?DoubleSide:null
+      mesh.boundingBox=mesh.boundingSphere=null
+    }
+    swap(desks,desk('maple',!detail))
+    swap(chairs,chair('maple',!detail))
+    swap(books,notebook(!detail))
+    styles(seats,data)
+    refreshPersonal()
   }
   function tick(t: number, hero: Visitor) {
     seatChairs(hero)

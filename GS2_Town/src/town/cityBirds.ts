@@ -8,26 +8,26 @@ import {advanceFlock,gatheringPlaces,pigeonPose} from './cityFlock.ts'
 const silver=0xb8c5d2,slate=0x526079,ink=0x333953,feet=0xd96b68
 
 // 부리 쪽이 +Z. 가슴의 청록색 띠와 흰 콧등, 꼬리 끝의 검은 띠로 먼 곳에서도 형태가 읽힌다.
-function pigeon(){
+export function pigeon(){
   const body=new Paint(),head=new Paint(),leg=new Paint()
-  body.ellipsoid(0,0,-.024,.117,.113,.188,silver,12,7)
-  body.ellipsoid(0,-.014,.062,.107,.106,.124,0xd6dae4,10,6)
-  body.ellipsoid(0,.037,.088,.094,.108,.098,slate,11,6)
-  body.ellipsoid(0,.063,.106,.092,.073,.086,0x447f81,10,5)
-  body.ellipsoid(0,.093,.121,.078,.052,.072,0x776192,10,5)
+  body.ellipsoid(0,0,-.024,.117,.113,.188,silver,9,5)
+  body.ellipsoid(0,-.014,.062,.107,.106,.124,0xd6dae4,7,4)
+  body.ellipsoid(0,.037,.088,.094,.108,.098,slate,7,4)
+  body.ellipsoid(0,.063,.106,.092,.073,.086,0x447f81,7,3)
+  body.ellipsoid(0,.093,.121,.078,.052,.072,0x776192,7,3)
   for(let i=-2;i<=2;i++){
     const at=(t:number,d:number):V=>[.018*i+t*.017*i+d,.02+.021*t-.002*i*i,-.144-.17*t+.005*i*i]
     body.quad(at(0,-.023),at(.76,-.021),at(.76,.021),at(0,.023),i%2?slate:0x717e93)
     body.quad(at(.76,-.021),at(1,-.016),at(1,.016),at(.76,.021),ink)
   }
-  head.ellipsoid(0,.005,.005,.082,.086,.089,slate,12,7)
-  head.ellipsoid(0,.031,.004,.079,.064,.084,0x697c96,10,5)
-  head.rod([0,-.004,.062],[0,-.024,.153],.031,0x303449,7,.005)
-  head.ellipsoid(0,.008,.09,.025,.013,.022,0xfff8e4,7,4)
+  head.ellipsoid(0,.005,.005,.082,.086,.089,slate,9,5)
+  head.ellipsoid(0,.031,.004,.079,.064,.084,0x697c96,7,4)
+  head.rod([0,-.004,.062],[0,-.024,.153],.031,0x303449,5,.005,false)
+  head.ellipsoid(0,.008,.09,.025,.013,.022,0xfff8e4,5,2)
   for(const s of [-1,1]){
-    head.ellipsoid(s*.068,.016,.043,.019,.021,.021,0xfeb143,8,4)
-    head.ellipsoid(s*.077,.016,.048,.014,.014,.014,0x191d2f,7,4)
-    head.ellipsoid(s*.086,.022,.053,.005,.005,.005,0xffffff,5,3)
+    head.ellipsoid(s*.068,.016,.043,.019,.021,.021,0xfeb143,5,2)
+    head.ellipsoid(s*.077,.016,.048,.014,.014,.014,0x191d2f,4,2)
+    head.ellipsoid(s*.086,.022,.053,.005,.005,.005,0xffffff,3,2)
   }
   leg.rod([0,.104,0],[0,.017,-.019],.012,feet,6,.008)
   for(const dx of [-.029,0,.029])leg.rod([0,.016,-.019],[dx,.009,dx?.032:.047],.008,feet,4,.004)

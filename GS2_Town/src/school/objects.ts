@@ -329,13 +329,16 @@ function rulerPrize(p: Parts) {
 
 // 전시대에 같은 종류가 반복돼도 원래 실루엣은 남기고 날개, 테두리, 리본 등의 색을 달리한다.
 const details = [0xe46b64, 0x4585ca, 0x41a979, 0xed9652, 0x8f6bcd, 0x3fa8a9, 0xce608d, 0xc78c38, 0x4190b4, 0x64a34e, 0xb16376]
-export function souvenir(item: string, photo?: string, variant = 0, featured?: string): Group {
+export function souvenir(item: string, photo?: string, variant = 0, featured?: string, lite = false): Group {
   const root = new Group()
   root.name = souvenirLabels[item] || '별 장식'
   const accent = variant > 0 && !(item === 'battle' && featured === 'battle') ? details[(variant - 1) % details.length] : undefined
   const fish = item === 'fish' && featured ? fishBook.find(f => f.id === featured) : undefined
-  const p = new Parts()
-  if (item === 'plant') {
+  const p = new Parts(lite?'play':'full')
+  if(lite&&item!=='explore'&&item!=='books'){
+    // 책상 위의 작은 모형. 전시실과 내 책상에서는 아래의 원래 조형을 사용한다.
+    deskSouvenir(p,item,featured,fish)
+  }else if (item === 'plant') {
     plant(p, 0, 0, 0, .435, 0xffa55c)
   } else if (item === 'books') {
     for (let i = 0; i < 3; i++) {
@@ -343,9 +346,15 @@ export function souvenir(item: string, photo?: string, variant = 0, featured?: s
       p.box([0x408aa5, 0xe47152, 0xffcc53][i], [0, y + .02, 0], [.211, .039, .153], [0, a, 0])
       p.box(0xfff4d8, [.003, y + .02, .006], [.209, .026, .157], [0, a, 0])
     }
-    p.box(0xc76846, [.011, .1232, .003], [.118, .002, .053], [0, .32, 0])
-    p.box(0xfff6dc, [.011, .1248, .003], [.103, .002, .037], [0, .32, 0])
-    p.box(0x507b71, [.011, .126, .003], [.063, .002, .007], [0, .32, 0])
+    if(lite){
+      p.top(0xc76846,[.011,.1242,.003],.118,.053)
+      p.top(0xfff6dc,[.011,.1258,.003],.103,.037)
+      p.top(0x507b71,[.011,.127,.003],.063,.007)
+    }else{
+      p.box(0xc76846, [.011, .1232, .003], [.118, .002, .053], [0, .32, 0])
+      p.box(0xfff6dc, [.011, .1248, .003], [.103, .002, .037], [0, .32, 0])
+      p.box(0x507b71, [.011, .126, .003], [.063, .002, .007], [0, .32, 0])
+    }
   } else if (item === 'explore') frame(root, p, photo, accent)
   else {
     p.post(0x865134, [0, .014, 0], .097, .028, 12)
@@ -434,4 +443,77 @@ export function souvenir(item: string, photo?: string, variant = 0, featured?: s
   }
   p.mesh(root, root.name + ' · 조형', false)
   return root
+}
+
+function deskSouvenir(p:Parts,item:string,featured?:string,fish?:FishInfo){
+  if(item==='plant'){
+    p.post(0xffa55c,[0,.052,0],.067,.104)
+    p.disc(0x623e2d,[0,.107,0],.056,6)
+    for(let i=0;i<6;i++){
+      const a=i*2.39
+      p.bud([0x9ac560,0x5aa578,0x79b45b,0x348970][i%4],[.046*Math.sin(a),.178, .046*Math.cos(a)],
+        [.038,.069,.028],[.76*Math.cos(a),a,-.76*Math.sin(a)])
+    }
+    return
+  }
+  p.post(0x865134,[0,.018,0],.097,.036,6)
+  p.disc(0xffcf61,[0,.038,0],.095,8)
+  p.rod(0xde9e39,[0,.036,0],[0,.155,0],.01)
+  if(item==='fish'){
+    const hue=fish?parseInt(fish.hue.slice(1),16):0xff962e
+    if(!fish?.waterway){
+      p.orb(0x75cfdc,[0,.139,0],[.107,.104,.107])
+      p.post(0xf0b56c,[0,.25,0],.046,.05,5)
+    }
+    const z=fish?.waterway?0:.097
+    p.bud(hue,[-.008,.15,z],[.065,.032,.022])
+    p.bud(fish?parseInt(fish.fin.slice(1),16):0xff722c,[.056,.15,z],[.024,.032,.012])
+  }else if(item==='life'){
+    const motion=isSpecies(featured)?species[featured].motion:'fly'
+    const fly=motion==='fly',color=fly?(featured==='butterfly'?0xfff5d6:0x45c6ee):motion==='jump'?0x87b345:0x594237
+    p.orb(fly?0x213d62:color,[0,.156,0],[fly?.018:.053,.074,.029],[.68,0,0])
+    for(const s of [-1,1]){
+      if(fly){
+        p.bud(color,[s*.067,.192,0],[.061,.088,.024],[0,s*.36,-s*.838])
+        p.bud(0x599eee,[s*.059,.119,0],[.052,.044,.015])
+      }else for(let j=0;j<3;j++)p.rod(color,[0,.134+j*.022,0],[s*.079,.1+j*.037,.029],.005)
+    }
+  }else if(item==='battle'){
+    // 받침을 뺀 56개 안에 각 전투 기념품의 가장 큰 색면과 윤곽을 남긴다.
+    if(featured==='arena1'){
+      p.box(green,[0,.094,0],[.126,.053,.099])
+      p.box(ivory,[0,.15,0],[.145,.072,.116])
+      p.box(0xffaba0,[0,.199,0],[.145,.028,.116])
+      for(const s of [-1,1])p.rod(scarlet,[s*.04,.21,0],[s*.053,.266,-.012],.017)
+    }else if(featured==='arena2'){
+      p.bud(0x4e50a9,[0,.085,0],[.09,.04,.134])
+      p.box(0x68bbde,[0,.164,-.037],[.167,.115,.146])
+      p.post(0xce8a4e,[0,.244,-.037],.046,.05)
+      p.orb(0x8b78d9,[0,.141,.077],[.075,.058,.05])
+    }else if(featured==='arena3'){
+      p.box(navy,[0,.115,0],[.145,.04,.12])
+      p.box(0xfd783b,[0,.172,0],[.153,.088,.124])
+      for(const s of [-1,1])p.box(scarlet,[s*.105,.184,.057],[.061,.072,.093])
+      p.bud(0xcee6f4,[0,.231,-.013],[.039,.025,.009])
+    }else if(featured==='arena4'){
+      p.bud(0x304270,[0,.119,0],[.067,.069,.055])
+      p.orb(0x304270,[0,.195,.004],[.084,.058,.063])
+      for(const s of [-1,1])p.box(ivory,[s*.086,.143,0],[.087,.081,.021],[0,0,-s*.431])
+      p.bud(green,[0,.253,0],[.059,.016,.047])
+    }else if(featured==='arena5'){
+      p.bud(0x19775f,[0,.103,-.016],[.064,.044,.087])
+      p.orb(0x5cca8b,[-.031,.168,.043],[.083,.063,.069])
+      p.bud(0xcef080,[-.031,.149,.086],[.068,.037,.049])
+      p.post(brass,[.08,.152,-.036],.061,.078,6,front)
+    }else{
+      p.orb(0x8c4ead,[0,.151,0],[.109,.106,.101])
+      for(const s of [-1,1]){
+        p.bud(0xbd75df,[s*.107,.138,0],[.045,.048,.043])
+        p.bud(0xffdf34,[s*.036,.168,.092],[.023,.014,.012])
+      }
+    }
+  }else{
+    if(item==='quest')p.post(0xe59624,[0,.166,0],.099,.028,6,[Math.PI/2,0,0])
+    star(p,0,.163,item==='quest'?.035:0,item==='quest'?.064:.118,0xffdd51,0xf9992c)
+  }
 }

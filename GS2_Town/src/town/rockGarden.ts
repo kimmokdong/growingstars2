@@ -41,40 +41,7 @@ export function boulder(p:Paint,x:number,y:number,z:number,w:number,h:number,d:n
  }
 }
 
-// 원본의 색과 무늬는 보간하고, 양끝의 접평면을 이용해 각 모서리의 중간점을 둥글게 띄운다.
-export function roundBoulder(g:THREE.BufferGeometry){
- softenStone(g)
- if(g.index)return
- const p=g.getAttribute('position'),normal=g.getAttribute('normal')
- const attributes=Object.entries(g.attributes)
- const buffers=attributes.map(([,a])=>new Float32Array(a.itemSize*p.count*4))
- const a=new THREE.Vector3(),b=new THREE.Vector3(),edge=new THREE.Vector3(),point=new THREE.Vector3()
- const pos=attributes.findIndex(([key])=>key==='position')
- let next=0
- const vertex=(i:number,j=i)=>{
-  for(const [k,[,attr]] of attributes.entries()){
-   const size=attr.itemSize
-   for(let q=0;q<size;q++)buffers[k][next*size+q]=.5*(attr.getComponent(i,q)+attr.getComponent(j,q))
-  }
-  if(i!==j){
-   a.fromBufferAttribute(normal,i);b.fromBufferAttribute(normal,j)
-   point.fromBufferAttribute(p,i);edge.fromBufferAttribute(p,j).sub(point)
-   point.addScaledVector(edge,.5).addScaledVector(a,-edge.dot(a)*.125).addScaledVector(b,edge.dot(b)*.125)
-   point.toArray(buffers[pos],3*next)
-  }
-  next++
- }
- for(let i=0;i<p.count;i+=3){
-  for(let j=0;j<3;j++){
-   vertex(i+j);vertex(i+j,i+(j+1)%3);vertex(i+j,i+(j+2)%3)
-  }
-  vertex(i,i+1);vertex(i+1,i+2);vertex(i+2,i)
- }
- for(const [k,[name,attr]] of attributes.entries())g.setAttribute(name,new THREE.BufferAttribute(buffers[k],attr.itemSize))
- g.normalizeNormals()
- g.computeBoundingBox();g.computeBoundingSphere()
-}
-
+// GLB 원본 삼각형과 UV를 유지하고, 중간 정점을 추가하지 않고도 부드럽게 보이도록 한다.
 // 같은 위치에 여러 번 저장된 정점의 법선을 이어 준다. 잎, 꽃과 줄기의 경계는 유지한다.
 export function softenStone(g:THREE.BufferGeometry,onlyStone=false){
  const p=g.getAttribute('position'),n=g.getAttribute('normal'),uv=g.getAttribute('groveUv')

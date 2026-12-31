@@ -81,7 +81,7 @@ export function makeFace(t: Tailor, look: Look, collar:Bone) {
     const dimple=-.021*Math.exp(-sq((side-.164)/.072)-sq((y-.157)/.043))
     return arch+tip+wings+socket+ridge+cheek+chin+upper+lower+dimple
   }
-  const segments=lite?20:t.studio?72:40,rows=lite?liteHeights.length-1:t.studio?42:22
+  const segments=lite?(look.face===4?20:16):t.studio?72:40,rows=lite?liteHeights.length-1:t.studio?42:22
   const stride=(segments+1)*2
   const contour=new Float32Array(stride*(rows+1))
   // 단면 곡률과 각도를 행·열마다 한 번만 계산한다. 그린 좌표는 피부색과 표정에서도 재사용한다.
@@ -223,11 +223,11 @@ export function makeFace(t: Tailor, look: Look, collar:Bone) {
   const templeWidth=ring(.357)[0]
   for (const side of [-1,1]) {
     // 볼 쪽을 열어 둔 C자 귓바퀴. 위쪽에서 말린 연골은 아래에서 귓불로 풀린다.
-    const profile=lite?[[0,-.052],[1,.047],[.81,.082],[.44,.068],[0,.047]]:[
+    const profile=lite?[[0,-.052],[1,.047],[.81,.082],[0,.047]]:[
       [0,-.058],[.76,-.016],[.976,.028],[1,.052],[.923,.072],[.824,.077],
       [.705,.076],[.579,.077],[.451,.076],[.321,.074],[.217,.071],[.116,.068],[0,.067]]
     let earShade=0
-    t.surface(()=>mixTone(skin,'#a54231',earShade),lite?7:t.studio?24:12,profile.length-1,(u,v)=>{
+    t.surface(()=>mixTone(skin,'#a54231',earShade),lite?5:t.studio?24:12,profile.length-1,(u,v)=>{
       const [r,d]=profile[Math.round(v*(profile.length-1))]
       const h=r*Math.sin(tau*u),back=side*r*Math.cos(tau*u)
       const lobe=ease(clamp((-h-.34)/.47)),cheek=ease(clamp((.13-back)/.83))
@@ -248,7 +248,7 @@ export function makeFace(t: Tailor, look: Look, collar:Bone) {
   const f:Features={open:1,gaze:0,smile:0,focus:0,joy:0,calm:0}
   // 눈의 각 층은 얼굴 곡면을 따르며, 같은 눈꺼풀 경계로 깜빡임과 시선 이동을 제한한다.
   t.material=INK
-  const steps=lite?8:t.studio?24:14
+  const steps=lite?6:t.studio?24:14
   const eyeType=look.eyes
   const w=[.194,.199,.195,.186,.201,.193][eyeType]
   const h=[.052,.046,.049,.03,.043,.058][eyeType]*(girl?1.048:.966)
@@ -273,7 +273,7 @@ export function makeFace(t: Tailor, look: Look, collar:Bone) {
     // 흰자부터 홍채 안쪽의 잔결, 반사광까지 하나의 볼록한 안구 위에 맺힌다.
     // 눈꺼풀이 닫혀도 홍채의 크기는 그대로 두고 드러난 부분만 표시한다.
     t.material=EYE
-    t.surface(iris,steps,lite?3:t.studio?7:5,(u,v)=>{
+    t.surface(iris,steps,lite?2:t.studio?7:5,(u,v)=>{
       const a=2*u-1
       return eyePoint(a,eyeHeight(a,v),0)
     },1,(u,v)=>{

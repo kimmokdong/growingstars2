@@ -20,52 +20,59 @@ export function exitMat(root: Group,p: Parts,zone:'lab'|'gym') {
 
 // 키와 바퀴까지 구성한 1석을 복제한다. 화면도 한 장을 공유한다.
 function stations(root:Group,focus:Vector3,distant:boolean) {
-  const pc=new Parts()
-  pc.slab(ink,trim,[0,.784,-.137],[.365,.028,.225],.043)
+  const pc=new Parts('play')
+  const key=(color:number,x:number,z:number,w:number)=>pc.top(color,[x,.8225,z],w,.024)
+  const light=(color:number,x:number,y:number,z:number,w:number,h:number)=>
+    pc.face(color,[x-w/2,y-h/2,z],[x+w/2,y-h/2,z],[x+w/2,y+h/2,z],[x-w/2,y+h/2,z])
+  pc.slab(ink,trim,[0,.784,-.137],[.365,.028,.225],.043,undefined,!distant)
   pc.box(trim,[0,.938,-.18],[.063,.336,.069],'metal')
   pc.box(ink,[0,1.196,-.149],[.754,.459,.055],'metal')
-  pc.box(0xb8c6ce,[0, .979,-.117],[.098,.009,.01])
-  pc.box(0x79f3c6,[.336,.98,-.117],[.019,.01,.01])
+  light(0xb8c6ce,0,.979,-.112,.098,.009)
+  light(0x79f3c6,.336,.98,-.112,.019,.01)
   pc.slab(ink,trim,[-.049,.795,.203],[.507,.036,.176],.017)
   if (!distant) for(let j=0;j<5;j++)for(let i=0;i<15;i++){
     if(j===4&&i>2&&i<10)continue
-    pc.box(i===14&&j===2?0x56b1b8:0x66747d,[-.274+i*.032,.817,.145+.029*j],[.027,.011,.024])
+    key(i===14&&j===2?0x56b1b8:0x66747d,-.274+i*.032,.145+.029*j,.027)
   }
-  pc.box(trim,[-.081,.817,.261],[.205,.011,.024])
-  pc.slab(0x577481,ink,[.365,.783,.175],[.21,.012,.238],.032,'mat')
+  key(trim,-.081,.261,.205)
+  pc.slab(0x577481,ink,[.365,.783,.175],[.21,.012,.238],.032,'mat',!distant)
   pc.orb(ink,[.361,.811,.171],[.046,.034,.073])
-  pc.box(0xc5cfd2,[.361,.842,.147],[.01,.008,.026])
+  pc.top(0xc5cfd2,[.361,.846,.147],.01,.026)
   pc.rod(ink,[.36,.81,.113],[.42,.794,-.069],.006)
   pc.rod(ink,[.42,.794,-.069],[.38,.779,-.302],.006)
-  pc.post(trim,[.388,.775,-.3],.038,.014)
+  pc.disc(trim,[.388,.782,-.3],.038,7)
   pc.box(0x374551,[.537,.437,-.087],[.202,.486,.433],'metal')
   pc.box(ink,[.537,.428,.136],[.179,.451,.028])
-  pc.post(0x74d3fa,[.537,.581,.151],.015,.007,8,[Math.PI/2,0,0])
-  for(let j=0;j<7;j++)pc.box(trim,[.537,.25+.023*j,.151],[.117,.009,.006])
+  light(0x74d3fa,.537,.581,.155,.03,.03)
+  for(let j=0;j<7;j++)light(trim,.537,.25+.023*j,.154,.117,.009)
   if (!distant) {
     // 헤드셋과 거치대
     pc.rod(trim,[-.52,.776,-.163],[-.52,1.165,-.163],.018)
-    pc.post(ink,[-.52,.789,-.163],.082,.02,10)
-    for(let i=0;i<8;i++){
-      const pt=(j:number):V=>[-.52+.116*Math.cos(Math.PI*j/8),1.05+.124*Math.sin(Math.PI*j/8),-.13]
+    pc.rod(ink,[-.52,.779,-.163],[-.52,.798,-.163],.082)
+    pc.disc(ink,[-.52,.799,-.163],.082,10)
+    for(let i=0;i<6;i++){
+      const pt=(j:number):V=>[-.52+.116*Math.cos(Math.PI*j/6),1.05+.124*Math.sin(Math.PI*j/6),-.13]
       pc.rod(ink,pt(i),pt(i+1),.017)
     }
     for(const s of [-1,1]){
       pc.orb(ink,[-.52+s*.118,1.033,-.13],[.046,.079,.07])
-      pc.orb(0x508ba8,[-.52+s*.149,1.038,-.13],[.02,.062,.055])
+      pc.bud(0x508ba8,[-.52+s*.149,1.038,-.13],[.02,.062,.055])
     }
   }
-  const chair=new Parts()
+  const chair=new Parts('play')
   if (!distant) for(let i=0;i<5;i++){
     const a=i*Math.PI*.4,x=Math.sin(a)*.251,z=Math.cos(a)*.251
     chair.rod(trim,[0,.14,0],[x,.082,z],.026)
-    chair.orb(ink,[x,.05,z],[.04,.048,.044])
+    chair.bud(ink,[x,.05,z],[.04,.048,.044])
   }
   chair.post(trim,[0,.263,0],.051,.315)
   chair.slab(0x417f98,0x244b66,[0,.447,0],[.49,.114,.476],.087,'mat')
   chair.box(trim,[0,.609,.209],[.084,.382,.054],[-.157,0,0])
   chair.box(blue,[0,.875,.256],[.472,.405,.082],[-.153,0,0])
-  for(let i=0;i<4;i++)chair.box(0x264d65,[0,.812+i*.041,.292+i*.006],[.32,.017,.016])
+  for(let i=0;i<4;i++){
+    const y=.812+i*.041,z=.3+i*.006
+    chair.face(0x264d65,[-.16,y-.0085,z],[.16,y-.0085,z],[.16,y+.0085,z],[-.16,y+.0085,z])
+  }
   const screens=art(512,288,c=>{
     const g=c.createLinearGradient(0,0,477,310)
     g.addColorStop(0,'#0e3961');g.addColorStop(1,'#3dafc7');c.fillStyle=g;c.fillRect(0,0,512,288)

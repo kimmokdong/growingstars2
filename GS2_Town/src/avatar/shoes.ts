@@ -21,15 +21,21 @@ export function shoes(t:Tailor,foot:Bone,id:number,side:number,dye?:string){
   const sole=slip?'#ffedd1':steel
   const a=size.ankle
   t.material=HARD
-  t.rows(sole,[[-a,.069,.132,.047,0,.873],[-a+.009,.076,.143,.049],[-a+.029,.076,.143,.049]],m,.701,false,weave.soles)
+  // 반 칸 회전한 팔각 단면의 앞뒤를 맞춰 발을 들 때도 굽과 갑피 사이가 벌어지지 않게 한다.
+  if(t.low)t.rows(slip?'#ffe0a1':high?'#bbd2ee':'#96b4d6',
+    [[-a,.077,.148,.049,0,.85],[-a+.03,.081,.153,.049]],10,.76,false,weave.soles)
+  else t.rows(sole,[[-a,.069,.132,.047,0,.873],[-a+.009,.076,.143,.049],[-a+.029,.076,.143,.049]],m,.701,false,weave.soles)
   // 신발목은 발등과 따로 접힌다. 발등은 발 관절, 깃과 자수는 종아리 관절에 고정한다.
   const y=foot.position.y
   if(boot){
     const edge=tone(upper,.54)
-    t.rows(upper,[[-.063,.076,.142,.049],[-.028,.077,.142,.049],[.003,.074,.128,.038],[.036,.072,.084,.005],[.049,.059,.059]],m,.805,false,weave.rubber)
+    if(t.low)t.rows(upper,[[-.061,.079,.15,.049],[-.027,.078,.149,.048],
+      [.002,.076,.13,.037],[.049,.068,.069]],10,.805,false,weave.rubber)
+    else t.rows(upper,[[-.063,.076,.142,.049],[-.028,.077,.142,.049],[.003,.074,.128,.038],[.036,.072,.084,.005],[.049,.059,.059]],m,.805,false,weave.rubber)
     if(t.studio)t.rows(edge,[[-.062,.078,.145,.049],[-.053,.078,.145,.049]],m,.703)
     t.at(foot.parent as Bone)
-    t.rows(upper,[[y-.019,.061,.06],[y+.024,.074,.076],[y+.066,.071,.072],[y+.125,.076,.081]],m,.919,false,weave.rubber)
+    if(t.low)t.rows(upper,[[y-.019,.071,.072],[y+.125,.076,.081]],m,.919,false,weave.rubber)
+    else t.rows(upper,[[y-.019,.061,.06],[y+.024,.074,.076],[y+.066,.071,.072],[y+.125,.076,.081]],m,.919,false,weave.rubber)
     t.rows(edge,[[y+.119,.078,.083],[y+.141,.078,.083],[y+.142,.053,.056,0,0,.53]],m,.899,false,weave.rubber)
     if(!t.low){
       t.star(white,0,y+.082,.076,.021,1)
@@ -43,10 +49,15 @@ export function shoes(t:Tailor,foot:Bone,id:number,side:number,dye?:string){
     return
   }
   if(t.low) {
-    t.rows(slip?accent:upper,[[-.061,.076,.142,.049],[-.026,.074,.139,.042],[.025,.064,.074,.002]],m,.638)
+    t.rows(slip?accent:upper,[[-.061,.079,.149,.049],[-.033,.078,.147,.048],
+      [-.009,.076,.125,.031],[slip?.024:.037,.066,.081,.004]],10,.8)
     t.at(foot.parent as Bone)
-    t.rows(high?accent:upper,[[y-.017,.068,.072],[y+(high?.087:.043),.064,.067]],m)
+    t.rows(high?accent:slip?'#fff3d5':'#cedaea',[[y-.017,.071,.076],[y+(high?.087:.043),.067,.069]],10,.8)
     t.at(foot)
+    if(!slip){
+      t.surface(high?blue:'#94afcc',1,2,(u,v)=>[(.5-u)*.069,.031-v*.046,.067+v*.074])
+      for(const z of [.081,.108])t.surface(white,1,1,(u,v)=>[(.5-u)*.074,.035-(z-.067+v*.008)*.62,z+v*.008])
+    }
     return
   }
   t.rows(slip?'#fff7d8':white,[[-.074,.0765,.144,.049],[-.06,.077,.144,.049],[-.049,.076,.142,.049]],m,.689,false,weave.soles)

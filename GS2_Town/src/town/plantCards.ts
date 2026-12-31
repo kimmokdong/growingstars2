@@ -20,8 +20,7 @@ export class PlantPaint extends Paint {
   this.quad(pt(-1,-1),pt(-1,1),pt(1,1),pt(1,-1),c,
     [uv(0,1),uv(0,0),uv(1,0),uv(1,1)],[dark,light,light,dark])
  }
- leaves(x:number,y:number,z:number,w:number,h:number,d:number,c:number,phase:number,far=false){
-  const n=far?5:9
+ leaves(x:number,y:number,z:number,w:number,h:number,d:number,c:number,phase:number,far=false,n=far?5:9){
   for(let i=0;i<n;i++){
    const a=phase+2.4*i,cap=i>=n-2,r=cap?.14:.52
    const tilt=cap?.19: i%2?.99:-.79

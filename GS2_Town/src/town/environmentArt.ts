@@ -1,9 +1,9 @@
 import {boulder,rockGroup} from './rockGarden.ts'
-import {drawVehicle} from './pilotParking'
+import {drawVehicle} from './pilotParking.ts'
 import {PlantPaint} from './plantCards.ts'
 import {redPine} from './redPine.ts'
-import {type V, mix} from './paint'
-import {TAU} from './map'
+import {type V, mix} from './paint.ts'
+import {TAU} from './map.ts'
 
 // 원점은 지면의 가운데, 정면은 +Z. 같은 종류는 월드 전체에서 한 메시를 공유한다.
 const wood=0xb57248,honey=0xe2a965,dark=0x25474b,teal=0x2f8179,cream=0xfff3e0,gold=0xffc45b
@@ -13,6 +13,23 @@ export function gardenModel(kind:string){
  const p=new PlantPaint()
  const box=p.box.bind(p),ball=p.ellipsoid.bind(p),rod=p.rod.bind(p)
  function bud(x:number,y:number,z:number,r:number,c:number){
+  if(kind==='arch'||kind==='shade'||kind==='pots'||kind==='bed'||kind==='rose'){
+   // 다섯 꽃잎의 가장자리와 짙은 꽃심을 한 겹으로 잇는다. 아래쪽도 닫아 옆에서 본 꽃의 부피를 남긴다.
+   const light=mix(c,cream,.32),heart=mix(c,0xa0173b,.33),mid=mix(c,cream,.15)
+   const edge=(j:number,raised=false):V=>{
+    const a=TAU*j/5,d=r*(raised?.82:1.16)
+    return [x+d*Math.cos(a),y+r*(raised?.91:.36),z+d*Math.sin(a)]
+   }
+   const top:V=[x,y+r*1.13,z],base:V=[x,y-r*.79,z]
+   for(let i=0;i<5;i++){
+    const a=edge(i),b=edge(i+1),tip=edge(i+.5,true)
+    p.tri(base,a,b,c)
+    p.tri(a,tip,b,c,[mid,light,mid])
+    p.tri(a,top,tip,c,[c,heart,light])
+    p.tri(tip,top,b,c,[light,heart,c])
+   }
+   return
+  }
   ball(x,y,z,r,.79*r,r,c,6,3)
   for(let i=0;i<5;i++){
    const a=i*TAU/5
@@ -23,12 +40,14 @@ export function gardenModel(kind:string){
  function tuft(x:number,y:number,z:number,k:number,c:number,n=5){
   for(let i=0;i<n;i++){
    const a=i*2.4,r=.29*k,u=x+Math.cos(a)*r*.8,v=z+Math.sin(a)*r*.8
-   p.leaves(u,y+r*(1+.39*Math.sin(i)),v,r*1.16,r*.89,r*.91,i%2?leaf:green,-a)
+   p.leaves(u,y+r*(1+.39*Math.sin(i)),v,r*1.16,r*.89,r*.91,i%2?leaf:green,-a,false,
+    kind==='arch'?5:kind==='pots'?7:9)
    if(c)bud(u,y+r*(1.73+.39*Math.sin(i)),v,r*.45,c)
   }
  }
  function vase(x:number,z:number,k:number,c:number){
-  rod([x,0,z],[x,k*.54,z],k*.255,0xb06646,9,k*.348)
+  const open=kind==='arch'||kind==='pots'
+  rod([x,0,z],[x,k*.54,z],k*.255,0xb06646,9,k*.348,!open)
   rod([x,k*.455,z],[x,k*.553,z],k*.38,0xe4aa79,9)
   tuft(x,k*.54,z,k*.88,c)
  }
@@ -38,7 +57,7 @@ export function gardenModel(kind:string){
    const a=rim(i),b=rim(i+1),d=i%2?cream:c
    p.tri([x,y+h,z],b,a,d)
    p.quad(a,b,[b[0],y-.14,b[2]],[a[0],y-.14,a[2]],d)
-   rod([x,y+h-.017,z],a,.018,cream,4)
+   rod([x,y+h-.017,z],a,.018,cream,4,.018,kind!=='shade')
   }
   ball(x,y+h+.055,z,.092,.115,.092,gold)
  }
@@ -46,17 +65,25 @@ export function gardenModel(kind:string){
   rod([x,y-.31,z],[x,y+.29,z],.16,0xffdf8c,8,.232)
   for(let i=0;i<4;i++){
    const a=TAU*i/4+.785,u=Math.cos(a),v=Math.sin(a)
-   rod([x+.16*u,y-.3,z+.16*v],[x+.235*u,y+.3,z+.235*v],.021,dark,4)
+   rod([x+.16*u,y-.3,z+.16*v],[x+.235*u,y+.3,z+.235*v],.021,dark,4,.021,kind!=='shade')
   }
   rod([x,y+.29,z],[x,y+.433,z],.314,teal,8,.056)
-  ball(x,y+.46,z,.065,.087,.065,gold)
+  ball(x,y+.46,z,.065,.087,.065,gold,kind==='shade'?5:8,kind==='shade'?3:5)
   rod([x,y-.324,z],[x,y-.265,z],.178,dark)
  }
  function wheel(x:number,y:number,z:number,r:number){
+  // 타이어는 연결된 삼각 단면을 따라 한 바퀴 돌고, 가는 살은 양면 띠로 그린다.
+  const pt=(j:number,k:number):V=>{
+   const a=j*TAU/14,b=k*TAU/3,d=r+.027*Math.cos(b)
+   return [x+Math.cos(a)*d,y+Math.sin(a)*d,z+.027*Math.sin(b)]
+  }
   for(let i=0;i<14;i++){
-   const pt=(j:number):V=>[x+Math.cos(TAU*j/14)*r,y+Math.sin(TAU*j/14)*r,z]
-   rod(pt(i),pt(i+1),.027,dark,5)
-   if(i%2===0)rod([x,y,z],pt(i),.009,0xc9d9da,3)
+   for(let k=0;k<3;k++)p.quad(pt(i,k),pt(i+1,k),pt(i+1,k+1),pt(i,k+1),dark)
+   if(i%2===0){
+    const a=i*TAU/14,u=.009*Math.sin(a),v=-.009*Math.cos(a)
+    const end=(s:number,t:number):V=>[x+s*u+t*Math.cos(a),y+s*v+t*Math.sin(a),z]
+    p.quad(end(1,0),end(-1,0),end(-1,r),end(1,r),0xc9d9da)
+   }
   }
  }
  switch(kind){
@@ -71,13 +98,13 @@ export function gardenModel(kind:string){
   }
   for(let j=0;j<18;j++){
    const arc=(i:number,z:number):V=>[Math.cos(Math.PI*i/18)*1.72,2.28+1.22*Math.sin(Math.PI*i/18),z]
-   for(const z of [-.36,.36])rod(arc(j,z),arc(j+1,z),.073,cream,6)
+   for(const z of [-.36,.36])rod(arc(j,z),arc(j+1,z),.073,cream,4,.073,false)
    const [x,y]=arc(j,0)
    box(x,y,0,.103,.121,.98,honey)
-   p.leaves(x,y+.06,0,.33,.279,.576,j%2?green:leaf,j*2.4)
+   p.leaves(x,y+.06,0,.33,.279,.576,j%2?green:leaf,j*2.4,false,5)
    for(let q=0;q<3;q++)bud(x+.068*(q-1),y+.248-.091*Math.cos(j*2.4+q),.41*(q-1),.145,roses[(q+j)%4])
-   if(j%4===1)rod([x,y,0],[x,y-.4,0],.024,teal,4,.013)
-   if(j%4===1)ball(x,y-.4,0,.075,.12,.075,0xffec94,6,4)
+   if(j%4===1)rod([x,y,0],[x,y-.4,0],.024,teal,4,.013,false)
+   if(j%4===1)ball(x,y-.4,0,.075,.12,.075,0xffec94,5,3)
   }
   break
  }
@@ -132,8 +159,8 @@ export function gardenModel(kind:string){
   for(let i=0;i<22;i++){
    const a=i*2.4,x=Math.cos(a)*.08*Math.sqrt(i),z=Math.sin(a)*.08*Math.sqrt(i),h=.33+.51*Math.sin(i*1.345)**2
    const tip:V=[1.43*x,h,1.43*z]
-   rod([x,-.085,z],tip,.035,i%3?0x739660:0xacc77b,3,.004)
-   if(i%3===1)rod(tip,[tip[0]+.061,h+.24,tip[2]],.051,0xf4e3b1,5,.012)
+   rod([x,-.085,z],tip,.035,i%3?0x739660:0xacc77b,3,.004,false)
+   if(i%3===1)rod(tip,[tip[0]+.061,h+.24,tip[2]],.051,0xf4e3b1,4,0,false)
   }
   break
  case 'lotus':
@@ -169,11 +196,16 @@ export function gardenModel(kind:string){
   for(let j=-1;j<=1;j++)vase(j*.578,0,.66+.17*Math.cos(2*j),roses[j+1])
   break
  case 'pine':
-  redPine(p,p,0,0,4,0)
-  tuft(-.34,0,.23,1,cream)
+  redPine(p,p,0,0,4,0,false,true)
+  for(let i=0;i<5;i++){
+   const a=i*2.4,x=-.34+Math.cos(a)*.232,z=.23+Math.sin(a)*.232,y=.29*(1+.39*Math.sin(i))
+   p.leaves(x,y,z,.3364,.2581,.2639,i%2?leaf:green,-a)
+   p.card('bloom',x,y+.212,z,.43,.43,a,.4,cream)
+   p.card('bloom',x,y+.212,z,.39,.37,a+1.45,1.05,cream)
+  }
   break
  case 'stone':
-  for(const [j,[x,y,z,w,h,d,c]] of rockGroup.entries())boulder(p,x,y,z,w,h,d,c,j*2.42,j<3?20:12)
+  for(const [j,[x,y,z,w,h,d,c]] of rockGroup.entries())boulder(p,x,y,z,w,h,d,c,j*2.42,j<3?10:7)
   tuft(-.11,0,-.2,.92,0)
   break
  case 'deck':for(let i=0;i<9;i++)box(0,.022,i*.225-.9,2,.064,.213,i%2?honey:wood);break
@@ -200,17 +232,36 @@ export function gardenModel(kind:string){
   break
  case 'market':
   box(0,.477,0,1.904,.872,.95,wood)
-  for(let j=0;j<12;j++)box(j*.156-.86,.461,.483,.143,.813,.041,j%2?honey:0xd6985f)
+  for(let j=0;j<12;j++)p.panel(j*.156-.86,.461,.504,.143,.813,0,j%2?honey:0xd6985f)
   for(const s of [-1,1])box(s*.862,1.621,-.382,.088,1.5,.084,dark)
   for(let i=0;i<11;i++){
    const c=i%2?cream:0xe36247,x=(i-5)*.204
-   p.beam([x,2.437,-.668],[x,2.137,.725],.204,.071,c)
-   box(x,2.061,.723,.202,.169,.05,c)
+   // 차양 안쪽 줄무늬는 이웃과 맞닿는 면 없이 지붕과 앞뒤 끝단만 그린다.
+   if(i===0||i===10){
+    p.beam([x,2.437,-.668],[x,2.137,.725],.204,.071,c)
+    box(x,2.061,.723,.202,.169,.05,c)
+   }else{
+    const k=.0355/Math.hypot(1.393,.3)
+    const edge=(s:number,end:number,t:number):V=>[x+.102*s,2.437-.3*end+1.393*k*t,-.668+1.393*end+.3*k*t]
+    p.quad(edge(-1,0,1),edge(-1,1,1),edge(1,1,1),edge(1,0,1),c)
+    for(const j of [0,1])p.quad(edge(-1,j,1),edge(1,j,1),edge(1,j,-1),edge(-1,j,-1),c)
+    p.panel(x,2.061,.748,.202,.169,0,c)
+    p.panel(x,2.061,.698,.202,.169,0,c)
+   }
   }
   for(let j=-1;j<=1;j++){
    box(j*.624,.948,0,.581,.127,.86,0x794934)
-   for(let i=0;i<12;i++)ball(j*.624+i%3*.166-.16,1.068,Math.floor(i/3)*.177-.27,.094,.105,.091,[pink,gold,leaf][j+1],6,3)
-   box(j*.624,.854,.51,.27,.155,.023,cream)
+   for(let i=0;i<12;i++){
+    const x=j*.624+i%3*.166-.16,z=Math.floor(i/3)*.177-.27,c=[pink,gold,leaf][j+1]
+    // 아래쪽 단면은 쟁반 속에 묻고 둥근 어깨를 남긴다.
+    const rim=(n:number,y:number):V=>[x+.087*Math.cos(TAU*n/5),y,z+.083*Math.sin(TAU*n/5)]
+    for(let n=0;n<5;n++){
+     const a=rim(n,1.121),b=rim(n+1,1.121)
+     p.quad(rim(n,1.008),a,b,rim(n+1,1.008),c)
+     p.tri(a,[x,1.173,z],b,c)
+    }
+   }
+   p.panel(j*.624,.854,.522,.27,.155,0,cream)
   }
   break
  case 'sign':
@@ -224,12 +275,12 @@ export function gardenModel(kind:string){
    const z=j*.51-.26,c=j?teal:0xf59942
    for(const s of [-1,1]){
     wheel(s*.581,.354,z,.322)
-    rod([s*.58,.34,z],[s*.34,.765,z],.038,c,5)
-    rod([s*.34,.765,z],[.014,.252,z],.039,c,5)
-    rod([s*.58,.346,z],[0,.252,z],.027,dark,5)
+    rod([s*.58,.34,z],[s*.34,.765,z],.038,c,5,undefined,false)
+    rod([s*.34,.765,z],[.014,.252,z],.039,c,5,undefined,false)
+    rod([s*.58,.346,z],[0,.252,z],.027,dark,5,undefined,false)
    }
-   rod([-.34,.765,z],[.34,.765,z],.032,c,5)
-   rod([.34,.765,z],[.452,1.024,z],.029,dark)
+   rod([-.34,.765,z],[.34,.765,z],.032,c,5,undefined,false)
+   rod([.34,.765,z],[.452,1.024,z],.029,dark,5,.029,false)
    box(.45,1.032,z,.045,.056,.393,dark)
    box(-.331,.812,z,.226,.065,.129,wood)
   }

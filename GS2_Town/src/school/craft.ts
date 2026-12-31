@@ -1,7 +1,7 @@
 import {
   BoxGeometry, BufferGeometry, CanvasTexture, Color, CylinderGeometry, DoubleSide,
   Euler, Float32BufferAttribute, Group, IcosahedronGeometry, Matrix3, Matrix4, Mesh,
-  MeshBasicMaterial, MeshLambertMaterial, Object3D, PlaneGeometry, Quaternion,
+  MeshBasicMaterial, MeshLambertMaterial, Object3D, OctahedronGeometry, PlaneGeometry, Quaternion,
   SphereGeometry, SRGBColorSpace, Vector3, type Material, type Texture,
 } from 'three'
 import { coat, paintFinishes, type Finish } from './finishes.ts'
@@ -12,6 +12,10 @@ const box = new BoxGeometry()
 const oval = new SphereGeometry(1, 8, 5)
 const canopy = new SphereGeometry(1, 7, 4)
 const small = new IcosahedronGeometry(1, 0)
+const bead = new SphereGeometry(1, 5, 3)
+const tiny = new OctahedronGeometry(1)
+const tube = new CylinderGeometry(1, 1, 1, 4, 1, true)
+const thinTube = new CylinderGeometry(1, 1, 1, 3, 1, true)
 const up = new Vector3(0, 1, 0)
 const tubes = new Map<number, BufferGeometry>()
 function cylinder(sides: number) {
@@ -21,6 +25,9 @@ function cylinder(sides: number) {
 
 // 같은 공간의 정적 부품은 꼭짓점 색으로 묶는다. 학생 책상과 의자는 완성된 형상 하나씩만 복제한다.
 export class Parts {
+  readonly detail: 'full' | 'play' | 'door' | 'overhead'
+  constructor(detail: Parts['detail'] = 'full') { this.detail = detail }
+
   private pos: number[] = []
   private col: number[] = []
   private nrm: number[] = []
@@ -64,11 +71,23 @@ export class Parts {
     this.shape(box, c, p, size, Array.isArray(rot) ? rot : undefined, gain)
     if (rot != null && !Array.isArray(rot)) coat(this.uv, this.pos, this.nrm, this.col, first, p, size, rot)
   }
+  // 평평한 인쇄 무늬와 얇은 판은 위쪽 한 장으로 그린다.
+  top(c: number, [x,y,z]: V, w: number, d: number) {
+    const a=w/2, b=d/2
+    this.face(c,[x-a,y,z+b],[x+a,y,z+b],[x+a,y,z-b],[x-a,y,z-b])
+  }
+  disc(c: number, [x,y,z]: V, r: number, sides: number) {
+    const at=(i:number):V=>[x+r*Math.sin(tau*i/sides),y,z+r*Math.cos(tau*i/sides)]
+    for(let i=1;i<sides-1;i++)this.face(c,at(0),at(i),at(i+1))
+  }
   post(c: number, p: V, r: number, h: number, sides = 8, rot?: V) {
-    this.shape(cylinder(sides), c, p, [r, h, r], rot)
+    this.shape(cylinder(this.detail==='full'?sides:Math.min(sides,r>.1?8:4)), c, p, [r, h, r], rot)
   }
   orb(c: number, p: V, scale: V, rot?: V) {
-    this.shape(oval, c, p, scale, rot)
+    this.shape(this.detail==='full'?oval:bead, c, p, scale, rot)
+  }
+  bud(c: number, p: V, scale: V, rot?: V) {
+    this.shape(tiny,c,p,scale,rot)
   }
   // 수관의 아래쪽에는 주변 잎에 가려진 그늘을 구워 넣는다.
   foliage(c: number, p: V, scale: V, rot?: V) {
@@ -89,7 +108,9 @@ export class Parts {
     const mid = new Vector3(...a)
     const diff = new Vector3(...b).sub(mid)
     const rotation = this.q.setFromUnitVectors(up, this.v.copy(diff).normalize())
-    this.shape(cylinder(sides), c, mid.addScaledVector(diff, .5).toArray(), [radius, diff.length(), radius], rotation)
+    // 원경의 가는 지지대는 끝이 다른 부품 안에 묻힌다.
+    const body=this.detail==='full'?cylinder(sides):radius<.02?thinTube:tube
+    this.shape(body, c, mid.addScaledVector(diff, .5).toArray(), [radius, diff.length(), radius], rotation)
   }
   face(c: number, a: V, b: V, d: V, e?: V) {
     const start = this.pos.length / 3
@@ -107,17 +128,18 @@ export class Parts {
   }
 
   // 가벼운 8각 상판. 위아래 둘레를 따로 칠해 합판 단면을 만든다.
-  slab(c: number, edge: number, p: V, size: V, bevel = .035, pattern?: Finish) {
+  slab(c: number, edge: number, p: V, size: V, bevel = .035, pattern?: Finish, rounded = bevel >= .055) {
     const first = this.pos.length
     const [x, y, z] = p, w = size[0] / 2, d = size[2] / 2, h = size[1] / 2
     const cut = Math.min(w, d, bevel)
-    const ring = [[-w + cut, d], [w - cut, d], [w, d - cut], [w, -d + cut],
+    const ring = this.detail!=='full' && !rounded ? [[-w,d],[w,d],[w,-d],[-w,-d]] :
+      [[-w + cut, d], [w - cut, d], [w, d - cut], [w, -d + cut],
       [w - cut, -d], [-w + cut, -d], [-w, -d + cut], [-w, d - cut]]
-    for (let i = 0; i < 8; i++) {
-      const [a, b] = ring[i], [u, v] = ring[(i + 1) % 8]
+    for (let i = 0; i < ring.length; i++) {
+      const [a, b] = ring[i], [u, v] = ring[(i + 1) % ring.length]
       this.face(c, [x, y + h, z], [x + a, y + h, z + b], [x + u, y + h, z + v])
       this.face(edge, [x + a, y - h, z + b], [x + u, y - h, z + v], [x + u, y + h, z + v], [x + a, y + h, z + b])
-      this.face(edge, [x, y - h, z], [x + u, y - h, z + v], [x + a, y - h, z + b])
+      if(this.detail==='full')this.face(edge, [x, y - h, z], [x + u, y - h, z + v], [x + a, y - h, z + b])
     }
     if (pattern != null) coat(this.uv, this.pos, this.nrm, this.col, first, p, size, pattern)
   }
@@ -132,13 +154,26 @@ export class Parts {
       for (let i = 0; i < coords.length; i++) coords[i] = this.uv[i] ?? (i % 2 ? .005 : .995)
       g.setAttribute('uv', new Float32BufferAttribute(coords, 2))
     }
-    g.setIndex(this.idx)
+    if(this.detail==='full'||this.detail==='overhead')g.setIndex(this.idx)
+    else {
+      // 회전하는 가구에는 밑면만 생략한다. 복도에서 고정된 교실은 동쪽·남쪽에서만 보인다.
+      const indices:number[]=[]
+      for(let i=0;i<this.idx.length;i+=3){
+        const j=this.idx[i]*3
+        const flat=(axis:number)=>this.nrm[j+axis]<-.9999&&this.nrm[this.idx[i+1]*3+axis]<-.9999&&this.nrm[this.idx[i+2]*3+axis]<-.9999
+        if(flat(1)||this.detail==='door'&&(flat(0)||flat(2)))continue
+        indices.push(this.idx[i],this.idx[i+1],this.idx[i+2])
+      }
+      g.setIndex(indices)
+    }
     g.computeBoundingBox()
     g.computeBoundingSphere()
     return g
   }
   mesh(parent: Object3D, name: string, cast = true, receive = true) {
     const material = new MeshLambertMaterial({ vertexColors: true, map: this.uv.length ? finishes() : null })
+    // 얇은 판과 열린 파이프는 뒷면만으로 그림자를 채울 수 없다.
+    if (cast && this.detail !== 'full') material.shadowSide = DoubleSide
     const mesh = new Mesh(this.geometry(), material)
     mesh.name = name
     mesh.castShadow = cast

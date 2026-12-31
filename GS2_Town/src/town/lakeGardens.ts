@@ -371,8 +371,11 @@ function* butterfly(g:Garden){
     const c=eye<.22?ivory:eye<.43?0x434683:eye<.58?0xffdd45:r>.84?0xd44368:
      Math.cos(Math.atan2(j,s*i+w)*12)>.82?0xffec92:top?0xff7947:0xab85de
     const bed=g.bed(u,v),f=rng()*TAU,y=.38+rng()*.31
-    bed.blades(u,0,v,.72,y,0x628443,f)
-    for(let k=0;k<3;k++)bed.card('bloom',u+.19*Math.sin(f+2*k),y,v+.19*Math.cos(f+2*k),.54,.5,f+k*2.1,.19+k*.52,c)
+    // 포기마다 같은 위치와 색, 바람을 유지하면서 넓은 잎과 꽃을 서로 엇갈리게 놓는다.
+    bed.card('grass',u,y*.45,v,.93,y*1.15,f,1.12,0x628443)
+    bed.card('grass',u,y*.36,v,.89,y*1.08,f+2.094,.79,0x56763b)
+    bed.card('bloom',u+.13*Math.sin(f),y,v+.13*Math.cos(f),.63,.59,f,.28,c)
+    if(flowers%8)bed.card('bloom',u-.14*Math.sin(f),y,v-.14*Math.cos(f),.59,.56,f+2.1,1.05,c)
     flowers++
    }
   }

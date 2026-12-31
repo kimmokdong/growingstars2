@@ -319,7 +319,7 @@ function connectedWing(root: Group, zone: SchoolZone) {
   const hall = zone === 'class', offset = hall ? WING_OFFSET : -WING_OFFSET
   const area = group(root, hall ? '문 밖의 복도' : '문 너머 우리 반', [offset, -.011, 0])
   floor(area, hall ? 'hall' : 'class', true)
-  const p = new Parts()
+  const p = new Parts(hall?'play':'door')
   if (hall) {
     p.box(0xd99063, [3.446, .153, HALL.z], [.143, .306, HALL.d], 'wood')
     p.box(0xffefcd, [3.446, .303, HALL.z], [.173, .065, HALL.d], 'metal')
