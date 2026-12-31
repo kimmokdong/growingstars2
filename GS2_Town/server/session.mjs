@@ -3,6 +3,7 @@ import {publicPlots} from './schoolPlot.mjs'
 import {Field} from './field/index.mjs'
 import {newCampus,newJournal,nextDay,earn,personalView,campusView,reviews,campusStudent,campusTeacher} from './campus.mjs'
 import {levelOf} from '../src/field/shared/garden.ts'
+import {questionFor,seasonFor} from '../src/field/shared/questions.ts'
 import {validDeskStyle} from '../src/field/shared/deskStyle.ts'
 import {beginTyping,validTypingFinish} from '../src/field/shared/typing.ts'
 import {people,motions,sameZone} from '../src/field/shared/people.ts'
@@ -95,7 +96,27 @@ export class Classroom {
   this.field=new Field(this,world,options)
   this.districtAccess=this.field.world.layout.closedDistricts??[]
  }
- accepts(id){return this.lab?this.s.pupils.some(p=>p.id===id):people.includes(id)}
+ roster(rows){
+  if(this.size===undefined){
+   const s=this.s
+   s.layout='pairs';s.seats=s.pupils.map(p=>p.id);s.previousLayout=null
+   nextDay(s,this.now)
+   s.program='auto';s.menu='';s.weather=''
+   s.season=seasonFor(s.campus.day)
+   s.campus.question=questionFor(s.campus.day)
+   const world=this.field.world
+   if(world.layout.closedDistricts?.length)world.setAccess([],world.revision)
+  }
+  this.size=rows.length
+  for(const p of this.s.pupils){
+   const row=rows.find(r=>r.slot===p.id)
+   p.empty=!row
+   p.name=row?.nickname??'빈자리'
+   if(p.empty)this.disconnect(p.id)
+  }
+  this.changed(Date.now())
+ }
+ accepts(id){return this.lab?this.s.pupils.some(p=>!p.empty&&p.id===id):people.includes(id)}
  pupil(id){
   const p=this.s.pupils.find(x=>x.id===id)
   need(!!p,'가상 학급에 없는 학생이에요.')
@@ -169,6 +190,10 @@ export class Classroom {
  tick(now=Date.now(),advance=true){
   this.now=now
   let changed=nextDay(this.s,now)
+  if(changed&&this.size!==undefined){
+   this.s.season=seasonFor(this.s.campus.day)
+   this.s.campus.question=questionFor(this.s.campus.day)
+  }
   if(this.s.mode==='recall'&&now>=this.s.returnAt){this.lesson();changed=true}
   else if(this.s.mode==='free'&&this.s.until>0&&now>=this.s.until){this.recall();changed=true}
   if(!advance)this.field.syncLayout()
@@ -203,6 +228,11 @@ export class Classroom {
  }
  teacher(type,d){
   const s=this.s
+  if(this.size!==undefined){
+   need(['broadcast','clear','board','role','roles','memo','toggle','free','recall','keep','lesson','review',
+    'tag-check','tag-open','tag-start','tag-cancel','tag-end','tag-pause','tag-resume'].includes(type),'온라인 학급에서 사용할 수 없는 설정이에요.')
+   if(type==='memo'||type==='role')need(this.accepts(d.student),'등록된 학생을 선택해 주세요.')
+  }
   switch(type){
    case 'reset':
     need(d.confirm===true,'초기화 확인이 필요해요.')
@@ -221,6 +251,25 @@ export class Classroom {
    }
    case 'program':
     s.program=choices(d.value,['auto','home','exhibit','lesson','terrarium']);break
+   case 'roles':{
+    const {rows,day,confirm}=d
+    need(day===s.campus.day&&Array.isArray(rows)&&rows.length>0&&rows.length<=24&&new Set(rows.map(r=>r?.student)).size===rows.length,'오늘의 역할을 다시 확인해 주세요.')
+    const changes=rows.map(r=>{
+     need(this.accepts(r?.student),'등록된 학생을 선택해 주세요.')
+     const p=this.pupil(r.student)
+     need(p.role===r.previous,'역할이 바뀌었어요. 다시 열어 주세요.')
+     return {p,role:confirm?p.role:clean(r.role,24)}
+    })
+    let changed=false
+    for(const {p,role} of changes){
+     if(confirm&&p.checked||!confirm&&p.role===role)continue
+     if(confirm){p.checked=true;earn(this,p,'role')}
+     else p.role=role
+     this.log(p,confirm?'역할 완료 확인':'역할 배정','role',role)
+     changed=true
+    }
+    return changed
+   }
    case 'role':{
     const p=this.pupil(d.student),role=clean(d.role,24)
     const checked=d.checked===true
@@ -527,16 +576,19 @@ export class Classroom {
  snapshot(as,who){
   const s=this.s,online=s.pupils.filter(p=>p.online)
   const base={
-   persistent:!!this.persistent,campus:campusView(s.campus),
+   persistent:!!this.persistent,...(this.size!==undefined&&{size:this.size}),campus:campusView(s.campus),
    ...(this.field.world.layout.closedDistricts&&{closedDistricts:this.field.world.layout.closedDistricts}),
    layoutRev:this.field.world.revision,field:this.field.snapshot('open',undefined,as),
    season:s.season,epoch:s.epoch,rev:s.rev,serverTime:Date.now(),mode:s.mode,until:s.until,returnAt:s.returnAt,layout:s.layout,
-   board:s.board,broadcast:s.broadcast,program:s.program,enabled:s.enabled,timetable:s.timetable,menu:s.menu,weather:s.weather,
+   board:s.board,broadcast:s.broadcast,program:s.program,enabled:s.enabled,timetable:this.size===undefined?s.timetable:[],menu:s.menu,weather:s.weather,
    count:online.length,doing:Object.fromEntries(activities.map(k=>[k,online.filter(p=>p.activity?.item===k).length]))
   }
-  const exhibits=s.shares.filter(currentShare)
+  if(as==='student'&&this.closingAt){
+   base.broadcast={at:this.closingAt-300000,text:'곧 쉬는 시간이에요. 5분 안에 활동을 마무리해 주세요.'+(s.broadcast?' · '+s.broadcast.text:'')}
+  }
+  const exhibits=s.shares.filter(x=>currentShare(x)&&(this.size===undefined||this.accepts(x.owner)))
   if(as==='teacher'){
-   return {...base,reviews:reviews(s),desk:this.field.snapshot('desk'),shares:exhibits,pupils:s.pupils.map(p=>{
+   return {...base,reviews:reviews(s).filter(r=>this.size===undefined||this.accepts(r.student)),desk:this.field.snapshot('desk'),shares:exhibits,pupils:s.pupils.map(p=>{
     const {journal,decor,field,position,photos,battleLog,catchBook,samples,featured,galleryFrom,completedRun,...rest}=p
     return {...rest,display:deskItem(p),bag:bagItems(p),found:Object.keys(photos)}
    }),
@@ -545,6 +597,7 @@ export class Classroom {
   const shares=exhibits.map(({owner,...exhibit})=>exhibit)
   const seats=s.seats.map(id=>{
    const p=this.pupil(id),display=deskItem(p)
+   if(p.empty)return {id,name:p.name,online:false,display:null}
    if(as==='tv'){
     // 공개용 좌석만. 반에 올린 적 없는 개인 전시물과 개인 상태는 내보내지 않는다.
     const pub=exhibits.find(x=>x.owner===p.id&&x.item===display)
@@ -561,6 +614,6 @@ export class Classroom {
   me.bag=bagItems(p)
   me.samples={...p.samples,life:activeSamples('life',p.samples.life),fish:activeSamples('fish',p.samples.fish)}
   me.catchBook=Object.fromEntries(Object.entries(p.catchBook).filter(([id])=>activeSample('fish',id)))
-  return {...base,seats,shares,plots:this.persistent?publicPlots(s.pupils):undefined,me:{...me,journal:personalView(p.journal),field:this.field.snapshot('mine',p),shared:exhibits.filter(x=>x.owner===who).map(x=>x.item),position}}
+  return {...base,seats,shares,plots:this.persistent?publicPlots(s.pupils.filter(p=>!p.empty)):undefined,me:{...me,journal:personalView(p.journal),field:this.field.snapshot('mine',p),shared:exhibits.filter(x=>x.owner===who).map(x=>x.item),position}}
  }
 }

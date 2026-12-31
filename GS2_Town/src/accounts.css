@@ -1,0 +1,34 @@
+#accounts{border:0;border-radius:22px;box-shadow:0 18px 80px #132f3552;width:min(1190px,96vw);max-width:none;max-height:96dvh;color:var(--ink);padding:0}
+#accounts::backdrop{background:#163d3a78}
+#accounts form{display:flex;flex-direction:column;height:min(840px,94dvh);gap:12px;padding:22px 26px;font-size:14px}
+#accounts h2{font-size:23px}
+#accounts p{font-size:13px;color:#416458}
+.ac-head,.ac-tools,.ac-foot,.ac-import,.ac-code{display:flex;align-items:center;gap:12px}
+.ac-head{justify-content:space-between}
+.ac-head label{display:inline-flex;gap:4px;font-size:13px;margin-left:9px;align-items:center}
+.ac-code{border-radius:12px;background:#e5f6ec;padding:6px 10px}
+.ac-code strong{font:850 21px 'Nunito Variable';letter-spacing:.08em}
+#accounts button{padding:8px 11px;border-radius:9px;border:1px solid #c3d9cc;background:white;white-space:nowrap;font-weight:700}
+#accounts button:hover{background:#ebf6eb}
+#accounts :is(#ac-save,#ac-fill){background:#176c53;color:white;border-color:#176c53}
+.ac-tools{padding:12px 14px;background:#f5f7f0;border-radius:13px}
+.ac-tools label{font-weight:700}
+.ac-tools span{flex:1;color:#536b61}
+#accounts input:not([type=checkbox]),#accounts textarea{padding:7px 9px;border-radius:8px;border:1px solid #c7dbcf;width:154px;line-height:1.35;background:white}
+.ac-tools input{margin-left:6px}
+.ac-import label{display:flex;align-items:center;gap:12px;flex:1}
+#accounts textarea{flex:1;resize:none}
+.ac-scroll{min-height:0;overflow:auto;flex:1;border:1px solid #d4e3d9;border-radius:12px}
+#accounts table{border-spacing:0;width:100%;text-align:center;font-size:14px}
+#accounts thead{position:sticky;top:0;z-index:1;background:#e6f1ec}
+#accounts th,#accounts td{padding:6px 4px;border-bottom:1px solid #e3ece5}
+#accounts thead th{padding:10px 4px;white-space:nowrap}
+#accounts td button{font-size:13px;padding:8px}
+#accounts td input{scroll-margin:58px 0 12px}
+#accounts [data-cmd=delete]{color:#a33c26}
+.ac-wrong{background:#ffe2d9}
+#accounts .ac-wrong input:not([type=checkbox]){border-color:#c35030}
+.ac-deleted{background:#fff2de}
+.ac-on{font-weight:800;color:#0b7148}
+.ac-foot span{flex:1;font-weight:650}
+#accounts #ac-save{padding:11px 24px}

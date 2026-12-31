@@ -1,0 +1,25 @@
+[Unit]
+Description=Growing Stars 2
+After=network.target
+
+[Service]
+Type=simple
+User=gs2
+Group=gs2
+WorkingDirectory=/opt/gs2/current
+EnvironmentFile=/etc/gs2.env
+ExecStart=/usr/bin/node server/main.mjs --online
+Restart=on-failure
+RestartSec=3
+TimeoutStopSec=5
+UMask=0077
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+PrivateTmp=true
+ReadWritePaths=/var/lib/gs2
+StandardOutput=null
+StandardError=journal
+
+[Install]
+WantedBy=multi-user.target

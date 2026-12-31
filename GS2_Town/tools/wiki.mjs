@@ -21,6 +21,12 @@ import {lanes,stripes} from '../src/field/shared/traffic.ts'
 
 // 촬영 경로는 GS2_Town 기준이다. 다른 PC에서는 HTML에 이미 들어 있는 사진을 그대로 유지한다.
 const originals={
+ "loginUI": "evidence/online-class/loginUI.jpg",
+ "onlineTV": "evidence/online-class/onlineTV.jpg",
+ "adminToday": "evidence/online-class/adminToday.jpg",
+ "adminCheck": "evidence/online-class/adminCheck.jpg",
+ "adminPupils": "evidence/online-class/adminPupils.jpg",
+ "adminSet": "evidence/online-class/adminSet.jpg",
  "schoolSouth": "evidence/world-update/schoolSouth.jpg",
  "schoolCourt": "evidence/world-update/schoolCourt.jpg",
  "shopSigns": "evidence/world-update/shopSigns.jpg",

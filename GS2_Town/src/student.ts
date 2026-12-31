@@ -46,7 +46,7 @@ import {openEditor,portrait,type Look} from './avatar'
 import {mapView,place,outside,nearestBus,observationNotes,closedGoal,type Travel} from './navigation'
 import {distance} from './activities/life'
 import {getData} from './town/map'
-import {byId,esc,toast,left,items,activities,labels,zones,className,who,type Student,type Item} from './data'
+import {online,byId,esc,toast,left,items,activities,labels,zones,className,who,type Student,type Item} from './data'
 import {action,albumHTML,boardHTML,controlsHTML,deskHTML,exhibitHTML,hudHTML,infoHTML,introHTML,menuHTML,pathsResult,photoHTML,prizeHTML,profileHTML,routesHTML,treasures} from './student-view'
 import './student-art/theme.css'
 import './student-art/backpack.css'
@@ -165,7 +165,7 @@ export async function start(){
  const currentDesk=()=>game.s.seats.findIndex(p=>p.id===who)
  function showTitle(){
   front.hidden=false;hud.hidden=true;canvas.hidden=false;studio.hidden=true
-  front.innerHTML=introHTML(state());button('first')?.focus({preventScroll:true})
+  front.innerHTML=introHTML(state());(button('first')??button('continue'))?.focus({preventScroll:true})
  }
  let pendingJoin:{look?:Look;first:boolean}|undefined
  link.onOccupied=joining=>{
@@ -176,9 +176,9 @@ export async function start(){
    }
    const peer=who==='s01'?'솔빛으로':'한별로'
    display('occupied','다른 창에서 활동 중이에요','student',
-    `<p><b>${esc(state().me.name)}</b>의 원래 창을 닫으면 이곳에서 이어 할 수 있어요. 함께 놀려면 다른 학생을 선택하세요.</p>
+    `<p><b>${esc(state().me.name)}</b>의 원래 창을 닫으면 이곳에서 이어 할 수 있어요. ${online?'':'함께 놀려면 다른 학생을 선택하세요.'}</p>
     ${action('retry-join','이 창에서 다시 시도','revert','s-major')}
-    ${action('other-student',peer+' 들어가기','student')}
+    ${online?'':action('other-student',peer+' 들어가기','student')}
     ${action('close','처음으로','back')}`)
  }
  function updateFace(){
@@ -355,11 +355,11 @@ export async function start(){
   const view=(title:string,i:string,body:string,v='')=>display(key,title,i,body,v,keep)
   switch(key){
    case 'first':
-    view('우리 반 확인','student',`<div class="s-intro-id">${sticker('school')}<div><span>운정초 · ${s.persistent?'저장 학급':'가상 학급'}</span><h3>${className}　${s.me.name}</h3></div></div><p>얼굴과 머리를 먼저 고르고, 다음에 옷과 가방을 맞춰요. 등교 후에도 다시 바꿀 수 있어요.</p>${action('setup','내 모습 만들기','arrow','s-major')+action('close','뒤로','back')}`)
+    view('우리 반 확인','student',`<div class="s-intro-id">${sticker('school')}<div><span>운정초 · ${s.persistent?'저장 학급':'가상 학급'}</span><h3>${className}　${esc(s.me.name)}</h3></div></div><p>얼굴과 머리를 먼저 고르고, 다음에 옷과 가방을 맞춰요. 등교 후에도 다시 바꿀 수 있어요.</p>${action('setup','내 모습 만들기','arrow','s-major')+action('close','뒤로','back')}`)
     break
    case 'menu':{
     const options=game.field.modules.tag.active()?tagMenu(!!s.me.field?.tag?.watching):menuHTML(!!game.active,!game.active&&s.mode==='free')
-    view('잠깐 쉬기','menu',soundPanel(fx.levels)+options)
+    view('잠깐 쉬기','menu',soundPanel(fx.levels)+options+(online?action('logout','로그아웃','back') : ''))
     break
    }
    case 'greet':{
@@ -423,7 +423,7 @@ export async function start(){
     }
     break
    case 'decorate':view('책상 꾸미기','desk',deskEditorHTML(s,stage.deskDraft),'s-desk-panel s-decor-panel');break
-   case 'desk':view(selected===currentDesk()?'내 책상':s.seats[selected].name+'의 자리','desk',deskHTML(s,selected),'s-desk-panel');break
+   case 'desk':view(selected===currentDesk()?'내 책상':esc(s.seats[selected].name)+'의 자리','desk',deskHTML(s,selected),'s-desk-panel');break
    case 'shelf':view('우리 반 전시','star',exhibitHTML(s));break
    case 'library':view('도서관 앞','album',library(s));break
    case 'view':{
@@ -646,9 +646,11 @@ export async function start(){
      if(!await link.greet(s.me.zone,a as Greeting)&&game.playing&&state().mode==='free')toast('잠시 뒤 다시 인사해요.',1300)
      return
    }
+   case 'logout':if(online)await (await import('./sign-in')).logout();return
    case 'continue':return attend()
    case 'retry-join':return attend(pendingJoin?.look,pendingJoin?.first)
    case 'other-student':{
+    if(online)return
     const url=new URL(location.href)
     url.searchParams.set('who',who==='s01'?'s06':'s01')
     location.replace(url);return
@@ -1013,7 +1015,7 @@ export async function start(){
      screen==='lake-view'&&inField&&(s.mode!=='free'||s.me.zone!=='town'||!s.enabled.explore||closedGoal(s,site))))dismiss()
   if(changedDistricts&&(screen==='lake-album'||screen==='lake-view'&&!inField))menu(screen,true)
   if(screen==='lake-select'&&prev&&(s.campus?.day!==prev.campus?.day||s.me.journal?.notes[0]?.checked!==prev.me.journal?.notes[0]?.checked))menu('notebook',true)
-  if(!game.playing&&!game.editor&&prev?.me.field?.tag?.joined!==s.me.field?.tag?.joined)front.innerHTML=introHTML(s)
+  if(!game.playing&&!game.editor&&(prev?.me.field?.tag?.joined!==s.me.field?.tag?.joined||online&&prev&&prev.me.name!==s.me.name))front.innerHTML=introHTML(s)
   if(screen==='menu'&&prev&&(prev.me.zone==='tag'||s.me.zone==='tag')&&prev.me.zone!==s.me.zone)dismiss()
   if(screen==='occupied'&&prev?.me.online&&!s.me.online){
     dismiss();button('continue')?.focus({preventScroll:true});toast('이제 이 창에서 이어 할 수 있어요.')

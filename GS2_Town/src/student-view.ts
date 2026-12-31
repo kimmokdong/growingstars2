@@ -1,7 +1,7 @@
 import {fullTown,starsRoom} from './town/map'
 import {battleLoot,choicesForDesk,collectedHTML,fromDesk,ownsMemento,pieceInfo,workCaption} from './artworks'
 import {icon} from './icons'
-import {className,esc,items,names,activities,labels,zones,categories,clock,type Student,type Item} from './data'
+import {online,className,esc,items,names,activities,labels,zones,categories,clock,type Student,type Item} from './data'
 import {itemArt,specimenArt,sticker,toolArt} from './student-art'
 import {place,observationNotes,explorePlaces,closedGoal,type Travel} from './navigation'
 import type {Prize} from './game'
@@ -16,10 +16,11 @@ export function introHTML(s:Student){
    <div class="s-logo">${sticker('charm')}${className} <span>·</span> 운정초</div>
    <h1><span>그로잉</span><br>스타즈 <em>2</em></h1>
    <div class="s-entry">
-    <button data-pick="first" class="s-major">${icon('student')} 처음 등교 ${icon('arrow')}</button>
-    <button data-pick="continue">${icon('play')} ${s.me.field?.tag?.joined?'경기로 돌아가기':'체험 이어하기'}</button>
+    ${online?`<button data-pick="${s.me.look?'continue':'first'}" class="s-major">${icon('student')} ${s.me.look?'이어하기':'처음 등교'} ${icon('arrow')}</button>`:`<button data-pick="first" class="s-major">${icon('student')} 처음 등교 ${icon('arrow')}</button>
+    <button data-pick="continue">${icon('play')} ${s.me.field?.tag?.joined?'경기로 돌아가기':'체험 이어하기'}</button>`}
    </div>
-   <small>${s.persistent?'저장 학급':'가상 학급'} · ${s.me.name}</small>
+   ${online?`<div class="s-account"><small>${esc(s.me.name)}</small><button data-pick="logout">로그아웃</button></div>`:
+    `<small>${s.persistent?'저장 학급':'가상 학급'} · ${esc(s.me.name)}</small>`}
   </div>
   <div class="s-caption">${icon('star')}<span>오늘의 나, 내일의 우리</span></div>
  </section>`
@@ -136,7 +137,7 @@ export function deskHTML(s:Student,index:number){
  const detail=k&&categories.includes(k)?pieceInfo(fromDesk(k,own?s.me.featured:person.detail,person.photo,own?s.me.exhibitPoint:null),true):null
  const name=detail?.name??(k?names[k]:'아직 기념품이 없어요')
  const summary=deskSummary(person.id,own?s.me.decor:person.decor)
- if(!own)return `<div class="s-current">${detail?.art??icon('desk')}<div><small>${person.name}의 책상</small><h3>${name}</h3></div></div>${summary}<p>친구가 소중히 모은 물건을 구경해요.</p>${action('close','그만 보기','back','s-major')}`
+ if(!own)return `<div class="s-current">${detail?.art??icon('desk')}<div><small>${esc(person.name)}의 책상</small><h3>${name}</h3></div></div>${summary}<p>친구가 소중히 모은 물건을 구경해요.</p>${action('close','그만 보기','back','s-major')}`
  const shared=!!k&&s.me.shared.includes(k)
  const options=s.me.bag.map(id=>choicesForDesk(s.me,id)).join('')
   return `<div class="s-current" ${k?'data-desk-focus tabindex="0" autofocus role="status"':''}>${detail?.art??icon('desk')}<div><small>${k&&detail?.name!==names[k]?names[k]:'내 책상에 올린 기념품'}</small><h3>${name}</h3></div></div>

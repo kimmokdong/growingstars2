@@ -155,12 +155,17 @@ export function campusTeacher(room,type,data,need){
    need(!data.reply||reply,'답장은 80자 이내로 적어 주세요.')
    const pending=[]
    for(const p of s.pupils){
-    for(const n of p.journal.notes)if(ids.includes(n.id)&&!n.checked)pending.push([p,n])
+    if(p.empty)continue
+    for(const n of p.journal.notes)if(ids.includes(n.id)&&!n.checked){
+     const text=data.replies?.[n.id]??reply
+     need(text===''||trim(text,80),'답장은 80자 이내로 적어 주세요.')
+     pending.push([p,n,trim(text,80)])
+    }
    }
    // 검토 중 수정된 원고를 실수로 승인하지 않는다.
    need(pending.length===ids.length,'제출 내용이 달라졌어요. 목록을 다시 확인해 주세요.')
-   for(const [p,n] of pending){
-    n.checked=true;n.reply=reply;p.journal.xp+=1
+   for(const [p,n,message] of pending){
+    n.checked=true;n.reply=message;p.journal.xp+=1
     room.log(p,'하루 기록 확인','campus')
    }
    return true

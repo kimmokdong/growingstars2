@@ -4,7 +4,7 @@ import './launcher.css'
 
 const roles=[
  ['student','pupil','학생 게임','내 모습으로 등교하고 동네를 탐험해요.','처음 등교 · 체험 이어하기'],
- ['teacher','teacher','교사 관리자','자리를 바꾸고 반 전체에 방송을 보내요.','방송 보내기 · 교실로 모이기'],
+ ['teacher','teacher','교사 관리자','활동을 열고 하루 기록을 확인해요.','방송 보내기 · 교실로 모이기'],
  ['tv','screen','교실 TV','시간표와 우리 반의 전시를 함께 봐요.','교실 화면 · 전체 화면'],
 ]
 const tours=[
@@ -64,6 +64,12 @@ export function start(){
   </footer>
   <dialog><header><h2></h2><button aria-label="닫기">${icon('close')}</button></header><article></article></dialog>
  </div>`
+ // 기존 주소를 직접 열면 시연 도구가 모두 보인다.
+ const admin=app.querySelector<HTMLAnchorElement>('.launch-links a[href^="/teacher"]')!
+ admin.onclick=e=>{
+  e.preventDefault()
+  window.open(admin.href+'&view=admin','_blank','noopener')
+ }
  const choice=Array.from(app.querySelectorAll<HTMLButtonElement>('[data-tour]'))
  function tour(i:number){
    choice.forEach((b,j)=>b.setAttribute('aria-pressed',String(i===j)))

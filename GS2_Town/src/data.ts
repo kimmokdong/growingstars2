@@ -23,7 +23,7 @@ export type FieldResult={ok:boolean;reason?:string}&FieldState
 export type Seat={id:string;name:string;online:boolean;seated?:boolean;look?: Look|null;zone?:Zone;simulation?:boolean;display:string|null;photo?:string;detail?:string;decor?:DeskStyle}
 export type Pupil={
  warp?:number;decor?:DeskStyle;journal?:Journal
- id:string;name:string;online:boolean;joined:boolean;simulation:boolean;zone:Zone;role:string;checked:boolean;look:Look|null;sit:boolean;
+ empty?:boolean;id:string;name:string;online:boolean;joined:boolean;simulation:boolean;zone:Zone;role:string;checked:boolean;look:Look|null;sit:boolean;
  activity:{item:Item;started:number;id:string;site:string;shoal?:import('./field/shared/outings.ts').Shoal}|null;at:number;latest:string;returnNo:number;display:string|null;bag:Item[];exhibitPoint:string|null
 }
 export type Person=Pupil & {note:string;found:string[]}
@@ -33,7 +33,7 @@ export type Schedule={start:string;end:string;subject:string;bring:string}
 export type Entry={id:string;ts:number;student:string|null;zone:Zone|null;kind:string;text:string;detail:string}
 export interface Base{
  // 학급 없이 실행하는 전투 연습 화면에는 동네 활동이 없다.
- field?:FieldState;layoutRev?:number;closedDistricts?:string[];campus?:Campus;persistent?:boolean
+ size?:number;field?:FieldState;layoutRev?:number;closedDistricts?:string[];campus?:Campus;persistent?:boolean
  season:Season;epoch:string;rev:number;serverTime:number;mode:Mode;layout:Layout;program:'auto'|'home'|'exhibit'|'lesson'|'terrarium';board:string;
  broadcast:{text:string;at:number}|null;until:number;returnAt:number;enabled:Record<Item,boolean>;doing:Record<Item,number>;
  timetable:Schedule[];menu:string;weather:string;count:number
@@ -84,11 +84,13 @@ export function toast(msg:string,duration=2300){
  toastTimer=window.setTimeout(()=>{el.hidden=true},duration)
 }
 export function byId<T extends HTMLElement=HTMLElement>(id:string){return document.getElementById(id)! as T}
-export const query=new URLSearchParams(location.search)
+export const online=typeof document!=='undefined'&&document.documentElement?.hasAttribute('data-online')
+export const query=new URLSearchParams(online?'room=stars':location.search)
 export const room=['demo','studio','neighbor','test','test2','traffic','class24','stars'].find(k=>query.get('room')===k)??'demo'
-const pupil=query.get('who')??'s01'
+const pupil=(online?document.documentElement.dataset.slot:query.get('who'))??'s01'
 export const who=people.includes(pupil)||['class24','traffic','stars'].includes(room)&&/^s(?:0[1-9]|1\d|2[0-4])$/.test(pupil)?pupil:'s01'
 export function nextStudent(s:Student){
+ if(online)return
  for(const id of room==='stars'?s.seats.map(p=>p.id):people){
   const seat=s.seats.find(p=>p.id===id)
   if(seat&&!seat.online&&id!==s.me.id)return seat

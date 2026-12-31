@@ -1,0 +1,17 @@
+[Unit]
+Description=Growing Stars 2 daily backup
+
+[Service]
+Type=oneshot
+User=gs2
+Group=gs2
+EnvironmentFile=/etc/gs2.env
+ExecStart=/usr/bin/node /opt/gs2/ops/backup.mjs /var/backups/gs2
+UMask=0077
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+PrivateTmp=true
+ReadWritePaths=/var/backups/gs2
+Restart=on-failure
+RestartSec=60

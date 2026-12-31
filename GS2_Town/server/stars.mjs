@@ -209,7 +209,7 @@ function load(file,folder,room){
 }
 
 export class StarsRoom extends Classroom {
- constructor(file=process.env.GS2_STARS_FILE||resolve('data/stars/class.json'),now=Date.now()){
+ constructor(file=process.env.GS2_STARS_FILE||resolve('data/stars/class.json'),now=Date.now(),rows){
   super(now,true,createStarsWorld(file+'.layout.json'))
   this.persistent=true
   this.file=file
@@ -218,6 +218,7 @@ export class StarsRoom extends Classroom {
    exclusive(file,()=>{
     const {pictures,checksum}=load(file,this.folder,this)
     // 자정을 넘겨 다시 켜면 첫 화면부터 오늘의 일과를 보여 준다.
+    if(rows)this.roster(rows)
     nextDay(this.s,now)
     this.pictures=pictures
     this.checksum=checksum

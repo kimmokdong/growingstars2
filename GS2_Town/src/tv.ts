@@ -8,7 +8,7 @@ import type {Summary} from './field/shared/litter.ts'
 import {pieceInfo} from './artworks'
 import {Link} from './sync'
 import {icon,picture} from './icons'
-import {className,byId,clock,dateText,left,lessonLabel,timetable,labels,categories,esc,toast,query,type Public,type Exhibit} from './data'
+import {online,className,byId,clock,dateText,left,lessonLabel,timetable,labels,categories,esc,toast,query,type Public,type Exhibit} from './data'
 import {createTVClass} from './school'
 
 type Screen='home'|'lesson'|'recall'|'exhibit'|'break'
@@ -35,7 +35,7 @@ export async function start(){
  await link.ready
  const app=byId('app')
  app.className='tv-screen'
- app.innerHTML=`<header class="v-head"><img src="/mark.svg" alt=""><h1>${className}</h1><span id="v-mode"></span><span id="v-date"></span><time id="v-clock"></time><button id="v-full">${icon('expand')} 전체 화면</button></header>
+ app.innerHTML=`<header class="v-head"><img src="/mark.svg" alt=""><h1>${className}</h1><span id="v-mode"></span><span id="v-date"></span><time id="v-clock"></time><button id="v-full">${icon('expand')} 전체 화면</button>${online?'<button id="v-logout">로그아웃</button>':''}</header>
  <section id="v-field" hidden></section>
  <div id="v-main">
   <section class="v-left">
@@ -67,6 +67,7 @@ export async function start(){
  link.onField=data=>field.update(link.state,data)
  let model:ReturnType<typeof createTVClass>|undefined
  let prev='',minute='',workPage=-1,lastSection:Screen='home',lastRev=-1
+ if(online)el('logout').onclick=async()=>{await (await import('./sign-in')).logout()}
  const full=el('full')
  full.hidden=preview
  function fullState(){
@@ -94,9 +95,19 @@ export async function start(){
   if(model){model.update(data);return}
   el('room').hidden=true;el('flat').hidden=false
   el('flat').dataset.layout=s.layout
-  el('flat').innerHTML=s.seats.map((p,n)=>`<span class="${p.online?'online':''}" style="${s.layout==='u'?'grid-column:'+(n<8?1:n<16?n-7:8)+';grid-row:'+(n<8?n+1:n<16?9:24-n):''}">${p.name}${p.display?icon('star'):''}</span>`).join('')
+  el('flat').innerHTML=s.seats.map((p,n)=>`<span class="${p.online?'online':''}" style="${s.layout==='u'?'grid-column:'+(n<8?1:n<16?n-7:8)+';grid-row:'+(n<8?n+1:n<16?9:24-n):''}">${esc(p.name)}${p.display?icon('star'):''}</span>`).join('')
  }
  function schedule(s:Public,t:number,kind:Screen){
+  if(online){
+   const count=s.count,registered=s.size??0,stage=gardenNames[s.campus!.stage]
+   el('plan').innerHTML='<div>'+icon('users')+'우리 반</div>'+[
+    ['등록',registered+'명'],['접속',count+'명'],['착석',s.seats.filter(p=>p.seated).length+'명'],
+    ['활동 중',categories.reduce((n,k)=>n+s.doing[k],0)+'명'],['반 전시',s.shares.length+'점'],
+    ['정원',s.campus!.points+'점'],['동네 정리',(s.field?.litter?.total??0)+'개']
+   ].map(([title,n])=>'<div><small>'+title+'</small><b>'+n+'</b></div>').join('')
+   el('next').innerHTML=`<div><span>우리 반 정원</span><time>${s.campus!.points}점</time></div><p>${icon('leaf')}${stage}</p>`
+   el('info').innerHTML=`<div class="v-participants">${icon('users')} 접속 <strong>${count} / ${registered}명</strong></div><div class="v-activities">${categories.map(k=>`<div>${picture(k)}<span>${labels[k]}</span><b>${s.enabled[k]?s.doing[k]:'–'}</b></div>`).join('')}</div>`
+  }else{
   const {current,cur,next,name,idx,after}=timetable(t,s.timetable)
   const lesson=kind==='lesson'
   const subject=lesson&&cur?cur:next
@@ -108,6 +119,8 @@ export async function start(){
   }else{
    el('info').innerHTML=`<div class="v-food"><span>${icon('food')} 오늘 급식 <small>예시</small></span><b data-long="${s.menu.length>36}">${esc(s.menu)}</b></div><div class="v-weather"><span>${icon('sun')} 날씨 <small>예시</small></span><b data-long="${s.weather.length>16}">${esc(s.weather)}</b></div>`
   }
+  }
+  const name=online?phrases[kind]:timetable(t,s.timetable).name
   const isBreak=kind==='break', recall=kind==='recall'
   el('now').innerHTML=`<span>${recall?'정리할 시간':isBreak?s.until?'남은 자유 시간':'지금은 자유 활동':name}</span><strong id="v-number"></strong>${recall?'<small>초 후에 교실로 돌아가요</small>':''}`
   el('banner').innerHTML=kind==='lesson'?`<span>${icon('board')} 선생님 안내</span><p data-words="${s.board.length>58?'many':s.board.length>30?'medium':'few'}">${esc(s.board)}</p>`:kind==='recall'?`${icon('bell')}<strong>교실로 모여요</strong><p>하던 일을 정리하고<br>‘내 자리로’를 눌러 주세요.</p>`:''

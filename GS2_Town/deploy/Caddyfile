@@ -1,0 +1,8 @@
+# CLASS_DOMAIN은 실제 학급 도메인으로 바꾼다.
+CLASS_DOMAIN {
+    reverse_proxy 127.0.0.1:5302 {
+        header_up X-Forwarded-For {http.request.remote.host}
+        header_up X-Forwarded-Proto https
+        flush_interval -1
+    }
+}

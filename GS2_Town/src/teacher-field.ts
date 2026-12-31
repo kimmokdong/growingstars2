@@ -2,7 +2,7 @@ import type {Spot} from './field/shared/ground'
 import {species} from './field/shared/bugs.ts'
 import type {Friend} from './field/shared/terrarium.ts'
 import './field/terrarium/style.css'
-import {esc,room,type Teacher} from './data'
+import {esc,room,online,type Teacher} from './data'
 import type {Link} from './sync'
 import type {LitterDesk} from './field/shared/litter.ts'
 import {zones} from './teacher-zones'
@@ -57,7 +57,7 @@ sections.push({
   const digs:Spot[]=desk.digs
   const rows=desk.pupils.map((p:{id:string;target:string|null;today:number})=>{
    const student=s.pupils.find(v=>v.id===p.id)
-   if(!student||student.simulation)return ''
+   if(!student||student.empty||student.simulation)return ''
    return `<div class="t-row"><b>${esc(student.name)}</b><span>${esc(p.target??'찾는 중')} · 오늘 ${p.today}회</span>
     <button type="button" class="t-btn" data-student="${esc(p.id)}">다음 장소로</button></div>`
   }).join('')
@@ -136,6 +136,7 @@ export function mountField(el:HTMLElement,link:Link<Teacher>){
   area.append(title,body)
   el.append(area)
   section.mount(body,link)
+  if(online)for(const editor of body.querySelectorAll('a[href^="/building-map.html"],[data-editor]'))editor.remove()
  }
  choose(shown)
  const stop=link.watch(s=>sections.forEach(section=>section.update?.(s)))

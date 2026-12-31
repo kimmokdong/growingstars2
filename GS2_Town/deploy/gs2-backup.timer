@@ -1,0 +1,9 @@
+[Unit]
+Description=Growing Stars 2 nightly backup
+
+[Timer]
+OnCalendar=*-*-* 03:00:00 Asia/Seoul
+Persistent=true
+
+[Install]
+WantedBy=timers.target

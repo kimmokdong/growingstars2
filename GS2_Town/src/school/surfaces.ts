@@ -239,10 +239,56 @@ export function blackboard(parent: Group, message: string) {
   return panel(parent, '오늘의 학급 소식', [x, 1.655, z + .147], [4.464, 1.424], map)
 }
 
+function walkGuide(ctx: Brush) {
+  text(ctx, '동네 산책 안내', 210, 49, 43, '#2e5850')
+  const places = [
+    ['운정초 운동장', '#f8d6ad'],
+    ['새암공원', '#bfe4bb'],
+    ['소리천', '#b9e5ed'],
+    ['호수공원', '#d5cff1'],
+  ]
+  const shape = (color: string, path: string) => {
+    ctx.fillStyle = color
+    ctx.fill(new Path2D(path))
+  }
+  places.forEach(([name, color], i) => {
+    ctx.save()
+    ctx.translate(16, 88 + i * 104)
+    ctx.fillStyle = color
+    ctx.beginPath()
+    ctx.roundRect(0, 0, 388, 92, 16)
+    ctx.fill()
+    text(ctx, name, 242, 47, 38, '#264c45', 261)
+    if (i === 0) {
+      for (const [inset, fill] of [[0, '#cd6248'], [5, '#fff9df'], [8, '#cd6248'], [13, '#fff9df'], [16, '#6eac65']] as const) {
+        ctx.fillStyle = fill
+        ctx.beginPath()
+        ctx.roundRect(14 + inset, 17 + inset, 86 - 2 * inset, 58 - 2 * inset, 29 - inset)
+        ctx.fill()
+      }
+    } else if (i === 1) {
+      shape('#825936', 'M34 42h8v35h-8z M69 37h9v40h-9z')
+      shape('#247354', 'M73 9l26 51H48z')
+      shape('#4a9954', 'M38 16a23 23 0 1 0 .1 0')
+      shape('#418550', 'M11 79Q55 62 103 79Z')
+    } else if (i === 2) {
+      shape('#2888ae', 'M43 12H77C124 43 7 51 97 80H44C-27 46 104 39 43 12')
+      shape('#fff9df', 'M14 30q9 6 19 0v6q-10 6-19 0z M81 54q10 6 19 0v6q-9 6-19 0z')
+    } else {
+      shape('#ffbc43', 'M77 11a16 16 0 1 0 .1 0')
+      shape('#447268', 'M12 50l28-31 20 22 11-9 29 18z')
+      shape('#397da5', 'M12 55h88q-43 19-88 0 M29 70h55q-27 12-55 0')
+    }
+    ctx.restore()
+  })
+}
+
 export function timetable(root: Group, x: number, z: number) {
+  const online = typeof document !== 'undefined' && document.documentElement?.hasAttribute('data-online')
   const schedule = art(420, 510, ctx => {
     ctx.fillStyle = '#fff9df'
     ctx.fillRect(0, 0, 420, 510)
+    if (online) return walkGuide(ctx)
     text(ctx, '우리 반 시간표', 210, 49, 43, '#2e5850')
     const subjects = ['국어', '수학', '과학', '음악', '미술', '체육']
     const colors = ['#f5d7ad', '#abdcbc', '#b9dee8', '#edcadd', '#f6de8d', '#cfcaea']
@@ -256,5 +302,5 @@ export function timetable(root: Group, x: number, z: number) {
       }
     }
   })
-  panel(root, '예시 시간표', [x, 1.598, z], [1.016, 1.235], schedule)
+  panel(root, online ? '동네 산책 안내' : '예시 시간표', [x, 1.598, z], [1.016, 1.235], schedule)
 }

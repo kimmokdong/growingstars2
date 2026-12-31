@@ -1,5 +1,5 @@
 import {PhotoStream} from './photo-stream'
-import {byId,room,toast,who,type Identity,type Greeting,type Gesture,type Zone,type Position,type State,type FieldLive,type FieldResult,type FieldLayout} from './data'
+import {online,byId,room,toast,who,type Identity,type Greeting,type Gesture,type Zone,type Position,type State,type FieldLive,type FieldResult,type FieldLayout} from './data'
 export class Link<T extends State>{
  private stream?:EventSource
  private queue=Promise.resolve()
@@ -19,7 +19,7 @@ export class Link<T extends State>{
  onReopen?:()=>void
  onOccupied?:(joining:boolean)=>void
  constructor(public as:Identity){
-  const params=new URLSearchParams({as,who,room})
+  const params=new URLSearchParams(online?{as}:{as,who,room})
   if(as==='student')params.set('pane',crypto.randomUUID())
   this.query='?'+params.toString()
   this.ready=new Promise(res=>{this.resolve=res})
@@ -41,16 +41,16 @@ export class Link<T extends State>{
   const listen=(deliver=accept,fail=disconnected,sendField=field,local=false)=>{
     const pictures=new PhotoStream<T>()
     const path='/api/stream'+this.query+'&pictures=1'
-    const base=local?'':location.protocol+'//'+as+'-'+who+'.localhost'+(location.port?':'+location.port:'')
+    const base=online||local?'':location.protocol+'//'+as+'-'+who+'.localhost'+(location.port?':'+location.port:'')
     const stream=this.stream=new EventSource(base+path)
-    let opened=local
+    let opened=online||local
     const fallback=()=>{
       if(opened||this.stream!==stream)return
       clearTimeout(timer)
       stream.close()
       listen(deliver,fail,sendField,true)
     }
-    if(!local)timer=window.setTimeout(fallback,3000)
+    if(!online&&!local)timer=window.setTimeout(fallback,3000)
     stream.onopen=()=>{
       clearTimeout(timer)
       opened=true
@@ -69,16 +69,45 @@ export class Link<T extends State>{
     })
     stream.addEventListener('move',e=>this.onMove?.(JSON.parse((e as MessageEvent).data)))
     stream.addEventListener('field',e=>sendField(JSON.parse((e as MessageEvent).data)))
-    stream.onerror=()=>{if(opened)fail();else fallback()}
+    const revoked=()=>{
+      closeStream()
+      void import('./sign-in').then(m=>m.expired())
+    }
+    if(online)stream.addEventListener('revoked',revoked)
+    stream.onerror=()=>{
+      if(opened)fail();else fallback()
+      if(!online||this.stream!==stream)return
+      // 프록시가 재시작 중이면 상태 확인만 재시도한다.
+      stream.close()
+      const check=async()=>{
+        if(this.stream!==stream)return
+        try{
+          const r=await fetch('/api/status',{cache:'no-store'})
+          if(r.ok){
+            const {slot,full}=await r.json()
+            if(this.stream!==stream)return
+            if(!slot||slot!==document.documentElement.dataset.slot)return revoked()
+            if(full){
+              byId('connection').textContent='열린 창이 많아요. 다른 창을 닫고 새로 고쳐 주세요.'
+              return
+            }
+            listen();return
+          }
+        }catch{}
+        if(this.stream===stream)timer=window.setTimeout(check,2000)
+      }
+      timer=window.setTimeout(check,1500)
+    }
   }
   const closeStream=()=>{
     clearTimeout(timer)
     this.stream?.close()
+    if(online)this.stream=undefined
   }
   const open=()=>{
     // 같은 반 TV와 교사의 TV 미리보기는 공개 전용 연결 하나를 공유한다.
     // 학급별로 연결을 맡던 탭이 닫히면 남은 탭 중 하나가 자동으로 이어받는다.
-    if(as!=='tv'||!navigator.locks||typeof BroadcastChannel==='undefined'){
+    if(online||as!=='tv'||!navigator.locks||typeof BroadcastChannel==='undefined'){
       listen();return closeStream
     }
     const channel='gs2-public-screen-'+room
@@ -118,7 +147,11 @@ export class Link<T extends State>{
   }
   let close=open()
   window.addEventListener('pagehide',()=>close())
-  window.addEventListener('pageshow',e=>{if(e.persisted)close=open()})
+  window.addEventListener('pageshow',e=>{
+    if(!e.persisted)return
+    if(online)location.reload()
+    else close=open()
+  })
  }
  now(){return Date.now()+this.drift}
  get connected(){return !this.dead&&this.stream?.readyState===EventSource.OPEN}
