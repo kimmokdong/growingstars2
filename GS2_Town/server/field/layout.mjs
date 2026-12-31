@@ -128,7 +128,8 @@ export function loadLayout(terrain,file=process.env.GS2_FIELD_FILE||resolve('dat
   return optional.filter(id=>ids.includes(id))
  }
  let value
- try{
+ if(file===null)value=place(structuredClone(base),terrain)
+ else try{
   const saved=JSON.parse(readFileSync(file,'utf8'))
   need(saved?.schema===schema&&saved.mapVersion===mapVersion,'이전 지도 형식이에요.')
   value=place(apply(base,saved.edits===undefined?{}:saved.edits,terrain.boundary,true),terrain)
@@ -153,6 +154,7 @@ export function loadLayout(terrain,file=process.env.GS2_FIELD_FILE||resolve('dat
   return persist({...value,closedDistricts})
  }
  function persist(next){
+  if(file===null)return value=next
   const edits=Object.fromEntries(keys.filter(k=>JSON.stringify(next[k])!==JSON.stringify(base[k])).map(k=>[k,next[k]]))
   const temp=file+'.'+randomUUID()+'.tmp'
   try{

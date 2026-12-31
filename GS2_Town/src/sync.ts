@@ -1,5 +1,5 @@
 import {PhotoStream} from './photo-stream'
-import {online,byId,room,toast,who,type Identity,type Greeting,type Gesture,type Zone,type Position,type State,type FieldLive,type FieldResult,type FieldLayout} from './data'
+import {online,demo,byId,room,toast,who,type Identity,type Greeting,type Gesture,type Zone,type Position,type State,type FieldLive,type FieldResult,type FieldLayout} from './data'
 export class Link<T extends State>{
  private stream?:EventSource
  private queue=Promise.resolve()
@@ -38,7 +38,7 @@ export class Link<T extends State>{
     this.onField?.(data)
   }
   let timer=0
-  const listen=(deliver=accept,fail=disconnected,sendField=field,local=false)=>{
+  const listen=(deliver=accept,fail=disconnected,sendField=field,local=demo)=>{
     const pictures=new PhotoStream<T>()
     const path='/api/stream'+this.query+'&pictures=1'
     const base=online||local?'':location.protocol+'//'+as+'-'+who+'.localhost'+(location.port?':'+location.port:'')
@@ -107,7 +107,7 @@ export class Link<T extends State>{
   const open=()=>{
     // 같은 반 TV와 교사의 TV 미리보기는 공개 전용 연결 하나를 공유한다.
     // 학급별로 연결을 맡던 탭이 닫히면 남은 탭 중 하나가 자동으로 이어받는다.
-    if(online||as!=='tv'||!navigator.locks||typeof BroadcastChannel==='undefined'){
+    if(online||demo||as!=='tv'||!navigator.locks||typeof BroadcastChannel==='undefined'){
       listen();return closeStream
     }
     const channel='gs2-public-screen-'+room

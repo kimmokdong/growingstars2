@@ -141,6 +141,7 @@ body:has(#s-overlay.s-reward:not([hidden])) #toast{bottom:auto;top:max(8px,env(s
 #s-spotmark:after,#s-schoolnote:after{content:'';position:absolute;border:.35em solid transparent;border-top:.46em solid #fff8d7;bottom:-.73em}
 #s-schoolnote svg{fill:#ffce37;color:#cf8e20}
 #s-spotmark svg,#s-schoolnote svg{width:1.18em;height:1.18em}
+.s-peer-id{position:absolute;left:0;top:0;padding:.14em .5em;color:#fff;background:#174939ed;border-radius:.7em;font-size:14px;font-weight:800;white-space:nowrap}
 #s-world-text,#s-flash{position:absolute;inset:0;pointer-events:none}
 .s-pop{position:absolute;font-size:1.61em;font-weight:bold;animation:pop-star .91s ease-out forwards;white-space:nowrap;text-shadow:0 2px 1px #3e3340,0 0 6px #25323c;paint-order:stroke fill;-webkit-text-stroke:.12em #3e3541}
 @keyframes pop-star{0%{transform:translate(-50%,-40%) scale(.62)}20%{transform:translate(-50%,-95%) scale(1.18)}75%{opacity:1}100%{transform:translate(-50%,-170%);opacity:0}}

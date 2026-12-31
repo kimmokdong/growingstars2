@@ -75,6 +75,24 @@
 .hub-keys span{font-weight:700;display:flex;align-items:center;gap:10px}
 .hub-keys kbd{background:#e6f3e3;color:#20614d;font:800 14px/1.4 'Nunito Variable','Malgun Gothic',sans-serif;padding:5px 9px;border-radius:9px;box-shadow:0 2px #c5dcc9}
 .hub dialog::backdrop{background:#143a34a3;backdrop-filter:blur(4px)}
+.demo-hub{max-width:920px;padding-bottom:24px}
+.demo-hub .hub-cover{height:clamp(160px,20vw,210px)}
+.demo-hub .hub-cover h2{font-size:clamp(24px,3vw,40px)}
+.demo-hub .hub-cover>img{width:50%;height:auto}
+.demo-hub form{width:min(100%,400px);margin:16px auto 0;display:grid;gap:6px;font-size:19px;font-weight:800}
+.demo-hub input,.demo-hub form button{border:1px solid #c0dec7;border-radius:16px;min-height:56px;background:#fffefb;text-align:center;font-size:22px}
+.demo-hub input{width:100%;min-width:0}
+.demo-hub form button{background:var(--green);color:white}
+.demo-hub form button{margin-top:10px}
+.demo-hub nav{gap:8px;flex-wrap:wrap;margin-top:18px}
+.demo-hub nav a{flex:auto;justify-content:center}
+.demo-hub>p{font-size:17px;font-weight:750;text-align:center;margin:14px 0 0}
+.demo-hub #logout{margin-left:auto;font-weight:750;color:#176650}
+.demo-hub [aria-live]{color:#973a29;min-height:1.5em;font-size:16px}
+@media(max-width:620px){
+ .demo-hub .hub-cover>img{width:64%;right:0}
+ .demo-hub nav a{padding:10px 6px;font-size:14px}
+}
 @media(max-height:810px) and (min-width:960px){
  .hub header{min-height:68px}.hub-cover{height:clamp(183px,33.3vh,254px)}
  .hub-cover h2{font-size:min(4.4vw,7.2vh)}

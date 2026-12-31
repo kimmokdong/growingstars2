@@ -46,7 +46,7 @@ import {openEditor,portrait,type Look} from './avatar'
 import {mapView,place,outside,nearestBus,observationNotes,closedGoal,type Travel} from './navigation'
 import {distance} from './activities/life'
 import {getData} from './town/map'
-import {online,byId,esc,toast,left,items,activities,labels,zones,className,who,type Student,type Item} from './data'
+import {online,demo,demoNote,byId,esc,toast,left,items,activities,labels,zones,className,who,type Student,type Item} from './data'
 import {action,albumHTML,boardHTML,controlsHTML,deskHTML,exhibitHTML,hudHTML,infoHTML,introHTML,menuHTML,pathsResult,photoHTML,prizeHTML,profileHTML,routesHTML,treasures} from './student-view'
 import './student-art/theme.css'
 import './student-art/backpack.css'
@@ -162,6 +162,29 @@ export async function start(){
  const state=()=>link.state
  const button=(key:string)=>app.querySelector<HTMLButtonElement>('[data-pick="'+key+'"]')
  const drawGreetings=greetingsLayer(el('world-text'))
+ const peerLabels=new Map<string,HTMLElement>()
+ function drawPeerLabels(s:Student){
+  for(const [id,label] of peerLabels){
+   if(stage.peers.has(id))continue
+   label.remove()
+   peerLabels.delete(id)
+  }
+  for(const [id,peer] of stage.peers){
+   const root=peer.avatar.root,{x,z}=root.position
+   const seat=s.seats[peer.index]
+   const at=stage.screen(x,seat.seated?1.55:2,z)
+   let label=peerLabels.get(id)
+   if(!label){
+    label=document.createElement('span')
+    label.className='s-peer-id'
+    label.textContent=seat.name
+    el('world-text').append(label)
+    peerLabels.set(id,label)
+   }
+   label.hidden=!root.visible||!at.inside||s.me.zone==='tag'||stage.greetings.has(id)
+   if(!label.hidden)label.style.transform='translate('+Math.round(at.x)+'px,'+Math.round(at.y)+'px) translate(-50%,-100%)'
+  }
+ }
  const currentDesk=()=>game.s.seats.findIndex(p=>p.id===who)
  function showTitle(){
   front.hidden=false;hud.hidden=true;canvas.hidden=false;studio.hidden=true
@@ -176,9 +199,9 @@ export async function start(){
    }
    const peer=who==='s01'?'솔빛으로':'한별로'
    display('occupied','다른 창에서 활동 중이에요','student',
-    `<p><b>${esc(state().me.name)}</b>의 원래 창을 닫으면 이곳에서 이어 할 수 있어요. ${online?'':'함께 놀려면 다른 학생을 선택하세요.'}</p>
+    `<p><b>${esc(state().me.name)}</b>의 원래 창을 닫으면 이곳에서 이어 할 수 있어요. ${online?'':demo?'다른 아이디로 입장하려면 계정을 바꿔 주세요.':'함께 놀려면 다른 학생을 선택하세요.'}</p>
     ${action('retry-join','이 창에서 다시 시도','revert','s-major')}
-    ${online?'':action('other-student',peer+' 들어가기','student')}
+    ${online?'':demo?'<a href="/?login=1">아이디 바꾸기</a>':action('other-student',peer+' 들어가기','student')}
     ${action('close','처음으로','back')}`)
  }
  function updateFace(){
@@ -355,7 +378,7 @@ export async function start(){
   const view=(title:string,i:string,body:string,v='')=>display(key,title,i,body,v,keep)
   switch(key){
    case 'first':
-    view('우리 반 확인','student',`<div class="s-intro-id">${sticker('school')}<div><span>운정초 · ${s.persistent?'저장 학급':'가상 학급'}</span><h3>${className}　${esc(s.me.name)}</h3></div></div><p>얼굴과 머리를 먼저 고르고, 다음에 옷과 가방을 맞춰요. 등교 후에도 다시 바꿀 수 있어요.</p>${action('setup','내 모습 만들기','arrow','s-major')+action('close','뒤로','back')}`)
+    view('우리 반 확인','student',`<div class="s-intro-id">${sticker('school')}<div><span>운정초 · ${demo?'체험용 학급':s.persistent?'저장 학급':'가상 학급'}</span><h3>${className}　${esc(s.me.name)}</h3></div></div><p>얼굴과 머리를 먼저 고르고, 다음에 옷과 가방을 맞춰요. 등교 후에도 다시 바꿀 수 있어요.</p>${action('setup','내 모습 만들기','arrow','s-major')+action('close','뒤로','back')}`)
     break
    case 'menu':{
     const options=game.field.modules.tag.active()?tagMenu(!!s.me.field?.tag?.watching):menuHTML(!!game.active,!game.active&&s.mode==='free')
@@ -650,7 +673,7 @@ export async function start(){
    case 'continue':return attend()
    case 'retry-join':return attend(pendingJoin?.look,pendingJoin?.first)
    case 'other-student':{
-    if(online)return
+    if(online||demo)return
     const url=new URL(location.href)
     url.searchParams.set('who',who==='s01'?'s06':'s01')
     location.replace(url);return
@@ -878,6 +901,7 @@ export async function start(){
   const s=state(),h=game.hero,nav=game.nav,t=stage.time
   if(receipt&&(t>receiptUntil||!game.outdoors||game.active||!game.playing||s.mode!=='free'))hideReceipt()
   if(!game.playing||screen||game.editor)return
+  if(demo)drawPeerLabels(s)
   drawGreetings(stage,s)
   marker('closed',stage.active==='town'?stage.closed.message(link.now()):'',h.x,stage.greetings.has(s.me.id)?2.45:1.95,h.z)
   const hp=Math.max(0,Math.round(h.hp))
@@ -1024,7 +1048,7 @@ export async function start(){
     hideReceipt();pendingJoin=undefined
     editing?.dispose();editing=undefined;game.editor=false
     draft=undefined
-    dismiss();showTitle();toast(s.persistent?'저장된 학급에 다시 연결했어요.':'선생님이 시연을 처음부터 시작했어요.')
+    dismiss();showTitle();toast(demo?demoNote:s.persistent?'저장된 학급에 다시 연결했어요.':'선생님이 시연을 처음부터 시작했어요.')
   }
   if(s.me.online&&game.playing)updateFace()
   if(prev&&s.broadcast&&s.broadcast.at!==prev.broadcast?.at)fx.play('notice')

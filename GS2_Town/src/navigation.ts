@@ -204,7 +204,9 @@ export class Navigator{
    }
    if(action==='farm'||action==='tap'||action==='toolshed'){
      const mark=place(action)
-     const site=action==='farm'?{...mark,...plotApproach(s.me.id)}:mark
+     const target=action==='farm'?plotApproach(s.me.id):mark
+     if(!target)return null
+     const site={...mark,...target}
      return this.via(p,site,s)??{...site,label:site.name,key:action,range:.32}
    }
    if(action==='garden'){

@@ -9,6 +9,7 @@ import {pieceInfo} from './artworks'
 import {Link} from './sync'
 import {icon,picture} from './icons'
 import {online,className,byId,clock,dateText,left,lessonLabel,timetable,labels,categories,esc,toast,query,type Public,type Exhibit} from './data'
+import {seatGrid} from './school/layout'
 import {createTVClass} from './school'
 
 type Screen='home'|'lesson'|'recall'|'exhibit'|'break'
@@ -95,7 +96,8 @@ export async function start(){
   if(model){model.update(data);return}
   el('room').hidden=true;el('flat').hidden=false
   el('flat').dataset.layout=s.layout
-  el('flat').innerHTML=s.seats.map((p,n)=>`<span class="${p.online?'online':''}" style="${s.layout==='u'?'grid-column:'+(n<8?1:n<16?n-7:8)+';grid-row:'+(n<8?n+1:n<16?9:24-n):''}">${esc(p.name)}${p.display?icon('star'):''}</span>`).join('')
+  el('flat').dataset.size=String(s.seats.length)
+  el('flat').innerHTML=s.seats.map((p,n)=>`<span class="${p.online?'online':''}" style="${seatGrid(s.layout,s.seats.length,n)}">${esc(p.name)}${p.display?icon('star'):''}</span>`).join('')
  }
  function schedule(s:Public,t:number,kind:Screen){
   if(online){

@@ -60,8 +60,8 @@ const schedule=()=>[
  ['09:00','09:40','국어','국어책과 독서 노트'],['09:50','10:30','수학','수학 익힘과 자'],['10:40','11:20','과학','탐구 노트와 필기도구'],
  ['11:30','12:10','체육','운동화와 물병'],['12:10','13:10','점심','수저와 양치 도구'],['13:10','13:50','미술','색연필과 스케치북'],['14:00','14:40','창체','모둠 활동지'],
 ].map(([start,end,subject,bring])=>({start,end,subject,bring}))
-function initial(now,lab=false){
- const pupils=names.map((name,i)=>({
+function initial(now,lab=false,roster=names){
+ const pupils=roster.map((name,i)=>({
   id:'s'+String(i+1).padStart(2,'0'),name,simulation:!lab&&i>=1&&i<5,
   joined:false,online:false,look:null,zone:'class',sit:false,activity:null,
   field:{tool:'weapon'},warp:0,journal:newJournal(),
@@ -92,7 +92,7 @@ import {trafficRoad} from '../src/field/shared/traffic.ts'
 export class Classroom {
  constructor(now=Date.now(),lab=false,world,options){
   this.now=now
-  this.lab=lab;this.s=initial(now,lab);this.events=new Map();this.greetings=new Map();this.seq=0;this.beforeRecall=null
+  this.lab=lab;this.s=initial(now,lab,options?.roster);this.events=new Map();this.greetings=new Map();this.seq=0;this.beforeRecall=null
   this.field=new Field(this,world,options)
   this.districtAccess=this.field.world.layout.closedDistricts??[]
  }

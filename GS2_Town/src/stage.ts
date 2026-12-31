@@ -20,6 +20,7 @@ import {makeGround} from './field/shared/ground.ts'
 import {sameZone} from './field/shared/people.ts'
 import {frameGym} from './school/gymnasium'
 import {schoolAreas,stageHeight} from './school/layout'
+import {initialQuality,nextQuality} from './quality.ts'
 
 export const sceneKey=(zone:Zone)=>outside(zone)||zone==='tag'?'town':zone as SchoolZone|'gallery'|'puzzle'
 export type PuzzleScene={
@@ -183,8 +184,7 @@ export class Stage{
  private priorDraw=0
  private lastRoute=''
  private navVis=0
- private lastQuality=0
- private autoQuality=1
+ private quality=initialQuality(navigator.userAgent,navigator.hardwareConcurrency)
  private currentRatio=1
  private maxRatio=1.35
  private focusedDesk=-1
@@ -253,7 +253,7 @@ export class Stage{
  private resize(){
   const w=Math.max(this.canvas.clientWidth,1),h=Math.max(this.canvas.clientHeight,1)
   const dpr=Math.min(devicePixelRatio,this.maxRatio,Math.sqrt(2390000/(w*h)))
-  const r=Math.max(.65,Math.round(dpr*this.autoQuality*100)/100)
+  const r=Math.max(.65,Math.round(dpr*this.quality.value*100)/100)
   if(w===this.w&&h===this.h&&this.currentRatio===r)return
   this.w=w;this.h=h;this.currentRatio=r
   this.renderer.setPixelRatio(r)
@@ -388,7 +388,7 @@ export class Stage{
   if(old?.season!==s.season)this.town?.setSeason(s.season??'spring')
   this.schoolData={season:s.season,gardenStage:s.campus?.stage,seats:slots,me:s.me.id,board:s.board,layout:s.layout,shares:s.shares}
   this.at=s.seats.findIndex(q=>q.id===s.me.id)
-  this.seats=seatsFor(s.layout)
+  this.seats=seatsFor(s.layout,s.seats.length)
   const changed=!old||old.layout!==s.layout||old.seats[this.at]?.id!==s.me.id
   if(this.school?.update(this.schoolData))this.renderer.shadowMap.needsUpdate=true
   const look=looks(s.me.id,s.me.look)
@@ -832,11 +832,9 @@ export class Stage{
   this.counter=0;this.lastSec=t
   if(!document.hidden&&!this.intro){
    this.history.push(+fps.toFixed(1));if(this.history.length>120)this.history.shift()
-   if(t-this.lastQuality>4100){
-    const recent=this.history.slice(-3)
-    if(recent.length===3&&recent.every(f=>f<29)&&this.autoQuality>.67){this.autoQuality=Math.max(.66,this.autoQuality-.16);this.lastQuality=t;this.resize()}
-    else if(recent.every(f=>f>52)&&this.autoQuality<1){this.autoQuality=Math.min(1,this.autoQuality+.1);this.lastQuality=t;this.resize()}
-   }
+   const prev=this.quality.value
+   this.quality=nextQuality(this.quality,t,this.history.slice(-3))
+   if(this.quality.value!==prev)this.resize()
   }
  }
  snapshot(id:string){

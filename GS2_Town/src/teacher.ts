@@ -3,7 +3,8 @@ import {gardenCard,reviewList} from './campus'
 import {mountField} from './teacher-field'
 import {pieceInfo,workCaption} from './artworks'
 import {Link} from './sync'
-import {online,byId,esc,toast,clock,dateText,pad,left,lessonLabel,room,className,programNames,zones,seasons,modes,layouts,categories,activities,names,labels,items,type Layout,type Item,type Person,type Teacher,type Entry} from './data'
+import {seatGrid} from './school/layout'
+import {online,demo,demoNote,byId,esc,toast,clock,dateText,pad,left,lessonLabel,room,className,programNames,zones,seasons,modes,layouts,categories,activities,names,labels,items,type Layout,type Item,type Person,type Teacher,type Entry} from './data'
 import {icon,picture} from './icons'
 
 const title = (i:string,text:string)=>icon(i)+'<span>'+text+'</span>'
@@ -55,7 +56,7 @@ export async function start(){
       <div class="t-board"><span>칠 판</span></div>
       <div id="t-seats"></div>
     </div>
-    <div class="t-legend"><span><i></i> 직접 접속</span>${online?'':'<span><i></i> 모의 친구</span>'}<span><i></i> 비접속</span><span>${icon('star')} 개인 전시</span><small>자리를 눌러 역할·메모 확인</small></div>
+    <div class="t-legend"><span><i></i> 직접 접속</span>${online||demo?'':'<span><i></i> 모의 친구</span>'}<span><i></i> 비접속</span><span>${icon('star')} 개인 전시</span><small>자리를 눌러 역할·메모 확인</small></div>
    </section>
    <section class="t-card t-log">
     <div class="t-panel-head"><h2>${icon('clock')}활동 기록</h2><button data-do="shared" class="t-plain" id="t-shares"></button></div>
@@ -63,7 +64,7 @@ export async function start(){
     <div id="t-feed" tabindex="0" role="region" aria-label="최근 활동"></div>
    </section>
   </main>
-  <footer><div>${icon('shield')}${online?'온라인 학급 · 서버에 자동 저장':link.state.persistent?'저장 학급 · 이 PC에 자동 저장':'가상 학급 · 이 PC에서만 운영'}<span>역할과 일정은 예시입니다.</span></div><div>${online?'<button data-do="logout">로그아웃</button>':''}<button data-do="schedule">시간표 수정</button><a href="${tvUrl}" target="_blank" rel="noopener">TV 새 창 ${icon('arrow')}</a>${link.state.persistent?'':'<button data-do="reset">시연 초기화</button>'}</div></footer>
+  <footer><div>${icon('shield')}${online?'온라인 학급 · 서버에 자동 저장':demo?demoNote:link.state.persistent?'저장 학급 · 이 PC에 자동 저장':'가상 학급 · 이 PC에서만 운영'}<span>역할과 일정은 예시입니다.</span></div><div>${online?'<button data-do="logout">로그아웃</button>':''}<button data-do="schedule">시간표 수정</button><a href="${tvUrl}" target="_blank" rel="noopener">TV 새 창 ${icon('arrow')}</a>${link.state.persistent?'':'<button data-do="reset">시연 초기화</button>'}</div></footer>
  </div>
  <dialog id="t-dialog" aria-labelledby="t-title"></dialog>`
  const dialog=byId<HTMLDialogElement>('t-dialog')
@@ -92,13 +93,13 @@ export async function start(){
  const status=()=>{
   const s=link.state,active=s.pupils.filter(p=>p.online),home=active.filter(p=>p.zone==='class').length
   el('mode').innerHTML=`<span class="t-mode ${s.mode}"><i></i>${modes[s.mode]} <b id="t-left"></b></span>`
-  el('count').innerHTML=`${icon('users')}<b>${s.count}</b> / ${s.size??24}명 ${room==='class24'?'<small>접속 시험</small>':active.some(p=>p.simulation)?`<small>모의 ${active.filter(p=>p.simulation).length}명 포함</small>`:''}`
+  el('count').innerHTML=`${icon('users')}<b>${s.count}</b> / ${s.size??s.pupils.length}명 ${room==='class24'?'<small>접속 시험</small>':active.some(p=>p.simulation)?`<small>모의 ${active.filter(p=>p.simulation).length}명 포함</small>`:''}`
   el('call').dataset.do=s.mode==='recall'?'keep':'recall'
   el('call').innerHTML=s.mode==='recall'?title('revert','복귀 취소'):title('bell','교실로 모이기')
   el('open').innerHTML=categories.map(k=>`<button role="switch" class="t-switch" data-do="toggle" data-val="${k}" aria-checked="${s.enabled[k]}" title="${activities[k]} ${s.enabled[k]?'닫기':'열기'}"><i></i>${labels[k]}${s.doing[k]?' '+s.doing[k]:''}</button>`).join('')
   const recall=s.mode==='recall'
   el('status').hidden=!s.broadcast&&!recall
-  el('status').innerHTML=(recall?`<div class="t-return">${icon('bell')} 복귀 완료 ${home}명 <b>정리 중 ${active.length-home}명</b> 비접속 ${(s.size??24)-s.count}명 <button data-do="lesson">바로 수업 시작</button></div>`:'')+(s.broadcast?`<div class="t-live">${icon('broadcast')}<b>방송 중</b><span>${esc(s.broadcast.text)}</span><button data-do="clear">방송 내리기</button></div>`:'')
+  el('status').innerHTML=(recall?`<div class="t-return">${icon('bell')} 복귀 완료 ${home}명 <b>정리 중 ${active.length-home}명</b> 비접속 ${(s.size??s.pupils.length)-s.count}명 <button data-do="lesson">바로 수업 시작</button></div>`:'')+(s.broadcast?`<div class="t-live">${icon('broadcast')}<b>방송 중</b><span>${esc(s.broadcast.text)}</span><button data-do="clear">방송 내리기</button></div>`:'')
   el('shares').innerHTML=title('star','반 전시 '+s.shares.length+(s.shares.length>4?'점':'/4'))
   tick()
  }
@@ -115,9 +116,10 @@ export async function start(){
   el('swapinfo').hidden=!swapping
   el('swapinfo').innerHTML=chosen.length?`<b>${esc(person(chosen[0]).name)}</b> 학생과 바꿀 자리를 골라 주세요.`:'자리를 바꿀 두 학생을 차례로 선택하세요.'
   grid.dataset.layout=s.layout
+  grid.dataset.size=String(s.seats.length)
   grid.innerHTML=s.seats.map((id,n)=>{
-   const p=person(id),isOn=p.online,display=!p.empty&&p.display&&names[p.display],u=s.layout==='u'
-   const xy=u?'grid-column:'+(n<8?1:n<16?n-7:8)+';grid-row:'+(n<8?n+1:n<16?9:24-n)+';':''
+   const p=person(id),isOn=p.online,display=!p.empty&&p.display&&names[p.display]
+   const xy=seatGrid(s.layout,s.seats.length,n,s.layout!=='single')
    return `<button class="t-seat ${isOn?p.simulation?'bot':'user':''} ${chosen.includes(id)?'chosen':''}" style="${xy}" data-do="seat" data-val="${id}" title="${pad(n+1)}번 자리 · ${esc(p.name)} · ${tag(p)}${display?' · '+display:''}"><em>${pad(n+1)}</em><b>${esc(p.name)}</b><small>${tag(p)}</small>${display?icon('star'):''}</button>`
   }).join('')+(s.layout==='u'?'<div class="t-u-space">발표 공간</div>':'')
  }
@@ -130,7 +132,7 @@ export async function start(){
   if(old&&s.epoch!==old.epoch){
     swapping=false;chosen=[];close()
     select('student').value=select('kind').value=''
-    toast(s.persistent?'저장 학급에 다시 연결했습니다.':'이 가상 학급의 시연을 초기화했습니다.')
+    toast(demo?demoNote:s.persistent?'저장 학급에 다시 연결했습니다.':'이 가상 학급의 시연을 초기화했습니다.')
   }
   if(swapping&&old&&(old.layout!==s.layout||old.seats.join()!==s.seats.join())){
     swapping=false;chosen=[];if(modalName==='exchange')close()
@@ -211,7 +213,7 @@ export async function start(){
    <div class="cp-heading"><span>${esc(s.campus!.question)}</span><button type="button" data-do="question" class="t-btn">질문 변경</button></div>
    <section id="t-notes">${reviewList(s)}</section>`,s.reviews?.some(n=>!n.checked)?'선택한 기록 확인':undefined,true)
   const all=dialog.querySelector<HTMLInputElement>('#cp-all')
-  if(all)all.onchange=()=>dialog.querySelectorAll<HTMLInputElement>('[name=review]').forEach((box,i)=>box.checked=all.checked&&i<24)
+  if(all)all.onchange=()=>dialog.querySelectorAll<HTMLInputElement>('[name=review]').forEach((box,i)=>box.checked=all.checked&&i<s.pupils.length)
  }
  const perform=async(action:string,v:string)=>{
   const s=link.state
@@ -251,7 +253,7 @@ export async function start(){
    case 'settings':return show('settings','settings',online?'학급 설정':'시연 설정',`<h3>교실 창밖과 동네의 계절</h3>
     <div class="t-tabs" aria-label="동네 계절">${Object.entries(seasons).map(([k,v])=>`<button type="button" data-do="season" data-val="${k}" aria-pressed="${s.season===k}">${v}</button>`).join('')}</div>
     <p>계절을 고르면 모두의 화면에 바로 적용돼요. 촬영한 엽서는 그대로 남아요.</p>
-    <p>${online?'학생 계정에 등록된 학생만 등교합니다. 활동 결과는 서버에 저장됩니다.':s.persistent?'24명이 각자 등교하는 저장 학급입니다. 활동 결과는 이 PC에서 계속 이어집니다.':room==='class24'?'접속 부하 측정용 학급입니다.':'가상 24명 중 직접 조작하는 학생이 등교하면 모의 친구 4명도 교실에 나타납니다. 서버를 끄면 초기화됩니다.'}</p><button type="button" class="t-btn" data-do="schedule">시간표와 생활 안내</button>${s.persistent?'':'<button type="button" class="t-btn" data-do="reset">시연 초기화</button>'}`)
+    <p>${online?'학생 계정에 등록된 학생만 등교합니다. 활동 결과는 서버에 저장됩니다.':demo?demoNote:s.persistent?'24명이 각자 등교하는 저장 학급입니다. 활동 결과는 이 PC에서 계속 이어집니다.':room==='class24'?'접속 부하 측정용 학급입니다.':'가상 24명 중 직접 조작하는 학생이 등교하면 모의 친구 4명도 교실에 나타납니다. 서버를 끄면 초기화됩니다.'}</p><button type="button" class="t-btn" data-do="schedule">시간표와 생활 안내</button>${s.persistent?'':'<button type="button" class="t-btn" data-do="reset">시연 초기화</button>'}`)
    case 'reset':return show('reset','revert','시연을 처음부터 시작할까요?','<p>현재 가상 학급에 연결된 세 화면이 초기화됩니다. 만든 외모와 활동, 전시, 좌석, 메모도 지워집니다.</p><label class="t-check"><input type="checkbox" name="ok" required>이 학급의 시연 기록을 지우겠습니다.</label>','시연 초기화')
   }
  }

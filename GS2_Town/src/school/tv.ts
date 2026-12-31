@@ -77,7 +77,7 @@ export function createTVClass(canvas: HTMLCanvasElement, data: SchoolData) {
     }
     if (sitting.length === 0) return
     // TV 서버는 개인 외모를 싣지 않는다. 번호별로 정한 공개용 기본 모델을 재사용한다.
-    const plan = seatsFor(next.layout)
+    const plan = seatsFor(next.layout, next.seats.length)
     next.seats.forEach(({ id, online, seated }, i) => {
       if (!online || !seated || !plan[i]) return
       let student = actors.get(id)

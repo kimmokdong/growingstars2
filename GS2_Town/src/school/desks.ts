@@ -141,9 +141,9 @@ export function notebook() {
   return b.geometry()
 }
 
-function furniture(parent: Group, name: string, geometry: BufferGeometry, focus: Vector3 | null, casts = true, map: Texture | null = null) {
+function furniture(parent: Group, name: string, geometry: BufferGeometry, focus: Vector3 | null, count: number, casts = true, map: Texture | null = null) {
   const material = new MeshLambertMaterial({ vertexColors: true, map })
-  const out = new InstancedMesh(geometry, material, 24)
+  const out = new InstancedMesh(geometry, material, count)
   if (focus) keepInView(out, focus)
   out.name = name
   out.castShadow = casts
@@ -154,13 +154,13 @@ function furniture(parent: Group, name: string, geometry: BufferGeometry, focus:
 }
 
 // 복도에서는 교실과 같은 가구와 배치를 사용하되 이름표와 개인 전시는 만들지 않는다.
-export function distantDesks(root: Group, layout: Layout) {
+export function distantDesks(root: Group, layout: Layout, count: number) {
   const row = group(root, '문 너머 책상', [-WING_OFFSET, -.011, 0])
-  const desks = furniture(row, '개인 책상', desk(), null, true, grain())
-  const chairs = furniture(row, '개인 의자', chair(), null, true)
-  const books = furniture(row, '펼친 공책', notebook(), null, false)
+  const desks = furniture(row, '개인 책상', desk(), null, count, true, grain())
+  const chairs = furniture(row, '개인 의자', chair(), null, count, true)
+  const books = furniture(row, '펼친 공책', notebook(), null, count, false)
   const mat = new Matrix4(), kit = new Parts()
-  for (const [i, seat] of seatsFor(layout).entries()) {
+  for (const [i, seat] of seatsFor(layout, count).entries()) {
     const c = local(seat, 0, -CHAIR.pulled)
     mat.makeRotationY(seat.yaw)
     desks.setMatrixAt(i, mat.setPosition(seat.x, 0, seat.z))
@@ -174,17 +174,18 @@ export function distantDesks(root: Group, layout: Layout) {
 
 export function labels(parent: Group, seats: Seat[], data: SchoolData, p: Parts) {
   const tv = data.me === ''
-  const atlas = art(1024, 528, ctx => {
+  const rows = Math.ceil(seats.length / 4)
+  const atlas = art(1024, rows * 88, ctx => {
     data.seats.forEach(({ id, name, online }, i) => {
       const left = i % 4 * 256, top = Math.floor(i / 4) * 88
       const me = id === data.me
       ctx.fillStyle = me ? '#ffcc4b' : tv && online ? '#156753' : '#fff9ec'
       ctx.fillRect(left, top, 256, 88)
       if (tv) {
-        const idNumber = id.match(/\d+$/)?.[0] ?? String(i + 1)
+        const idNumber = /^\d{4}$/.test(name) ? name : id.match(/\d+$/)?.[0] ?? String(i + 1)
         ctx.save()
         ctx.translate(left + 128, top + 47)
-        ctx.scale(1.85, 1)
+        ctx.scale(idNumber.length === 4 ? 1 : 1.85, 1)
         text(ctx, idNumber, 0, 0, 78, online ? '#fffbe8' : '#224d48', 122)
         ctx.restore()
         return
@@ -214,7 +215,7 @@ export function labels(parent: Group, seats: Seat[], data: SchoolData, p: Parts)
     for (const [u, v] of [[0, 0], [1, 0], [1, 1], [0, 1]]) {
       const { x, z } = local({ ...here, yaw }, (u - .5) * (tv ? .475 : .368), (.5 - v) * (tv ? .145 : .094))
       positions.push(x, (tv ? .773 : .741) + v * (tv ? .278 : .083), z)
-      uvs.push((i % 4 + .013 + .974 * u) / 4, 1 - (Math.floor(i / 4) + .969 - .938 * v) / 6)
+      uvs.push((i % 4 + .013 + .974 * u) / 4, 1 - (Math.floor(i / 4) + .969 - .938 * v) / rows)
     }
     const off = i * 4
     indices.push(off, off + 1, off + 2, off, off + 2, off + 3)
@@ -280,10 +281,11 @@ function stationery(p: Parts, seat: Seat, style: DeskStyle) {
 }
 
 export function setupDesks(parent: Group, occupied: boolean[], focus: Vector3, redraw?: () => void) {
-  const root = group(parent, '우리 반 24석')
-  const desks = furniture(root, '개인 책상', desk(), focus, true, grain())
-  const chairs = furniture(root, '개인 의자', chair(), focus, false)
-  const books = furniture(root, '펼친 공책', notebook(), focus, false)
+  const count = occupied.length
+  const root = group(parent, '우리 반 ' + count + '석')
+  const desks = furniture(root, '개인 책상', desk(), focus, count, true, grain())
+  const chairs = furniture(root, '개인 의자', chair(), focus, count, false)
+  const books = furniture(root, '펼친 공책', notebook(), focus, count, false)
   // 그림자를 생략하는 기기에서도 가구 다리가 바닥에 닿는 위치가 보이도록 한다.
   const film = art(192, 192, ctx => {
     glow(ctx, 96, 96, 96, 94, '#653c214f')
@@ -292,14 +294,14 @@ export function setupDesks(parent: Group, occupied: boolean[], focus: Vector3, r
     }
   })
   const contact = new InstancedMesh(new PlaneGeometry(1, 1).rotateX(-Math.PI / 2),
-    new MeshBasicMaterial({ map: film, depthWrite: false, transparent: true }), 48)
+    new MeshBasicMaterial({ map: film, depthWrite: false, transparent: true }), count * 2)
   contact.name = '책상과 의자 발밑'
   contact.frustumCulled = false
   root.add(contact)
   const chairSize = new Matrix4().makeScale(.693, 1, .834), deskSize = new Matrix4().makeScale(1.27, 1, .875)
   let decor: Group | undefined
   let seats: Seat[] = [], data: SchoolData
-  // 미리보기를 바꿔도 다른 23석과 이름표·사진 텍스처는 다시 만들지 않는다.
+  // 미리보기를 바꿔도 다른 자리와 이름표·사진 텍스처는 다시 만들지 않는다.
   let own: Mesh | undefined, classmates: Mesh | undefined, draft: DeskStyle | undefined
   function paintMine() {
     if (own) { release(own); own = undefined }
@@ -349,7 +351,7 @@ export function setupDesks(parent: Group, occupied: boolean[], focus: Vector3, r
       const p = seats[i]
       const c = sitting ? p.chair : local(p, 0, -CHAIR.pulled)
       chairs.setMatrixAt(i, mat.makeRotationY(p.yaw).setPosition(c.x, 0, c.z))
-      contact.setMatrixAt(24 + i, mat.multiply(chairSize).setPosition(c.x, .003, c.z))
+      contact.setMatrixAt(count + i, mat.multiply(chairSize).setPosition(c.x, .003, c.z))
       previous[i] = sitting
       changed = true
     }
@@ -358,7 +360,7 @@ export function setupDesks(parent: Group, occupied: boolean[], focus: Vector3, r
   function update(plan: Seat[], next: SchoolData, seatsOnly = false) {
     data = next
     seats = plan
-    // 착석과 이탈만 바뀌었다면 사진과 이름표를 포함한 24개 책상을 다시 그릴 이유가 없다.
+    // 착석과 이탈만 바뀌었다면 사진과 이름표를 포함한 전체 책상을 다시 그릴 이유가 없다.
     if (seatsOnly) { seatChairs(); return }
     const mine = data.seats.findIndex(s => s.id === data.me)
     const key = data.layout + '/' + mine

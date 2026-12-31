@@ -1,5 +1,5 @@
 import {icon} from './icons'
-import {className} from './data'
+import {className,demoNote} from './data'
 import './launcher.css'
 
 const roles=[
@@ -25,10 +25,58 @@ const extra=[
  ['student?room=studio&crowd=1','24명 그래픽 시험','users'],
  ['tv?flat=1','가벼운 TV 좌석도','tv']
 ]
+function demo(app:Element,role:string){
+ const teacher=role==='teacher'
+ app.innerHTML=`<div class="start-hub demo-hub">
+  <header><img src="/mark.svg" width="44" height="44" alt=""><h1>그로잉스타즈 <em>2</em></h1>
+   ${role!=='guest'?'<button id="logout">로그아웃</button>':''}</header>
+  <section class="hub-cover">
+   <div class="hub-sky"><i></i><i></i><i></i><i></i><i></i></div>
+   <div class="hub-copy"><h2>${teacher?'우리 반 <em>체험</em>':'체험 학급에 입장해요'}</h2></div>
+   <img src="/launch/friends.webp" width="1552" height="680" alt="">
+  </section>
+  <p>${demoNote}</p>
+  ${teacher?`<nav><a href="/teacher?room=stars">교사 관리</a><a href="/tv?room=stars">교실 TV</a><a href="/student?room=stars&who=s01">학생으로 체험</a></nav>`:`<form>
+   <label for="id">아이디</label>
+   <input id="id" name="id" autocomplete="username" autocapitalize="none" required autofocus>
+   <label for="password">비밀번호</label>
+   <input id="password" name="password" type="password" autocomplete="current-password" required>
+   <button>입장하기</button>
+  </form>`}
+  <p aria-live="polite"></p>
+ </div>`
+ const message=app.querySelector('[aria-live]')!
+ const logout=app.querySelector('#logout')
+ if(logout)logout.addEventListener('click',async()=>{
+  try{
+   const res=await fetch('/api/logout',{method:'POST'})
+   if(res.ok||res.status===401){location.replace('/');return}
+  }catch{}
+  message.textContent='연결을 확인하고 다시 시도해 주세요.'
+ })
+ const form=app.querySelector('form')
+ if(!form)return
+ const button=form.querySelector('button')!
+ form.onsubmit=async e=>{
+  e.preventDefault()
+  button.disabled=true
+  message.textContent=''
+  try{
+   const res=await fetch('/api/login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(Object.fromEntries(new FormData(form)))})
+   const data=await res.json()
+   if(res.ok){location.replace(data.who?'/student?room=stars&who='+data.who:'/');return}
+   message.textContent=data.error
+  }catch{message.textContent='연결을 확인하고 다시 시도해 주세요.'}
+  button.disabled=false
+  form.querySelector<HTMLInputElement>('#password')!.select()
+ }
+}
 export function start(){
  document.title='그로잉스타즈 2 · 운정'
  const app=document.querySelector('#app')!
  app.className='hub'
+ const role=document.documentElement.dataset.demo
+ if(role)return demo(app,role)
  app.innerHTML=`<div class="start-hub">
   <header>
    <img src="/mark.svg" width="44" height="44" alt=""><h1>그로잉스타즈 <em>2</em></h1>

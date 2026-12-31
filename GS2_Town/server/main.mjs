@@ -17,7 +17,12 @@ process.chdir(root)
 const dev=process.argv.includes('--dev')
 const pilotLab=dev&&process.argv.includes('--pilot8')
 const host=online?.host??'127.0.0.1'
-const defaultPort=online?.port??Number(process.env.GS2_PORT||(dev?5303:5302))
+let demo
+if(process.argv.includes('--demo')){
+ const {demoMode}=await import('./demo.mjs')
+ try{demo=demoMode(json,payload)}catch(e){console.error(e.message);process.exit(1)}
+}
+const defaultPort=online?.port??Number(process.env.GS2_PORT||(demo?5304:dev?5303:5302))
 const rooms=new Map(), clients=new Set(), release=new Map()
 const capacityLab=!online&&process.env.GS2_LOAD==='1'
 // 같은 가상 학생으로 창을 두 번 열어도 먼저 등교한 창에서만 조작한다.
@@ -77,14 +82,15 @@ function leave(tag,room,who,pane){
 function getRoom(k){
  if(!rooms.has(k)){
   const traffic=pilotLab&&k==='traffic'
-  const room=k==='stars'?new StarsRoom(online?path.join(online.folder,'class.json'):undefined,Date.now(),accounts?.data.rows):new Classroom(Date.now(),k==='class24'||traffic,
-   pilotLab&&(k==='test'||traffic)?createWorld(process.env.GS2_FIELD_FILE,true):undefined)
+  const room=k==='stars'
+   ?(demo?demo.room():new StarsRoom(online?path.join(online.folder,'class.json'):undefined,Date.now(),{rows:accounts?.data.rows}))
+   :new Classroom(Date.now(),k==='class24'||traffic,pilotLab&&(k==='test'||traffic)?createWorld(process.env.GS2_FIELD_FILE,true):undefined)
   if(traffic||room.persistent)room.traffic=new SchoolTraffic(Date.now())
   rooms.set(k,room)
  }
  return rooms.get(k)
 }
-const json=(r,status,value)=>{
+function json(r,status,value){
  r.writeHead(status,{'Content-Type':'application/json; charset=utf-8','Cache-Control':'no-store'})
  r.end(JSON.stringify(value))
 }
@@ -179,6 +185,7 @@ async function payload(req,limit=170000){
  try{return JSON.parse(Buffer.concat(parts).toString('utf8'))}catch{throw new ActionError('잘못된 요청이에요.')}
 }
 async function api(req,res,url,address){
+ if(demo&&await demo.authorize(req,res,url,clients)!==true)return
  const {pathname,searchParams:q}=url
  let session
  if(online){
@@ -237,7 +244,7 @@ async function api(req,res,url,address){
   }else trial.preview(packet,props,applyPilot)
   return json(res,200,{ok:true,center:trial.walkable(86,-74),edge:trial.walkable(91.66,-74)})
  }
- if(!online&&pathname==='/api/health')return json(res,200,{app:'gs2-town',dev,build,stars:true,port:server.address().port})
+ if(!online&&pathname==='/api/health')return json(res,200,{app:'gs2-town',dev,build,stars:!demo,port:server.address().port})
  const as=q.get('as'),who=q.get('who')||'s01',key=q.get('room')||'demo'
  const allowed=['demo','studio','neighbor','test','test2','stars'].includes(key)||capacityLab&&key==='class24'||pilotLab&&key==='traffic'
  if(!allowed||!['teacher','tv','student'].includes(as)||(!online||as==='student')&&!getRoom(key).accepts(who))return json(res,400,{error:'시연 주소를 확인해 주세요.'})
@@ -343,7 +350,7 @@ async function api(req,res,url,address){
  if(q.get('receipt')==='1')return json(res,200,{...result,rev:room.s.rev,epoch:room.s.epoch})
  json(res,200,{...result,state:snapshot(room,as,who)})
 }
-const dist=path.join(root,'dist')
+const dist=path.resolve(root,demo&&process.env.GS2_DEMO_DIST||'dist')
 let vite
 if(online&&(!fs.existsSync(path.join(dist,'index.html'))||!fs.existsSync(path.join(dist,'release.json')))){
  console.error('온라인 배포 파일이 없습니다. 먼저 npm run build를 실행하세요.');process.exit(1)
@@ -364,19 +371,28 @@ const server=http.createServer(limits,async(req,res)=>{
    if(!await serve(req,res,url.pathname))json(res,404,{error:'없는 주소입니다.'})
    return
   }
+  if(demo){
+   res.setHeader('X-Robots-Tag','noindex, nofollow')
+   res.setHeader('X-Frame-Options','SAMEORIGIN')
+  }
   const local=/^(127\.0\.0\.1|localhost|[a-z0-9-]+\.localhost)(?::(\d+))?$/
   const port=server.address().port
   const allowed=value=>{
    const match=local.exec(value)
    return match&&Number(match[2]??80)===port
   }
-  if(!allowed(req.headers.host))return json(res,403,{error:'로컬 전용입니다.'})
-  const origin='http://'+req.headers.host
+  const publicHost=demo?.host&&req.headers.host===demo.host
+  if(!publicHost&&!allowed(req.headers.host))return json(res,403,{error:'로컬 전용입니다.'})
+  const origin=(publicHost?'https://':'http://')+req.headers.host
   const from=req.headers.origin
-  if(from!==undefined&&(!from.startsWith('http://')||!allowed(from.slice(7))))return json(res,403,{error:'같은 로컬 주소에서 실행해 주세요.'})
+  if(from!==undefined&&(publicHost?from!==origin:!from.startsWith('http://')||!allowed(from.slice(7))))return json(res,403,{error:'같은 로컬 주소에서 실행해 주세요.'})
   res.setHeader('X-Content-Type-Options','nosniff')
   res.setHeader('Referrer-Policy','no-referrer')
   const url=new URL(req.url,origin)
+  if(demo){
+   try{url.pathname=path.posix.normalize(decodeURIComponent(url.pathname).replaceAll('\\','/'))}catch{return json(res,400,{error:'주소를 확인해 주세요.'})}
+   if(url.pathname==='/api')return await api(req,res,url)
+  }
   if(url.pathname.startsWith('/api/'))return await api(req,res,url)
   if(url.pathname==='/favicon.ico'){res.writeHead(204);res.end();return}
   if(req.method!=='GET'&&req.method!=='HEAD')return json(res,405,{error:'읽기 전용'})
@@ -388,7 +404,9 @@ const server=http.createServer(limits,async(req,res)=>{
    res.end(await fs.promises.readFile(editor));return
   }
   if(vite)return vite.middlewares(req,res)
-  let f=decodeURIComponent(url.pathname.replace(/\/$/,'')||'/')
+  let f=url.pathname.replace(/\/$/,'')||'/'
+  if(!demo)f=decodeURIComponent(f)
+  if(demo&&demo.page(req,res,f,dist,url.searchParams)!==false)return
   if(pages.has(f))f='/index.html'
   const target=path.resolve(dist,'.'+f)
   if(!target.startsWith(dist+path.sep)||!fs.statSync(target,{throwIfNoEntry:false})?.isFile())return json(res,404,{error:'파일을 찾지 못했습니다.'})
@@ -443,6 +461,7 @@ async function listen(port){
  const fail=async e=>{
    server.removeListener('listening',ready)
    if(online){console.error('수신 주소와 포트 사용 여부를 확인하세요.');process.exit(1)}
+   if(demo){console.error('데모 포트 '+port+'을 열 수 없어요. '+e.code);process.exit(1)}
    if(e.code!=='EADDRINUSE'||port>=defaultPort+18)throw e
    if(!dev){
     try{
@@ -463,8 +482,16 @@ async function listen(port){
    console.log('온라인 학급 준비 완료')
    return
   }
-  world.prepare()
-  links(server.address().port,false)
+  if(demo){
+   try{
+    demo.init()
+    getRoom('stars')
+   }catch(e){console.error(e.message);process.exit(1)}
+   console.log('그로잉스타즈 2 · 데모  http://'+host+':'+server.address().port+'/')
+  }else{
+   world.prepare()
+   links(server.address().port,false)
+  }
   if(process.argv.includes('--check'))server.close()
  }
  server.once('error',fail)

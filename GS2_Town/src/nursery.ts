@@ -1,4 +1,4 @@
-import {type Student,esc} from './data'
+import {demo,demoNote,type Student,esc} from './data'
 import type {Link} from './sync'
 import {icon} from './icons'
 import {request} from './field/request.ts'
@@ -28,7 +28,7 @@ export function openNursery(root:HTMLElement,link:Link<Student>,reward:()=>void,
  const canvas=document.createElement('canvas')
  canvas.setAttribute('aria-label','식물 3D 관찰 · 끌어서 회전하고 휠이나 두 손가락으로 확대해요')
  root.innerHTML=`<nav class="np-nav"></nav><div class="np-content"></div>
-  <footer>${student().persistent?'이 학급에 저장돼요':'시연 학급 · 서버 종료 시 초기화'}<a href="/plants/CREDITS.txt" target="_blank" rel="noopener">3D 식물 원작자와 출처 ↗</a></footer>`
+  <footer>${demo?demoNote:student().persistent?'이 학급에 저장돼요':'시연 학급 · 서버 종료 시 초기화'}<a href="/plants/CREDITS.txt" target="_blank" rel="noopener">3D 식물 원작자와 출처 ↗</a></footer>`
  const region=root.querySelector<HTMLElement>('.np-content')!
  const nav=root.querySelector('nav')!
  function tabs(){

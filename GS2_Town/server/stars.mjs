@@ -209,9 +209,14 @@ function load(file,folder,room){
 }
 
 export class StarsRoom extends Classroom {
- constructor(file=process.env.GS2_STARS_FILE||resolve('data/stars/class.json'),now=Date.now(),rows){
-  super(now,true,createStarsWorld(file+'.layout.json'))
+ constructor(file=process.env.GS2_STARS_FILE||resolve('data/stars/class.json'),now=Date.now(),{rows,roster}={}){
+  if(rows&&roster)throw new ActionError('학생 계정과 체험 명단을 함께 사용할 수 없어요.')
+  super(now,true,createStarsWorld(roster?null:file+'.layout.json'),{roster})
   this.persistent=true
+  if(roster){
+   nextDay(this.s,now)
+   return
+  }
   this.file=file
   this.folder=file+'.pictures'
   try{
@@ -234,6 +239,7 @@ export class StarsRoom extends Classroom {
   return super.command(as,who,body,now)
  }
  save(){
+  if(!this.file)return false
   const pictures=new Map()
   const data=capture(this,url=>{
    const id=this.pictures.get(url)??pictures.get(url)??hash(url)

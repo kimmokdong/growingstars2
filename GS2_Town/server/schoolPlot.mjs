@@ -1,6 +1,6 @@
 import {count} from '../src/field/shared/crops.ts'
 import {plotCrops,cropPlan,supplies,canSize,freshPlot,needs,isSpecial,canPickSpecial} from '../src/field/shared/plotPlan.ts'
-import {atPlotSite} from '../src/field/shared/plotSites.ts'
+import {atPlotSite,hasPlot,noPlot} from '../src/field/shared/plotSites.ts'
 import {schoolDay} from '../src/field/shared/garden.ts'
 
 // 친구에게는 모형과 단계만. 관찰 글, 물 준 날짜, 재료와 씨앗은 개인 기록이다.
@@ -42,6 +42,7 @@ function record(v,day){
  if(v.album.length>40)v.album.pop()
 }
 export function supplyReward(room,p,stamp){
+ if(!hasPlot(p.id))return
  if(!room.persistent||!['tend','life','lake','sort','explore','observe','donate'].includes(stamp))return
  const v=p.journal.plot??=freshPlot()
  if(v.rewardDay!==room.s.campus.day){
@@ -50,6 +51,7 @@ export function supplyReward(room,p,stamp){
  }
 }
 export function workPlot(room,p,d,need,earn){
+ need(hasPlot(p.id),noPlot)
  const {day}=room.s.campus,v=p.journal.plot??freshPlot()
  need(room.persistent&&room.s.mode==='free'&&room.s.enabled.life&&p.zone==='yard'&&!p.activity,'저장 학급의 자유 활동 시간에 운동장으로 나와 주세요.')
  need(p.id===d.owner,'내 텃밭만 돌볼 수 있어요.')

@@ -8,7 +8,7 @@ import {basicSupplies,canPickSpecial,canSize,cropPlan,freshPlot,isSpecial,needs,
 import {garden} from './field/shared/garden.ts'
 import {closedPlace} from './districtGuide'
 import {openNursery} from './nursery'
-import {atPlotSite,plotNumber,plotOwner,plotSites,type PlotSite} from './field/shared/plotSites.ts'
+import {atPlotSite,hasPlot,noPlot,plotNumber,plotOwner,plots,plotSites,type PlotSite} from './field/shared/plotSites.ts'
 import './schoolPlot.css'
 
 const btn=(key:string,label:string,style='',off=false)=>`<button type="button" class="${style}" data-plot="${key}" ${off?'disabled':''} ${/^(path|group):/.test(key)?'aria-pressed="'+(style==='active')+'"':''}>${label}</button>`
@@ -24,6 +24,7 @@ type Page='mine'|'seeds'|'preview'|'class'|'visit'|'album'|'tap'|'toolshed'|'har
 type Destination=PlotSite|'garden'|'terrarium'
 export function openPlot(root:HTMLElement,link:Link<Student>,pos:{x:number;z:number},travel:(id:Destination)=>void,sound:(cue:'seed'|'water'|'waterLong'|'stamp'|'pickup'|'leaf')=>void){
  const me=link.state.me.id,no=plotNumber(me)
+ if(!hasPlot(me)){root.textContent=noPlot;return}
  const here=link.state.me.zone==='yard'?atPlotSite(pos)?.id:undefined
  const home:Page=here==='tap'||here==='toolshed'?here:'mine'
  let page:Page=home,group=0,crop=crops[0],path=0,visit=0,pending=false,draft:string|undefined,feedback='',key=''
@@ -105,7 +106,7 @@ export function openPlot(root:HTMLElement,link:Link<Student>,pos:{x:number;z:num
   ${btn('seeds','다른 씨앗 보기')}</div></div>`
  }
  function classmates(){
-  return `<p>서쪽 1~10번 · 남쪽 11~24번　 친구의 식물은 모습만 볼 수 있어요.</p><div class="sp-grid">${Array.from({length:24},(_,i)=>{
+  return `<p>서쪽 1~10번 · 남쪽 11~24번　 친구의 식물은 모습만 볼 수 있어요.</p><div class="sp-grid">${plots.map((_,i)=>{
    const id=plotOwner(i),a=link.state.plots?.[id]
    return btn(me===id?'mine':'visit:'+i,`<small>${i+1}번${id===me?' · 나':''}</small>${a?image(a):icon('leaf')}<b>${a?plotCrops.get(a.crop)!.name:'빈 밭'}</b>`,'card'+(id===me?' own':''),!a&&id!==me)
   }).join('')}</div>`

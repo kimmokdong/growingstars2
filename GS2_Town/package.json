@@ -5,6 +5,7 @@
   "type": "module",
   "scripts": {
     "start": "node server/main.mjs",
+    "demo": "node server/main.mjs --demo",
     "dev": "node server/main.mjs --dev",
     "review": "python -X utf8 mapping/pilot.py && node tools/game-review.mjs",
     "pilot": "python -X utf8 mapping/pilot.py && node tools/pilot.mjs",

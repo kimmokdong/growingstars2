@@ -51,6 +51,7 @@ body:has(.tv-screen){overflow:hidden;background:#f9f6e9}
 #v-clean span{color:#66490a;background:#ffe7a0;padding:.23em .6em;border-radius:1.2em}
 #v-clean svg{display:block;width:1.65em;height:1.65em}
 #v-flat{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));height:100%;padding:5.5em 2em 2em;gap:.76em}
+#v-flat[data-size="26"][data-layout=u]{grid-template-rows:repeat(10,1fr)}
 #v-flat span{display:flex;align-items:center;justify-content:center;background:#eef5e6;color:#779180;font-size:1.53em;border-radius:.5em}#v-flat .online{background:#ffe193;color:#173f31}
 #v-flat[data-layout=u]{grid-template-columns:repeat(8,1fr);grid-template-rows:repeat(9,1fr)}
 #v-flat[data-layout=groups]{gap:1em .15em}

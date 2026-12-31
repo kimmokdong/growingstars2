@@ -11,8 +11,11 @@ export function farmBeds(){
 export const plots=farmBeds()
 export const plotOwner=(index:number)=>'s'+String(index+1).padStart(2,'0')
 export const plotNumber=(id:string)=>Number(id.slice(1))
+export const hasPlot=(id:string)=>!!plots[plotNumber(id)-1]
+export const noPlot='학교 텃밭은 1~24번 학생만 돌볼 수 있어요.'
 export function plotApproach(id:string){
  const i=plotNumber(id)-1,b=plots[i]
+ if(!b)return
  if(i===10)return {x:b.x+1.25,z:b.z-1.25}
  return {x:b.x+(i<10?1.7:0),z:b.z-(i<10?0:1.55)}
 }

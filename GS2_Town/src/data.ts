@@ -85,12 +85,14 @@ export function toast(msg:string,duration=2300){
 }
 export function byId<T extends HTMLElement=HTMLElement>(id:string){return document.getElementById(id)! as T}
 export const online=typeof document!=='undefined'&&document.documentElement?.hasAttribute('data-online')
+export const demo=!online&&!!globalThis.document?.documentElement?.dataset.demo
+export const demoNote='체험용 학급이에요. 서버를 끄면 기록이 사라져요.'
 export const query=new URLSearchParams(online?'room=stars':location.search)
-export const room=['demo','studio','neighbor','test','test2','traffic','class24','stars'].find(k=>query.get('room')===k)??'demo'
+export const room=demo?'stars':['demo','studio','neighbor','test','test2','traffic','class24','stars'].find(k=>query.get('room')===k)??'demo'
 const pupil=(online?document.documentElement.dataset.slot:query.get('who'))??'s01'
-export const who=people.includes(pupil)||['class24','traffic','stars'].includes(room)&&/^s(?:0[1-9]|1\d|2[0-4])$/.test(pupil)?pupil:'s01'
+export const who=people.includes(pupil)||demo&&/^s2[56]$/.test(pupil)||['class24','traffic','stars'].includes(room)&&/^s(?:0[1-9]|1\d|2[0-4])$/.test(pupil)?pupil:'s01'
 export function nextStudent(s:Student){
- if(online)return
+ if(online||demo)return
  for(const id of room==='stars'?s.seats.map(p=>p.id):people){
   const seat=s.seats.find(p=>p.id===id)
   if(seat&&!seat.online&&id!==s.me.id)return seat

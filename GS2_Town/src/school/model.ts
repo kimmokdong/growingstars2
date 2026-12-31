@@ -31,7 +31,7 @@ export function createSchool(zone: SchoolZone, initial: SchoolData, redraw?: () 
   let part = parts.advance()
   while (!part.done) part = parts.advance()
   const ready = part.value
-  const occupied = Array<boolean>(24).fill(false)
+  const occupied = Array<boolean>(initial.seats.length).fill(false)
   const desks = zone === 'class' ? setupDesks(root, occupied, focus, redraw) : undefined
   const water = zone === 'class' ? aquarium() : undefined
   if (water) {
@@ -48,7 +48,7 @@ export function createSchool(zone: SchoolZone, initial: SchoolData, redraw?: () 
     root.add(terrarium.root)
   }
   const spots: SchoolSpot[] = []
-  let plan = seatsFor(initial.layout)
+  let plan = seatsFor(initial.layout, initial.seats.length)
   let pass = collision(zone, plan, occupied)
   let last: SchoolData | undefined
   let board: Object3D | undefined
@@ -70,7 +70,7 @@ export function createSchool(zone: SchoolZone, initial: SchoolData, redraw?: () 
         return landscape
       }
       if (throughDoor) release(throughDoor)
-      throughDoor = distantDesks(root, data.layout)
+      throughDoor = distantDesks(root, data.layout, data.seats.length)
       last = { ...data }
       return true
     }
@@ -92,7 +92,7 @@ export function createSchool(zone: SchoolZone, initial: SchoolData, redraw?: () 
         photo !== last!.shares[i].photo || owner !== last!.shares[i].owner)
     if (!changed && !seatsOnly && !posted && !shared && !landscape && !restyled && !grown) return false
     if (moved) {
-      plan = seatsFor(data.layout)
+      plan = seatsFor(data.layout, data.seats.length)
       pass = collision(zone, plan, occupied)
     }
     if (changed || seatsOnly) desks.update(plan, data, seatsOnly)

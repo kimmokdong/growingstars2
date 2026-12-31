@@ -151,7 +151,7 @@ export function campusTeacher(room,type,data,need){
   }
   case 'review':{
    const ids=data.ids,reply=trim(data.reply??'',80)
-   need(Array.isArray(ids)&&ids.length>0&&ids.length<=24&&new Set(ids).size===ids.length,'확인할 기록을 1~24개 골라 주세요.')
+   need(Array.isArray(ids)&&ids.length>0&&ids.length<=s.pupils.length&&new Set(ids).size===ids.length,'확인할 기록을 1~'+s.pupils.length+'개 골라 주세요.')
    need(!data.reply||reply,'답장은 80자 이내로 적어 주세요.')
    const pending=[]
    for(const p of s.pupils){

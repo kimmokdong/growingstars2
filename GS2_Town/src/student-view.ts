@@ -1,7 +1,7 @@
 import {fullTown,starsRoom} from './town/map'
 import {battleLoot,choicesForDesk,collectedHTML,fromDesk,ownsMemento,pieceInfo,workCaption} from './artworks'
 import {icon} from './icons'
-import {online,className,esc,items,names,activities,labels,zones,categories,clock,type Student,type Item} from './data'
+import {online,demo,demoNote,className,esc,items,names,activities,labels,zones,categories,clock,type Student,type Item} from './data'
 import {itemArt,specimenArt,sticker,toolArt} from './student-art'
 import {place,observationNotes,explorePlaces,closedGoal,type Travel} from './navigation'
 import type {Prize} from './game'
@@ -20,7 +20,7 @@ export function introHTML(s:Student){
     <button data-pick="continue">${icon('play')} ${s.me.field?.tag?.joined?'경기로 돌아가기':'체험 이어하기'}</button>`}
    </div>
    ${online?`<div class="s-account"><small>${esc(s.me.name)}</small><button data-pick="logout">로그아웃</button></div>`:
-    `<small>${s.persistent?'저장 학급':'가상 학급'} · ${esc(s.me.name)}</small>`}
+    `<small>${demo?'체험용 학급':s.persistent?'저장 학급':'가상 학급'} · ${esc(s.me.name)}${demo?'<br>'+demoNote+' <a href="/?login=1">아이디 바꾸기</a>':''}</small>`}
   </div>
   <div class="s-caption">${icon('star')}<span>오늘의 나, 내일의 우리</span></div>
  </section>`

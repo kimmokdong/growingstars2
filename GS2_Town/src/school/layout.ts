@@ -104,17 +104,22 @@ function seat(x: number, z: number, yaw: number, side: number, offset = .686, de
 }
 
 // 인덱스는 학생 번호가 아니라 좌석 번호다. 자리 교환은 seats의 순서만 바꾼다.
-export function seatsFor(layout: Layout): Seat[] {
-  return Array.from({ length: 24 }, (_, i) => {
+export function seatsFor(layout: Layout, count = 24): Seat[] {
+  const wing = count === 26 ? 9 : 8
+  return Array.from({ length: count }, (_, i) => {
     const col = i % 6, row = Math.floor(i / 6)
     const side = col % 2 ? -1 : 1
     if (layout === 'u') {
       // 왼쪽 유리장 앞 통로와 뒤쪽 모서리의 책상 간격을 함께 확보한다.
-      if (i < 8) return seat(-3.04, -4.15 + .95 * i, PI / 2, -1, .45)
-      if (i < 16) return seat((i - 11.5) * .95 + .025, 3.65, PI, 1, .45)
-      return seat(3.47, 2.5 - .95 * (i - 16), -PI / 2, -1, .45)
+      if (i < wing) return seat(-3.04, -4.15 + .95 * i, PI / 2, -1, .45)
+      if (i < wing + 8) return seat((i - wing - 3.5) * .95 + .025, wing === 9 ? 4.8 : 3.65, PI, 1, .45)
+      return seat(3.47, (wing === 9 ? 3.45 : 2.5) - .95 * (i - wing - 8), -PI / 2, -1, .45)
     }
     const pair = .8 + (Math.floor(col / 2) - 1) * 3.52 - side * .429
+    if (i >= 24) {
+      const x = layout === 'single' ? .8 - side * .795 : .8 - side * .429
+      return seat(x, 6.35, PI, side)
+    }
     if (layout === 'groups') {
       const facing = row % 2 ? 1 : -1
       return seat(pair, (row < 2 ? -1.65 : 3.04) + facing * .279, row % 2 ? PI : 0, side * facing, i === 18 ? .516 : .686)
@@ -122,6 +127,14 @@ export function seatsFor(layout: Layout): Seat[] {
     const x = layout === 'single' ? .8 + (col - 2.5) * 1.59 : pair
     return seat(x, -2.89 + row * 2.29, PI, side)
   })
+}
+
+export function seatGrid(layout: Layout, count: number, i: number, paired = false) {
+  if (layout !== 'u') return count === 26 && i >= 24 ? 'grid-column:' + (i - (paired ? 20 : 21)) : ''
+  const wing = count === 26 ? 9 : 8
+  const col = i < wing ? 1 : i < wing + 8 ? i - wing + 1 : 8
+  const row = i < wing ? i + 1 : i < wing + 8 ? wing + 1 : count - i
+  return 'grid-column:' + col + ';grid-row:' + row
 }
 
 export function doorSpot(zone: SchoolZone, i: number): SchoolSpot {

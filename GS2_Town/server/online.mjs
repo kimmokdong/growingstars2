@@ -14,6 +14,7 @@ function stop(reason){
  process.exit(1)
 }
 function configure(){
+ if(process.argv.includes('--demo'))stop('--online과 --demo는 함께 실행할 수 없습니다.')
  if(process.argv.slice(2).some(v=>!['--online','--reset-teacher'].includes(v)))stop('온라인에서 개발·시연 옵션을 함께 쓸 수 없습니다.')
  const {GS2_ORIGIN:origin,GS2_DATA_DIR:folder,GS2_HOST:host='127.0.0.1',GS2_TRUST_PROXY:proxy,PORT='5302'}=process.env
  let url
