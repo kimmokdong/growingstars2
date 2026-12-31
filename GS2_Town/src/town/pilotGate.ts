@@ -2,26 +2,34 @@ import type {TownArt} from './art'
 import type {Pair} from './map'
 import {corners,offset,point,shade} from './paint'
 
-const iron=0x253644,green=0x488450,mint=0x86b355,pale=0xe5e3d4
+const iron=0x253644,green=0x78a94a,mint=0xaacc54,pale=0xe5e3d4
 // 보도 쪽과 교정 쪽에 한 벌의 양면 철망을 공유한다. 보행 경계는 원본 fenceSegments 그대로다.
 export function wireFence(a:TownArt,b:Pair,e:Pair){
+ // 자전거 보관소 사이의 후문은 열린 문짝으로 표현한다. 부지 밖 경계 판정은 유지한다.
+ if(b[1]>49&&b[0]<-50&&e[0]>0){
+   const at=(x:number):Pair=>[x,b[1]+(e[1]-b[1])*(x-b[0])/(e[0]-b[0])]
+   wireFence(a,b,at(-16.88));wireFence(a,at(-12.86),e);return
+ }
  const dx=e[0]-b[0],dz=e[1]-b[1],length=Math.hypot(dx,dz)
+ const high=b[0]>6&&b[1]>16&&e[0]>49&&e[1]>6
+ const top=high?4.85:1.775
  const n=Math.max(1,Math.round(length/2.36)),yaw=Math.atan2(-dz,dx),w=length/n
  const at=(i:number):Pair=>[b[0]+dx*i/n,b[1]+dz*i/n]
  for(let i=0;i<n;i++){
    const [x,z]=at(i+.5),p=a.brush(x,z)
    p.box(x,.092,z,w,.225,.251,0xcac7b9,yaw,0x948c7a)
    p.box(x,.225,z,w,.062,.27,0xe3decc,yaw)
-   for(const y of [.325,1.065,1.775])p.box(x,y,z,w,.042,.056,green,yaw)
+   for(const y of high?[.325,1.775,3.286,top]:[.325,1.065,top])p.box(x,y,z,w,.042,.056,green,yaw)
    // 가는 선은 얇은 판으로 그려 멀리서도 하늘과 나무 사이가 보이게 한다.
-   for(let j=1;j<15;j++)if(j!==7)p.panel(x,.325+j*.097,z,w,.014,yaw,green)
+   const rows=high?27:15
+   for(let j=1;j<rows;j++)if(high?j%9:j!==7)p.panel(x,.325+j*(top-.325)/rows,z,w,high?.021:.014,yaw,green)
    for(let j=1;j<16;j++){
      const [u,v]=at(i+j/16)
-     p.panel(u,1.05,v,.017,1.46,yaw,j%4?green:mint)
+     p.panel(u,(top+.325)/2,v,high?.021:.017,top-.315,yaw,j%4?green:mint)
    }
    for(const [u,v] of [at(i),...(i===n-1?[e]:[])]){
-     p.box(u,1,v,.082,1.701,.084,green,yaw,0x31654f)
-     p.box(u,1.858,v,.102,.059,.105,mint,yaw)
+     p.box(u,(top+.225)/2,v,high?.122:.082,top-.074,high?.122:.084,green,yaw,0x31654f)
+     p.box(u,top+.083,v,high?.138:.102,.059,high?.138:.105,mint,yaw)
      p.box(u,.306,v,.148,.095,.131,0x657a68,yaw)
    }
    a.shadow(x,z,w*.78,.29,yaw)

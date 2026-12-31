@@ -4,12 +4,14 @@ import {synchronous} from './plantingSteps'
 import {TAU,random,type Pair} from './map'
 import {Paint,type V} from './paint'
 import {riseAt} from './terrain'
+import {lakePlots,splashPlan,splashStream as stream} from './lakePlan'
 
 // 서쪽 호숫길에서 고래의 입과 얕은 물길 사이로 들어온다. 바닥의 물색은
 // 발목 높이 물놀이터의 미끄럼 방지 포장으로, 호수와 달리 걸어서 지날 수 있다.
 export const lakeSplash=synchronous(lakeSplashParts)
 export function* lakeSplashParts(g:Garden){
- const a=g.art,x=851,z=-1414,rng=random(50193)
+ const a=g.art,[x,z]=lakePlots.splash,rng=random(50193)
+ const {square,pool,pond,paths}=splashPlan
  const p=a.brush(x,z,'solid',48),floor=a.brush(x,z,'tile',48)
  const sea=0x2786b8,deep=0x205477,foam=0xf6ffea,ice=0xb6f4e9,sky=0x80dceb
  const gold=0xffb62d,peach=0xff7156,navy=0x183650,wood=0xbe7946,cream=0xffe8b6
@@ -24,32 +26,32 @@ export function* lakeSplashParts(g:Garden){
   for(let i=0;i<n;i++)floor.stripe(q(i),q(i+1),y,size,c,size*.18)
  }
  // 모래빛 순환로, 바다색 타일과 거품 띠. 원래 산책로의 두 지점에 접속한다.
- disc(1,0,28,42,-.037,0xe6aa6c)
+ floor.disk(square.x,-.037,square.z,square.rx,square.rz,0xe6aa6c,56)
  disc(1,0,27.45,41.4,-.033,cream)
  disc(1,0,24.3,37.6,-.029,0xf5c987)
- for(const [u,v,b,d] of [[-32.15,11,-4,11],[-28.64,-27,-10,-21]]){
-  floor.stripe(at(u,v),at(b,d),-.026,4.3,0xd89c64)
-  floor.stripe(at(u,v),at(b,d),-.022,3.75,cream)
-  a.walk.preferred.segment(at(u,v),at(b,d),1.69)
+ for(const {xy:[start,end],width} of paths){
+  floor.stripe(start,end,-.026,4.3,0xd89c64)
+  floor.stripe(start,end,-.022,width,cream)
+  a.walk.preferred.segment(start,end,1.69)
  }
- disc(0,-5,19,20,-.019,foam)
+ floor.disk(pool.x,-.019,pool.z,pool.rx,pool.rz,foam,56)
  disc(0,-5,18.44,19.49,-.016,0x43bbb9)
  disc(0,-5,16.97,18.12,-.013,0x6ddbe4)
  disc(0,-4,14,15,-.01,0x44bbd6)
- disc(-1,26,11.6,10,-.019,foam)
+ floor.disk(pond.x,-.019,pond.z,pond.rx,pond.rz,foam,56)
  disc(-1,26,11,9.4,-.014,0x58c7ce)
  disc(-1,26,9.35,7.74,-.01,0x89e6dd)
  for(let i=0;i<22;i++){
   const t=TAU*i/22,u=17.68*Math.cos(t),v=-5+18.8*Math.sin(t)
   floor.disk(x+u,-.007,z+v,.27,.27,i%3?ice:gold,9)
  }
- const stream=(v:number)=>3.9*Math.sin((v-5)*.28)
- for(let i=0;i<34;i++){
-  const v=7+i*.53,b=v+.53
-  for(const [w,y,c] of [[6.8,-.008,foam],[6.22,-.005,0x28acbd],[4.77,-.002,sky]]){
-   floor.stripe(at(stream(v),v),at(stream(b),b),y,w,c,.49)
+ const channel=splashPlan.stream
+ for(let i=0;i<channel.xy.length-1;i++){
+  const a=channel.xy[i],b=channel.xy[i+1]
+  for(const [w,y,c] of [[channel.width,-.008,foam],[6.22,-.005,0x28acbd],[4.77,-.002,sky]]){
+   floor.stripe(a,b,y,w,c,.49)
   }
-  if(i%3===0)floor.disk(x+stream(v)+.91,.002,z+v,.39,.22,foam,9)
+  if(i%3===0)floor.disk(a[0]+.91,.002,a[1],.39,.22,foam,9)
  }
  for(const [u,v,r] of [[-8,2,2.7],[8,3,2.6],[-11,-6,2],[11,-7,2],[-1,27,4.5],[3,25,1.9]]){
   yield

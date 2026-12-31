@@ -1,6 +1,7 @@
 import * as T from 'three'
-import {inside,segments,type Feature,type Point,type Pair,pilot,preset,fullTown} from './map'
+import {inside,segments,squaredToSegment,type Feature,type Point,type Pair,pilot,preset,fullTown} from './map'
 import {Paint,point,offset,corners,shade,mix} from './paint'
+import {schoolDoor,schoolPassage,unjeongId} from './pilotSchoolPlan.ts'
 
 const primary={x:Math.SQRT1_2,z:Math.SQRT1_2,slope:.9}
 export type SightLine=typeof primary
@@ -126,17 +127,35 @@ export function blocksSight(b:Feature,p:Point,view=primary,margin=0,height=b.hei
   return false
 }
 
+// 필로티 천장 밑에서는 막힌 교실만 덮는다. 움직이는 단면에 설비나 떠 있는 벽을 붙이지 않는다.
+function cutRoof(path:Pair[]){
+  const p=new Paint(6.4,true)
+  p.poly(path,.34,0x92ada5)
+  p.sides(path,.18,.34,0xccb994,0x716558)
+  segments(path,true,(a,b)=>{
+    p.stripe(a,b,.347,.42,0x678984)
+    p.beam(point(a,.35),point(b,.35),.24,.095,0xeee2c9)
+  })
+  return p.build()
+}
 type Lot={feature:Feature;index:number;lid?:T.Mesh;until?:number;from?:number;to?:number;start?:number;top?:number}
 export class BuildingCover{
   private ids=new Map<Feature,Lot>()
+  private wings:Lot[]=[]
   private values=new Uint8Array(1024)
   readonly switches=new T.DataTexture(this.values,this.values.length,1,T.RedFormat)
   private roof?:T.Material
+  private wholeLid?:T.BufferGeometry
+  private roomLid?:T.BufferGeometry
   private x=Infinity
   private z=Infinity
   private enabled=false
   private view=primary
   private settle=false
+  private motion=globalThis.matchMedia?.('(prefers-reduced-motion: reduce)')
+  private passage?:ReturnType<typeof schoolPassage>
+  private near=false
+  readonly schoolOpen={value:0}
   constructor(){
     this.switches.needsUpdate=true
   }
@@ -145,11 +164,16 @@ export class BuildingCover{
     if(found)return found.index
     const index=this.ids.size+1
     if(index>=this.values.length)throw Error('동네 건물 수가 가림 버퍼를 초과했습니다.')
-    this.ids.set(feature,{feature,index})
+    const lot={feature,index}
+    this.ids.set(feature,lot)
+    if(feature.id===unjeongId){
+      this.wings.push(lot)
+      if('piloti' in feature&&feature.piloti)this.passage=schoolPassage(feature)
+    }
     return index
   }
   update(p:Point,enabled:boolean,root:T.Group,mat:()=>T.Material,view=primary){
-    if(fullTown)return
+    if(fullTown&&!this.wings.length)return
     if(!this.settle&&this.view.x===view.x&&this.view.z===view.z&&this.view.slope===view.slope&&this.enabled===enabled&&Math.abs(this.x-p.x)+Math.abs(this.z-p.z)<.045)return
     const dx=p.x-this.x,dz=p.z-this.z,step=Math.hypot(dx,dz)
     const advance=gradual?1.98:.34
@@ -157,22 +181,51 @@ export class BuildingCover{
     const now=closedCover?performance.now():0
     this.settle=false
     this.view=view;this.x=p.x;this.z=p.z;this.enabled=enabled
+    if(this.passage){
+      const [nw,ne,lip,end,corner]=this.passage.ceiling
+      const range=this.near?9.35:8
+      this.near=enabled&&(inside(this.passage.ceiling,p.x,p.z)||
+        Math.min(squaredToSegment(p.x,p.z,...ne,...lip),squaredToSegment(p.x,p.z,...corner,...end),
+          squaredToSegment(p.x,p.z,...nw,...corner))<=range*range)
+    }
     let changed=false
-    for(const lot of this.ids.values()){
+    for(const lot of fullTown?this.wings:this.ids.values()){
       const {feature:b,index}=lot
+      const passage='piloti' in b&&b.piloti?this.passage:undefined
       let fade=0
       if(enabled&&closedCover){
         const old=this.values[index]!==0
         const smooth=gradual&&b.surveyed&&b.kind==='apartments'
         const nowBlocked=blocksSight(b,p,view,old?.23:0)
         const anticipate=ahead&&b.height>5&&blocksSight(b,ahead,view)
-        if(nowBlocked||anticipate){
+        // 5층 본관의 지붕이 내려갈 때 그 위의 계단탑도 함께 숨긴다.
+        const unsupported=b.id===unjeongId&&b.base===5&&this.wings.some(w=>w.feature.levels===5&&this.values[w.index]!==0)
+        const hidesDoor=this.near&&b.id===unjeongId&&!passage&&blocksSight(b,schoolDoor,view)
+        if(nowBlocked||anticipate||unsupported||hidesDoor){
           fade=255;lot.until=now+165
           if(ahead)this.settle=true
         }else if(old&&step<2&&now<(lot.until??0)){
           fade=255;this.settle=true
         }
-        if(smooth&&(fade||old)){
+        if('column' in b&&b.id===unjeongId){
+          fade=fade?3:0
+        }else if(passage){
+          const full=b.height+.28
+          // 중정에서 접근할 때는 시야가 먼저 닿기도 한다. 그때도 통로를 가리는 뚜껑은 만들지 않는다.
+          const low=this.near||!!fade
+          const room={...b,xy:passage.room}
+          const close=low&&blocksSight(room,p,view,lot.to===.34?.28:0,2.6)
+          const goal=close?.34:low?2.6:full
+          if(lot.to!==goal){
+            lot.from=lot.top??full;lot.to=goal;lot.start=now
+          }
+          const t=this.motion?.matches||step>3||close?1:clamp((now-lot.start!)/300,0,1)
+          const y=T.MathUtils.lerp(lot.from!,goal,t*t*(3-2*t))
+          lot.top=y
+          if(t<1)this.settle=true
+          fade=y>=full-.001?0:y<=.39?255:Math.round(y*10)
+          this.schoolOpen.value=clamp((full-y)/(full-2.6),0,1)
+        }else if(smooth&&(fade||old)){
           // 현관은 원래 크기 그대로 둔다. 1층까지 시야에 걸리는 경우에만 기단으로 전환한다.
           const full=b.height-.29,lobby=b.height/b.levels+.12
           const low=blocksSight(b,p,view,lot.to===.34?.76:.32,lobby)
@@ -193,18 +246,19 @@ export class BuildingCover{
           fade=top>=full-.001&&goal===full?0:top<=.39?255:Math.round(top*10)
         }
       }else if(enabled)fade=Math.round(clamp(screenCover(b,p,view),0,1)*255)
-      if(!enabled){lot.top=lot.to=undefined}
+      if(!enabled){lot.top=lot.to=undefined;if(passage)this.schoolOpen.value=0}
       if(this.values[index]===fade)continue
       this.values[index]=fade;changed=true
-      if(fade&&!b.base&&!lot.lid){
+      if(fade&&!b.base&&!lot.lid&&!('column' in b)){
         // 뚜껑에는 건물/중앙 잘라내기 콜백이 없는 불투명 재질을 공유한다.
         const m=this.roof??=mat().clone()
         m.name='낮춰 보이는 옥상'
-        lot.lid=new T.Mesh(lowRoof(b),m)
+        lot.lid=new T.Mesh(passage?(this.roomLid??=cutRoof(passage.room)):lowRoof(b),m)
         lot.lid.name='옥상 · '+b.id
         lot.lid.matrixAutoUpdate=false
       }
       if(lot.lid){
+        if(passage)lot.lid.geometry=fade>28&&fade!==255?(this.wholeLid??=cutRoof(b.xy)):this.roomLid!
         if(closedCover){
           lot.lid.position.y=fade&&fade!==255?fade/10-.34:0
           lot.lid.updateMatrix()
@@ -219,9 +273,11 @@ export class BuildingCover{
     this.switches.dispose()
     for(const lot of this.ids.values())if(lot.lid){
       lot.lid.removeFromParent()
-      lot.lid.geometry.dispose()
+      if(lot.lid.geometry!==this.wholeLid&&lot.lid.geometry!==this.roomLid)lot.lid.geometry.dispose()
     }
+    this.roomLid?.dispose();this.wholeLid?.dispose()
     this.ids.clear()
+    this.wings.length=0
     this.roof?.dispose()
   }
 }

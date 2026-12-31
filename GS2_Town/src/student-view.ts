@@ -191,18 +191,23 @@ export function pathsResult(r:{last:boolean;seconds:number;retries:number;tools:
 const pathsButton=(s:Student)=>action('paths','학급문고 모험 · 학용품으로 길 만들기','book','s-major',s.enabled.quest&&s.mode==='free'&&!s.me.activity?'':'disabled')
 export function routesHTML(s:Student,target:Travel){
  const spot=(id:string,label:string,i:string,disabled=false)=>`<button data-pick="go:${id}" aria-pressed="${target===id}" ${disabled?'disabled':''}>${i}<span>${label}</span>${disabled?icon('lock'):target===id?icon('check'):icon('arrow')}</button>`
+ const busy=s.mode!=='free'||!!s.me.activity
+ const activity=(k:Item)=>spot(k,k==='fish'&&fullTown?closedGoal(s,'water')?'한빛 실개천 낚시':'가까운 낚시터':activities[k],itemArt(k),!s.enabled[k]||busy||k==='battle'&&!!closedGoal(s,k))
+ const group=(title:string,buttons:string)=>`<section><h3>${title}</h3>${buttons}</section>`
  return `<div class="s-atlas">
  <div><canvas id="s-map" width="760" height="760" aria-label="게임용 운정초 동네 지도"></canvas>
  <p>북쪽 ↑　·　${s.closedDistricts?.length?'회색 빗금은 닫힌 구역이에요.':'발견한 풍경이 지도에 남아요.'}</p>
  <small>© OpenStreetMap contributors · ODbL<br>게임용 재구성 · 실제 길 안내에 쓰지 마세요.</small></div>
- <div class="s-dest"><h3>어디로 갈까요?</h3>
- ${spot('lab','컴퓨터실',icon('keyboard'),s.mode!=='free'||!!s.me.activity)+spot('gym','실내체육관',sticker('medal'),s.mode!=='free'||!!s.me.activity)}
- ${spot('aquarium','우리 반 수족관',sticker('fish'),s.mode!=='free'||!!s.me.activity)+spot('terrarium','우리 반 테라리움',sticker('pot'),s.mode!=='free'||!!s.me.activity)}
- ${spot('garden','우리 반 정원',sticker('water'),!s.enabled.life||s.mode!=='free'||!!s.me.activity)}
- ${s.persistent?(['farm','tap','toolshed'] as const).map((key,i)=>spot(key,['학교 텃밭','운동장 급수대','텃밭 재료대'][i],sticker((['sprout','water','stationery'] as const)[i]),!s.enabled.life||s.mode!=='free'||!!s.me.activity||!!closedGoal(s,key))).join(''):''}
- ${pathsButton(s)}
- ${starsRoom?spot('sap','새암 수액 나무',sticker('sprout'),!s.enabled.life||!!closedGoal(s,'sap')||!!s.me.activity||s.mode!=='free')+spot('water','소리천 어군 찾기',sticker('fish'),!s.enabled.fish||!!closedGoal(s,'water')||!!s.me.activity||s.mode!=='free'):''}
- ${categories.map(k=>spot(k,k==='fish'&&fullTown?closedGoal(s,'water')?'한빛 실개천 낚시':'가까운 낚시터':activities[k],itemArt(k),!s.enabled[k]||s.mode!=='free'||!!s.me.activity||k==='battle'&&!!closedGoal(s,k))).join('')}
- ${spot('desk','내 책상',sticker('desk'),!!s.me.activity)+spot('shelf','전시대 · 전시관',sticker('album'),!!s.me.activity)+spot('board','오늘의 칠판',sticker('board'),!!s.me.activity)}
- ${action('go:none','안내 끄기','close','',s.me.activity?'disabled':'')}</div></div>`
+ <div class="s-dest"><div class="s-dest-list">
+ ${group('학교',spot('lab','컴퓨터실',icon('keyboard'),busy)+spot('gym','실내체육관',sticker('medal'),busy)
+  +spot('desk','내 책상',sticker('desk'),!!s.me.activity)+spot('shelf','전시대 · 전시관',sticker('album'),!!s.me.activity)+spot('board','오늘의 칠판',sticker('board'),!!s.me.activity))}
+ ${group('우리 반 돌봄',spot('aquarium','우리 반 수족관',sticker('fish'),busy)+spot('terrarium','우리 반 테라리움',sticker('pot'),busy)
+  +spot('garden','우리 반 정원',sticker('water'),!s.enabled.life||busy)
+  +(s.persistent?(['farm','tap','toolshed'] as const).map((key,i)=>spot(key,['학교 텃밭','운동장 급수대','텃밭 재료대'][i],sticker((['sprout','water','stationery'] as const)[i]),!s.enabled.life||busy||!!closedGoal(s,key))).join(''):''))}
+ ${group('마을 탐험',activity('life')+activity('explore')
+  +(starsRoom?spot('sap','새암 수액 나무',sticker('sprout'),!s.enabled.life||!!closedGoal(s,'sap')||busy):'')
+  +activity('fish')+(starsRoom?spot('water','소리천 어군 찾기',sticker('fish'),!s.enabled.fish||!!closedGoal(s,'water')||busy):''))}
+ ${group('도전',pathsButton(s)+activity('quest')+activity('battle'))}
+ </div><div class="s-dest-end"><span>↕ 목록을 위아래로 넘겨요</span>
+ ${action('go:none','안내 끄기','close','',s.me.activity?'disabled':'')}</div></div></div>`
 }

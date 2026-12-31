@@ -21,13 +21,67 @@ const blooms=['lemon','pink','white','lilac']
 const source=new WeakMap<THREE.BufferGeometry,Float32Array>()
 const clamp=THREE.MathUtils.clamp
 
-/** 1개 수형의 원본 색만 기억한다. 계절을 왕복해도 줄기·열매가 변하거나 나뭇잎의 색이 누적되지 않는다. */
+// 열매가 차지하던 삼각형을 재사용해 꽃잎을 펴고 겨울에는 가지 안으로 접는다.
+const fruitSource=new WeakMap<THREE.BufferGeometry,{pos:Float32Array;normal?:Float32Array}>()
+function fruit(g:THREE.BufferGeometry,season:Season,saved:Float32Array){
+  const groups=g.userData.fruit as {start:number;center:number[];r:number}[]|undefined
+  if(!groups?.length)return
+  const pos=g.getAttribute('position'),colors=g.getAttribute('color')
+  const first=groups[0].start
+  const normal=g.getAttribute('normal')
+  let original=fruitSource.get(g)
+  if(!original){
+    original={pos:new Float32Array(pos.array.slice(first*3)),normal:normal&&new Float32Array(normal.array.slice(first*3))}
+    fruitSource.set(g,original)
+  }
+  if(normal&&original.normal){
+    normal.array.set(original.normal,first*3)
+    normal.needsUpdate=true
+  }
+  const bloom=new THREE.Color(0xffecf4).multiplyScalar(1.95),heart=new THREE.Color(0xffd058).multiplyScalar(1.55)
+  const green=new THREE.Color(0xa4e458),rose=new THREE.Color(0xf64d41)
+  for(const [j,{start,center:[x,y,z],r}] of groups.entries()){
+    const end=groups[j+1]?.start??pos.count
+    const scale=season==='winter'||season==='spring'?0:season==='summer'?.72:1
+    for(let i=start;i<end;i++){
+      const k=(i-first)*3
+      const a=original.pos[k],b=original.pos[k+1],c=original.pos[k+2]
+      if(scale===1)pos.setXYZ(i,a,b,c)
+      else pos.setXYZ(i,x+(a-x)*scale,y+(b-y)*scale,z+(c-z)*scale)
+      if(season==='summer'&&saved[i*3]>.5){
+        const tint=green.clone().lerp(rose,clamp(.13+(b-y)/r*.76+j%3*.23,0,1))
+        colors.setXYZ(i,tint.r,tint.g,tint.b)
+      }else if(!scale)colors.setXYZ(i,.13,.31,.07)
+    }
+    if(season!=='spring')continue
+    let i=start
+    const petal=(angle:number,d:number,h:number,color:THREE.Color)=>{
+      const u=d*Math.cos(angle),v=d*Math.sin(angle)
+      pos.setXYZ(i,x+u*r*1.17,y+r*(h-.45*v+.2),z+r*(.91*v+.59))
+      normal?.setXYZ(i,0,.89,.46)
+      colors.setXYZ(i++,color.r,color.g,color.b)
+    }
+    for(let k=0;k<5;k++){
+      const t=k*Math.PI*.4+j
+      for(const a of [-.46,.46]){
+        petal(t,0,.04,heart)
+        petal(t+a,.86,.4,bloom)
+        petal(t,1.22,.52,bloom)
+      }
+      petal(t,0,.11,heart)
+      petal(t-.63,.35,.13,heart)
+      petal(t+.63,.35,.13,heart)
+    }
+  }
+  pos.needsUpdate=true
+}
+
 export function recolorTree(g:THREE.BufferGeometry,key:string,season:Season):void{
   const colors=g.getAttribute('color'),normals=g.getAttribute('normal')
   if(!colors)return
   let saved=source.get(g)
   if(!saved){
-    if(season==='spring')return
+    if(season==='spring'&&!g.userData.fruit)return
     saved=new Float32Array(colors.count*3)
     for(let i=0;i<colors.count;i++){
       saved[i*3]=colors.getX(i);saved[i*3+1]=colors.getY(i);saved[i*3+2]=colors.getZ(i)
@@ -58,15 +112,16 @@ export function recolorTree(g:THREE.BufferGeometry,key:string,season:Season):voi
       tint.copy(ramp[a]).lerp(ramp[a+1],pos-a)
       if(season==='winter'&&tree){
         const top=clamp(((normals?.getY(i)??0)-.271)*1.531,0,1)
-        tint.lerp(bright,top*top*(.19+.386*pos))
+        tint.lerp(bright,top*top*(.42+.285*pos))
       }
     }
     colors.setXYZ(i,tint.r,tint.g,tint.b)
   }
+  if(key==='apple')fruit(g,season,saved)
   colors.needsUpdate=true
 }
 
-/** 기본 테마인 봄은 아무 것도 복사하지 않는다. 첫 변경 때만 색상 대상 메시를 모은다. */
+/** 사과나무 외에는 첫 계절 변경 때 원본 색을 보관한다. */
 export function seasons(root:THREE.Group,lawns:THREE.BufferGeometry[]){
   let current:Season='spring'
   return (next:Season)=>{

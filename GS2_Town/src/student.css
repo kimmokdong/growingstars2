@@ -167,9 +167,9 @@ body:has(#s-overlay.s-reward:not([hidden])) #toast{bottom:auto;top:max(8px,env(s
 .s-current>img{width:6em}.s-current{background:#fff1c9}
 .s-grid,.s-bag,.s-album,.s-exhibit,.s-desk-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.66em}
 .s-desk-actions{grid-template-columns:1.65fr 1fr}
-.s-choice,.s-dest>button,.s-display>button,.s-bag>button,.s-exhibit figure,.s-album button,.s-album>div{display:flex;gap:.54em;align-items:center;justify-content:center;border:1px solid #d5e1cd;background:#f1f6e9;padding:.73em .83em;box-shadow:0 .16em #d6dfc9}
+.s-choice,.s-display>button,.s-bag>button,.s-exhibit figure,.s-album button,.s-album>div{display:flex;gap:.54em;align-items:center;justify-content:center;border:1px solid #d5e1cd;background:#f1f6e9;padding:.73em .83em;box-shadow:0 .16em #d6dfc9}
 .s-body .s-choice{min-height:2.92em;font-size:1.05em}
-.s-choice:hover:enabled,.s-dest>button:hover:enabled,.s-display button:hover,.s-bag>button:hover{background:#e2f2df}
+.s-choice:hover:enabled,.s-display button:hover,.s-bag>button:hover{background:#e2f2df}
 .s-choice .gs-icon{width:1.29em;height:1.29em}
 .s-body .s-choice.s-major,.s-body .s-choice.s-major:hover{background:#187657;color:#fffef3;box-shadow:0 .19em #105541;border-color:#187657}
 .s-choice.s-warn{background:#ffe3c8;color:#71411e}
@@ -227,12 +227,17 @@ body:has(#s-overlay.s-reward:not([hidden])) #toast{bottom:auto;top:max(8px,env(s
 .s-atlas{display:grid;grid-template-columns:1.72fr 1fr;align-items:center;gap:1.35em}
 #s-map{width:100%;max-height:58vh;border-radius:1.12em;aspect-ratio:1;object-fit:contain}
 #s-panel .s-atlas p{font-size:1em;margin:.5em 0 .1em}
-.s-atlas small{font-family:'Nunito Variable','Malgun Gothic',sans-serif;display:block;font-size:.78em!important;font-weight:650}
-.s-dest{display:flex;flex-direction:column;gap:.44em}
-.s-dest h3{margin-bottom:.31em}
-.s-dest>button{justify-content:flex-start;gap:.6em;min-height:2.87em;padding:.42em .83em}
-.s-dest button svg:first-child{width:1.66em;height:1.66em}.s-dest button svg:last-child{margin-left:auto;width:1.03em;height:1.03em}
-.s-dest button[aria-pressed=true]{background:#ffe49b}
+#s-panel .s-atlas small{font-family:'Nunito Variable','Malgun Gothic',sans-serif;display:block;font-size:max(12px,.78em);font-weight:650}
+.s-dest button svg:last-child{margin-left:auto;width:1.03em;height:1.03em}
+/* 작은 수치와 단축키는 글자 크기가 두 번 줄지 않게 한다. */
+#s-hud #s-profile .s-life{height:max(17px,1.12em)}
+#s-hud #s-profile #s-hp{font-size:max(12px,.84em)}
+#s-hud #s-credit{font-size:max(12px,.66em)}
+#s-hud #s-route small,#s-hud :is(#s-keys,#s-follow) kbd{font-size:max(12px,.84em)}
+#s-overlay[data-page=bag] #s-panel :is(.s-pockets,.s-pack-footer,.s-bag,.s-bug-box) button small{font-size:max(12px,.89em)}
+#s-overlay[data-page=bag] #s-panel .s-pack:not([data-show=clean]) .s-clean-bag span{font-size:max(12px,.86em)}
+#s-overlay[data-page=bag] #s-panel .s-held small{font-size:max(12px,.82em)}
+#s-overlay[data-page=bag] #s-panel .s-held kbd{font-size:max(12px,.84em)}
 @media(pointer:coarse),(hover:none){#s-stick{display:flex}#s-keys,#s-interact kbd,#s-abilities kbd,#s-top-right small,#s-follow kbd{display:none}
   /* 전투 진입/종료 때도 엄지 아래의 이동 중심을 유지하고 그만하기 버튼 자리를 확보한다. */
   #s-hud #s-helpbox{left:max(4.3vw,env(safe-area-inset-left));bottom:calc(max(5vh,var(--pad) + 3.3em) + env(safe-area-inset-bottom))}

@@ -12,6 +12,7 @@ export type {TownPreparation} from './preparation'
 import {riverDeck,soriBridge} from './river'
 import {makeDistrict} from './district'
 import {parkScenes,stops} from './scenery'
+import {districtMarks} from './districtMarks'
 import {publicSites} from './sights'
 import {seasons} from './seasons'
 export type {Season} from './seasons'
@@ -104,6 +105,7 @@ export async function createTown(options:TownPreparation={}) {
     const grove=lawnDetails(art,data)
     ambience=townAmbience(art,grove,traffic,trains)
   }
+  if(starsRoom)districtMarks(art,data)
   mark('nature')
   await prep.run(options.renderer ? .914 : .98,'표면과 그림자',art.bakeParts(data.features))
   if(fullTown)await prep.run(options.renderer ? .92 : .986,'시야 구획',art.indexRegions())

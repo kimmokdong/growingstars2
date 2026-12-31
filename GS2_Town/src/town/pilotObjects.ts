@@ -44,10 +44,10 @@ export const environmentStops:Record<string,[string,Point]>={
  envCourt:['주민 쉼터',{x:111,z:-53.31}],
  envCycle:['분리수거장',{x:128.47,z:-81.03}],
  envFit:['운동마당',{x:123,z:-52.3}],
- envGate:['학교 게시판',{x:39.3,z:2.37}],
- envSchool:['운정초 현관',{x:29,z:-.3}],
+ envGate:['학교 게시판',{x:-25.2,z:45.1}],
+ envSchool:['운정초 현관',at('entrance')],
  envPlay:['동쪽 놀이대',playView],
- envChalk:['사방치기',{x:24.64,z:7.7}],
+ envChalk:['사방치기',{x:-36.8,z:8.5}],
  envShade:['운동장 차양',{x:16.68,z:3.61}],
  envWater:['운동장 급수대',{x:10.41,z:28.93}],
  envFarm:['남서쪽 울타리 텃밭',farmView],
@@ -290,63 +290,9 @@ function schoolNews(g:Garden,x:number,z:number){
 }
 
 function* school(g:Garden,omit:Set<string>){
- const a=g.art,p=a.brush(36,3)
  yield* campusParts(g)
  yield
- schoolNews(g,38.765,-.29)
- // 황토 운동장을 남겨 두고 현관 별 무늬에서 교문까지 색이 다른 보행 띠를 잇는다.
- const path:Pair[]=[[30.79,1.58],[35.81,3.984],[50.93,3.984]]
- for(let i=1;i<path.length;i++){
-  const from=path[i-1],to=path[i]
-  const len=Math.hypot(to[0]-from[0],to[1]-from[1]),s=(to[1]-from[1])/len,c=(to[0]-from[0])/len
-  const step=(u:number,v:number):Pair=>[from[0]+u*c-v*s,from[1]+u*s+v*c]
-  const b=a.brush(from[0],from[1],'tile')
-  b.stripe(from,to,-.008-i*.001,2.342,0xf0d6a8,.075)
-  for(const d of [-1,1]){
-   p.stripe(step(0,d*1.103),step(len,d*1.103),-.003,.112,0xb57149)
-   for(let j=.4;j<len-.28;j+=1.372){
-    const [x,z]=step(j,d*.931)
-    p.disk(x,.001,z,.068,.068,0x3f927e,8)
-   }
-  }
- }
- const [cx,cz]=path[1]
- p.disk(cx,-.002,cz,1.252,1.252,0xb57149,28)
- p.disk(cx,-.001,cz,1.143,1.143,0xf1d7a8,28)
- for(let i=0;i<5;i++){
-  const t=i*Math.PI*.4
-  p.disk(cx+.331*Math.cos(t),.001,cz+.331*Math.sin(t),.278,.176,0x4d9d87,10,-t)
- }
- p.disk(cx,.003,cz,.219,.219,amber)
- // 점자 블록은 정문 양쪽 경계에만 두어 현관의 별과 이동 안내선은 가리지 않는다.
- for(const x of [49.822,52.2]){
-  p.floor(x,.003,3.98,.379,2.25,0xffbd41)
-  for(let i=-9;i<=9;i++)for(let j=-1;j<=1;j++)p.disk(x+.111*j,.009,3.98+i*.112,.028,.028,0xe59427,6)
- }
- // 도장처럼 찍힌 사방치기 숫자와 분필 테두리. 바닥 문양에는 충돌을 만들지 않는다.
- const chalk=a.brush(22,6)
- let digit=0
- for(const [i,count] of [1,2,1,2,1,2,1].entries()){
-  for(let j=0;j<count;j++){
-   const u=23.23+(j-(count-1)/2)*.857,v=9.37-i*.886
-   chalk.floor(u,.004,v,.836,.861,cream)
-   chalk.floor(u,.006,v,.751,.776,colors[(i+j)%4])
-   const n=String(++digit),ink=a.brush(u,v,'ink',36)
-   ink.floor(u,.011,v,n.length*.333,.564,cream,0,a.letters.uv(n))
-  }
- }
- for(const [x,z] of [[26.118,-.814],[33.504,-.814]]){
-  p.post(x,z,-.011,.377,.298,0xbe6947,10,.371)
-  p.post(x,z,.327,.08,.398,0xffcb84,10)
-  p.post(x,z,.403,.012,.346,0x855637,10)
-  for(const d of [-1,0,1]){
-   const h=1.071-.188*Math.abs(d),u=x+d*.185,c=colors[(d+(x>28?3:1))%4]
-   p.post(u,z,.382,h,.098,c,6)
-   p.post(u,z,h+.382,.184,.098,0xffe0ad,6,.03)
-   p.post(u,z,h+.566,.067,.03,shade(c,.28),6,0)
-  }
-  a.walk.solid.dot(x,z,.357);a.shadow(x,z,.612,.508)
- }
+ schoolNews(g,-25.08,43.45)
  if(!omit.has('pilot-bed18_82'))gardenBed(g,18.82,-1.792,8,0)
  if(!omit.has('pilot-bed14_66'))gardenBed(g,14.66,-1.792,8,2)
  for(const [x,z] of [[44.66,-3.756],[47.67,-5.507],[52.18,-9.38],[11.67,-2.45]]){
@@ -392,6 +338,11 @@ export function* neighborhoodParts(g:Garden,omit=new Set<string>()){
    yield
    roadside(a)
    delivery(a,shopRow,-61.3)
+   // 가로수와 텃밭 배치 후, 포장된 마당에는 자동 지피식물이 자라지 않게 한다.
+   a.shopPaving.box(-24.5,45.75,56,10.1)
+   a.shopPaving.box(2.27,18.4,8.63,45.5)
+   a.shopPaving.box(-32.6,9.03,36.86,20.1)
+   a.shopPaving.box(25.91,-.36,39.73,9.91)
    yield* landscapeParts(g)
  }
 }

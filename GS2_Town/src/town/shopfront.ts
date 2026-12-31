@@ -725,8 +725,8 @@ export function fascia(w:Wall,x:number,b:number,y:number,h:number,name:string,ty
   const font=light?shade(tint,.24):paper
   // 글꼴 아틀라스의 한글·숫자·띄어쓰기 간격에 맞춰 긴 이름을 칸 안에 맞춘다.
   const units=Array.from(name).reduce((n,c)=>n+(c===' '?.43:/[0-9A-Za-z]/.test(c)?.69:1),0)
-  const tw=Math.max(.26,Math.min(b-.42-r*2.46,units*h*.531+.071))
-  const th=Math.min(h*.889,tw*2.31/Math.max(units,1))
+  const tw=Math.max(.26,Math.min(b-.42-r*2.46,units*h*.794+.089))
+  const th=h*.9
   const center=name?x-(tw+.125)*.5:x
   const textAt=x+r+.093
   w.box(x,y,.187,b-.059,h,.18,shade(tint,.242))

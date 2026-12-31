@@ -1,5 +1,6 @@
+import {photoPlan,schoolDoor,schoolGroundPlan,unjeongId} from './pilotSchoolPlan.ts'
 import {gameCrossings,districtCrossings,gateWalks} from './crossings.ts'
-import {lakeSpots} from './lakePlan.ts'
+import {lakeSpots,lakePlots,windPlan,reedPlan,rosePlan,butterflyPlan,splashPlan,fairPlan,type LakePath,type LakePlaza} from './lakePlan.ts'
 import {owlClearing} from '../field/shared/outings.ts'
 
 /** 수평 좌표 1칸 = 1m. X는 동쪽, Z는 남쪽. 관찰 좌표를 등록 시설점과 구분한다. */
@@ -46,7 +47,7 @@ function bus(id:string,name:string,x:number,z:number):Landmark {
 }
 
 export const landmarks: Landmark[] = [
-  {id:'entrance',name:'학교 현관',x:29,z:-3,radius:1.6,face:0},
+  {id:'entrance',name:'학교 현관',...schoolDoor,radius:1.06,face:0},
   {id:'gate',name:'운정초 교문',x:50,z:4,radius:2,face:Math.PI/2},
   viewpoint('P0','모래 놀이터',18.1,7.6,14.8,5.8),
   // 아파트 사이로 놀이기구가 보이는 실제 시야. 관찰 지점·보행 경로는 그대로 둔다.
@@ -177,6 +178,8 @@ export const trafficPilot=fullTown&&(starsRoom||trafficRoom||trial?.get('room')=
 export const environmentPilot=fullTown&&trial?.get('environment')!=='off'
 /** 검수판에서만 이전 모델 비교를 허용한다. */
 export const detailPilot=environmentPilot&&trial?.get('detail')!=='before'&&!trial?.get('start')?.startsWith('envBefore-')
+// 예전 교사 모형을 쓰는 시연 화면은 막힌 건물 바깥에서 시작한다.
+if(query&&!detailPilot)Object.assign(at('entrance'),{x:.8,z:2,radius:1.65,face:Math.PI/2})
 // 셔틀과 산책길은 기존 건물·식재 생성을 건드리지 않는 학생용 지점으로 관리한다.
 export const lakeStop=bus('bus7','운정호수공원',389,-1114)
 export const lakeStops=[lakeStop,bus('bus8','호수 동쪽',800.4,-1300.45)]
@@ -234,7 +237,6 @@ export async function getData() {
       }
       expandArea(core,area!,outer)
       if(environmentPilot){
-        const {photoPlan}=await import('./pilotSchoolPlan.ts')
         const {revisePlaygrounds}=await import('./playSites.ts')
         photoPlan(core,landmarks)
         revisePlaygrounds(core,landmarks)
@@ -280,12 +282,13 @@ export function drawMap(c:CanvasRenderingContext2D,p:Point,size:number,meters:nu
   const disk=(x:number,z:number,r:number,color:string)=>{
     c.beginPath(); c.arc(x,z,r,0,TAU);c.fillStyle=color; c.fill()
   }
+  const campus='#eee5c5'
   const view=data.features.filter(f=>visible(f.bounds))
   for(const f of view) {
     if(f.layer==='green' && f.closed) line(f.xy,'',0,true,'#a2c68d')
     else if(f.layer==='park') line(f.xy,'#76a46f',.5,true,'#8fcb8d')
     else if(f.layer==='parking')line(f.xy,'',0,true,'#bebfbe')
-    else if(f.layer==='campus') line(f.xy,'#889a91',.5,true,'#eee5c5')
+    else if(f.layer==='campus') line(f.xy,'#889a91',.5,true,campus)
     else if(f.layer==='parcel' && f.kind==='construction') line(f.xy,'',0,true,'#cbbfad')
   }
   for(const f of view)if(f.layer==='lake'){
@@ -309,6 +312,56 @@ export function drawMap(c:CanvasRenderingContext2D,p:Point,size:number,meters:nu
   for(const f of view)if(f.layer==='path'&&!f.restricted&&f.crossing!=='unmarked')
     line(f.xy,f.bridge?'#bd7a50':f.crossing?'#fffef5':'#fff3cd',f.width)
   for(const path of data.trails)if(visible(path.bounds))line(path.xy,'#fff3cd',path.width)
+  // 조경에 그려진 길은 이동 판정에 다시 넣지 않는다.
+  if(detailPilot&&(starsRoom||query?.get('planting')!=='source')){
+    const near=([x,z,w,h]:readonly number[])=>Math.abs(x-p.x)<=w+r&&Math.abs(z-p.z)<=h+r
+    const plaza=({x,z,rx,rz}:LakePlaza,fill:string,edge='#b78051',yaw=0)=>{
+      c.beginPath();c.ellipse(x,z,rx,rz,-yaw,0,TAU)
+      c.fillStyle=fill;c.fill()
+      c.strokeStyle=edge;c.lineWidth=Math.max(.46,1.3/k);c.stroke()
+    }
+    const paths=(plan:LakePath[],deck=false)=>{
+      for(const {xy,width} of plan)line(xy,deck?'#975834':'#b28b5a',width+Math.max(.72,2/k))
+      for(const {xy,width} of plan)line(xy,deck?'#ffca84':'#fff4ce',width)
+    }
+    if(near(lakePlots.wind)){
+      paths(windPlan.paths)
+      plaza(windPlan.mill,'#ffba82');plaza(windPlan.yard,'#f8d694')
+    }
+    if(near(lakePlots.butterfly)||near(lakePlots.approach)){
+      for(const wing of butterflyPlan.wings){
+        plaza({...wing,rx:wing.rx+2.8,rz:wing.rz+2.8},'#ffe1ae','#b88f60',wing.yaw)
+        plaza(wing,wing.top?'#ffac7a':'#c5a4dc','#84688c',wing.yaw)
+      }
+      paths(butterflyPlan.paths)
+      plaza(butterflyPlan.hotel,'#f6d5a6');plaza(butterflyPlan.square,'#ffe6ba')
+    }
+    if(near(lakePlots.rose)){
+      const {square,fountain,pavilion,entry}=rosePlan
+      plaza(square,'#ffb5b0','#b45d65')
+      plaza({...square,rx:10.1,rz:8.73},'#f58f98','#ffe9ba')
+      paths(rosePlan.paths)
+      plaza(fountain,'#52bbc3','#fff4d6');plaza(pavilion,'#f5d09d');plaza(entry,'#ffe1b6')
+    }
+    if(near(lakePlots.reeds)){
+      paths(reedPlan.paths,true)
+      for(const deck of reedPlan.platforms)plaza(deck,'#f3b464','#975834')
+    }
+    if(near(lakePlots.splash)){
+      const {square,pool,pond,stream}=splashPlan
+      plaza(square,'#ffe1a5')
+      paths(splashPlan.paths)
+      plaza(pool,'#62cfde','#fff8dc');plaza(pond,'#79d9cc','#fff8dc')
+      line(stream.xy,'#62cfde',stream.width)
+    }
+    if(near(lakePlots.fair)){
+      const {square,stage}=fairPlan
+      paths(fairPlan.paths)
+      plaza(square,'#ffd69d')
+      c.fillStyle='#9863aa'
+      c.fillRect(square.x+stage.u-stage.width/2,square.z+stage.v-stage.depth/2,stage.width,stage.depth)
+    }
+  }
   if(meters<560){
     for(const path of gateWalks)line(path,'#fff3cd',1.81)
     for(const {a,b,width,span} of data.crossings??gameCrossings){
@@ -330,14 +383,22 @@ export function drawMap(c:CanvasRenderingContext2D,p:Point,size:number,meters:nu
     carrot:'#fc9b51',heart:'#f78e99',plane:'#73bbdc',web:'#69b9bd',ship:'#4ea1c5',rope:'#98cea5',square:'#ebcb8e',
     sand:'#f9db87',mint:'#7dcab7',tangerine:'#ef9962',sky:'#8cc5d9',apricot:'#f3ac84'
   } as Record<string,string>)[f.floor])
+  const building=(xy:Pair[],palette:string)=>{
+    if(meters<155){
+      line(xy,'#536f76',.56,true,palette)
+      c.save();c.clip();line(xy,'#f1ead4',1.18,true);line(xy,'#526f77',.25,true)
+      c.restore()
+    }else line(xy,'#597086',.47,true,palette)
+  }
   for(const f of view)if(f.layer==='building'){
     const palette=f.kind==='school'?'#81aba2':f.kind==='apartments'?'#97afba':'#bab4a6'
-    if(meters<155){
-      line(f.xy,'#536f76',.56,true,palette)
-      c.save();c.clip();line(f.xy,'#f1ead4',1.18,true);line(f.xy,'#526f77',.25,true)
-      c.restore()
-    }else line(f.xy,'#597086',.47,true,palette)
-    if(f.holes)for(const ring of f.holes)line(ring,'#597086',.47,true,'#eee5c5')
+    if(starsRoom&&f.id===unjeongId){
+      const {passage,north,south}=schoolGroundPlan(f)
+      line(passage,'',0,true,campus)
+      building(north,palette)
+      building(south,palette)
+    }else building(f.xy,palette)
+    if(f.holes)for(const ring of f.holes)line(ring,'#597086',.47,true,campus)
   }
   for(const id of ['life','quest','battle','arena1','arena2','arena3','arena4','arena5']) {
     const a=starsRoom&&id===owlClearing.id?owlClearing:at(id)

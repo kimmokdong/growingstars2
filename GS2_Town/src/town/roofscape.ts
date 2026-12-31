@@ -1,11 +1,14 @@
 import {inside,segments,squaredToSegment,type Pair,type Feature} from './map.ts'
 import {offset,point,shade,mix,sun,type Paint} from './paint.ts'
 import {blockStyle} from './blockStyle.ts'
-import type {TownArt} from './art'
+import {Box3,Mesh} from 'three'
+import {TownArt} from './art'
+import {membrane,roofArea,roofKits} from './roofKits'
 
 const sheet=[0xa6b8ae,0xbfb8a9,0x94ada8,0xadbbc0,0x90ab9b,0xc7b7a5]
 export const roofing=(b:Feature)=>{
  const style=blockStyle(b)
+ if(style.shop&&b.id!==471689284&&style.form===1)return 0x55967a
  return b.kind==='school'?0x8ba69d:style.home||style.shop?style.roof:sheet[Math.abs(b.id)%sheet.length]
 }
 
@@ -122,7 +125,7 @@ function skyline(p:Paint,b:Feature,h:number,base:number,site:NonNullable<ReturnT
  const box=(u:number,y:number,v:number,w:number,t:number,d:number,c:number)=>{
    const [a,l]=pos(u,v);p.box(a,h+y,l,w,t,d,c,yaw,shade(c,.24))
  }
- const ivory=0xfff1d8,frame=shade(ink,.43)
+ const ivory=0xfff1d8,frame=shade(ink,.43),metal=0xb3c6c5
  p.floor(x,h+.015,z,span,4.16,shade(base,.2),yaw)
  p.floor(x,h+.024,z,span-.38,3.87,shade(base,.46),yaw)
  if(shop||form===1){
@@ -176,6 +179,70 @@ function skyline(p:Paint,b:Feature,h:number,base:number,site:NonNullable<ReturnT
    const a=(2*j/strips-1)*cap,c=(2*(j+1)/strips-1)*cap
    p.quad(tile(a,1.79),tile(c,1.79),tile(c,-1.79),tile(a,-1.79),j%2?ink:sun(ink,.112))
  }
+ // 판금 접합부와 채광 덮개, 배수관을 옥탑 경사면에 맞춘다.
+ for(let i=1;i<strips;i+=2){
+   const u=(2*i/strips-1)*cap
+   p.beam(tile(u,-1.74),tile(u,1.74),.053,.053,sun(ink,.39))
+ }
+ const hatch=-cap+1.21
+ const cover=(u:number,v:number,h:number)=>{
+   const a=tile(hatch+u,v)
+   a[1]+=h
+   return a
+ }
+ for(const s of [-1,1]){
+   p.quad(cover(s*.83,-.99,0),cover(s*.83,.89,0),cover(s*.83,.89,.19),cover(s*.83,-.99,.19),frame)
+   p.quad(cover(-.83,s*.94-.05,0),cover(.83,s*.94-.05,0),cover(.83,s*.94-.05,.19),cover(-.83,s*.94-.05,.19),frame)
+ }
+ p.quad(cover(-.83,.89,.19),cover(.83,.89,.19),cover(.83,-.99,.19),cover(-.83,-.99,.19),ivory)
+ for(const s of [-1,1]){
+   const u=s*.39
+   p.quad(cover(u-.34,.81,.206),cover(u+.34,.81,.206),cover(u+.34,-.91,.206),cover(u-.34,-.91,.206),
+     0x568da0,undefined,[0x3a7189,0x50839a,0xb3d6dd,0x8eafc1])
+ }
+ // 긴 옥탑 한쪽에는 집열판을 경사에 맞추고 양 끝에 배관을 감는다.
+ if(cap>4.4&&form!==3){
+   const left=-cap+2.76,right=form===2?-.16:cap-2.17
+   const panel=(u:number,v:number,y=.127)=>{
+     const a=tile(u,v)
+     a[1]+=y
+     return a
+   }
+   const front=form===2?.74:.35,back=-1.19
+   for(const v of [front,back])p.beam(panel(left,v),panel(right,v),.087,.142,metal)
+   for(const u of [left,right])p.beam(panel(u,front),panel(u,back),.089,.136,ivory)
+   const count=Math.ceil((right-left)/.67)
+   for(let j=0;j<count;j++){
+     const a=left+j*(right-left)/count,c=left+(j+1)*(right-left)/count
+     p.quad(panel(a,front),panel(c,front),panel(c,back),panel(a,back),0x43738b,undefined,
+       [0x325471,0x416780,0x81aeb9,0x638fa4])
+     if(j)p.beam(panel(a,front),panel(a,back),.042,.077,metal)
+   }
+   for(const d of [-.21,.21]){
+     const v=(front+back)/2+d*(front-back)
+     p.quad(panel(left,v,.14),panel(right,v,.14),panel(right,v+.028,.14),panel(left,v+.028,.14),0xaccbd1)
+   }
+   p.beam(panel(right,back),panel(right+.44,back),.13,.11,ivory)
+   p.beam(panel(right+.44,back),panel(right+.44,.25),.124,.114,ivory)
+   p.beam(panel(right+.44,.25),panel(right+.44,.25,-.025),.124,.124,frame)
+ }
+ const end=cap-.91
+ for(const v of [-.83,.21]){
+   const [a,l]=pos(end,v),y=tile(end,v)[1]
+   p.post(a,l,y-.12,.48,.27,frame,8)
+   p.post(a,l,y+.36,.1,.39,ivory,8,.33)
+   p.disk(a,y+.47,l,.21,.21,0x758e8c,8)
+ }
+ for(const d of [-.34,.34]){
+   box(end+d,rise*.5+.23,1.775,.072,rise+.46,.085,ivory)
+   box(end+d,rise+.48,1.62,.074,.071,.397,ivory)
+ }
+ for(let i=.26;i<rise+.4;i+=.314)box(end,i,1.775,.73,.061,.069,frame)
+ const u=Math.min(.63,cap-2.08)
+ box(u,rise*.5,1.58,1.23,rise,.105,frame)
+ box(u,rise*.47,1.649,1.055,rise*.92,.068,0x588489)
+ box(u+.334,rise*.46,1.71,.067,.19,.059,0xffc45a)
+ box(u,rise-.024,1.79,1.52,.117,.522,ivory)
  for(const s of [-1,1])p.beam(tile(-cap,s*1.79),tile(cap,s*1.79),.122,.14,ivory)
 }
 
@@ -204,25 +271,116 @@ function hipRoof(p:Paint,b:Feature,h:number){
  return true
 }
 
+// 난간 폭은 외벽 안쪽으로만 잡는다. 중정은 반대 방향으로 감싼다.
+export function roofRim(p:Paint,b:Feature,h:number,base:number){
+ for(const ring of [b.xy,...(b.holes??[])]){
+   let sign=0
+   segments(ring,true,([x,z],[u,v])=>sign+=x*v-z*u)
+   const side=(ring===b.xy?1:-1)*Math.sign(sign)
+   const normal=([x,z]:Pair,[u,v]:Pair):Pair=>{
+     const len=Math.hypot(x-u,z-v)||1
+     return [side*(z-v)/len,side*(u-x)/len]
+   }
+   const inset=ring.map((a,i):Pair=>{
+     const m=normal(ring[(i+ring.length-1)%ring.length],a),n=normal(a,ring[(i+1)%ring.length])
+     const k=.25/Math.max(.48,1+m[0]*n[0]+m[1]*n[1])
+     return [a[0]+(m[0]+n[0])*k,a[1]+(m[1]+n[1])*k]
+   })
+   segments(ring,true,(a,d,i)=>{
+     const u=inset[i],v=inset[(i+1)%ring.length]
+     const top=h+.29
+     const len=Math.hypot(d[0]-a[0],d[1]-a[1])
+     if(len>3.5){
+       const c=(d[0]-a[0])/len,s=(d[1]-a[1])/len
+       const q=(t:number,r:number):Pair=>[a[0]+c*t-side*s*r,a[1]+s*t+side*c*r]
+       const draw=(r:number,w:number,y:number,color:number)=>p.stripe(q(.86,r),q(len-.86,r),h+y,w,color)
+       if(clearRoof(b,...q(.89,.74),.56)&&clearRoof(b,...q(len-.89,.74),.56)){
+         draw(.576,.62,.012,shade(base,.3))
+         draw(.371,.084,.014,shade(base,.58))
+         draw(.907,.092,.015,sun(base,.41))
+         if(len>8)for(let j=0;j<Math.ceil(len/14);j++){
+           const t=(j+.5)*len/Math.ceil(len/14),[x,z]=q(t,.585)
+           if(!clearRoof(b,x,z,.54))continue
+           const yaw=Math.atan2(-s,c)
+           p.floor(x,h+.018,z,.814,.57,0x45575a,yaw)
+           for(let k=-2;k<=2;k++)p.floor(...point(q(t+.139*k,.585),h+.02),.063,.51,0xb8c1b8,yaw)
+         }
+       }
+     }
+     p.quad(point(a,h-.01),point(d,h-.01),point(d,top),point(a,top),0xe2dace)
+     p.quad(point(a,top),point(d,top),point(v,top),point(u,top),0xfff3d8)
+     p.quad(point(u,h+.22),point(v,h+.22),point(v,h),point(u,h),shade(base,.39))
+     p.quad(point(u,h+.22),point(v,h+.22),point(v,top),point(u,top),0xe7deca)
+   })
+ }
+}
+
+type Roof={b:Feature;h:number;base:number;rim:boolean}
+type Batch={bounds:Box3;roofs:Roof[]}
+const districts=new WeakMap<TownArt,Map<string,Batch>>()
+
+// 먼 옥상은 외곽만 등록한다. 시야에 들어온 구역은 건물 가림 번호를 보존한 채 한 번에 그린다.
 export function roofDetails(art:TownArt,b:Feature,h:number,base:number,rim:boolean){
- const p=art.brush(...b.xy[0],'solid',54)
+ if(!art.data?.boundary||art.sample||art.parent||!art.architecture||b.id===642080883){
+   paintRoof(art.brush(...b.xy[0],'solid',54),b,h,base,rim)
+   return
+ }
+ let blocks=districts.get(art)
+ if(!blocks)districts.set(art,blocks=new Map())
+ const [l,t,r,d]=b.bounds,x=(l+r)/2,z=(t+d)/2
+ const key=Math.floor(x/38)+'/'+Math.floor(z/38)
+ let block=blocks.get(key)
+ if(!block){
+   const bounds=new Box3(),roofs:Roof[]=[]
+   blocks.set(key,block={bounds,roofs})
+   art.defer(bounds,{create:()=>{
+     const detail=new TownArt(art.data,art.walk,true,art)
+     detail.architecture=true
+     for(const {b,h,base,rim} of roofs){
+       detail.footprint(b)
+       paintRoof(detail.brush(x,z,'solid',38),b,h,base,rim)
+     }
+     const mesh=new Mesh(detail.brush(x,z,'solid',38).build(),art.material('building'))
+     mesh.name='동네 옥상 · '+key
+     mesh.receiveShadow=mesh.userData.sunCast=true
+     mesh.matrixAutoUpdate=false
+     return mesh
+   }})
+ }
+ block.roofs.push({b,h,base,rim})
+ const {min,max}=block.bounds
+ min.set(Math.min(min.x,l),Math.min(min.y,h-.05),Math.min(min.z,t))
+ max.set(Math.max(max.x,r),Math.max(max.y,h+4),Math.max(max.z,d))
+}
+
+function paintRoof(p:Paint,b:Feature,h:number,base:number,rim:boolean){
  let yaw=0,best=0
  segments(b.xy,true,(a,d)=>{
    const l=Math.hypot(a[0]-d[0],a[1]-d[1])
    if(l>best){best=l;yaw=Math.atan2(a[1]-d[1],d[0]-a[0])}
-   if(rim&&l>.22){
-     p.beam(point(a,h+.095),point(d,h+.095),.23,.23,shade(base,.19))
-     p.beam(point(a,h+.226),point(d,h+.226),.296,.069,0xeee9da)
-   }
  })
+ if(rim)roofRim(p,b,h,base)
  if(b.base||b.height<3||best<4)return
  if(rim&&b.kind==='house'&&hipRoof(p,b,h))return
  if(Math.cos(yaw)<0)yaw+=Math.PI
+ if(b.kind==='train_station')yaw=Math.PI/2-.254
  const [l,t,r,d]=b.bounds,cx=(l+r)/2,cz=(t+d)/2,seed=Math.abs(b.id)
  const church=b.kind==='church'||b.id===878663716
  const {home,shop,form}=blockStyle(b)
  const site=!church&&b.id!==1019634976&&(home||shop&&b.levels>1)?roofSite(b):undefined
  if(site)skyline(p,b,h,base,site)
+ if(roofArea(b)>=90)membrane(p,b,h,base,yaw)
+ if(roofArea(b)>=120&&b.id!==878663716&&b.id!==1019634976){
+   if(roofKits(p,b,h,base,yaw,site,clearRoof)||site)return
+   // 폭이 좁은 동에는 작은 점검구만 놓는다.
+   for(let i=l+1;i<r;i+=.8)for(let j=t+1;j<d;j+=.8){
+     if(!clearRoof(b,i,j,1.32))continue
+     p.floor(i,h+.025,j,1.72,1.72,shade(base,.4),yaw)
+     p.box(i,h+.21,j,1.46,.39,1.46,0x88a5aa,yaw)
+     p.box(i,h+.43,j,1.58,.068,1.58,0xfff1d6,yaw)
+     return
+   }
+ }
  const occupied:Pair[]=[]
  const cap=Math.max(1,Math.min(b.kind==='school'?8:5,Math.ceil((d-t)*(r-l)/330))-(site?2:0))
  // 먼저 배치한 옥탑, 태양광과 충돌하지 않게 장변에 평행하게 나란히 놓는다.

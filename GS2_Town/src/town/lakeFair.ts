@@ -2,6 +2,7 @@ import type {Garden} from './foliage'
 import {synchronous} from './plantingSteps'
 import {offset, type V} from './paint'
 import {TAU,type Pair} from './map'
+import {fairPlan} from './lakePlan'
 
 const ivory=0xfff2d7,teal=0x288c88,navy=0x25455b,honey=0xffb835,coral=0xe86151,
  lilac=0x9b77ca,blue=0x448cca,wood=0xae6338,oak=0xe9aa66,pink=0xf990aa
@@ -10,34 +11,34 @@ const flags=[coral,honey,teal,pink,blue,ivory]
 // 유비파크 주말장. 두 진입로를 관통하는 중앙 통로와 무대 앞은 비운다.
 export const lakeFair=synchronous(lakeFairParts)
 export function* lakeFairParts(g:Garden){
+ const {square,paths,stage:platform}=fairPlan,{x:cx,z:cz}=square
  // 장터 뒤편에는 무대 높이를 넘는 나무와 낮은 수국을 교대로 배치한다.
  for(let j=0;j<=22;j++){
-  const t=Math.PI*(1.07+j*.038),u=128+31*Math.cos(t),v=-1684+20*Math.sin(t)
+  const t=Math.PI*(1.07+j*.038),u=cx+31*Math.cos(t),v=cz+20*Math.sin(t)
   if(!g.art.walk.walkable(u,v,1.2)||g.art.walk.preferred.contains(u,v,1.8))continue
   if(j%2===0&&g.place(j%6===0?'cherry':'oak',u,v,2.78+.49*Math.cos(j),-.06,j*2.4,1.16))g.art.walk.solid.dot(u,v,.19)
   for(let i=0;i<4;i++)g.place(i%2?'low':'lilac',u+Math.sin(j+i)*1.42,v+1.4+i*.33,1.46,-.04,j-i)
  }
- const a=g.art,p=a.brush(128,-1684,'solid',46),tile=a.brush(128,-1684,'brick',48)
- const at=(x:number,z:number):Pair=>[128+x,-1684+z]
- const point=(x:number,y:number,z:number):V=>[128+x,y,-1684+z]
- const road=(u:Pair,v:Pair)=>{
+ const a=g.art,p=a.brush(cx,cz,'solid',46),tile=a.brush(cx,cz,'brick',48)
+ const at=(x:number,z:number):Pair=>[cx+x,cz+z]
+ const point=(x:number,y:number,z:number):V=>[cx+x,y,cz+z]
+ for(const {xy,width} of paths)for(let i=1;i<xy.length;i++){
+  const u=xy[i-1],v=xy[i]
   tile.stripe(u,v,-.034,3.36,0xc7986a)
-  tile.stripe(u,v,-.031,3,0xf5d7aa)
+  tile.stripe(u,v,-.031,width,0xf5d7aa)
   a.walk.preferred.segment(u,v,1.42)
  }
- road([97.086,-1678.45],at(-19,0))
- road(at(-19,0),[159.32,-1684])
- tile.disk(128,-.029,-1684,22.4,13.3,0xd58f62,64)
- tile.disk(128,-.026,-1684,22,12.9,0xffdda7,64)
- tile.disk(128,-.023,-1684,20.9,11.8,0xeab883,64)
- tile.disk(128,-.02,-1684,6.2,6.2,0xffe1ac,36)
+ tile.disk(cx,-.029,cz,square.rx,square.rz,0xd58f62,64)
+ tile.disk(cx,-.026,cz,22,12.9,0xffdda7,64)
+ tile.disk(cx,-.023,cz,20.9,11.8,0xeab883,64)
+ tile.disk(cx,-.02,cz,6.2,6.2,0xffe1ac,36)
  for(let i=0;i<24;i++){
   const t=i*TAU/24
-  tile.floor(128+5.78*Math.cos(t),-.017,-1684+5.78*Math.sin(t),.38,.38,i%2?teal:coral,.785-t)
+  tile.floor(cx+5.78*Math.cos(t),-.017,cz+5.78*Math.sin(t),.38,.38,i%2?teal:coral,.785-t)
  }
  // 각 점포의 지붕과 진열대, 한글 간판, 충돌선을 같은 방향으로 회전한다.
  function shop(u:number,v:number,angle:number){
-  const xy=(x:number,z:number)=>offset(128+u,-1684+v,x,z,angle)
+  const xy=(x:number,z:number)=>offset(cx+u,cz+v,x,z,angle)
   const q=(x:number,y:number,z:number):V=>{const [b,d]=xy(x,z);return [b,y,d]}
   const box=(x:number,y:number,z:number,w:number,h:number,d:number,c:number)=>p.box(...q(x,y,z),w,h,d,c,angle)
   const sign=(text:string,x:number,y:number,z:number,w:number,h:number)=>{
@@ -144,9 +145,9 @@ export function* lakeFairParts(g:Garden){
   else p.ellipsoid(...q(2,4.41,.32),.14,.15,.14,coral)
  }
  // 일몰을 닮은 부채꼴 무대와 드럼, 마이크, 양쪽 스피커.
- const stage=shop(0,-9.7,0)
+ const stage=shop(platform.u,platform.v,0)
  stage.box(0,.19,0,8.24,.48,4.27,wood)
- stage.box(0,.46,0,8.41,.08,4.44,oak)
+ stage.box(0,.46,0,platform.width,.08,platform.depth,oak)
  stage.bar(0,0,4.65,2.28)
  for(let i=0;i<16;i++){
   const arc=(n:number)=>stage.q(4*Math.cos(n*Math.PI/16),.45+4*Math.sin(n*Math.PI/16),-1.74)

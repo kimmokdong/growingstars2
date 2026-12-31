@@ -5,7 +5,8 @@ import {closedPlace} from './districtGuide'
 import {distance,heading} from './activities/life'
 import {Roaming} from './roaming'
 import {CourseField,courseStart} from './activities/course-field'
-import {fishingDeck} from './town/map'
+import {fishingDeck,starsRoom} from './town/map'
+import {atSchoolDoor} from './town/pilotSchoolPlan.ts'
 import {deckKey} from './field/shared/outings.ts'
 import {screenSide} from './town/compass'
 import {wakeReason} from './field/shared/traffic'
@@ -534,7 +535,7 @@ export class Game{
   if(this.active==='explore')return photo?{text:'풍경 기록',icon:'camera',place:photo,item:'explore'}:null
   const choices:Prompt[]=[]
   const door=place('entrance')
-  if(distance(door,h)<1.65)choices.push({text:'현관으로',icon:'door',id:'entrance',point:door})
+  if(starsRoom?atSchoolDoor(h):distance(door,h)<door.radius)choices.push({text:'현관으로',icon:'door',id:'entrance',point:door})
   if(this.zone==='yard'&&this.s.mode==='free'&&this.s.persistent&&this.s.enabled.life&&!this.active){
    const site=atPlotSite(h)
    if(site&&!closedPlace(this.s,site))return {text:site.name,icon:'leaf',id:'school-plot'}

@@ -1,21 +1,20 @@
 import type {Wall} from './buildings'
 import {shade} from './paint'
 
-const brass=0xe1ac55,brick=0xe2976c,stone=0xe4ddd0,ink=0x29415d
-export const upperStep=3.54
+const brass=0xe1ac55,brick=0xf0bf96,stone=0xe4ddd0,ink=0x29415d
 
 // 사진 지도 '학교 이름이 있는 벽과 유리 모서리'. 도로에서 보이는 동쪽 두 벽에만 입힌다.
 export function easternWing(w:Wall,edge:number,h:number,levels:number){
  const width=w.width,fl=h/levels
  const {p}=w
- w.skin(0,.01,.02,width,h-.12,brick,true,0xc78360,.12)
+ w.skin(0,.01,.02,width,h-.12,brick,true,0xdeaa82,.12)
  for(let j=1;j<=levels;j++){
-   w.box(0,j*fl-.137,.068,width,.117,.141,0xf6c881,0xb87656)
+   w.box(0,j*fl-.137,.068,width,.117,.141,0xe7c77a,0xb87656)
  }
  w.box(0,h-.174,.105,width+.05,.33,.207,stone,0xd2b49a)
  w.box(0,.27,.077,width,.58,.158,0x897b70)
  if(edge===9){
-   // 4층까지 이어지는 계단실 유리 커튼월. 어두운 알루미늄 끝선, 수평 트랜섬, 환기창.
+   // 5층까지 이어지는 계단실 유리 커튼월. 어두운 알루미늄 끝선, 수평 트랜섬, 환기창.
    const u=-width*.221,size=width*.485
    w.box(u,h/2,.16,size+.152,h-.22,.263,ink)
    for(let j=0;j<levels*2;j++)for(let i=0;i<3;i++){
@@ -31,8 +30,8 @@ export function easternWing(w:Wall,edge:number,h:number,levels:number){
    for(let j=0;j<4;j++)w.box(u+(j-1.5)*size/3,h*.5,.371,.058,h-.13,.102,0x425a67)
    for(const s of [-1,1]){
      const x=u+s*(size*.5+.162)
-     w.box(x,h/2,.194,.294,h,.428,0xbc7559)
-     w.skin(x,.18,.417,.293,h-.226,0xed9870,true)
+     w.box(x,h/2,.194,.294,h,.428,0xc68459)
+     w.skin(x,.18,.417,.293,h-.226,0xf0bf96,true)
    }
    for(let j=0;j<levels;j++)w.window(width*.241,j*fl+1.91,2.289,1.574,3,j,true)
    w.box(u,h+.126,.192,size+.68,.328,.769,stone)

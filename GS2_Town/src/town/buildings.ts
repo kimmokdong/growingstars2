@@ -1,5 +1,5 @@
 import {civicBuilding,civicFront} from './civic'
-import {roofDetails,roofing} from './roofscape'
+import {roofDetails,roofing,roofRim} from './roofscape'
 import {apartmentTrim} from './apartments'
 import retail from './retail.json'
 import {storefront} from './shopfront'
@@ -9,7 +9,9 @@ import { hypot, inside, segments, type Feature, type Pair } from './map'
 import { corners, mix, offset, Paint, point, shade, sun, type V } from './paint'
 import {detailPilot} from './map.ts'
 import {blockStyle,upperFront,windowLife} from './blockStyle'
-import {easternWing,entranceRunner,upperStep} from './pilotSchoolWalls'
+import {entranceRunner} from './pilotSchoolWalls'
+import {unjeongId} from './pilotSchoolPlan'
+import {schoolFacade} from './schoolFacade'
 
 const cream=0xffedd2, ivory=0xfff6e6, clay=0xcd6854, sky=0x7ac3cb, teal=0x347274
 const blue=0x426a82, pane=0x628c9f, stone=0xb2aa98, goldTrim=0xf4b760
@@ -24,7 +26,7 @@ export class Wall {
   readonly yaw:number
   readonly width:number
   readonly p:Paint
-  constructor(readonly art:TownArt,a:Pair,b:Pair) {
+  constructor(readonly art:TownArt,a:Pair,b:Pair,private brickTile=2.38) {
     this.x=(a[0]+b[0])/2; this.z=(a[1]+b[1])/2
     this.width=hypot(a[0]-b[0],a[1]-b[1])
     this.yaw=Math.atan2(a[1]-b[1],b[0]-a[0])
@@ -33,9 +35,12 @@ export class Wall {
   xy(u:number,v:number):Pair{return offset(this.x,this.z,u,v,this.yaw)}
   at(u:number,y:number,v:number):V{return point(this.xy(u,v),y)}
   /** 벽의 부착 위치에서 남쪽(+Z)을 바라보는 돌출 간판 면을 만든다. */
+  private hanging=false
   southFace(u:number,v:number,width:number){
     const [x,z]=this.xy(u,v)
-    return new Wall(this.art,[x-width/2,z],[x+width/2,z])
+    const face=new Wall(this.art,[x-width/2,z],[x+width/2,z])
+    face.hanging=true
+    return face
   }
   box(u:number,y:number,v:number,w:number,h:number,d:number,c:number,low=c) {
     const [x,z]=this.xy(u,v)
@@ -51,6 +56,11 @@ export class Wall {
   }
   text(s:string,u:number,y:number,v:number,w:number,h:number,col:number) {
     const [x,z]=this.xy(u,v)
+    // 돌출 간판에서는 각 행의 높이와 패널 안쪽 폭 중 먼저 닿는 쪽에 맞춘다.
+    if(this.hanging&&!s.endsWith('층')){
+      w=this.width*(s.length>1?.748:.83)
+      if(h>=.65)h=.78
+    }
     this.art.sign(s,x,y,z,w,h,this.yaw,col)
   }
   shadow(u:number,v:number,w:number,d:number) {
@@ -72,7 +82,7 @@ export class Wall {
   skin(u:number,y:number,v:number,w:number,h:number,c:number,brick:boolean,base=c,shadeTop=0){
     if(h<=0||w<=0)return
     const m=this.art.brush(this.x,this.z,brick?'masonry':'stonework',48)
-    const tile=brick?2.38:2.84
+    const tile=brick?this.brickTile:2.84
     const f=(x:number)=>[u-w/2,u-w/2+x,u+w/2-x,u+w/2]
     const xs=f(Math.min(w*.24,brick?.34:.25))
     const ys=h>2?[y,y+.35,y+h-.119,y+h]:[y,y+h]
@@ -233,7 +243,6 @@ function schoolDoor(w:Wall,photo=false) {
 
 function school(art:TownArt,b:Feature,w:Wall,edge:number){
   const main=b.id===642080883,portal=main&&edge===13
-  if(detailPilot&&main&&edge>=9&&edge<=11)return easternWing(w,edge,b.height,b.levels)
   const h=b.height/b.levels
   const facade=b.id===643634171?0xdf9b64:main?0xe3795b:0xc17a57
   const columns=Math.max(1,Math.round(w.width/3.55))
@@ -456,28 +465,6 @@ function shop(_art:TownArt,b:Feature,w:Wall,index:number) {
   }
 }
 
-// 2026학년도 배치도에서 5층은 북쪽 교사동 일부에만 있다. 기본 도형과 보행 판정은 그대로 둔다.
-function upperWing(art:TownArt,b:Feature){
-  const x=14.8,z=-15.031,a=-.0366,wide=50.5,depth=13.2
-  const h=b.height,top=h+upperStep,ring=corners(x,z,wide,depth,a)
-  const color=0xe8a57c
-  art.shelters.push({x,z,rx:wide/2+.35,rz:depth/2+.95,top:top+.38})
-  for(const [i,pos] of ring.entries()){
-    const w=new Wall(art,ring[(i+1)%4],pos)
-    w.skin(0,h-.31,0,w.width,upperStep+.31,color,true,0xbf7658,.1)
-    w.box(0,h+.133,.124,w.width,.382,.308,0xc77853)
-    w.box(0,h+.36,.141,w.width,.084,.358,cream)
-    const n=i%2?3:14,pitch=w.width/n
-    for(let j=0;j<n;j++)w.window(pitch*(j+.5-n/2),h+1.829,pitch-.75,1.695,4,i+j,true,false)
-    w.box(0,top-.2,.082,w.width+.131,.32,.273,0xf6d5ac)
-    w.box(0,top,.108,w.width+.269,.108,.415,ivory)
-  }
-  art.brush(x,z,'roof',48).poly(ring,top-.056,0x8ea39e)
-  // 실외기는 태양광의 서쪽에 모은다. 체육관 금속 지붕 속을 뚫고 나오는 자동 배치를 피한다.
-  const zone=corners(1,-15.55,19.6,10.4,a)
-  roofDetails(art,{...b,xy:zone,bounds:[-9,-21,11,-10]},top-.056,0x8ea39e,false)
-}
-
 function roof(art:TownArt,b:Feature,points:Pair[]) {
   const [x,z]=points[0],p=art.brush(x,z,'bare',42)
   const h=b.height
@@ -486,11 +473,11 @@ function roof(art:TownArt,b:Feature,points:Pair[]) {
   const v=art.data.boundary?roofing(b):school?0x859e8a:apartment?0xb3c0b9:0xbebdb2
   art.brush(x,z,'roof',48).poly(points,h-.29,v,b.holes)
   const trim=art.brush(x,z,'solid',42)
-  segments(points,true,(a,d)=>{
+  if(art.data.boundary)roofRim(trim,b,h-.29,v)
+  else segments(points,true,(a,d)=>{
     trim.beam(point(a,h-.17),point(d,h-.17),.24,.34,school?ivory:0xe4dcd2)
     trim.beam(point(a,h-.015),point(d,h-.015),.29,.038,0xf2ebdf)
   })
-  if(detailPilot&&b.id===642080883)return upperWing(art,b)
   if(art.data.boundary)return roofDetails(art,b,h-.29,v,false)
   const [u0,v0,u1,v1]=b.bounds
   let n=0
@@ -544,6 +531,7 @@ export function* buildingParts(art:TownArt,selection?:number[]) {
     if(b.layer!=='building')continue
     if(selection&&!selection.includes(b.id))continue
     yield idx/art.data.features.length
+    if(b.id===unjeongId&&detailPilot){yield* schoolFacade(art,b,Wall);continue}
     art.footprint(b)
     const points=b.xy
     const num=parseInt(b.number,10)||0

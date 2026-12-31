@@ -1,65 +1,15 @@
 import type {TownArt} from './art'
 import type {Garden} from './foliage'
-import type {Pair} from './map'
-import {corners,offset,point,shade,sun,type V} from './paint'
+import {corners,offset,point,type V} from './paint'
 import {farmBeds} from './pilotSchoolPlan'
-import {bench} from './street'
+import {courtyard,southPlaza,schoolField,dressTrees} from './schoolGrounds'
 import {campusParking} from './pilotParking'
 import {playFort} from './pilotPlayground'
-import {detailPilot,starsRoom} from './map.ts'
-import {upperStep} from './pilotSchoolWalls'
+import {starsRoom} from './map.ts'
 import {retainPlants,synchronous} from './plantingSteps'
 
 const iron=0x315563,cream=0xfff5d8,milk=0xf9eedc,brass=0xf6ba53,wood=0xb26f42,teal=0x257c76
 const tau=Math.PI*2
-
-/** 운동장 쪽 끝을 둥글게 말아 올린 천막. 길과 벤치를 막지 않도록 기둥만 막는다. */
-function canopy(a:TownArt,x:number,z:number,n:number,west=false){
- const yaw=west?-Math.PI/2:0,p=a.brush(x,z,'building'),pitch=1.423,r=1.4
- const center=(u:number,v:number)=>offset(x,z,u,v,yaw)
- const arc=(u:number,j:number,lift=0):V=>{
-  const t=j/8-1/2
-  return point(center(u,r*2*t),2.274+.614*Math.cos(t*Math.PI)+lift)
- }
- const len=n*pitch
- a.sun?.awning(x,z,len,r*2,yaw)
- a.shelters.push({x,z,rx:west?r:len/2,rz:west?len/2:r,top:2.97})
- for(let k=0;k<=n;k++){
-  const u=(k-n/2)*pitch
-  if(k<n){
-   for(let j=0;j<8;j++){
-    const c=k%2?0xfffbe9:0x669bca
-    p.quad(arc(u,j),arc(u+pitch,j),arc(u+pitch,j+1),arc(u,j+1),c)
-   }
-   for(const j of [0,8]){
-    const v=arc(u,j),b=arc(u+pitch,j)
-    p.beam(v,b,.072,.136,k%2?milk:0x4982b0)
-    p.beam(arc(u,j,-.082),arc(u+pitch,j,-.082),.049,.036,cream)
-   }
-  }
-  if(k%2===0||k===n){
-   for(let j=0;j<8;j++)p.beam(arc(u,j,.014),arc(u,j+1,.014),.051,.049,0xd1e1dd)
-   const [a0,b0]=center(u,-1.102)
-   p.post(a0,b0,0,2.477,.072,iron)
-   p.post(a0,b0,0,.329,.125,0xbcc5b9)
-   p.post(a0,b0,.32,.107,.09,brass)
-   p.beam([a0,1.733,b0],arc(u,5,-.046),.073,.076,iron)
-   a.walk.solid.dot(a0,b0,.128)
-  }
- }
- const floor=a.brush(x,z,'tile')
- floor.floor(x,-.013,z,len+.38,2*r+.27,0xe1c1a4,yaw)
- p.floor(...point(center(0,1.353),-.004),len+.28,.121,cream,yaw)
- // 난간과 앉는 자리는 양끝에 두고 가운데는 양방향으로 통과할 수 있게 한다.
- if(!west)for(const side of [-1,1]){
-  const u=side*pitch*3,at=(i:number,h:number)=>point(center(u+i,-1.095),h)
-  for(const h of [.246,.874])p.beam(at(-pitch,h),at(pitch,h),.058,.065,iron)
-  for(let j=-4;j<=4;j++)p.beam(at(j*.295,.246),at(j*.295,.874),.033,.033,0x689292)
-  a.walk.solid.segment(center(u-pitch,-1.095),center(u+pitch,-1.095),.059)
-  bench(a,x+u,z+.665,0,wood)
- }
- a.shadow(x,z,.728*len,2.091,yaw)
-}
 
 // 사진지도의 1.2 × 0.6 × 0.66m 화분. 판재와 작물, 접지 그림자, 충돌이 같은 축을 쓴다.
 function boxGarden(g:Garden,x:number,z:number,kind:number,yaw:number){
@@ -141,93 +91,10 @@ function fenceGarden(g:Garden){
  a.walk.solid.dot(x,z,.202)
 }
 
-function courtyard(g:Garden){
- const a=g.art,p=a.brush(-33,9),brick=a.brush(-33,9,'brick',46)
- brick.poly([[-52,-1.68],[-15.2,-.43],[-16.05,23.45],[-34.7,22.7],[-34.51,18.36],[-52,17.7]],-.017,0xe4b499)
- // 마당 서쪽에서 후면, 남쪽을 돌아 운동장까지 연결한다.
- const tile=a.brush(-39,15,'tile',52)
- for(const [b,d] of [[[-51,-33],[-53,43]],[[-54,42],[-3,44]],[[-3,44],[6.12,44]],[[4.6,44],[4.6,-2.6]]] as [Pair,Pair][]){
-  tile.stripe(b,d,-.018,3.43,0xecd1ae,.32)
- }
- // 마당의 점선, 빗물받이와 낮은 교구함은 교실 쪽을 따라 둔다.
- for(const z of [2.9,14.88]){
-  for(let j=0;j<19;j++)p.floor(-46.7+1.48*j,-.006,z,.931,.106,cream)
-  for(const d of [-47.35,-19.62])for(let j=0;j<4;j++)p.floor(d,-.006,8.844+Math.sign(z-8.8)*(.725+1.447*j),.1,.953,cream)
- }
- for(const v of [4.29,12.03]){
-  const u=-22.82,p=a.brush(u,v,'building')
-  a.shelters.push({x:u,z:v,rx:1.86,rz:1.86,top:2.99})
-  a.sun?.roofs.dot(u,v,1.81)
-  p.post(u,v,0,.187,.441,0x917061)
-  p.post(u,v,.155,2.49,.059,iron)
-  p.post(u,v,.811,.105,.938,0xf4c780,16)
-  const at=(i:number,y:number,r:number):V=>[u+r*Math.cos(i*tau/16),y,v+r*Math.sin(i*tau/16)]
-  for(let j=0;j<16;j++){
-   const color=j%2?0xdd533e:0xeb6751
-   p.tri(at(j,2.232,1.853),at(j+1,2.232,1.853),[u,2.853,v],color)
-   p.beam(at(j,2.232,1.853),at(j+1,2.232,1.853),.07,.111,milk)
-  }
-  p.post(u,v,2.841,.131,.074,brass)
-  a.walk.solid.dot(u,v,.942);a.shadow(u,v,2.122,2.162)
-  for(const s of [-1,1])bench(a,u,v+1.378*s,s<0?0:Math.PI)
- }
+function courtyardTrees(g:Garden){
  for(const x of [-48.65,-30.04,-18.05]){
   for(const z of [1.01,16.66]){
    if(g.allowed(x,z,1.056))g.tree(x,z,x===-30.04?'cherry':'birch',3.822,true,true)
-  }
- }
-}
-
-/** 운동장 시계와 밝은 강당 지붕은 기본 교사동 높이를 따른다. */
-function schoolTrim(a:TownArt){
- const b=a.data.features.find(f=>f.id===642080883&&f.layer==='building')
- if(!b)return
- const h=b.height,p=a.brush(17,-7,'building',40)
- const yaw=-.0366
- const face=(x:number,y:number,d:number):V=>[x,y,-6.205+.0366*x+d]
- const cx=16.41,cy=h*.693
- for(let i=0;i<5;i++){
-  const x=cx-1.877+.939*i
-  p.box(...face(x,h*.591,.533),.85,h*.785,.221,[0xdb5e4e,0xe89b47,0xffd665,0x6cb792,0x458cb0][i],yaw)
- }
- p.rod(face(cx,cy,.64),face(cx,cy,.88),1.828,iron,40)
- p.rod(face(cx,cy,.88),face(cx,cy,.948),1.644,cream,40)
- for(let k=0;k<12;k++){
-  const t=k*tau/12,pt=(r:number)=>face(cx+Math.sin(t)*r,cy+Math.cos(t)*r,.961)
-  p.beam(pt(1.259),pt(1.479),.063,.068,iron)
- }
- for(const [dx,dy] of [[-.697,.446],[.883,.699]])p.beam(face(cx,cy,.993),face(cx+dx,cy+dy,.993),.129,.112,iron)
- p.rod(face(cx,cy,1.012),face(cx,cy,1.067),.151,0xe66343,12)
- p.box(...face(cx,cy-2.639,.734),4.852,1.165,.221,teal,yaw)
- a.sign('푸른꿈',...face(cx,cy-2.633,.868),3.19,.994,yaw,cream)
- const roof=a.brush(-24,-16,'building',48)
- // 밝은 체육관 금속 지붕. 짧은 리브와 채광창을 같은 경사로 얹는다.
- const pt=(u:number,v:number,dy=0)=>point(offset(-34,-16,u,v,yaw),h+.146+1.117*(1-Math.abs(u)/11.76)+dy)
- for(const d of [-1,1]){
-  roof.quad(pt(0,-13.01),pt(d*11.76,-13.01),pt(d*11.76,13.01),pt(0,13.01),0xe6ece1)
-  for(let j=-12;j<=12;j++)roof.beam(pt(0,j,.024),pt(d*11.76,j,.024),.064,.054,0xadbfbd)
-  for(const v of [-13.01,13.01]){
-   roof.tri(pt(0,v),pt(d*11.76,v),pt(0,v,-1.117),0xadc4bf)
-   roof.beam(pt(d*11.76,v),pt(0,v),.182,.154,cream)
-   roof.beam(pt(d*11.76,v,-.212),pt(0,v,-1.329),.281,.483,0xc7d4cf)
-  }
-  roof.beam(pt(d*11.76,-13.01,-.215),pt(d*11.76,13.01,-.215),.241,.458,0xb1c7c3)
- }
- roof.beam(pt(0,-12.82,.084),pt(0,12.82,.084),.624,.195,0x8eafbb)
- for(const [x,z,n] of [[-28,33.18,12],[26,-13.782,10]]){
-  const r=a.brush(x,z,'building',40)
-   const height=h+(detailPilot&&x>0?upperStep+.235:0)
-  for(let j=0;j<3;j++)for(let i=0;i<n;i++){
-     const cell=(u:number,v:number,dh=0)=>point(offset(x,z,2.208*(i-(n-1)/2)+u,2.296*(j-1)+v,yaw),height+.233-.241*v+dh)
-   const c=i%3?0x375d78:0x42687e
-   r.quad(cell(-1.076,-1.083),cell(1.076,-1.083),cell(1.076,1.083),cell(-1.076,1.083),c,undefined,[sun(c,.14),c,shade(c,.22),c])
-   for(const d of [-1,1]){
-    r.beam(cell(-1.07,d*1.069),cell(1.07,d*1.069),.057,.05,0xbad2d9)
-    r.beam(cell(d*1.06,-1.08),cell(d*1.06,1.08),.058,.051,0xbad2d9)
-    r.beam(cell(d*.86,-.861),cell(d*.86,-.861,-.717),.061,.066,iron)
-   }
-   for(let k=-2;k<=2;k++)r.beam(cell(-1.05,k*.352,.014),cell(1.05,k*.352,.014),.022,.018,0x7498ab)
-   r.beam(cell(0,-1.063,.011),cell(0,1.061,.011),.028,.025,0x9db6c6)
   }
  }
 }
@@ -249,18 +116,17 @@ export function* campusParts(g:Garden){
  yield
  campusParking(a)
  yield
- schoolTrim(a)
- yield
  playFort(a)
  yield
  fenceGarden(g)
  yield
+ courtyardTrees(g)
+ dressTrees(g)
  courtyard(g)
  yield
- canopy(a,17.31,.441,8)
- canopy(a,8.276,6.333,4,true)
- canopy(a,8.276,16.49,6,true)
- canopy(a,8.276,35.86,6,true)
+ southPlaza(g)
+ yield
+ schoolField(g)
  // 운동장 가장자리의 급수대. 낮은 단과 서로 다른 높이의 수도꼭지.
  const x=8.22,z=28.22,p=a.brush(x,z)
  p.box(x,.387,z,1.12,.792,3.092,0x568e91,0,iron)

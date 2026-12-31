@@ -19,7 +19,7 @@ export function visited(s:Student){
  return ['entrance',...explorePlaces.filter(p=>!!s.me.photos[p.id]).map(p=>p.id),...(s.me.bag.includes('fish')?['water']:[])]
 }
 const angles:Record<string,Setting>={
- entrance:{x:29,z:3,az:12,tilt:0},
+ entrance:{x:place('entrance').x,z:place('entrance').z,az:8,tilt:-4,side:-1,distance:3.6},
  P1:{x:-104.1,z:-25.2,az:63,tilt:8},
  P2:{x:-75.8,z:-70.9,az:49,tilt:8},
  P3:{x:-138.2,z:15.2,az:57,tilt:8},

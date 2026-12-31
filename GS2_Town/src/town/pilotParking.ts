@@ -208,8 +208,22 @@ export function campusParking(a:TownArt){
  const at=(u:number,v:number)=>offset(-49,-46.61,u,v,yaw)
  const paint=(u:number,v:number,w:number,d:number,c:number,y=-.007)=>p.floor(...point(at(u,v),y),w,d,c,yaw)
  asphalt.poly([at(-2,-.64),at(99,-.64),at(99,16.72),at(33,16.72),at(33,13),at(-2,13)],-.021,0x929b9e)
- a.brush(-32,-32,'brick').floor(...point(at(15.55,13.65),-.017),34.7,1.31,0xda9d83,yaw)
- a.brush(15,-28,'brick').floor(...point(at(65.6,17.64),-.017),65.28,1.88,0xe2ab96,yaw)
+ // 서쪽 끝 비어 있던 후면 여유 폭에 두 면을 추가하고 기존 주차열은 보존한다.
+ for(const u of [35.6,39.28]){
+  const v=13.67
+  paint(u,v,3.64,5.25,ivory,-.012)
+  paint(u,v,3.48,5.05,0x397fb6,-.01)
+  const mark=(x:number,z:number)=>at(u+x,v+z)
+  p.disk(...point(mark(-.236,-.891),-.004),.165,.165,ivory,12)
+  const line=(a:number,b:number,c:number,d:number)=>p.stripe(mark(a,b),mark(c,d),-.005,.125,ivory,.044)
+  line(-.24,-.61,-.119,.18);line(-.15,-.22,.312,-.22);line(-.119,.18,.47,.18)
+  line(.47,.18,.717,.696);line(.717,.696,.896,.629)
+  for(let i=0;i<19;i++){
+   const t=(i+2)*Math.PI/12,r=t+Math.PI/12
+   line(-.279+.5*Math.cos(t),.397+.5*Math.sin(t),-.279+.5*Math.cos(r),.397+.5*Math.sin(r))
+  }
+  for(const s of [-1,1])paint(u+s*.859,v+2.125,.571,.139,ink,-.005)
+ }
  const occupied=[[1,2,5,6,7,11,12,13,16,19,20,21,25,27,30,31,33],[1,3,4,8,9,11,14,15]]
  if(detailPilot){
   occupied[0].push(3,8,10,15,22,28,32)

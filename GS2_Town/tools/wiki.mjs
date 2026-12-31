@@ -21,6 +21,12 @@ import {lanes,stripes} from '../src/field/shared/traffic.ts'
 
 // 촬영 경로는 GS2_Town 기준이다. 다른 PC에서는 HTML에 이미 들어 있는 사진을 그대로 유지한다.
 const originals={
+ "schoolSouth": "evidence/world-update/schoolSouth.jpg",
+ "schoolCourt": "evidence/world-update/schoolCourt.jpg",
+ "shopSigns": "evidence/world-update/shopSigns.jpg",
+ "roofs": "evidence/world-update/roofs.jpg",
+ "roadside": "evidence/world-update/roadside.jpg",
+ "reedDeck": "evidence/world-update/reedDeck.jpg",
  "audio": "output/playwright/wiki-sound/audio.jpg",
  "audioTouch": "output/playwright/wiki-sound/touch.jpg",
  "menuKeys": "evidence/student-ui/menuKeys.jpg",
@@ -123,10 +129,10 @@ const originals={
  "gym": "evidence/indoor-stars/gym.png",
  "pc": "evidence/indoor-stars/lab.png",
  "hall": "evidence/indoor-stars/hall.png",
- "school": "output/playwright/wiki-final/yard.jpg",
+ "school": "evidence/world-update/schoolDoor.jpg",
  "garden": "evidence/student-ui/garden.jpg",
  "wave": "evidence/greeting/hello-friend.png",
- "schoolDay": "evidence/city/after/school.jpg",
+ "schoolDay": "evidence/world-update/schoolWhole.jpg",
  "street": "evidence/city/after/avenue.jpg",
  "pond": "evidence/city/after/lake.jpg",
  "roses": "evidence/city/after/garden.jpg",
@@ -137,7 +143,7 @@ const originals={
  "area": "output/playwright/wiki-now/zones.jpg",
  "paths": "output/playwright/wiki-now/paths.jpg",
  "block": "output/playwright/districts/boundary.png",
- "bus": "evidence/student-ui/bus.jpg",
+ "bus": "evidence/world-update/bus.jpg",
  "roseCard": "evidence/student-ui/roseCard.jpg",
  "net": "output/playwright/nature/net.png",
  "give": "output/playwright/nature/donate.png",
@@ -192,7 +198,7 @@ const originals={
  "labTrap": "output/playwright/wiki-final/flytrap-grown.jpg",
  "labGroup": "output/playwright/wiki-final/carnivores.jpg",
  "arena": "evidence/student-ui/arena.jpg",
- "map": "evidence/student-ui/map.jpg",
+ "map": "evidence/world-update/map.jpg",
  "trail": "output/playwright/wiki-now/scenes.jpg",
  "lab": "output/playwright/wiki-review/lab89.jpg",
  ...Object.fromEntries(['strawberry','bean','lithops','sunflower','glory','flytrap'].map(id=>

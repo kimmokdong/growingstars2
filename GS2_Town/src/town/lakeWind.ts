@@ -4,12 +4,13 @@ import {random,TAU,type Pair} from './map'
 import {riseAt} from './terrain'
 import type {Garden} from './foliage'
 import {synchronous} from './plantingSteps'
+import {windPlan} from './lakePlan'
 
 const cream=0xfff4d6,red=0xe75540,gold=0xffb633,ink=0x264759,sea=0x248e91,wood=0xa3603e
 const fabric=[red,gold,sea,0x4d87d4,0xf986a7,0x9162b6]
 
 function mill(g:Garden){
- const a=g.art,x=-404,z=-1174,p=new Paint(),y=riseAt(x,z)
+ const a=g.art,{x,z}=windPlan.mill,p=new Paint(),y=riseAt(x,z)
  // 경사진 잔디에 묻히는 석축만 아래로 길게 두고 지붕과 회전축은 수평을 맞춘다.
  p.post(0,0,-1.06,1.62,4.28,0x85736b,24,4.16)
  p.post(0,0,.51,12.35,4.1,cream,24,2.52)
@@ -133,16 +134,16 @@ export function* lakeWindParts(g:Garden){
    a.walk.preferred.segment(b,d,w/2)
   }
  }
- trail([[-429,-1228],[-429,-1221],[-424,-1215],[-421,-1210],[-416,-1204],[-415,-1197],[-420,-1188],[-421,-1180],[-418,-1172],[-415,-1167],[-411,-1165],[-404,-1164],[-404,-1168]],2.94)
- trail([[-404,-1164],[-390,-1162],[-375,-1166],[-365,-1165],[-356,-1160],[-355,-1152],[-365,-1145],[-383,-1143],[-403,-1147],[-419,-1155],[-430,-1166],[-433,-1184],[-427,-1194],[-415,-1197],[-399,-1201],[-377,-1204],[-357,-1196],[-347,-1186],[-345,-1172],[-356,-1160]],2.21)
- tile.disk(-404,-.026,-1174,8.6,8.6,0xd9af83,40)
- tile.disk(-404,-.023,-1174,7.8,7.8,0xf5deac,40)
+ for(const {xy,width} of windPlan.paths)trail(xy,width)
+ const {mill:base,yard}=windPlan
+ tile.disk(base.x,-.026,base.z,base.rx,base.rz,0xd9af83,40)
+ tile.disk(base.x,-.023,base.z,7.8,7.8,0xf5deac,40)
  mill(g)
  yield
  for(const [i,[x,z,h,s]] of [[-383,-1193,14,1.44],[-358,-1190,19,1.38],[-353,-1181,12,1.19],[-372,-1180,10,1.1],[-346,-1159,16,1.47],[-383,-1157,13,1.2],[-367,-1159,9,1.08],[-423,-1186,11,1.04]].entries())kite(g,i,x,z,h,s)
  // 윷놀이판과 둥근 말, 모서리를 둥글게 다듬은 대형 윷가락
- const cx=-375,cz=-1183
- tile.disk(cx,-.024,cz,9.3,9.3,0xc68854,36)
+ const {x:cx,z:cz}=yard
+ tile.disk(cx,-.024,cz,yard.rx,yard.rz,0xc68854,36)
  tile.disk(cx,-.021,cz,8.84,8.84,0xf3d9a1,36)
  for(let i=0;i<20;i++){
   const pt=(j:number):Pair=>[cx+7.54*Math.sin(j*TAU/20),cz+7.54*Math.cos(j*TAU/20)]

@@ -1,7 +1,7 @@
 import {cp,mkdir,copyFile,readdir} from 'node:fs/promises'
 import {resolve} from 'node:path'
 
-const town=['walk','map','campuses','crossings','railDeck','waterBridges','surfaces','mapPatch','pilotDistrict','lakePlan','daylight'].map(name=>'src/town/'+name+'.ts')
+const town=['walk','map','pilotSchoolPlan','campuses','crossings','railDeck','waterBridges','surfaces','mapPatch','pilotDistrict','lakePlan','daylight'].map(name=>'src/town/'+name+'.ts')
 const filesToCopy=[...town,'src/river/species.ts']
 const folders=['server','src/field/shared']
 

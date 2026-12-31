@@ -10,7 +10,7 @@ export type Walk={
 }
 // 학교 앞과 정류장 주변은 문, 관찰 지점, 승하차 위치를 비워 두고 보도 한쪽을 쓴다.
 const local:[District,number,number,number,number,boolean][]=[
- ['school',29.1,2.2,38.6,4.5,false],
+ ['school',-12.68,3.91,-3.74,3.91,false],
  ['school',40.5,4.2,48.5,4.2,true],
  ['school',56.75,-6.6,56.75,2.1,false],
  ['school',65.25,13,65.25,23.5,false],

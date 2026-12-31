@@ -58,8 +58,10 @@ function station(g:Garden){
  }
  p.box(x,2.33,z,2.68,.75,.296,mint)
  p.box(x,2.706,z,2.75,.066,.35,cream)
- art.sign('야당역',x,2.33,z+.16,1.52,.58)
- art.sign('야당역',x,2.33,z-.16,1.52,.58,Math.PI)
+ for(const side of [-1,1]){
+   p.panel(x,2.33,z+side*.19,2.62,.69,0,mint)
+   art.sign('야당역',x,2.33,z+side*.206,2.04,.65,side===1?0:Math.PI)
+ }
  for(const u of [623.84,628.01])bed(g,u,-564.4,1.34,.63,mint)
  bench(art,625.94,-563.51,Math.PI)
  bed(g,632.24,-565.1,.76,3.41,navy)

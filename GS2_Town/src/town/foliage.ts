@@ -15,6 +15,7 @@ import { Space,type Walking } from './walk'
 import { Paint, mix, shade, sun, type V } from './paint'
 import { PlantPaint,plantMaterial } from './plantCards.ts'
 import { breeze } from './pilotWind.ts'
+import {recolorTree} from './seasons'
 import { canopyCover, canopyTint, openGarden, patch } from './planting'
 import { PlantCells,PlantWindow,plantSeed,plotIndex,step,touchesView,type PlantSeed } from './foliageCells.ts'
 
@@ -141,6 +142,7 @@ async function models(art:TownArt,only?:Flora) {
     }))
     obj.material.dispose()
     surfaceDetail(mat,geometry,stone.includes(key as Rock))
+    if(key==='apple')recolorTree(geometry,key,'spring')
     if(only!=='cherry')out.set(key,{geometry,mat})
     if(key==='oak'&&(!only||only==='cherry')) {
       const cherry=only==='cherry'?geometry:geometry.clone(),col=cherry.getAttribute('color')
@@ -217,7 +219,8 @@ export class Garden {
     }
     let list=this.plants.get(name)
     if(!list){list=[];this.plants.set(name,list)}
-    const shade=detailPilot&&(name==='oak'||name==='birch'||name==='sapling')?canopyTint(x,z,col):col
+    const tone=detailPilot&&(name==='oak'||name==='birch'||name==='sapling')?canopyTint(x,z,col):col
+    const shade=({0x965d42:0xa1dba9,0xa6774c:0xb7edb2,0xb59158:0xd7f5ae,0xdad48d:0xe7f5ab} as Record<number,number>)[tone]??tone
     list.push(plantSeed(x,y+riseAt(x,z),z,k,scaleY,yaw,shade))
     return true
   }

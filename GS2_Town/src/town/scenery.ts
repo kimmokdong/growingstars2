@@ -15,22 +15,23 @@ export function frame(art:TownArt,x:number,z:number,yaw:number,w:number) {
 /** 정차 표시는 이 지점에서 보이는 가상 승강장이다. 실도로의 실제 정류장 표지와 형태를 구별한다. */
 export function stops(art:TownArt){
   if(starsRoom)for(const stop of lakeStops){
-    // 호수공원 산책길 위에는 벽과 기둥을 세우지 않고 탑승 위치를 색으로 표시한다.
     const {x,z}=stop,p=art.brush(x,z)
-    p.disk(x,.028,z,1.58,1.58,0xe5bc68,40)
-    p.disk(x,.036,z,1.47,1.47,0xfffae2,40)
-    p.disk(x,.044,z,1.32,1.32,0x287d78,40)
-    p.floor(x,.052,z,1.24,1.39,ivory)
-    p.floor(x,.057,z-.14,1.07,.59,0x24525a)
-    p.floor(x,.06,z-.55,.53,.09,0xf4ba47)
+    const east=stop.id==='bus8',tone=east?0x234c73:0x287d78
+    p.disk(x,.028,z,1.58,1.58,gold,40)
+    p.disk(x,.036,z,1.49,1.49,ivory,40)
+    p.disk(x,.044,z,1.33,1.33,tone,40)
+    // 탑승원 위의 버스는 바닥 그림으로만 표시한다.
+    p.floor(x,.052,z,1.35,1.18,ivory)
+    p.floor(x,.053,z,1.16,1.43,ivory)
+    p.floor(x,.057,z-.12,1.13,.62,0x24525a)
+    p.floor(x,.061,z-.56,.54,.079,gold)
+    p.floor(x,.062,z-.12,.046,.62,ivory)
+    p.floor(x,.062,z+.31,1.09,.059,tone)
     for(const side of [-1,1]){
-      p.disk(x+side*.39,.057,z+.41,.105,.105,gold,14)
-      p.floor(x+side*.38,.052,z+.75,.2,.2,0x274c51)
+      p.disk(x+side*.42,.062,z+.49,.115,.115,gold,12)
+      p.floor(x+side*.41,.054,z+.75,.22,.23,0x274c51)
+      p.floor(x+side*.72,.054,z-.28,.14,.26,ivory)
     }
-    p.box(x,1.58,z-1.45,2.41,.49,.116,0x1e615c)
-    p.box(x,1.85,z-1.45,2.45,.064,.143,0xfac153)
-    art.sign(stop.id==='bus7'?'호수공원 셔틀':'호수 동쪽 셔틀',x,1.58,z-1.38,1.92,.264,0,ivory)
-    for(const side of [-1,1])p.rod([x,1.12,z-1.45],[x+side*.21,1.36,z-1.45],.045,0xffca58,7)
   }
   const colors=[0x318c78,0x6e9044,0xb6644f,0x6185b3,0x328999,0x3b6da0,0xc87935]
   for(const stop of landmarks.filter(l=>l.id.startsWith('bus'))){
@@ -80,9 +81,9 @@ export function stops(art:TownArt){
       p.quad(w.at(-2.04,y,v),w.at(2.04,y,v),w.at(2.04,y1,v+.181),w.at(-2.04,y1,v+.181),j%3===1?sun(c,.16):c)
       for(const u of [-2,-1,0,1,2])p.beam(w.at(u,y+.024,v),w.at(u,y1+.024,v+.181),.043,.052,ivory)
     }
-    w.box(0,2.085,.893,4.093,.316,.116,0x253f47)
+    w.box(0,2.057,.893,4.093,.386,.116,0x253f47)
     w.box(0,2.235,.902,4.115,.067,.145,gold)
-    w.text(stop.name,0,2.074,.96,Math.min(2.43,stop.name.length*.239),.248,ivory)
+    w.text(stop.name,0,2.074,.96,Math.min(2.43,stop.name.length*.37),.333,ivory)
     for(const s of [-1,1])w.box(s*1.858,2.078,.953,.112,.121,.084,0xffc968)
     w.shadow(0,.18,3.81,1.978)
     const post=schoolBay?2.191:-2.191
@@ -91,7 +92,7 @@ export function stops(art:TownArt){
     p.post(u,v,0,.441,.127,c,9)
     p.rod(w.at(post,2.5,.489),w.at(post,2.5,.586),.394,ivory,20)
     p.rod(w.at(post,2.5,.583),w.at(post,2.5,.596),.339,c,20)
-    w.text('B',post,2.533,.61,.373,.42,ivory)
+    w.text('B',post,2.533,.61,.43,.53,ivory)
     art.walk.solid.dot(u,v,.139)
     art.walk.solid.polygon(corners(x,z,3.73,1.1,yaw))
     for(let j=0;j<10;j++){

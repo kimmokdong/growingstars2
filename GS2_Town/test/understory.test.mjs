@@ -35,7 +35,7 @@ walk.solid.record=walk.preferred.record=()=>assert.fail('시각용 지피식물�
 generate((...row)=>rows.push(row))
 
 test('지도와 보행 판정은 유지하고 같은 시드로 군락의 위치·높이·색을 재현한다',()=>{
-  assert.equal(props.length,23409)
+  assert.equal(props.length,23468)
   let n=0
   generate((...row)=>assert.deepEqual(row,rows[n++]))
   assert.equal(n,rows.length)

@@ -25,9 +25,9 @@ const pink=[0xffccdb,0xffe4d8,0xffc4d1,0xffede7,0xffb4bf]
 // 배경의 잔디에 발밑 크기의 여러 가닥을 더한다. 뿌리에서 짙고 끝으로 갈수록 빛이 든다.
 function tuft(){
  const p=new Paint(),r=random(8641)
- for(let i=0;i<17;i++){
+ for(let i=0;i<13;i++){
   const a=r()*TAU,x=r()*.32-.16,z=r()*.29-.145
-  const u=Math.cos(a),v=Math.sin(a),w=.012+r()*.017,h=.058+r()*.147
+  const u=Math.cos(a),v=Math.sin(a),w=.015+r()*.019,h=.058+r()*.147
   const tip:V=[x+v*h*.57,h,z+u*h*.57]
   const b=r()<.5?0xd3dfba:0xb6ca9b
   p.tri([x-u*w,-.048,z+v*w],[x+u*w,-.048,z-v*w],tip,b,[b,b,0xfffcea])
@@ -41,9 +41,9 @@ function flowers(){
   for(let j=0;j<5;j++){
    const a=j*TAU/5+z
    const pt=(u:number,v:number):V=>[x+Math.sin(a)*u+Math.cos(a)*v,h+.32*u,z+.021+Math.cos(a)*u-Math.sin(a)*v]
-   p.quad(pt(0,0),pt(.036,-.021),pt(.063,0),pt(.036,.021),0xfffae7)
+   p.tri(pt(.017,-.023),pt(.065,0),pt(.017,.023),0xfffae7)
   }
-  p.disk(x,h+.009,z+.021,.022,.022,0xffbd31,6)
+  p.disk(x,h+.009,z+.021,.026,.026,0xffbd31,5)
  }
  return p
 }
@@ -112,7 +112,7 @@ export function lawnDetails(art:TownArt,data:MapData){
   return art.walk.preferred.contains(x,z,.29)||art.shopPaving.contains(x,z,.24)||art.yardPaving?.contains(x,z,.25)
  }
  function includesPath(x:number,z:number){
-  return hard.contains(x,z,.24)||walkway(x,z)||inDrive(x,z,1.6)||inParking(x,z,.25)||inPlaySite(x,z,.25)||onLilyDeck(x,z,.28)
+  return art.paving.contains(x,z,.4)||hard.contains(x,z,.24)||walkway(x,z)||inDrive(x,z,1.6)||inParking(x,z,.25)||inPlaySite(x,z,.25)||onLilyDeck(x,z,.28)
  }
  // 발밑 낙엽을 만들 때 살펴본 나무 중 가장 가까운 곳과 주변 수관 밀도를 소리에도 쓴다.
  const grove={x:0,z:0,cover:0,time:0}
@@ -133,13 +133,22 @@ export function lawnDetails(art:TownArt,data:MapData){
    if((i+j)%stride)continue
    const r=random(Math.imul(i,73856093)^Math.imul(j,19349663))
    const u=i+r(),v=j+r(),patch=Math.sin(u*.778+v*.35)+Math.sin(v*.617-u*.21)+r()*1.47
+   if((u-x)**2+(v-z)**2>radius*radius)continue
    if(patch<.69||includesPath(u,v)||solid.contains(u,v,.157))continue
    const size=(.51+r()*.46)*Math.min(1.5,.67+patch*.28)
    const tint=palette[Math.floor(r()*palette.length)]
    put(blades,u,v,-.028,r()*TAU,snow?size*.58:size,tint)
    if(patch>1.58){
-    if(!includesPath(u+.26,v-.08))put(blades,u+.26,v-.08,-.028,r()*TAU,size*.74,tint)
-    if(!snow&&season!=='winter'&&r()<.139&&!includesPath(u+.17,v-.09))put(daisies,u+.17,v-.09,-.032,r()*TAU,size*.84)
+    if(!includesPath(u+.26,v-.08)&&!solid.contains(u+.26,v-.08,.2))put(blades,u+.26,v-.08,-.028,r()*TAU,size*.74,tint)
+    const meadow=Math.sin(u*.44+v*.32)+Math.cos(v*.51-u*.16)
+    if(!snow&&season!=='winter'&&meadow>.75&&r()<.62){
+     const flower=meadow>1.55?0xffd769:0xfffcef
+     for(let k=0;k<4;k++){
+      const a=r()*TAU,d=.16+r()*.72,px=u+Math.cos(a)*d,pz=v+Math.sin(a)*d
+      if(includesPath(px,pz)||solid.contains(px,pz,.24))continue
+      put(daisies,px,pz,-.032,r()*TAU,size*(.76+r()*.46),flower)
+     }
+    }
    }
   }
   let nearest=16*16

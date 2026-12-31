@@ -173,7 +173,10 @@ export function closeCrown(g:THREE.BufferGeometry,birchType:boolean,apple:boolea
       crownFans(tip,sub,subTint,rng,tri,true)
     }
   }
-  if(apple)mountApples(g,pos,rgb,tri)
+  if(apple){
+    g.userData.fruit=[]
+    mountApples(g,pos,rgb,tri)
+  }
   for(const [k,values] of [['position',pos],['normal',nrm],['color',rgb],['uv',uv]] as const){
     g.setAttribute(k,new THREE.Float32BufferAttribute(values,k==='uv'?2:3))
   }
@@ -222,6 +225,7 @@ function mountApples(geo:THREE.BufferGeometry,positions:number[],colors:number[]
     out.subVectors(sphere.center,surface).normalize()
     const r=sphere.radius*(.684+rng()*.12)
     const center=surface.clone().addScaledVector(out,r*.345).addScaledVector(up,-r*.365)
+    geo.userData.fruit.push({start:positions.length/3,center:center.toArray(),r})
     const axis=out.clone().cross(up).normalize()
     const ring:V[][]=[]
     const phase=rng()*TAU

@@ -4,6 +4,7 @@ import {gameCrossings,districtCrossings,gateWalks,southWalks} from './crossings.
 
 import {districtEnd,railLanes,railPath,deckHalf} from './railDeck.ts'
 import {waterSpans} from './waterBridges.ts'
+import {schoolPassage,schoolWings,unjeongId} from './pilotSchoolPlan.ts'
 
 const bucket = (x:number,z:number) => Math.floor(x/8) + Math.floor(z/8)*2048
 type Barrier = { x:number;z:number;u:number;v:number;r:number;polygon?:Pair[];holes?:Pair[][] }
@@ -189,7 +190,16 @@ export class Walking {
     let i=0
     for(const f of data.features) {
       if(++i%32===0)yield i/data.features.length
-      if(f.layer==='building' && !f.base)this.solid.polygon(f.xy,.035,f.surveyed?f.holes:undefined)
+      if(f.layer==='building' && !f.base){
+        if(f.id===unjeongId&&data.boundary){
+          const {west,...wings}=schoolWings(f)
+          const {room,steps,columns}=schoolPassage(west)
+          for(const part of Object.values(wings))this.solid.polygon(part.xy,.035)
+          this.solid.polygon(room,.035)
+          this.solid.polygon(steps,.035)
+          for(const [x,z] of columns)this.solid.dot(x,z,.392)
+        }else this.solid.polygon(f.xy,.035,f.surveyed?f.holes:undefined)
+      }
       if(f.layer==='campus'&&f.id!==641490972){
         const gate=data.boundary&&campusGate(f)
         if(!gate)this.solid.polygon(f.xy,.1)

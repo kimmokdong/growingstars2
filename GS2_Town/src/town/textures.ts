@@ -5,9 +5,10 @@ import {random, TAU,fullTown} from './map'
 import type {UV} from './paint'
 import { architectureMap, type FacadeKey } from './facade'
 
-export type MaterialKey=FacadeKey|'schoolwood'|'solid'|'bare'|'building'|'fascia'|'ink'|'shade'|'leaves'|'plantShade'|'grass'|'sand'|'road'|'brick'|'rubber'|'tile'|'concrete'|'planks'|'timber'
+export type MaterialKey=FacadeKey|'pavers'|'schoolwood'|'solid'|'bare'|'building'|'fascia'|'ink'|'shade'|'leaves'|'plantShade'|'grass'|'sand'|'road'|'brick'|'rubber'|'tile'|'concrete'|'planks'|'timber'
+export const turfColor=0xb0d18c
 export const repeat:Partial<Record<MaterialKey,number>>={
-  grass:8,sand:6,road:5,brick:2.2,rubber:3,tile:2.8,concrete:3.2,planks:2.4,roof:6.4
+  pavers:10.08,grass:15.7,sand:6,road:9.7,brick:2.2,rubber:3,tile:2.8,concrete:9.3,planks:2.4,roof:6.4
 }
 const canvas = (w:number,h=w) => {
   const c=document.createElement('canvas')
@@ -56,8 +57,10 @@ function surface(type:MaterialKey) {
   const fill=(color:string)=>{c.fillStyle=color;c.fillRect(0,0,n,n)}
   fill('#f2f1ee')
   function noise(count:number,size:number,dark:string,light:string,aspect=1) {
+    const split=Math.round(count*.54)
+    c.fillStyle=dark
     for(let i=0;i<count;i++){
-      c.fillStyle=rng()>.46?dark:light
+      if(i===split)c.fillStyle=light
       const v=size*(.4+rng()*.7)
       c.fillRect(n*rng(),n*rng(),v,v*aspect)
     }
@@ -74,21 +77,48 @@ function surface(type:MaterialKey) {
   }
   if(type==='grass'||type==='sand') {
     const grass=type==='grass'
-    fill(grass?'#f1f1e1':'#faf5ef')
-    for(const r of [95,48,23,11]){
-      flecks(12600/r,r,grass?'#527e440b':'#9b734508',.6)
-      flecks(9500/r,r,grass?'#fffde219':'#fffaea16',.65)
-    }
-    noise(grass?14830:5300,grass?3.8:2.1,grass?'#53763d28':'#99714239','#fffff675',.62)
+    fill(grass?'#e9ebd9':'#faf5ef')
     if(grass){
-      for(let i=0;i<850;i++){
-        const x=n*rng(),y=n*rng(),h=1+rng()*6
-        c.fillStyle=rng()<.56?'#7e9d4940':'#fffacf5e'
-        c.beginPath();c.moveTo(x-1,y);c.lineTo(x-h,y-h);c.lineTo(x,y-h*.3)
-        c.lineTo(x+2,y-h*1.12);c.lineTo(x+1.7,y-h*.26);c.lineTo(x+h,y-h*.68);c.lineTo(x+1,y)
-        c.fill()
+      // 짧은 붓질은 같은 색끼리 모아 한 번에 찍는다.
+      noise(13000,2.9,'#59774332','#fffcea74',.78)
+      const dark=new Path2D(),mid=new Path2D(),light=new Path2D()
+      for(let i=0;i<1080;i++){
+        const x=n*rng(),y=n*rng()
+        const lean=rng()*1.65-.89,h=4.5+rng()*8,count=2+Math.floor(3*rng())
+        const ink=rng()<.24?dark:mid
+        for(let j=0;j<count;j++){
+          const u=x+j*2.8,v=y+rng()*3,l=h*(.54+.5*rng())
+          const dx=(lean+j*.32-.42)*l,dy=l*(.6+.4*rng())
+          const brush=j===count-1?light:ink
+          brush.moveTo(u-1.5,v)
+          brush.quadraticCurveTo(u+dx*.21-1,v-dy*.58,u+dx,v-dy)
+          brush.lineTo(u+1.1,v);brush.closePath()
+        }
       }
+      // 세 잎의 빛과 그늘을 나누고, 큰 포기 옆에는 작은 포기를 둔다.
+      for(let i=0;i<78;i++){
+        const x=24+rng()*(n-48),y=24+rng()*(n-48)
+        for(let k=0;k<2;k++){
+          const a=rng()*TAU,s=(k?.67:1)*(2.35+rng()*1.8)
+          const u=x+k*13*Math.cos(a),v=y+k*13*Math.sin(a)
+          for(let j=0;j<3;j++){
+            const t=a+j*TAU/3,dx=Math.cos(t)*s,dy=Math.sin(t)*s
+            const brush=j===0?light:j===1?mid:dark
+            brush.moveTo(u,v)
+            brush.bezierCurveTo(u+dx-dy*1.42,v+dy+dx*1.42,u+dx*2.35-dy,v+dy*2.35+dx,u+dx*1.9,v+dy*1.9)
+            brush.bezierCurveTo(u+dx*2.35+dy,v+dy*2.35-dx,u+dx+dy*1.42,v+dy-dx*1.42,u,v)
+          }
+        }
+      }
+      c.fillStyle='#59885054';c.fill(mid)
+      c.fillStyle='#3f70455c';c.fill(dark)
+      c.fillStyle='#ffffcbe6';c.fill(light)
     } else {
+      for(const r of [95,48,23,11]){
+        flecks(12600/r,r,'#9b734508',.6)
+        flecks(9500/r,r,'#fffaea16',.65)
+      }
+      noise(5300,2.1,'#99714239','#fffff675',.62)
       flecks(70,6,'#bbaa8525',.62);flecks(46,3.7,'#9a835344',.74)
       noise(1100,3,'#88654724','#fffdfa7a',.72)
       for(let i=0;i<55;i++){
@@ -104,7 +134,13 @@ function surface(type:MaterialKey) {
     for(let z=0;z<n-.01;z+=h)for(let x=(brick&&Math.round(z/h)%2?-w*.5:0);x<n-.01;x+=w){
       const v=fullTown&&!wood?224+Math.floor(rng()*31):238+Math.floor(rng()*17)
       c.fillStyle='rgb('+[v,v-(brick?Math.round(rng()*17):3),v-(brick?Math.round(rng()*28):6)]+')'
-      c.beginPath();c.roundRect(x+1,z+1,w-2,h-2,brick?3:1);c.fill()
+      const chip=wood?0:rng()<.23?2+rng()*4:1
+      c.beginPath();c.roundRect(x+1,z+1,w-2,h-2,[1,chip,brick?2:1,1]);c.fill()
+      if(!wood&&rng()<.15){
+        c.fillStyle='#72855270'
+        const u=x+3+rng()*(w-25)
+        for(let j=0;j<7;j++)c.fillRect(u+j*2,z+h-2,3,1+rng()*2)
+      }
       c.fillStyle='#ffffffb4';c.fillRect(x+2,z+1,w-4,1.5)
       c.fillStyle='#493b351f';c.fillRect(x+2,z+h-3,w-3,1.7)
       if(wood) {
@@ -116,24 +152,22 @@ function surface(type:MaterialKey) {
     }
     noise(3300,1.5,'#716b6439','#ffffffaf',.82)
   } else if(type==='road') {
-    fill('#eeece9')
-    if(fullTown){
-      flecks(120,32,'#74807d1b',.64)
-      noise(25500,1.78,'#48515a31','#f8fff58b')
-    }else noise(21800,2.3,'#3e434933','#fbfff987')
-    flecks(380,4,'#71767a32',.67);flecks(410,3,'#fffef66d',.83)
-    flecks(96,13,'#aba6991f',.52)
+    fill('#efeeeb')
+    noise(23000,1.36,'#37474c29','#fefff781')
+    flecks(550,2.1,'#515d6320',.68)
+    flecks(460,1.8,'#fffef636',.77)
   } else if(type==='rubber') {
     fill('#f8f4f3');noise(15100,2.6,'#7c639444','#fffaf6af',.85)
     flecks(390,3,'#ad77694f',.53)
   } else {
-    if(fullTown&&type==='concrete'){
-      flecks(460,21,'#b4967532',.56)
-      flecks(580,6,'#755f4f39',.69)
+    fill('#f6f2eb')
+    noise(19400,1.38,'#8d70543a','#fffffbab',.87)
+    flecks(950,1.6,'#795d4029',.62)
+    for(let i=0;i<48;i++){
+      const x=rng()*n,y=rng()*n,r=1.1+rng()*1.6
+      c.fillStyle='#8a6a493d';c.beginPath();c.ellipse(x,y,r,r*.7,.42,0,TAU);c.fill()
+      c.fillStyle='#fffff499';c.fillRect(x-r*.7,y-r*.58,r,.85)
     }
-    flecks(134,27,'#b2998011',.62);flecks(90,17,'#f8f3dc42',.61)
-    noise(14600,2.13,'#87776748','#fffcea8c',.8)
-    flecks(900,3,'#bbb39f28',.61)
   }
   return texture(c)
 }
@@ -189,6 +223,26 @@ function timber(){
 }
 
 export function makeTexture(key:MaterialKey) {
+  if(key==='pavers'){
+    // 한 줄 24장 × 48줄. 홀수 줄의 첫 반 장은 끝까지 같은 색·얼룩·모서리를 이어 그린다.
+    const c=canvas(784,768),rng=random(642080883)
+    c.fillStyle='#898780';c.fillRect(0,0,784,768)
+    for(let j=0;j<48;j++)for(let i=0;i<24;i++){
+      const x=16+32*i-16*(j%2),y=j*16,k=rng(),v=179+Math.round(rng()*23)
+      c.fillStyle=k<.021?'#d39574':k<.055?'#e3ded0':'rgb('+[v+4,v+1,v-5]+')'
+      c.beginPath();c.roundRect(x+.57,y+.53,30.95,15.01,1.13);c.fill()
+      c.fillStyle='#fff6e49c';c.fillRect(x+1.2,y+.69,29.47,.94);c.fillRect(x+.73,y+1.2,.84,13.62)
+      c.fillStyle='#675f5645';c.fillRect(x+1.43,y+14.21,29.43,1.11)
+      for(let q=0;q<6;q++){
+        c.fillStyle=q%2?'#fffff72a':'#493d3016'
+        c.fillRect(x+1.42+25*rng(),y+2+11*rng(),1+3*rng(),.65+rng())
+      }
+    }
+    for(let j=1;j<48;j+=2)c.drawImage(c.canvas,0,j*16,16,16,768,j*16,16,16)
+    const tile=canvas(768)
+    tile.drawImage(c.canvas,-16,0)
+    return texture(tile)
+  }
   if(key==='schoolwood'){
     const atlas=canvas(1024),wood=canvas(768,240)
     paintFinishes(atlas)

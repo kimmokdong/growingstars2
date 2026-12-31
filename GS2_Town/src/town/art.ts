@@ -4,13 +4,13 @@ import {synchronous} from './plantingSteps'
 import {RegionIndex} from './regionIndex'
 import {followTerrain,terrainPatches} from './terrainMesh'
 import * as THREE from 'three'
-import { type MapData, type Point, type Feature } from './map'
+import { type MapData, type Point, type Feature, type Pair } from './map'
 import { BuildingCover, type SightLine, wallCutout,closedCover } from './cover'
 import {northView,quarterView} from './compass'
 import { Space, type Walking } from './walk'
-import { Paint, type Packed } from './paint'
+import { Paint, ring, point, mix, offset, corners, type Packed, type UV, type V } from './paint'
 import { paneParts } from './facade'
-import { Letters, makeTexture, repeat, type MaterialKey } from './textures'
+import { Letters, makeTexture, repeat, turfColor, type MaterialKey } from './textures'
 import { FixedShadows } from './shadows'
 import { Sunlight } from './sunlight'
 import { deckHeight } from './railDeck'
@@ -19,6 +19,52 @@ type Surface = { batch:Packed; key:MaterialKey; name:string; mat:THREE.Material 
 type Stream = {create:()=>THREE.Mesh; release?:(mesh:THREE.Mesh)=>void}
 type Region = { obj?:THREE.Object3D; pending?:Surface; owned?:THREE.BufferGeometry; bounds:THREE.Box3; reach:number; stream?:Stream }
 type Draw = { batch:Paint; key:MaterialKey; size:number }
+
+// 지면에 놓인 포장만 한 도형씩 기록한다. 삼각분할과 통행 판정은 그대로 둔다.
+const paved=new Set<MaterialKey>(['pavers','tile','brick','concrete','road','planks','timber','rubber','solid'])
+const atGrade=(y:number)=>y>=-.05&&y<.2
+class Paving extends Paint {
+  constructor(private space:Space,key:MaterialKey){
+    super(key==='road'?0:repeat[key]||0,key!=='solid')
+  }
+  override poly(points:Pair[],y:number,color:number,holes:Pair[][]=[]){
+    if(atGrade(y))this.space.polygon(points,0,holes)
+    super.poly(points,y,color,holes)
+  }
+  override floor(x:number,y:number,z:number,w:number,d:number,col:number,yaw=0,uv?:UV[]){
+    if(atGrade(y)){
+      // 가느다란 판재는 선분 한 개로 충분하다.
+      if(Math.min(w,d)<.5){
+        const u=w>=d?w*.5:0,v=w>=d?0:d*.5
+        this.space.segment(offset(x,z,-u,-v,yaw),offset(x,z,u,v,yaw),Math.min(w,d)*.5)
+      }else this.space.polygon(corners(x,z,w,d,yaw),0)
+    }
+    super.floor(x,y,z,w,d,col,yaw,uv)
+  }
+  override disk(x:number,y:number,z:number,w:number,d:number,col:number,n=16,yaw=0){
+    if(w!==d)return super.disk(x,y,z,w,d,col,n,yaw)
+    if(atGrade(y))this.space.dot(x,z,w)
+    super.poly(ring(x,z,w,d,n,yaw),y,col)
+  }
+}
+
+// 테두리와 바탕은 계절과 경사에 따라 함께 물든다.
+class Lawn extends Paint {
+  private patch(rim:Pair[],x:number,y:number,z:number,color:number){
+    const center:V=[x,y,z],points=rim.map(p=>point(p,y))
+    const tone=[mix(turfColor,color,.65),turfColor,turfColor]
+    for(let i=0;i<points.length;i++)this.tri(center,points[i],points[(i+1)%points.length],color,tone)
+  }
+  override floor(x:number,y:number,z:number,w:number,d:number,col:number,yaw=0,uv?:UV[]){
+    if(uv)return super.floor(x,y,z,w,d,col,yaw,uv)
+    this.patch(corners(x,z,w,d,yaw),x,y,z,col)
+  }
+  override disk(x:number,y:number,z:number,w:number,d:number,col:number,n=16,yaw=0){
+    // 나비정원의 주황·보라 꽃밭은 원색을 지킨다.
+    if((col>>8&255)<Math.max(col>>16,col&255))return super.disk(x,y,z,w,d,col,n,yaw)
+    this.patch(ring(x,z,w,d,n,yaw),x,y,z,col)
+  }
+}
 const project=synchronous(followTerrain)
 
 function plannedSurface(plan:SurfacePlan,key:MaterialKey,name:string,mat:THREE.Material){
@@ -56,6 +102,7 @@ export class TownArt {
   get letters():Letters{return this.parent?this.parent.letters:this.bank??=new Letters()}
   // 조경에서만 쓰는 포장 영역이다. 학생 보행과 길찾기를 막지 않는다.
   readonly shopPaving = new Space()
+  readonly paving = new Space()
   yardPaving?:Space
   readonly lobbies: {front:[number,number];sides:[number,number][]}[]=[]
   readonly parkDoors: {at:[number,number];width:number}[]=[]
@@ -162,7 +209,43 @@ export class TownArt {
         this.occluder(mat,key!=='solid')
     }
     mat.name='마을 · '+key
-    this.sun?.bind(mat,key)
+    // 띠의 UV는 가장자리까지의 거리로 쓰고 그림은 월드 좌표에서 읽는다.
+    if(this.sun&&(key==='grass'||key==='road'||key==='concrete')){
+      mat.customProgramCacheKey=()=> 'gs2-ground-world-'+key
+      mat.onBeforeCompile=shader=>{
+        // 밝은 경계석은 주변 보도와 같은 따뜻한 모래색으로 누른다.
+        if(key==='concrete'){
+          shader.fragmentShader=shader.fragmentShader.replace('#include <color_fragment>',`
+            vec3 stone=mix(vColor.rgb,vec3(.71,.57,.39),smoothstep(.8,.95,vColor.r*.3+vColor.g*.7));
+            diffuseColor.rgb*=stone;
+          `)
+          return
+        }
+        const uv=`(cityPos.xz*vec2(1.,-1.)/${repeat[key]})`
+        shader.fragmentShader=shader.fragmentShader.replace('#include <map_fragment>',
+          THREE.ShaderChunk.map_fragment.replace('vMapUv',uv))
+        // 무채색 포장은 한 재료로 잇고 유색 주차 표시는 따로 남긴다.
+        if(key==='road'){
+          shader.uniforms.asphalt={value:new THREE.Color(0x7e8d90)}
+          shader.fragmentShader='uniform vec3 asphalt;\n'+shader.fragmentShader.replace('#include <color_fragment>',`
+            float chroma=max(vColor.r,max(vColor.g,vColor.b))-min(vColor.r,min(vColor.g,vColor.b));
+            diffuseColor.rgb*=mix(asphalt,vColor.rgb,smoothstep(.11,.18,chroma));
+          `)
+        }
+      }
+    }
+    this.sun?.bind(mat,key==='pavers'?'tile':key)
+    if(this.sun&&key==='pavers'){
+      // 필로티 실내 보도블록만 윗층이 걷힌 만큼 채광한다. 실외 고정 그림자와 날씨 처리는 유지한다.
+      const compile=mat.onBeforeCompile,keyBase=mat.customProgramCacheKey()
+      mat.customProgramCacheKey=()=>keyBase+'-school-passage'
+      mat.onBeforeCompile=(shader,r)=>{
+        compile.call(mat,shader,r)
+        shader.uniforms.schoolOpen=(this.cuts??=new BuildingCover()).schoolOpen
+        shader.fragmentShader='uniform float schoolOpen;\n'+shader.fragmentShader.replace('vec2 cloud=',
+          'if(cityPos.y>.0048)dim*=1.-.87*schoolOpen*(1.-smoothstep(1.65,4.1,cityPos.x));\n    vec2 cloud=')
+      }
+    }
     this.materials.set(key,mat)
     if(import.meta.env.DEV)this.timings[key]=performance.now()-start
     return mat
@@ -176,7 +259,10 @@ export class TownArt {
       // 끝내고, 실제 건물과 식생 그늘의 세부 정점만 시야에 닿을 때 만든다.
       const lazy=this.data.boundary&&!this.sample&&!this.parent&&(key==='building'||key==='plantShade')
       const Brush=lazy?SurfacePlan:Paint
-      d={batch:new Brush(repeat[key]||0,key!=='bare'&&key!=='solid'&&key!=='building'),key,size}
+      const batch=this.sun&&key==='grass'?new Lawn(0,true):
+        this.sun&&paved.has(key)?new Paving(this.paving,key):
+        new Brush(repeat[key]||0,key!=='bare'&&key!=='solid'&&key!=='building')
+      d={batch,key,size}
       this.areas.set(id,d)
     }
     if(this.owner||this.architecture)d.batch.lot(this.owner)
@@ -190,16 +276,23 @@ export class TownArt {
   sign(txt:string,x:number,y:number,z:number,w:number,h:number,yaw=0,clr=0xfffaf3) {
     const p=this.brush(x,z,'ink',36)
     if(!txt.trim())return
-    const glyphs=Array.from(txt)
-    const widths=glyphs.map(c=>c===' '?.43:/[0-9A-Za-z]/.test(c)?.69:1)
-    const cell=w/widths.reduce((a,b)=>a+b,0)
-    let cursor=-w/2
-    glyphs.forEach((c,i)=>{
-      const span=widths[i]*cell
-      const u=cursor+span*.5
-      if(c!==' ')p.panel(x+Math.cos(yaw)*u,y,z-Math.sin(yaw)*u,span*1.14,h,yaw,clr,this.letters.uv(c))
-      cursor+=span
+    // 아틀라스의 좌우 여백 5px은 번짐 방지용이다. 글자 사이는 1px만 더한다.
+    const glyphs=Array.from(txt.trim(),c=>{
+      if(c===' ')return {uv:null,ratio:.32}
+      const uv=this.letters.uv(c)
+      const du=uv[1][0]-uv[0][0],dv=uv[2][1]-uv[1][1]
+      return {uv,ratio:du/dv-9/57}
     })
+    const total=glyphs.reduce((sum,g)=>sum+g.ratio,0)+9/57
+    const height=Math.min(h*57/47,w/total)
+    let cursor=-(height*total)/2
+    for(const {uv,ratio} of glyphs){
+      if(uv){
+        const span=(ratio+9/57)*height,u=cursor+span*.5
+        p.panel(x+Math.cos(yaw)*u,y,z-Math.sin(yaw)*u,span,height,yaw,clr,uv)
+      }
+      cursor+=height*ratio
+    }
   }
   add(obj:THREE.Object3D,reach=19){
     if(this.sample||reach===Infinity){this.root.add(obj);return}

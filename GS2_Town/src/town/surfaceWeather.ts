@@ -248,15 +248,38 @@ export function surfaceResponse(kind:ReturnType<typeof weatherKind>){
   vec2 floorXZ=cityPos.xz;
   vec4 grain=texture2D(cityNoise,floorXZ/15.8);
   float flake=dot(grain,vec4(.38,.32,.18,.12));
-  ${lawn||soil||hard?`
+  ${soil||hard?`
    float detail=texture2D(cityNoise,floorXZ.yx*.181).a;
-   outgoingLight*=.88+.21*flake+.095*(detail-.44);
+   outgoingLight*=.94+.11*flake+.07*(detail-.44);
+  `:''}
+  ${kind==='asphalt'?`
+   if(vMapUv.x>1.5){
+    float across=abs(vMapUv.y);
+    float track=abs(mod(across,3.2)-1.6);
+    float worn=1.-smoothstep(.08,.43,abs(track-.78)+.08*(grain.g-.5));
+    float clear=1.-smoothstep(.48,.88,abs(vMapUv.x-3.));
+    outgoingLight*=1.+.075*worn*clear;
+   }
   `:''}
   ${lawn?`
-   vec2 coverUV=floorXZ*mat2(.643,-.766,.766,.643)/39.;
-   vec3 field=texture2D(cityNoise,coverUV).rgb;
-   float young=smoothstep(.22,.79,dot(field,vec3(.48,.33,.19))+.13*(flake-.5));
-   outgoingLight*=mix(vec3(.75,.86,.91),vec3(1.14,1.067,.93),young);
+   vec2 fieldUV=floorXZ*mat2(.643,-.766,.766,.643);
+   vec4 field=texture2D(cityNoise,fieldUV/246.);
+   vec4 patches=texture2D(cityNoise,fieldUV/33.+.025*field.gb);
+   float light=smoothstep(.19,.8,field.r*.74+field.g*.26);
+   float moss=smoothstep(.33,.73,patches.r*.61+patches.g*.26+grain.b*.13);
+   outgoingLight*=mix(vec3(.6,.74,.92),vec3(1.11,1.06,.87),light);
+   outgoingLight*=mix(vec3(.83,.93,1.06),vec3(1.21,1.1,.78),moss);
+   outgoingLight*=1.+.096*(patches.b-.5);
+   vec2 bladeUV=fieldUV/18.4+patches.gb*.036;
+   vec3 blades=texture2D(map,bladeUV).rgb;
+   outgoingLight*=.85+.26*blades;
+   outgoingLight*=.86+.19*grain.b+.09*grain.a;
+   if(vMapUv.y<0.){
+    float wear=grain.r*.39+grain.g*.31+grain.b*.23+grain.a*.07;
+    float tip=1.-smoothstep(.42,.5,abs(vMapUv.y+1.5));
+    float edge=smoothstep(.34,.66,wear)*smoothstep(.17,.94,vMapUv.x+.5*(wear-.5));
+    outgoingLight*=mix(vec3(1.),vec3(2.24,1.19,1.57),edge*.88*tip);
+   }
   `:''}
   if(weather.y>.0){
    float coat=smoothstep(.42,.98,skyFacing)*${cover};

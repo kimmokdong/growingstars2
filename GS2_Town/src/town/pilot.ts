@@ -3,7 +3,7 @@ import {hills} from './hills.ts'
 import {tourStops,tourGroups} from './gardenTour.ts'
 import {riseAt} from './terrain.ts'
 import type {Game} from '../game'
-import {type Point,pilot,preset,fullTown,trafficPilot,detailPilot,environmentPilot,brookDeck,getData} from './map.ts'
+import {at,type Point,pilot,preset,fullTown,trafficPilot,detailPilot,environmentPilot,brookDeck,getData} from './map.ts'
 export {resolveEdge,applyPilot} from './mapPatch.ts'
 
 export async function visit(game:Game){
@@ -18,14 +18,14 @@ export async function visit(game:Game){
     const x=p.x+i*.4*Math.cos(j*Math.PI/16),z=p.z+i*.4*Math.sin(j*Math.PI/16)
     if(!town.walkable(x,z,.26)||!game.stage.can(x,z))continue
     game.hero.stop();game.hero.place({x,z});game.stage.refocus()
-    if(fullTown)game.nav.set(p.x===29&&p.z===-3?'fish':'none')
+    if(fullTown)game.nav.set(p===at('entrance')?'fish':'none')
     game.nav.reset()
     return true
    }
   }
   return false
  }
- const places:Record<string,Point>={'상가':{x:fullTown?74.13:92.85,z:-73.5},'815동':{x:106.2,z:-61},'뒷길':{x:107,z:-78.8},'쉼터':{x:109,z:-80.6},'놀이터':{x:18.1,z:7.6},'학교':{x:29,z:-3}}
+ const places:Record<string,Point>={'상가':{x:fullTown?74.13:92.85,z:-73.5},'815동':{x:106.2,z:-61},'뒷길':{x:107,z:-78.8},'쉼터':{x:109,z:-80.6},'놀이터':{x:18.1,z:7.6},'학교':at('entrance')}
  const stops:Record<string,[string,Point]>={
    '8':['8단지',places['상가']],front:['815동',places['815동']],back:['뒷길',places['뒷길']],
    brook:['실개천',brookDeck],station:['야당역',{x:629,z:-567.6}],shops:['상가골목',{x:518.12,z:-521}],

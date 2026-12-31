@@ -1,7 +1,9 @@
 import {plotSites,plotApproach,type PlotSite} from './field/shared/plotSites.ts'
 import {discoveries} from './town/playSites'
-import {environmentPilot,brookDeck,fullTown,starsRoom,lakeStops,lakeWalks,reachable,drawMap,landmarks,isSouth,trailEnd,type Landmark,type Point} from './town/map'
+import {environmentPilot,detailPilot,brookDeck,fullTown,starsRoom,lakeStops,lakeWalks,reachable,drawMap,landmarks,isSouth,trailEnd,type Landmark,type Point} from './town/map'
 import {quarterView} from './town/compass'
+import {lakeSymbols} from './town/lakePlan'
+import {schoolStrip} from './town/pilotSchoolPlan.ts'
 import {distance,heading} from './activities/life'
 import type {SchoolSpot} from './school'
 import type {Item,Student,Zone} from './data'
@@ -198,7 +200,7 @@ export class Navigator{
    if(action==='none'||s.me.activity)return null
    if(s.mode!=='free'||['shelf','desk','entrance','board','lab','gym','aquarium','terrarium'].includes(action)){
      const door=place('entrance')
-     return this.via(p,door,s)??{...door,label:'학교 현관',key:'entrance',range:1.32}
+     return this.via(p,door,s)??{...door,label:'학교 현관',key:'entrance',range:door.radius-.33}
    }
    if(action==='farm'||action==='tap'||action==='toolshed'){
      const mark=place(action)
@@ -251,7 +253,25 @@ export class Navigator{
     drift=Math.hypot(p.x-a.x-prop*(b.x-a.x),p.z-a.z-prop*(b.z-a.z))
    }
    if(dest.key!==this.key||this.lastTime<0||t-this.lastTime>.55&&(drift>.45||!this.path.length||this.stuck>.18)){
-    this.path=calc(p,dest).filter(pt=>!eq(pt,p))
+    // 교문에서 현관으로 오는 학생에게 관중석 안쪽 지름길 대신 점자판의 꺾임을 안내한다.
+    // 각 구간도 일반 보행 경로로 검사한다. 교사가 막은 구역이나 임시 장애물은 우회한다.
+    if(starsRoom&&dest.key==='entrance'&&p.x> -7.9&&p.x<54&&p.z>-.4&&p.z<6.1){
+      const turns=schoolStrip.slice(1,-1).filter(([x])=>x<p.x-.21).map(([x,z])=>({x,z}))
+      const path:Point[]=[]
+      let from=p
+      for(const to of [...turns,dest]){
+        const n=Math.ceil(distance(from,to)/11),start=from
+        for(let i=1;i<=n;i++){
+          const q={x:start.x+(to.x-start.x)*i/n,z:start.z+(to.z-start.z)*i/n}
+          const part=calc(from,q)
+          if(!part.length)break
+          path.push(...part)
+          from=q
+        }
+        if(!eq(from,to))break
+      }
+      this.path=(eq(from,dest)?path:calc(p,dest)).filter(pt=>!eq(pt,p))
+    }else this.path=calc(p,dest).filter(pt=>!eq(pt,p))
     this.oldStart={...p};this.lastTime=t;this.key=dest.key;this.stuck=0
    }
    this.advance(p)
@@ -290,28 +310,42 @@ export function mapView(c:CanvasRenderingContext2D,p:Point,yaw:number,meters:num
    c.lineWidth=radius*1.1;c.strokeStyle='#fffaf1';c.stroke()
    c.lineWidth=radius*.68;c.strokeStyle='#197657';c.stroke()
  }
+ const h=xy(p)
+ const lakeFont=mini?0:Math.max(size*.033,12*size/(c.canvas.clientWidth||size))
  for(const mark of mapMarks){
    if(!openPlace(s,mark))continue
    if(mark.id.startsWith('P')&&!s.me.photos[mark.id])continue
    if(!mini&&mark.id.startsWith('bus')&&!central&&mark.id!==near.id)continue
-   const m=xy(mark)
+   const lake=detailPilot?lakeSymbols[mark.id]:undefined
+   const m=xy(lake??mark)
    if(m.x<-80||m.y<-80||m.x>size+80||m.y>size+80)continue
    const color=mark.id==='life'?'#409755':mark.id==='quest'?'#d6862d':mark.id==='battle'||mark.id.startsWith('arena')?'#8d62c7':mark.id.startsWith('P')||mark.id==='water'?'#2179c1':mark.id.startsWith('bus')?'#da772f':'#367b75'
-   c.beginPath();c.arc(m.x,m.y,radius,0,Math.PI*2);c.fillStyle=color;c.fill()
-   c.lineWidth=radius*.3;c.strokeStyle='#fffefa';c.stroke()
+   // 명소에 도착하면 내 화살표 아래의 표식만 감춘다.
+   if(!lake||Math.hypot(m.x-h.x,m.y-h.y)>radius*2.9){
+    c.beginPath();c.arc(m.x,m.y,lake?radius*1.38:radius,0,Math.PI*2);c.fillStyle=lake?.color??color;c.fill()
+    c.lineWidth=radius*.3;c.strokeStyle='#fffefa';c.stroke()
+    if(lake){
+     c.beginPath()
+     for(let i=0;i<8;i++){
+      const r=radius*(i%2?.37:1)
+      c.lineTo(m.x+Math.cos(i*Math.PI/4)*r,m.y+Math.sin(i*Math.PI/4)*r)
+     }
+     c.closePath();c.fillStyle='#fff8d8';c.fill()
+    }
+   }
    if(!mini){
     if(m.x<0||m.y<0||m.x>=size||m.y>=size)continue
-    c.font='normal '+(size*.033)+'px Jua, sans-serif';c.textAlign='center';c.textBaseline='middle'
-    const label=mark.id.startsWith('bus')?'정류장':activities[mark.id as Item]??mark.name
-    const [a,b]=labelOffsets[mark.id]??[0,3.2]
+    const font=lake||mark.id==='bus7'||mark.id==='bus8'?lakeFont:size*.033
+    c.font='normal '+font+'px Jua, sans-serif';c.textAlign='center';c.textBaseline='middle'
+    const label=mark.id.startsWith('bus')?'정류장':lake?.label??activities[mark.id as Item]??mark.name
+    const [a,b]=labelOffsets[mark.id]??[0,lake?-4.6:3.2]
     const width=c.measureText(label).width/2+radius
     const lx=Math.min(size-width,Math.max(width,m.x+radius*a))
-    const ly=Math.min(size-radius*1.7,Math.max(radius*1.7,m.y+radius*b))
-    c.strokeStyle='#fffdf2';c.lineWidth=radius*.73;c.lineJoin='round';c.strokeText(label,lx,ly)
+    const ly=Math.min(size-font*.64,Math.max(font*.64,m.y+radius*b+Math.sign(b)*(font-size*.033)*.6))
+    c.strokeStyle='#fffdf2';c.lineWidth=font*.265;c.lineJoin='round';c.strokeText(label,lx,ly)
     c.fillStyle='#163d35';c.fillText(label,lx,ly)
    }
  }
- const h=xy(p)
  c.save();c.translate(h.x,h.y);c.rotate(-yaw+(mini?view.az:0));c.scale(radius,radius)
  c.beginPath();c.moveTo(0,1.55);c.lineTo(-1.03,-1);c.lineTo(0,-.63);c.lineTo(1.03,-1);c.closePath()
  c.lineJoin='round';c.strokeStyle='white';c.lineWidth=.52;c.stroke();c.fillStyle='#ed6046';c.fill();c.restore()
