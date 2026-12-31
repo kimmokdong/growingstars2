@@ -164,6 +164,7 @@ async function attend(p){
  await next.click()
  await p.locator('.gsav [data-tab=top]').waitFor()
  await next.click()
+ await p.getByRole('button',{name:'교실 둘러보기'}).click()
  await p.locator('#s-campus:visible').waitFor()
 }
 async function walk(p,target){

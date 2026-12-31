@@ -18,6 +18,8 @@ import {backpack,openPocket,pocketPosition,restorePocket} from './backpack'
 import {seedPocket} from './seedPocket'
 import './field/puzzle/hud.css'
 import {studentCutout} from './avatar/portrait'
+import {EditorDrafts} from './avatar/draft'
+import {lookHint} from './avatar/options'
 import './field/finder.css'
 import './field/tag/tag.css'
 import {menu as tagMenu} from './field/tag/hud.ts'
@@ -93,6 +95,12 @@ export async function start(){
   if(e.dataset.content!==t){e.dataset.content=t;e.innerHTML=t}
  }
  let editing:ReturnType<typeof openEditor>|undefined
+ const drafts=new EditorDrafts()
+ let welcomeTimer=0
+ function cancelWelcome(){
+  if(welcomeTimer)window.clearTimeout(welcomeTimer)
+  welcomeTimer=0
+ }
  let screen='',selected=-1,face='',faceKey='',renderKey='',lastMenu='',lastMask='',updateMap=0,lastSignal=0
  const radar=el('radar'),views=el('views'),north=el('north'),quarter=el('quarter')
  for(const button of [north,quarter])button.onclick=()=>{
@@ -187,6 +195,7 @@ export async function start(){
  }
  const currentDesk=()=>game.s.seats.findIndex(p=>p.id===who)
  function showTitle(){
+  cancelWelcome()
   front.hidden=false;hud.hidden=true;canvas.hidden=false;studio.hidden=true
   front.innerHTML=introHTML(state());(button('first')??button('continue'))?.focus({preventScroll:true})
  }
@@ -222,12 +231,18 @@ export async function start(){
  async function attend(look?:Look,first=false){
   if(game.busy)return
   dismiss()
-  const initial=state().epoch
+  const initial=state().epoch,welcome=first&&!state().me.look
   pendingJoin={look,first}
   if(!await game.join(look,first)||initial!==state().epoch)return
   pendingJoin=undefined
+  drafts.clear()
   front.hidden=true;hud.hidden=false;canvas.focus({preventScroll:true})
   updateFace();status()
+  if(welcome&&state().mode!=='recall'&&state().me.zone==='class'){
+   welcomeTimer=window.setTimeout(()=>{
+    if(game.unlocked&&!screen&&!game.active&&state().mode!=='recall'&&state().me.zone==='class')menu('welcome')
+   },700)
+  }
   // 길 찾기용 지도를 먼저 읽고, 실제 3D 동네는 교실에서 여유가 생길 때 준비한다.
   void getData().catch(()=>{})
   if(import.meta.env.DEV){
@@ -239,9 +254,11 @@ export async function start(){
   }
  }
  function editor(step:'face'|'outfit',first:boolean,look=stage.currentLook!){
+  if(!first&&state().mode!=='free'){toast(lookHint);return}
   if(game.active||game.editor||game.busy||game.hero.live&&game.hero.action!=='happy'){
    toast('동작을 마친 뒤 바꿀 수 있어요.');return
   }
+  cancelWelcome()
   dismiss();game.editor=true;input.clear();studio.hidden=false;hud.hidden=true;front.hidden=true
   const epoch=state().epoch
   const leave=()=>{
@@ -250,16 +267,17 @@ export async function start(){
     if(game.playing)canvas.focus({preventScroll:true})
     game.controls.clear()
   }
-  editing=openEditor(studio,{look:{...look},step,first,
+  editing=openEditor(studio,{look,step,first,
    onCancel:()=>{leave();if(first)menu('first');else menu(step==='face'?'profile':'bag')},
    onApply:async next=>{
     leave()
     if(epoch!==state().epoch)return
     if(first){await attend(next,true);return}
+    if(state().mode!=='free'){toast(lookHint);return}
     if(await link.send('look',{look:next})){
       updateFace();fx.play('star');toast('새 모습을 적용했어요.')
     }
-   }})
+   }},drafts.open(look,first))
  }
  function souvenir(id:string){
    const s=state()
@@ -340,6 +358,7 @@ export async function start(){
   else if(focusBack?.isConnected)focusBack.focus({preventScroll:true})
  }
  function display(key:string,heading:string,i:string,body:string,variant='',keep=false){
+  cancelWelcome()
   const old=screen,active=document.activeElement as HTMLElement|null
   if(old==='bag')lastPocket=pocketPosition(panel)
   // 가방에서 연 상세 창은 돌아갈 때 방문 기록에 한 번 더 쌓지 않는다.
@@ -378,7 +397,7 @@ export async function start(){
   const view=(title:string,i:string,body:string,v='')=>display(key,title,i,body,v,keep)
   switch(key){
    case 'first':
-    view('우리 반 확인','student',`<div class="s-intro-id">${sticker('school')}<div><span>운정초 · ${demo?'체험용 학급':s.persistent?'저장 학급':'가상 학급'}</span><h3>${className}　${esc(s.me.name)}</h3></div></div><p>얼굴과 머리를 먼저 고르고, 다음에 옷과 가방을 맞춰요. 등교 후에도 다시 바꿀 수 있어요.</p>${action('setup','내 모습 만들기','arrow','s-major')+action('close','뒤로','back')}`)
+    view('우리 반 확인','student',`<div class="s-intro-id">${sticker('school')}<div><span>운정초${demo?' · 체험용 학급':s.persistent?'':' · 가상 학급'}</span><h3>${className}　${esc(s.me.name)}</h3></div></div><p>얼굴과 머리를 먼저 고르고, 다음에 옷과 가방을 맞춰요. 등교 후에는 자유 활동 때 다시 바꿀 수 있어요.</p>${action('setup','내 모습 만들기','arrow','s-major')+action('close','뒤로','back')}`)
     break
    case 'menu':{
     const options=game.field.modules.tag.active()?tagMenu(!!s.me.field?.tag?.watching):menuHTML(!!game.active,!game.active&&s.mode==='free')
@@ -421,8 +440,7 @@ export async function start(){
     break
    }
    case 'campus':
-    if(s.mode==='recall'||game.active||!s.campus||!s.me.journal){toast('활동을 마치고 교실에서 열어 주세요.');return}
-    if(s.me.zone!=='class'){toast('오늘의 교실은 교실에서 열 수 있어요.');return}
+    if(s.mode==='recall'||game.active||!s.campus||!s.me.journal){toast(s.mode==='recall'?'교실로 돌아간 뒤 열어 주세요.':'활동을 마친 뒤 열어 주세요.');return}
     view('오늘의 교실','book',schoolBook(s),'cp-panel');break
    case 'notebook':{
     if(!s.me.journal||!s.campus||s.me.zone!=='class'||s.mode==='recall')return
@@ -460,7 +478,10 @@ export async function start(){
     if(!keep)treasure=''
     view('보물 기록','star',treasures(s.me.field?.finder,treasure))
     break
-   case 'profile':view('내 학생증','student',profileHTML(s,stage.currentLook?studentCutout(stage.currentLook,'wave'):face));break
+   case 'welcome':case 'profile':
+    view(key==='welcome'?'환영해요, '+esc(s.me.name)+'!':'내 학생증','student',
+     profileHTML(s,stage.currentLook?studentCutout(stage.currentLook,'wave'):face,key==='welcome'))
+    break
    case 'album':view('탐험 기록','album',albumHTML(s));break
    case 'map':case 'districts':case 'hunts':case 'scenes':case 'journal':case 'ride':{
     if(s.me.zone==='gallery'){view('우리 반 작은 전시관','album',directory(s,game.galleryGoal));break}
@@ -1033,7 +1054,11 @@ export async function start(){
   }
   if(screen==='typing'&&(s.me.zone!=='class'||s.mode!=='free'||!s.me.online))dismiss()
   if(screen==='decorate'&&(s.mode!=='free'||s.seats[selected]?.id!==who||s.layout!==prev?.layout))dismiss()
-  if((screen==='notebook'||screen==='campus')&&(s.mode==='recall'||s.me.zone!=='class'))dismiss()
+  if(s.mode==='recall'||s.me.zone!=='class'||game.active){
+   cancelWelcome()
+   if(screen==='welcome'||screen==='notebook')dismiss()
+  }
+  if(screen==='campus'&&(s.mode==='recall'||game.active))dismiss()
   if(screen.startsWith('lake-')&&(s.mode==='recall'||!!s.me.activity||
      screen==='lake-select'&&s.me.zone!=='class'||
      screen==='lake-view'&&inField&&(s.mode!=='free'||s.me.zone!=='town'||!s.enabled.explore||closedGoal(s,site))))dismiss()
@@ -1045,7 +1070,7 @@ export async function start(){
     dismiss();button('continue')?.focus({preventScroll:true});toast('이제 이 창에서 이어 할 수 있어요.')
   }
   if(prev&&s.epoch!==prev.epoch){
-    hideReceipt();pendingJoin=undefined
+    hideReceipt();pendingJoin=undefined;drafts.clear()
     editing?.dispose();editing=undefined;game.editor=false
     draft=undefined
     dismiss();showTitle();toast(demo?demoNote:s.persistent?'저장된 학급에 다시 연결했어요.':'선생님이 시연을 처음부터 시작했어요.')
@@ -1054,7 +1079,7 @@ export async function start(){
   if(prev&&s.broadcast&&s.broadcast.at!==prev.broadcast?.at)fx.play('notice')
   status()
   if(!prev||!game.playing)return
-  if(screen==='campus'&&(changedDistricts||s.mode!==prev.mode||s.enabled.life!==prev.enabled.life||s.me.checked!==prev.me.checked||s.me.role!==prev.me.role||s.me.journal?.xp!==prev.me.journal?.xp||s.campus?.points!==prev.campus?.points||s.campus?.day!==prev.campus?.day))menu('campus',true)
+  if(screen==='campus'&&(s.me.zone!==prev.me.zone||changedDistricts||s.mode!==prev.mode||s.enabled.life!==prev.enabled.life||s.me.checked!==prev.me.checked||s.me.role!==prev.me.role||s.me.journal?.xp!==prev.me.journal?.xp||s.campus?.points!==prev.campus?.points||s.campus?.day!==prev.campus?.day))menu('campus',true)
   if(screen==='notebook'&&(s.campus?.day!==prev.campus?.day||s.campus?.question!==prev.campus?.question||s.me.journal?.notes[0]?.checked!==prev.me.journal?.notes[0]?.checked))menu('notebook',true)
   if(prev.me.journal&&s.me.journal&&s.me.journal.xp>prev.me.journal.xp&&prev.me.online&&s.mode!=='recall'){
    const j=s.me.journal
@@ -1086,6 +1111,6 @@ export async function start(){
    if(isAtlas(screen)||['profile','board','desk','shelf','view','library','ride','bag','seed-bag','treasures'].includes(screen))menu(screen,true)
  }
  showTitle();link.watch(receive);setInterval(updateClock,230)
- window.addEventListener('pagehide',e=>{if(!e.persisted){game.field.dispose()}})
+ window.addEventListener('pagehide',e=>{cancelWelcome();if(!e.persisted){game.field.dispose()}})
  game.loop()
 }

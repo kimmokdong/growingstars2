@@ -15,7 +15,7 @@ try{
   page.setDefaultTimeout(10000)
   page.on('pageerror',e=>{errors.push(e.message);console.error(e)})
   page.on('console',m=>{if(m.type()==='error')errors.push(m.text().slice(0,300))})
-  await page.goto(url)
+  await page.goto(url,{timeout:60000})
   await page.waitForFunction(()=>window.loaded)
   const button=act=>page.locator('[data-act="'+act+'"]')
   const tab=id=>page.locator('[data-tab="'+id+'"]')
@@ -56,10 +56,10 @@ try{
   assert.equal(await page.locator('input,textarea,select,[role=slider]').count(),0)
   await chosen('type',1)
   await tab('hair').click()
-  assert.equal(await selected('[data-act=item]'),4)
+  assert.equal(await selected('[data-act=item]'),5)
   await button('rear').click()
   await facing(180)
-  await capture('F01-ponytail')
+  await capture('F01-long-hair')
   await item(5).click()
   await sample('hairColor',5).click()
   await chosen('type',0)
@@ -71,15 +71,18 @@ try{
   await chosen('type',1)
   ok('F01 · 두 유형의 기본 제안과 직접 선택한 헤어·색 유지')
 
-  assert.deepEqual(await page.locator('[data-tab]').evaluateAll(el=>el.map(b=>b.dataset.tab)),['type','hair','face','eyes','brows','nose','mouth'])
-  const manual={face:3,eyes:4,brows:3,nose:3,mouth:2}
+  assert.deepEqual(await page.locator('[data-tab]').evaluateAll(el=>el.map(b=>b.dataset.tab)),['type','hair','eyes','brows','mouth'])
+  const manual={eyes:4,brows:3,mouth:2}
   for(const [part,value] of Object.entries(manual)){
     await chosen(part,value)
-    if(part==='nose'||part==='eyes')await capture('F02-'+part)
+    if(part==='eyes')await capture('F02-'+part)
   }
   await capture('F02-mouth')
   for(const hair of [12,13,14,15])await chosen('hair',hair)
+  assert.equal(await button('shuffle').count(),0)
+  await tab('eyes').click()
   await button('shuffle').click()
+  await tab('hair').click()
   assert.equal(await selected('[data-act=item]'),15)
   await capture('F02-hair')
   ok('F02 · 새 짧은 머리 4종 선택과 얼굴 섞기 후 헤어 보존')
@@ -91,7 +94,7 @@ try{
   assert.equal(await selected('[data-paint=hairColor]'),2)
   await item(9).click()
   await button('reset').click()
-  assert.equal(await selected('[data-act=item]'),4)
+  assert.equal(await selected('[data-act=item]'),5)
   await button('undo').click()
   assert.equal(await selected('[data-act=item]'),9)
   ok('F03 · 피부 한 색 고정, 머리색 유지, 부위 기본값과 되돌리기')
@@ -153,7 +156,7 @@ try{
   }
   await button('next').click()
   const first=await applied()
-  assert.deepEqual(first,{...first,...manual,...gear,type:1,hair:9,hairColor:2,skin:1})
+  assert.deepEqual(first,{...first,...manual,...gear,face:4,nose:0,type:1,hair:9,hairColor:2,skin:1})
   const png=await page.evaluate(()=>window.check.api.portrait(window.applied))
   assert.ok(png.startsWith('data:image/png;base64,'))
   // 예전 외형의 피부 번호가 남아 있어도 카드와 학생증, 다시 적용한 외형에는 같은 기본색을 쓴다.
@@ -241,7 +244,7 @@ try{
   ok('F07 · 20회 열기·회전·취소, 입력 중복과 메시·본 텍스처 잔류 없음')
 
   await reopen('face',true)
-  for(const [width,height] of [[1280,720],[1366,768],[1024,768],[768,1024]]){
+  for(const [width,height] of [[1280,720],[1300,731],[1366,768],[1024,768],[768,1024]]){
     await page.setViewportSize({width,height})
     await ready()
     for(const step of ['face','outfit']){
@@ -258,6 +261,14 @@ try{
           return {w:innerWidth,h:innerHeight,part:document.querySelector('.gsav').dataset.part,
             overflow:overflow.length,scroll:sc.scrollHeight-sc.clientHeight}
         })
+        if(measure.part==='hair'&&[1300,1366].includes(width)){
+          const photos=await page.locator('.gsav-pick img').evaluateAll(images=>images.map(img=>{
+            const r=img.getBoundingClientRect()
+            return r.bottom<=img.nextElementSibling.getBoundingClientRect().top?r.height:0
+          }))
+          assert.equal(photos.length,16)
+          assert.ok(Math.min(...photos)>=56)
+        }
         layouts.push(measure)
         assert.equal(measure.overflow,0)
         assert.ok(measure.scroll<=1,JSON.stringify(measure))
@@ -279,7 +290,7 @@ try{
   await button('front').tap()
   await facing(0)
   await page.keyboard.press('Escape')
-  ok('태블릿 터치·드래그·정면 복귀와 4개 해상도 × 12개 탭의 영역 검증')
+  ok('태블릿 터치·드래그·정면 복귀와 5개 해상도 × 10개 탭의 영역 검증')
   assert.deepEqual(errors,[])
 } catch(err){
   errors.push(err.stack)

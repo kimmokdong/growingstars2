@@ -11,8 +11,8 @@ type Contour = [y:number,rx:number,rz:number,center:number]
 // 턱끝부터 관자놀이까지 정면 실루엣을 정한다. 사선의 볼과 귀 아래 턱선은
 // 따로 잡아 둥근 볼이 턱에서 갑자기 끊어지지 않게 한다.
 const chinY=.011, faceHeight=.966-chinY
-// 저사양의 한정된 단면을 턱과 입, 코끝에 먼저 배치한다.
-const liteHeights=[chinY,.068,.105,.144,.208,.253,.29,.379,.493,.646,.824,.966]
+// 교실용 16분할에서도 턱선이 둥글게 이어지도록 턱끝과 입 아래에 단면을 두고 두피는 줄인다.
+const liteHeights=[chinY,.066,.128,.144,.208,.253,.29,.379,.493,.735,.966]
 const outlines=[
   // 턱끝  턱밑  턱선  입 아래  입가   볼    광대   눈가   관자놀이
   [.042,.109,.213,.342,.472,.607,.677,.697,.756], // 달걀형
@@ -81,7 +81,7 @@ export function makeFace(t: Tailor, look: Look, collar:Bone) {
     const dimple=-.021*Math.exp(-sq((side-.164)/.072)-sq((y-.157)/.043))
     return arch+tip+wings+socket+ridge+cheek+chin+upper+lower+dimple
   }
-  const segments=lite?(look.face===4?20:16):t.studio?72:40,rows=lite?liteHeights.length-1:t.studio?42:22
+  const segments=lite?16:t.studio?72:40,rows=lite?liteHeights.length-1:t.studio?42:22
   const stride=(segments+1)*2
   const contour=new Float32Array(stride*(rows+1))
   // 단면 곡률과 각도를 행·열마다 한 번만 계산한다. 그린 좌표는 피부색과 표정에서도 재사용한다.

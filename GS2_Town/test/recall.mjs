@@ -151,6 +151,7 @@ async function edit() {
     '정리 종료 후 첫 등교 초안 유지, 저장하기 전에는 접속·외형 미확정', { deltaMs: Date.now() - deadline })
   await scene('draft-lesson')
   await ed(p, 'next').click()
+  await p.getByRole('button', { name: '교실 둘러보기' }).click()
   const joined = await cleanClass()
   mark(joined.look.hair === 2 && joined.look.bag === 1 && joined.look.skin === 1,
     '외형과 착장을 적용하면 수업 중인 교실로 등교', joined.look)
@@ -208,8 +209,9 @@ async function edit() {
     '재편집 중 수업 전환 후 초안은 남고 저장된 모습과 접속 수는 유지')
   await scene('reedit-lesson')
   await ed(p, 'next').click()
+  await p.locator('#toast').filter({hasText:'자유 활동 때 모습을 바꿀 수 있어요.'}).waitFor()
   const applied = await cleanClass()
-  mark(applied.look.eyes === next && applied.look.hair === 2 && applied.look.bag === 1, '재편집 항목만 적용')
+  mark(applied.look.eyes === joined.look.eyes && applied.look.hair === 2 && applied.look.bag === 1, '수업 전환 후 기존 모습 유지')
   await reopen()
   await t.locator('#t-layout').selectOption('single')
   await waitState(p, s => s.prompt === '내 책상')
@@ -228,7 +230,7 @@ async function edit() {
   await shot(p, 'edit-single24-student', 500)
   const present = await state()
   mark(seated.peers.length === 23 && present.pupils[0].sit && present.count === initial.count &&
-    seated.look.hair === 2 && seated.look.eyes === next && seated.look.skin === 1,
+    seated.look.hair === 2 && seated.look.eyes === joined.look.eyes && seated.look.skin === 1,
     '같은 학생이 개별 24석에서 외형을 유지하고 앉아도 실제 등교 인원은 처음과 동일')
   await recall()
   await forceLesson()
@@ -297,6 +299,7 @@ async function notice() {
   await forceLesson()
   await waitState(p, s => s.mode === 'lesson' && s.editor)
   await ed(p, 'next').click()
+  await p.getByRole('button', { name: '교실 둘러보기' }).click()
   const after = await cleanClass()
   mark(after.look.hair === 2 && after.look.bag === 1, '화면 회전과 복귀 이후 미저장 외형과 차림 적용')
   mark(run.measurements.every(m => !m.collisions.length && m.boxes.length === 2),

@@ -41,7 +41,8 @@ export interface EditorOptions {
 }
 
 export const skinTone='#ffc79f'
-export const fixedLook=(look:Look):Look=>({...look,bottomColor:look.bottomColor??0,shoesColor:look.shoesColor??0,skin:1})
+export const fixedLook=(look:Look):Look=>({...look,bottomColor:look.bottomColor??0,shoesColor:look.shoesColor??0,skin:1,face:4,nose:0})
+export const lookHint='자유 활동 때 모습을 바꿀 수 있어요.'
 export const hairColors = ['#242f53','#372c31','#684135','#924d39','#b97848','#79518a','#2e5b61','#484c6c']
 export const eyeColors = ['#76412d','#3b3549','#437955','#436cac','#724f93','#b77628']
 export const topColors = ['#ffbf16','#f27399','#73dfbf','#a683eb','#4279da','#fafff9','#f76b4a','#2e5465']
@@ -83,9 +84,9 @@ export function pigment(part:Swatch,id:number,stock=colors[part][0]){
 export type Part = keyof typeof cards
 export type Swatch = keyof typeof colors
 export const labels: Record<Part|Swatch,string> = {
-  type:'성별',bottomColor:'하의 색',shoesColor:'신발 색',face:'얼굴형',eyes:'눈매',brows:'눈썹',nose:'코',mouth:'입매',hair:'헤어',
-  hairColor:'머리색',eyeColor:'눈동자색',top:'상의',bottom:'하의',shoes:'신발',bag:'가방',
-  weapon:'무기',topColor:'상의 색',bagColor:'가방 색',
+  type:'성별',bottomColor:'아래옷 색',shoesColor:'신발 색',face:'얼굴형',eyes:'눈',brows:'눈썹',nose:'코',mouth:'입',hair:'머리',
+  hairColor:'머리색',eyeColor:'눈동자색',top:'윗옷',bottom:'아래옷',shoes:'신발',bag:'가방',
+  weapon:'학용품',topColor:'윗옷 색',bagColor:'가방 색',
 }
 export const swatchNames: Record<Swatch,string[]> = {
   bottomColor:['기본','청바지','모카','모래','포도','솔잎','산딸기','흑연'],
@@ -116,6 +117,13 @@ export function defaultLook(index=0): Look {
     hairColor:n%8,eyeColor:(n*5)%6,top:n%4,bottom:(n*2)%3,
     shoes:Math.floor(n/4)%3,bag:(n+1)%4,topColor:1+n%7,bagColor:(n*3)%8,
   }
+}
+
+// 내 첫 모습에만 쓰고, 주변 학생과 전시용 견본은 원래 조합을 유지한다.
+export function startingLook(index=0){
+  const look=fixedLook(defaultLook(index))
+  if(look.type===1)look.hair=5
+  return look
 }
 
 export const idle: Pose = {action:'idle',phase:0,time:0,move:0,combo:0}

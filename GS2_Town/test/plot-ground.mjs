@@ -32,7 +32,7 @@ try{
   await route.fulfill({response,body})
  })
  await page.goto(base+'/student?room=stars&exportGround=1')
- await page.getByRole('button',{name:'체험 이어하기'}).click()
+ await page.getByRole('button',{name:'이어하기'}).click()
  await page.waitForFunction(()=>window.__starsProps?.length>10000,null,{timeout:45000}).catch(async e=>{
   console.error(await page.evaluate(()=>[document.body.innerText.slice(-240),window.plotSurvey?.length]))
   throw e

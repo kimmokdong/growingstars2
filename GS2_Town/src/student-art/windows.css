@@ -1,13 +1,13 @@
 /* 교실 카드와 학생증 */
-#s-overlay[data-page=profile] #s-panel{
+#s-overlay:is([data-page=profile],[data-page=welcome]) #s-panel{
  width:min(43em,88vw);rotate:-2.5deg;max-height:83dvh;margin-top:4.7dvh
 }
-#s-overlay[data-page=profile] #s-panel::before{
+#s-overlay:is([data-page=profile],[data-page=welcome]) #s-panel::before{
  content:'';position:absolute;bottom:98.5%;left:calc(48% - 1.68em);width:3.36em;height:42vh;z-index:-1;
  background:repeating-linear-gradient(28deg,#164ada 0 1.15em,#2883ff 1.15em 2.2em);border:var(--outline);
  transform-origin:50% 100%;rotate:-9deg;box-shadow:inset 0 0 0 .19em #fff4
 }
-#s-overlay[data-page=profile] #s-panel::after{
+#s-overlay:is([data-page=profile],[data-page=welcome]) #s-panel::after{
  content:'';position:absolute;top:-1.67em;left:calc(48% - 2.1em);width:4.2em;height:3.24em;
  border:var(--outline);border-radius:.67em;box-shadow:var(--pop);
  background:linear-gradient(var(--navy),var(--navy)) center 26%/63% 16% no-repeat,linear-gradient(105deg,#c5dcf1,white,#c1cef0)
@@ -16,7 +16,11 @@
  content:'운정초등학교';color:#ffe836;position:absolute;right:1.72em;font-size:1.03em;text-shadow:0 .1em #0d3a9d
 }
 #s-overlay[data-page=profile] .s-charm{left:58%;right:auto;top:48%;font-size:1.23em}
-#s-overlay[data-page=profile] #s-panel .s-body{gap:.79em;padding:1.18em 1.75em 1.45em}
+#s-overlay:is([data-page=profile],[data-page=welcome]) #s-panel .s-body{gap:.79em;padding:1.18em 1.75em 1.45em}
+#s-overlay[data-page=welcome] #s-panel>header{padding-top:1.65em}
+#s-overlay[data-page=welcome] #s-panel h2{overflow-wrap:anywhere}
+#s-overlay[data-page=welcome] .s-charm{right:1.5em}
+#s-panel .s-welcome{text-align:center;text-wrap:balance;padding:.45em 1em}
 #s-panel .s-card-id{display:grid;grid-template-columns:36% 1fr;background:transparent;padding:0 0 1em;gap:2em;border-bottom:2px dashed #c5b899;border-radius:0}
 #s-panel .s-card-id .s-photo{
  width:100%;height:clamp(10.3em,29.5dvh,14.4em);border:var(--outline);box-shadow:0 .18em var(--navy);
@@ -121,7 +125,7 @@
 #s-panel .s-result>.s-sticker{display:block;width:8.2em;height:8.2em;margin:0 auto;animation:gs-bloom .28s ease-out}
 #s-panel .s-result>div .s-sticker{flex:none;width:2.47em;height:2.47em}
 @media(max-width:780px){
- #s-overlay[data-page=profile] #s-panel{rotate:-1deg}
+ #s-overlay:is([data-page=profile],[data-page=welcome]) #s-panel{rotate:-1deg}
  #s-panel .s-card-id{gap:1em}
  #s-panel .s-card-name h3{font-size:1.85em}
  .s-card-buttons{grid-template-columns:1fr 1fr}
@@ -129,8 +133,8 @@
 }
 @media(max-width:540px){
  #s-overlay[data-page=profile] #s-panel>header::after{content:none}
- #s-overlay[data-page=profile] #s-panel::after,#s-overlay[data-page=profile] #s-panel::before{left:65%}
- #s-overlay[data-page=profile] #s-panel .s-body{padding:1em .69em}
+ #s-overlay:is([data-page=profile],[data-page=welcome]) #s-panel::after,#s-overlay:is([data-page=profile],[data-page=welcome]) #s-panel::before{left:65%}
+ #s-overlay:is([data-page=profile],[data-page=welcome]) #s-panel .s-body{padding:1em .69em}
  #s-panel .s-card-id{grid-template-columns:39% 1fr;gap:.46em}
  #s-panel .s-card-id .s-role{padding:.33em}
  #s-panel .s-card-id .s-photo{height:10.8em}
@@ -140,8 +144,8 @@
  .s-treasures .s-item-art{width:3.02em;height:3.02em}
 }
 @media(max-height:650px) and (min-width:781px){
- #s-overlay[data-page=profile] #s-panel{width:42em;font-size:.95em}
- #s-overlay[data-page=profile] #s-panel .s-body{gap:.63em}
+ #s-overlay:is([data-page=profile],[data-page=welcome]) #s-panel{width:42em;font-size:.95em}
+ #s-overlay:is([data-page=profile],[data-page=welcome]) #s-panel .s-body{gap:.63em}
  #s-panel .s-card-id{padding-bottom:.65em}
 }
 

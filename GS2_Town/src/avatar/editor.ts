@@ -8,7 +8,7 @@ import { css } from './style.ts'
 
 type Step=EditorOptions['step']
 const sections:Record<Step,Part[]>={
-  face:['type','hair','face','eyes','brows','nose','mouth'],
+  face:['type','hair','eyes','brows','mouth'],
   outfit:['top','bottom','shoes','bag','weapon'],
 }
 const paints:Partial<Record<Part,Swatch>>={eyes:'eyeColor',hair:'hairColor',bottom:'bottomColor',top:'topColor',shoes:'shoesColor',bag:'bagColor'}
@@ -50,10 +50,9 @@ function rove(row:HTMLElement,current?:HTMLElement) {
   for(const b of list)b.tabIndex=b===active?0:-1
 }
 
-export function openEditor(host:HTMLElement,settings:EditorOptions){
+export function openEditor(host:HTMLElement,settings:EditorOptions,draft=new Draft(settings.look,settings.first)){
   const initialFocus=document.activeElement
   const {first}=settings
-  const draft=new Draft(settings.look,first)
   let step=settings.step
   const parts:Record<Step,Part>={face:'type',outfit:'top'}
   let key:Part|Swatch=parts[step]
@@ -86,7 +85,7 @@ export function openEditor(host:HTMLElement,settings:EditorOptions){
       <header>
         <nav class="gsav-steps" aria-label="꾸미기 단계" data-row>
           <button data-act="step" data-step="face"><b>1</b> 얼굴</button>
-          <button data-act="step" data-step="outfit"><b>2</b> 차림</button>
+          <button data-act="step" data-step="outfit"><b>2</b> 옷</button>
         </nav>
         <div class="gsav-tools">
           <button data-act="undo" aria-label="한 단계 되돌리기" title="한 단계 되돌리기">${icon('undo')} 되돌리기</button>
@@ -167,8 +166,8 @@ export function openEditor(host:HTMLElement,settings:EditorOptions){
       b.classList.toggle('gsav-fixed',draft.isFixed(tab))
       b.title=labels[tab]+(draft.isFixed(tab)?' 고정됨 · 기본값을 누르면 해제':'')
     }
-    if(step==='face'){
-      const shuffle=control('shuffle')
+    const shuffle=control('shuffle')
+    if(shuffle){
       shuffle.disabled=!draft.canShuffle
       const fixed=sections.face.some(k=>draft.isFixed(k))||draft.isFixed('eyeColor')
       shuffle.querySelector('span')!.textContent=!draft.canShuffle?'모두 고정됨 · 기본값으로 해제':fixed?'고른 부위 빼고 섞기':'얼굴 섞기'
@@ -204,7 +203,7 @@ export function openEditor(host:HTMLElement,settings:EditorOptions){
     get('.gsav-options').innerHTML=`
       <div class="gsav-grid" data-row data-columns="${perRow}" role="group" aria-label="${labels[part]}" style="--cols:${perRow}">
         ${options(part)}
-      </div>${step==='face'?'<button data-act="shuffle" class="gsav-random">'+icon('star')+'<span></span></button>':''}`
+      </div>${step==='face'&&part!=='hair'?'<button data-act="shuffle" class="gsav-random">'+icon('star')+'<span></span></button>':''}`
     mark()
     scroll.scrollTop=0
     redrawImages()
@@ -329,6 +328,9 @@ export function openEditor(host:HTMLElement,settings:EditorOptions){
       const list=all<HTMLButtonElement>(buttonSelector+',input[type=color]').filter(b=>b.tabIndex===0&&b.offsetWidth)
       const old=active?list.indexOf(active as HTMLButtonElement):-1
       focus(list[(old+(e.shiftKey?-1:1)+list.length)%list.length])
+    }else if(e.key==='Escape'){
+      e.preventDefault()
+      control('back').click()
     }else if(active instanceof HTMLInputElement)return
     else if(e.key.startsWith('Arrow')||e.key==='Home'||e.key==='End'){
       e.preventDefault()
@@ -346,9 +348,6 @@ export function openEditor(host:HTMLElement,settings:EditorOptions){
     }else if(e.code==='KeyQ'||e.code==='KeyR'){
       e.preventDefault()
       if(!e.repeat)stage.rotate(e.code==='KeyQ'?-1:1)
-    }else if(e.key==='Escape'){
-      e.preventDefault()
-      if(!e.repeat)finish(false)
     }else if(e.key==='Enter'||e.key===' '){
       e.preventDefault()
       if(!e.repeat)(active||control('next')).click()

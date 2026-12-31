@@ -40,15 +40,14 @@ function skull(look,mode){
     return slices.get(y)[axis]
   }
 }
-test('남녀 얼굴형 6종의 볼과 턱선, 콧대가 근접·본편·저사양 모델에서 유지됨',t=>{
+test('이전 얼굴형과 코 번호에 관계없이 세 정밀도에서 부드러운 턱선과 작은 코가 유지됨',t=>{
   assert.equal(skinTone,'#ffc79f')
   const report=[]
-  const bounds=[[.661,.706],[.699,.741],[.608,.658],[.612,.656],[.722,.764],[.715,.753]]
-  for(const type of [0,1])for(const face of cards.face.keys()){
-    const reference=[]
+  for(const type of [0,1]){
+    let reference
     for(const mode of [{studio:true},{},{lite:true}]){
-      const noseHeights=[]
-      for(const nose of [0,1]){
+      let fixed
+      for(const face of cards.face.keys())for(const nose of cards.nose.keys()){
         const at=skull({...defaultLook(type),face,nose},mode)
         const jaw=at(.134), cheek=at(.28), ratio=jaw/cheek
         const label=[cards.type[type],cards.face[face],JSON.stringify(mode)].join(' ')
@@ -56,28 +55,27 @@ test('남녀 얼굴형 6종의 볼과 턱선, 콧대가 근접·본편·저사�
         const widths=[.047,.07,.104,.134,.175,.219,.25,.28,.32,.36,.41].map(y=>at(y))
         assert.ok(widths[0]>.149&&widths[0]<.26&&widths.every((r,i)=>!i||r>widths[i-1]),label+' 윤곽 '+widths)
         assert.ok(cheek>.59&&cheek<.725&&at(.36)-cheek<.056,label+' 광대 '+cheek)
-        assert.ok(ratio>bounds[face][0]&&ratio<bounds[face][1],label+' 턱 비율 '+ratio)
-        // 5번은 입가 폭을 남기고 턱 아래로 갈수록 둥글게 좁아진다.
-        if(face===4)assert.ok(at(.07)/jaw<.654&&at(.07)/jaw>.625,label+' 턱 모서리')
+        assert.ok(ratio>.722&&ratio<.764,label+' 턱 비율 '+ratio)
+        // 부드러운 턱선은 입가 폭을 남기고 턱 아래로 갈수록 둥글게 좁아진다.
+        assert.ok(at(.07)/jaw<.654&&at(.07)/jaw>.625,label+' 턱 모서리')
         // 45도에서 먼 쪽 볼은 입가보다 나오고 눈높이에서는 다시 들어간다.
         const q=[.06,.1,.155,.216,.283,.38,.46].map(y=>at(y,'diagonal'))
         assert.ok(q.slice(1,5).every((r,i)=>r>q[i]&&r-q[i]<.044),label+' 사선 턱선 '+q)
         assert.ok(q[4]>q[5]&&q[4]-q[5]<.022&&q[6]>q[5],label+' 사선 눈가 '+q)
-        // 턱끝 → 입 → 코로 이어지는 옆선과 두 코 모양의 차이를 확인한다.
+        // 턱끝 → 입 → 코로 이어지는 옆선을 확인한다.
         const chin=at(.053,'z'),lip=at(.15,'z'),tip=at(.26,'z'),bridge=at(.4,'z')
         assert.ok(lip-chin>.035&&lip-chin<.11)
         // 작은 코와 낮춘 콧대도 옆선에서 입과 구분되어야 한다.
         assert.ok(tip-lip>.035&&tip-lip<.106&&tip-bridge>.025&&tip-bridge<.104)
-        noseHeights.push(tip)
         const section=[at(.07),jaw,cheek,chin,lip,tip,bridge,...q]
-        if(mode.studio)reference.push(section)
-        else assert.ok(section.every((n,i)=>Math.abs(n-reference[nose][i])<.016))
-        if(mode.studio&&!nose)report.push(+(100*ratio).toFixed(1))
+        fixed??=section
+        assert.deepEqual(section,fixed)
+        reference??=section
+        assert.ok(section.every((n,i)=>Math.abs(n-reference[i])<.016))
+        if(!face&&!nose)report.push(+(100*ratio).toFixed(1))
       }
-      assert.ok(noseHeights[1]-noseHeights[0]>.03)
     }
   }
-  for(const i of [0,6])assert.ok(report[i+2]<report[i]&&report[i]<report[i+1])
   t.diagnostic('광대 너비에 대한 아래턱 너비 비율(%) ' + report.join(' / '))
 })
 

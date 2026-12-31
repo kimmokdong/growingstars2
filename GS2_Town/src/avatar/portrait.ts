@@ -65,8 +65,10 @@ function isolate(mesh:SkinnedMesh,look:Look,names:string[],yaw:number,pitch:numb
   }
   // 헤어는 머리 범위로 구도만 잡고 목이 옷깃에 이어지는 부분도 함께 보여준다.
   if(!head)g.setIndex(next)
+  // 허리까지 내려오는 머리는 어깨 아래에서 잘라 다른 카드와 얼굴 크기를 맞춘다.
+  if(head&&look.hair===5)bottom=Math.max(bottom,top-.51)
   const span=Math.max(right-left,top-bottom)*(head?1.114:1.138)
-  return [span,(bottom+top)*.5/Math.cos(pitch)-(head?.026:0),yaw,pitch,(left+right)*.5]
+  return [span,(bottom+top)*.5/Math.cos(pitch)-(head?.014:0),yaw,pitch,(left+right)*.5]
 }
 
 function photoBooth(){
@@ -92,6 +94,7 @@ function photoBooth(){
     }
     if(look.hair===8&&(format==='type'||format==='portrait'))span=.76
     if(look.hair===4&&format==='hair')yaw=-1.037
+    if(look.hair===5&&format==='hair')yaw=-.96
     if(look.hair===6){
       if(format==='portrait')span=.711
       if(format==='hair')yaw=-.244

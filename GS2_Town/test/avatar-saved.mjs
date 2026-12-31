@@ -16,10 +16,10 @@ const hairReview=process.argv.includes('--hair')||classFaces
 const h=await harness('avatar-saved',hairReview?{viewport:{width:1280,height:720}}:{})
 try{
   const variants=[
-    {type:1,face:1,eyes:2,brows:1,nose:0,mouth:2,hair:4},
-    {type:0,face:0,eyes:0,brows:0,nose:1,mouth:0,hair:0},
-    {type:1,face:2,eyes:1,brows:3,nose:2,mouth:1,hair:1},
-    {type:0,face:3,eyes:4,brows:2,nose:1,mouth:3,hair:13}
+    {type:1,eyes:2,brows:1,mouth:2,hair:4},
+    {type:0,eyes:0,brows:0,mouth:0,hair:0},
+    {type:1,eyes:1,brows:3,mouth:1,hair:1},
+    {type:0,eyes:4,brows:2,mouth:3,hair:13}
   ]
   for(const [i,variant] of variants.entries()){
     if(i&&!classFaces)break
@@ -66,8 +66,9 @@ try{
     if(!i)await h.shot(p,'look',900)
     await ed(p,'next').click()
     const ready=()=>waitState(p,s=>s.playing&&s.unlocked&&s.look?.top===2,26000)
+    await p.getByRole('button',{name:'교실 둘러보기'}).click()
     const {look}=await ready()
-    assert.deepEqual(look,{...look,...chosen,eyeColor:0,hair,hairColor:rgbBase+0x2a2226,top:2,topColor:rgbBase+0x833643,bag:3})
+    assert.deepEqual(look,{...look,...chosen,face:4,nose:0,eyeColor:0,hair,hairColor:rgbBase+0x2a2226,top:2,topColor:rgbBase+0x833643,bag:3})
     const other=await h.state('student','stars','s06')
     assert.deepEqual(other.seats.find(x=>x.id===id).look,look)
     await p.reload()

@@ -139,7 +139,7 @@ export const css=`
 @media(hover:hover) {
  .gsav button:not([aria-pressed=true],:disabled):hover {background:#e4efe5}
  .gsav-pick:not([aria-pressed=true]):hover:after {box-shadow:inset 0 0 0 2px #74b49e}
- .gsav-pick:hover img {transform:scale(1.035)}
+ .gsav:not([data-part=hair]) .gsav-pick:hover img {transform:scale(1.035)}
  .gsav-pick img {transition:transform .18s ease-out}
  .gsav-next:hover {background:#ffe58c!important}
 }
@@ -261,8 +261,24 @@ export const css=`
 .gsav-dye label{flex:1;cursor:pointer}
 .gsav-dye input{padding:0;border:0;cursor:pointer;width:44%;height:28px;background:transparent}
 .gsav-dye output{font-variant-numeric:tabular-nums}
-.gsav[data-part=hair] .gsav-options{min-height:270px}
-.gsav[data-part=hair] .gsav-grid{min-height:210px;gap:6px}
+.gsav[data-part=hair] .gsav-options{min-height:350px}
+.gsav[data-part=hair] .gsav-grid{gap:6px}
+.gsav[data-part=hair] .gsav-check{width:18px;height:18px;right:5px;top:5px}
+.gsav[data-part=hair] .gsav-check svg{width:13px;height:13px}
+@media(orientation:landscape) and (max-height:820px){
+ .gsav[data-part=hair] .gsav-panel{padding-block:12px}
+ .gsav[data-part=hair] .gsav-panel header{padding-bottom:7px}
+ .gsav[data-part=hair] .gsav-tabs{padding-bottom:6px}
+ .gsav[data-part=hair] .gsav-tabs button{height:50px}
+ .gsav[data-part=hair] .gsav-scroll{padding-block:8px 3px;gap:6px}
+ .gsav[data-part=hair] .gsav-colors{padding-top:4px}
+}
+@media(orientation:portrait) and (min-width:681px){
+ .gsav[data-part=hair] .gsav-options{min-height:266px}
+}
+@media(max-width:680px){
+ .gsav[data-part=hair] .gsav-options{min-height:390px}
+}
 .gsav[data-part=top] .gsav-grid{min-height:222px;gap:6px}
 .gsav[data-part=top] .gsav-options{min-height:222px}
 .gsav[data-part=top] .gsav-label{font-size:clamp(11px,1vw,14px);padding:3px 0 7px;letter-spacing:-.045em}

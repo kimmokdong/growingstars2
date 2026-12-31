@@ -32,6 +32,74 @@ function fringe(mesh){
   return edge
 }
 
+// 한 다발 양옆까지 직선을 맞춘다. 빗어 넘긴 방향이 꺾여도 반대편 길이에 끌리지 않는다.
+function fringeDrop(edge,left,right){
+  const line=edge.slice(column(left),column(right)+1)
+  const radius=190
+  let drop=0
+  for(const [i,height] of line.entries()){
+    let weight=0,x=0,y=0,xx=0,xy=0
+    for(let j=Math.max(0,i-radius);j<=Math.min(line.length-1,i+radius);j++){
+      const dx=(j-i)/radius,w=1-dx*dx
+      weight+=w
+      x+=w*dx
+      y+=w*line[j]
+      xx+=w*dx*dx
+      xy+=w*dx*line[j]
+    }
+    const fit=(y*xx-x*xy)/(weight*xx-x*x)
+    drop=Math.max(drop,fit-height)
+  }
+  return drop
+}
+
+test('앞머리 한 다발이 이마의 완만한 끝선보다 0.026 넘게 길지 않다',t=>{
+  const failures=[]
+  for(const hair of [0,1,2,3,4,6,9,13,15]){
+    // 포근한 앞머리와 물결 단발은 가르마 양옆을 따로 잰다.
+    const part=hair===1?.018:hair===9?.22:null
+    const spans=part===null?[[-.52,.52]]:[[-.52,part],[part,.52]]
+    const drops=[]
+    for(const mode of [{studio:true},{},{lite:true}]){
+      const a=createAvatar({...defaultLook(),hair},mode)
+      const edge=fringe(a.root.children[0])
+      a.dispose()
+      const drop=Math.max(...spans.map(([l,r])=>fringeDrop(edge,l,r)))
+      if(!(drop<=.026))failures.push({hair,mode,drop})
+      drops.push(drop.toFixed(4))
+    }
+    t.diagnostic(`머리 ${hair} · 확대/플레이/교실 최대 돌출 ${drops.join('/')}`)
+  }
+  assert.deepEqual(failures,[])
+})
+
+test('앞머리에 서로 떨어진 가는 끝이 남고 두 숏컷의 기울기가 반대다',()=>{
+  for(const mode of [{studio:true},{},{lite:true}]){
+    for(const hair of [0,1,2,3,4,6,9,13,15]){
+      const a=createAvatar({...defaultLook(),hair},mode)
+      const edge=fringe(a.root.children[0])
+      a.dispose()
+      // 좁은 구간에서 양쪽으로 0.006 이상 벌어진 끝을 한 번씩만 센다.
+      if(!mode.lite){
+        let tips=0
+        for(let i=column(-.48);i<=column(.48);i++){
+          if(edge[i]>Math.min(...edge.subarray(i-6,i+7)))continue
+          const left=Math.max(...edge.subarray(i-24,i)),right=Math.max(...edge.subarray(i+1,i+25))
+          if(Math.min(left,right)-edge[i]<.006)continue
+          tips++
+          i+=13
+        }
+        assert.ok(tips>=5,JSON.stringify({hair,mode,tips}))
+      }
+      if(hair===0||hair===13){
+        const mean=x=>edge.subarray(column(x)-60,column(x)+61).reduce((sum,y)=>sum+y,0)/121
+        const rise=mean(.22)-mean(-.22)
+        assert.ok(hair===13?rise>.025:rise<-.025,JSON.stringify({hair,mode,rise}))
+      }
+    }
+  }
+})
+
 // 눈은 흰자까지 포함한 위쪽 경계 전체, 눈썹은 굵기와 무관하게 중심선을 좌우 각각 재표본화한다.
 function contours(mesh){
   const {position:p,finishType:f,brush}=mesh.geometry.attributes

@@ -3,7 +3,7 @@ import {className,demoNote} from './data'
 import './launcher.css'
 
 const roles=[
- ['student','pupil','학생 게임','내 모습으로 등교하고 동네를 탐험해요.','처음 등교 · 체험 이어하기'],
+ ['student','pupil','학생 게임','내 모습으로 등교하고 동네를 탐험해요.','처음 등교 · 이어하기'],
  ['teacher','teacher','교사 관리자','활동을 열고 하루 기록을 확인해요.','방송 보내기 · 교실로 모이기'],
  ['tv','screen','교실 TV','시간표와 우리 반의 전시를 함께 봐요.','교실 화면 · 전체 화면'],
 ]
@@ -136,7 +136,7 @@ export function start(){
  d.querySelector('button')!.onclick=()=>d.close()
  d.onclick=e=>{if(e.target===d)d.close()}
  app.querySelector<HTMLButtonElement>('#how')!.onclick=()=>show('키보드와 터치',`
-  <div class="hub-keys">${[['WASD · 방향키','걸어가기'],['Shift','천천히 걷기'],['M','지도와 도감'],['Space 꾹','길 따라 걷기'],['E','문과 물건 사용'],['Home','내 자리로'],['1 · 2 · 3 · 4','무기 · 잠자리채 · 탐지기 · 돋보기'],['J','도구 쓰기'],['K','회피'],['U · I','첫 번째 · 두 번째 비법'],['Tab','다른 대상 고르기'],['B · P','가방 · 학생증'],['G','친구 인사'],['Esc','메뉴와 닫기']].map(([key,label])=>`<span><kbd>${key}</kbd>${label}</span>`).join('')}</div>
+  <div class="hub-keys">${[['WASD · 방향키','걸어가기'],['Shift','천천히 걷기'],['M','지도와 도감'],['Space 꾹','길 따라 걷기'],['E','문과 물건 사용'],['Home','내 자리로'],['1 · 2 · 3 · 4','학용품 · 잠자리채 · 탐지기 · 돋보기'],['J','도구 쓰기'],['K','회피'],['U · I','첫 번째 · 두 번째 비법'],['Tab','다른 대상 고르기'],['B · P','가방 · 학생증'],['G','친구 인사'],['Esc','메뉴와 닫기']].map(([key,label])=>`<span><kbd>${key}</kbd>${label}</span>`).join('')}</div>
   <p><b>P → 기념사진</b>에서 내 캐릭터와 풍경을 찍어요. 손 모양 버튼이나 <b>G</b>로 가까운 친구에게 인사해요.</p>
   <p>태블릿은 왼쪽 스틱과 오른쪽 행동 버튼을 함께 써요. ‘길 따라 걷기’를 길게 누르면 안내선을 따라가요.</p>
   <p>화면의 길과 셔틀은 게임용으로 구성했어요. 실제 길 찾기에는 사용하지 마세요.</p>`)

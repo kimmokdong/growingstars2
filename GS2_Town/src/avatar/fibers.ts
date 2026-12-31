@@ -6,7 +6,7 @@ export const variation=(id:number)=>{
   return x-Math.floor(x)
 }
 type Strand=(v:number)=>XYZ
-type Options={steps?:number;normal?:XYZ|Strand;body?:boolean;arch?:number}
+type Options={steps?:number;normal?:XYZ|Strand;body?:boolean;arch?:number;taper?:number}
 
 // 모발을 얇게 펼친 띠. 뿌리에서 끝으로 향하는 곡선을 따라 폭 방향을 운반한다.
 // 아래로 갈수록 가늘어지는 부분과 그 안에서 길이가 다른 잔머리는 함께 움직인다.
@@ -20,7 +20,10 @@ export function fibers(t:Tailor,color:string,id:number,width:number,path:Strand,
     const dx=b[0]-a[0],dy=(b[1]-a[1])*sy,dz=(b[2]-a[2])*sz
     const [nx,ny,nz]=(typeof normal==='function'?normal(i/steps):normal)??[x,(y-.478)*sy,(z+.067)*sz]
     const ox=dy*nz-dz*ny,oy=dz*nx-dx*nz,oz=dx*ny-dy*nx
-    const v=i/steps,scale=Math.pow(Math.max(.00001,Math.sin(Math.PI*v)),.491)*(.99+.17*Math.cos(Math.PI*v))
+    const v=i/steps
+    // 앞머리의 넓은 띠도 마지막 몇 마디에서 한 올로 모은다.
+    const taper=options.taper?1-options.taper*v**4:1
+    const scale=Math.pow(Math.max(.00001,Math.sin(Math.PI*v)),.491)*(.99+.17*Math.cos(Math.PI*v))*taper
     const r=width*scale/Math.max(.000001,Math.hypot(ox,oy,oz))
     const ridge=width*arch*scale/Math.max(.00001,Math.hypot(nx,ny,nz))
     return {x,y,z,u:ox*r,v:oy*r/sy,w:oz*r/sz,px:nx*ridge,py:ny*ridge/sy,pz:nz*ridge/sz}

@@ -37,6 +37,7 @@ function level(j:Journal){
 export function schoolBook(s:Student){
  const c=s.campus!,j=s.me.journal!,task=missions.find(m=>m.id===j.mission)
  const today=j.notes.find(n=>n.day===c.day)
+ const outside=s.me.zone!=='class',lock=outside?'disabled title="교실에서 할 수 있어요."':''
  return `${gardenCard(c)}
  ${s.persistent&&s.mode==='free'&&s.enabled.life?action('school-plot','학교 텃밭 · 물과 재료 챙기기','leaf','s-major'):''}
  ${level(j)}
@@ -49,8 +50,9 @@ export function schoolBook(s:Student){
     <b>${active?(j.complete?'임무 완료':'선택 중'):j.complete?'내일 또 만나요':done?'지금 완료 가능':'선택하기'}</b></button>`
  }).join('')}</div>
  <div class="cp-role">${sticker('id')}<span>내 역할　${esc(s.me.role)}</span><b>${s.me.checked?'확인 완료':'선생님 확인 전'}</b></div>
- <div class="s-grid">${action('notebook',today?.checked&&today.reply?'선생님 답장 보기':today?'하루 기록 보기':'하루 기록 쓰기','pencil','s-major')}${s.mode==='free'&&s.enabled.life?action('go:garden','정원 길 찾기','pin'):action('close','돌아가기','back')}</div>
- ${s.mode==='free'?action('typing','별빛 타자 · 마을에서 온 편지','keyboard'):''}
+ ${outside?'<p>교실에서 할 수 있어요.</p>':''}
+ <div class="s-grid">${action('notebook',today?.checked&&today.reply?'선생님 답장 보기':today?'하루 기록 보기':'하루 기록 쓰기','pencil','s-major',lock)}${s.mode==='free'&&s.enabled.life?action('go:garden','정원 길 찾기','pin'):action('close','돌아가기','back')}</div>
+ ${outside||s.mode==='free'?action('typing','별빛 타자 · 마을에서 온 편지','keyboard','',lock):''}
  ${s.persistent?action('lake-album','호수공원 엽서첩　'+(j.cards?.length??0)+' / 18','album'):''}
  <div class="cp-stamps">${j.stamps.map(k=>`<span>${icon('check')}${stamps[k]}</span>`).join('')}</div>
  <p class="cp-caption">종류마다 하루 첫 성공은 2 XP, 역할은 3 XP예요. 물 주기, 분리배출, 기증, 새 관찰, 하루 기록, 선택 임무는 각각 반 정원에 1점씩 더해요.</p>`

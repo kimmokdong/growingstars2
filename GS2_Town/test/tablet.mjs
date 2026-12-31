@@ -89,6 +89,7 @@ try{
  await ed(p,'next').tap();await part(p,'bag').waitFor()
  await part(p,'weapon').tap();await pick(p,2).tap()
  await ed(p,'next').tap()
+ await p.getByRole('button',{name:'교실 둘러보기'}).tap()
  const ready=await waitState(p,s=>s.playing&&s.unlocked)
  mark(ready.look.hair===4&&ready.look.weapon===2&&ready.look.skin===1,'편집 결과와 보관 상태')
  await h.shot(p,'touch-class',420)

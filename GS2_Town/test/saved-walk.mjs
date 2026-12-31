@@ -93,6 +93,7 @@ async function school(){
   if(top===6){await keyin('b');await click('outfit');await editorReady(p)}
   await change('top',top);await ed(p,'coordinate').click();await editorReady(p)
   await ed(p,'next').click()
+  if(top===8)await p.getByRole('button',{name:'교실 둘러보기'}).click()
   await wait(s=>s.unlocked&&s.look?.top===top)
  }
  const look=(await read(p)).look

@@ -105,15 +105,16 @@ async function dress(i){
  if(i===1){await pick('first');await pick('setup')}
  else{await press('p');await pick('face')}
  await editorReady(p)
- await card('hair',5+i,8)
+ await card('hair',5+i,16)
  await h.shot(p,'hair-'+(5+i),450)
  if(i===1){
    await keyButton(p,'[data-act=next]');await editorReady(p)
-   await card('top',4,6);await card('bag',4,5)
+   await card('top',4,12);await card('bag',4,5)
    await h.shot(p,'bag',700)
  }
  await keyButton(p,'[data-act=next]')
  await waitState(p,s=>s.playing&&s.look?.hair===5+i,16000)
+ if(i===1)await p.getByRole('button',{name:'교실 둘러보기'}).waitFor()
  if((await read(p)).paused)await press('Escape')
  const s=await ready()
  assert.deepEqual([s.look.hair,s.look.skin,s.look.top,s.look.bag],[5+i,1,4,4])

@@ -1,5 +1,5 @@
 import {categories,items,esc,type Student} from './data'
-import {cards,type Look,type Tool} from './avatar/options'
+import {cards,lookHint,type Look,type Tool} from './avatar/options'
 import {studentCutout} from './avatar/portrait'
 import {action} from './student-action'
 import {battleLoot,ownsMemento,samplesFor} from './artworks'
@@ -12,14 +12,15 @@ import {souvenirs} from './field/shared/finder'
 import {capacity,litter,type Piece} from './field/shared/litter'
 
 function outfit(s:Student,look:Look,tool:Tool){
+ const hint=s.mode!=='free'?lookHint:s.me.activity?'활동을 마치면 옷을 갈아입을 수 있어요.':''
  const clothes=[cards.top[look.top],cards.bottom[look.bottom],cards.shoes[look.shoes],
-  look.bag===3?'가방 없음':cards.bag[look.bag],look.weapon===2?'무기 보관':cards.weapon[look.weapon]]
+  look.bag===3?'가방 없음':cards.bag[look.bag],look.weapon===2?'학용품 보관':cards.weapon[look.weapon]]
  return `<div class="s-fitting" data-tool="${tool}">
   <div class="s-runway"><img alt="내 모습" draggable="false" src="${studentCutout(look,tool)}"></div>
   <div class="s-fitting-actions">
-   ${action('profile',esc(s.me.name),'student')+action('outfit','갈아입기','outfit','',s.me.activity?'disabled':'')}
+   ${action('profile',esc(s.me.name),'student')+action('outfit','갈아입기','outfit','',hint?'disabled title="'+hint+'"':'')}
   </div>
-  <div class="s-loadout"><p>${clothes.join(' · ')}</p>${s.me.activity?'<p>활동을 마치면 옷을 갈아입을 수 있어요.</p>':''}</div>
+  <div class="s-loadout"><p>${clothes.join(' · ')}</p>${hint?'<p>'+hint+'</p>':''}</div>
  </div>`
 }
 function mementos(s:Student){

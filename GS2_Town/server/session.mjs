@@ -33,6 +33,7 @@ const avatarCounts={type:2,face:6,eyes:6,brows:5,nose:4,mouth:5,hair:16,skin:6,h
 const choices=(v,list)=>{if(!list.includes(v))throw new ActionError('선택할 수 없는 값이에요.');return v}
 export class ActionError extends Error {}
 const need=(ok,reason)=>{if(!ok)throw new ActionError(reason)}
+const lookHint='자유 활동 때 모습을 바꿀 수 있어요.'
 function clean(s,n=80,allowBlank=false){
  need(typeof s==='string','내용을 입력해 주세요.')
  const text=s.replace(/[\u0000-\u001f\u007f]/g,' ').trim().slice(0,n)
@@ -357,8 +358,11 @@ export class Classroom {
   const s=this.s
   if(type==='join'){
    const look=d.look?appearance(d.look):p.look
-   if(p.online&&JSON.stringify(look)===JSON.stringify(p.look))return false
-   p.look=look
+   // 예전 피부 번호는 등교할 때 바꾸지 않는다. 실제 선택 항목은 키 순서와 무관하게 비교한다.
+   const same=look===p.look||p.look&&Object.keys(avatarCounts).every(key=>key==='skin'||look[key]===p.look[key])
+   need(!p.look||same||s.mode==='free',lookHint)
+   if(p.online&&same)return false
+   if(!same)p.look=look
    if(!p.online){
     p.online=true;p.joined=true;p.sit=false;p.zone='class';p.activity=null;p.position=null
     this.field.modules.puzzle.reopen(p)
@@ -367,6 +371,7 @@ export class Classroom {
    }else this.log(p,'새 모습으로 등교','style')
    return true
   }
+  if(type==='look')need(s.mode==='free',lookHint)
   need(p.online,'먼저 등교해 주세요.')
   need(!this.field.modules.tag.has(p)||type==='home','경기를 마치고 이용해 주세요.')
   switch(type){

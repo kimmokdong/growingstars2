@@ -16,7 +16,7 @@ try{
   await btn(p,'first')
   await btn(p,'setup')
   await editorReady(p)
-  const chosen={type:0,hair:13,face:1,eyes:5,brows:0,nose:0,mouth:2}
+  const chosen={type:0,hair:13,eyes:5,brows:0,mouth:2}
   for(const [field,value] of Object.entries(chosen))await choose(field,value)
   await part(p,'eyes').click()
   await p.locator('[data-paint=eyeColor][data-id="4"]').click()
@@ -34,9 +34,10 @@ try{
     await editorReady(p)
     await h.shot(p,'look-'+top,420)
     await ed(p,'next').click()
+    if(top===8)await p.getByRole('button',{name:'교실 둘러보기'}).click()
     const current=await waitState(p,s=>s.playing&&s.unlocked&&s.look?.top===top,16000)
     const look=current.look
-    assert.deepEqual(look,{...look,...chosen,eyeColor:4,top,...ensembles[top]})
+    assert.deepEqual(look,{...look,...chosen,face:4,nose:0,eyeColor:4,top,...ensembles[top]})
     const other=await h.state('student',undefined,'s06')
     assert.deepEqual(other.seats.find(x=>x.id==='s01').look,look)
     await h.shot(p,'class-'+top,530)

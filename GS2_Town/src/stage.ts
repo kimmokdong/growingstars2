@@ -2,6 +2,7 @@ import {approachPlot,updatePlots} from './town/schoolPlotArt.ts'
 import {riseAt,gradeX,gradeZ} from './town/terrain.ts'
 import * as T from 'three'
 import {createAvatar,defaultLook,type Action,type Avatar,type Look,type Pose,type Tool} from './avatar'
+import {startingLook} from './avatar/options'
 import {createSchool,prepareInterior,seatsFor,type SchoolData,type SchoolZone,type Seat as Desk} from './school'
 import type {DeskStyle} from './field/shared/deskStyle.ts'
 import {createGallery,type Gallery,type GallerySpot} from './gallery'
@@ -41,7 +42,7 @@ const qa=query.get('qa')==='1'
 const view=new T.Vector3(),axis=new T.Vector3(),matrix=new T.Matrix4()
 const facing=quarterView.az
 const same=(a:Look|null,b:Look)=>!!a&&JSON.stringify(a)===JSON.stringify(b)
-const looks=(id:string,look?:Look|null)=>look??defaultLook(+id.slice(1)-1)
+const looks=(id:string,look?:Look|null,initial=defaultLook)=>look??initial(+id.slice(1)-1)
 export class Hero{
  x=0;z=0;yaw=facing;dir=facing;speed=0;y=0
  step=0
@@ -419,7 +420,7 @@ export class Stage{
   this.seats=seatsFor(s.layout,s.seats.length)
   const changed=!old||old.layout!==s.layout||old.seats[this.at]?.id!==s.me.id
   if(this.school?.update(this.schoolData))this.renderer.shadowMap.needsUpdate=true
-  const look=looks(s.me.id,s.me.look)
+  const look=looks(s.me.id,s.me.look,startingLook)
   if(!same(this.currentLook,look)){
     const oldTitle=this.titleAvatar,oldPlay=this.playAvatar
     this.titleAvatar=createAvatar(look)

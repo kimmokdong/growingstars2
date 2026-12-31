@@ -36,6 +36,8 @@ export async function first(p,shot){
  await p.keyboard.press('ArrowRight');await p.keyboard.press('Enter')
  await keyButton(p,'[data-act=rear]');await snap('outfit-back',660)
  await keyButton(p,'[data-act=next]')
+ await p.getByRole('button',{name:'교실 둘러보기'}).waitFor()
+ await p.keyboard.press('Enter')
  const a=await waitState(p,s=>s.unlocked&&s.playing)
  assert.equal(a.look.skin,1);assert.notEqual(a.look.hair,0);assert.notEqual(a.look.bag,0)
  return a

@@ -3,7 +3,7 @@ import test from 'node:test'
 import {Box3,Vector3} from 'three'
 import {createAvatar,defaultLook} from '../src/avatar/index.ts'
 import {Draft} from '../src/avatar/draft.ts'
-import {cards,colors,idle} from '../src/avatar/options.ts'
+import {cards,colors,fixedLook,idle} from '../src/avatar/options.ts'
 import {SKIN,INK,EYE} from '../src/avatar/shape.ts'
 import {avatarAssets} from '../src/avatar/catalog.ts'
 
@@ -80,16 +80,16 @@ test('F01 · 직접 고른 항목을 보존하고 첫 선택에서만 기본 조
   d.change('topColor',5)
   d.change('bag',3)
   d.change('type',1)
-  assert.deepEqual(d.look,{...initial,type:1,eyes:0,hair:4,face:1,mouth:2,topColor:5,bag:3})
+  assert.deepEqual(d.look,{...initial,type:1,eyes:0,hair:5,face:4,mouth:2,topColor:5,bag:3})
   d.change('hair',2)
   d.change('type',0)
   assert.equal(d.look.hair,2)
   assert.deepEqual(initial,defaultLook())
   const again=new Draft(defaultLook(2),false)
   again.change('type',1)
-  assert.deepEqual(differs(again.look,defaultLook(2)),['type'])
+  assert.deepEqual(differs(again.look,fixedLook(defaultLook(2))),['type'])
   const legacy=new Draft({...initial,skin:5},false)
-  assert.deepEqual(legacy.look,initial)
+  assert.deepEqual(legacy.look,fixedLook(initial))
 })
 
 test('F02·F03·F06 · 카드와 견본의 독립성, 기본값·되돌리기·완성 예시',()=>{
@@ -101,7 +101,7 @@ test('F02·F03·F06 · 카드와 견본의 독립성, 기본값·되돌리기·�
       for(let i=0;i<options.length;i++){
         const prev=d.look
         d.change(field,i)
-        assert.deepEqual(d.look,{...prev,[field]:i})
+        assert.deepEqual(d.look,fixedLook({...prev,[field]:i}))
       }
     }
     d.change('eyes',(defaultLook(type).eyes+1)%3)
@@ -112,7 +112,7 @@ test('F02·F03·F06 · 카드와 견본의 독립성, 기본값·되돌리기·�
     assert.deepEqual(d.look,prior)
     for(let i=0;i<4;i++){
       d.preset(i)
-      assert.deepEqual(d.look,defaultLook(i))
+      assert.deepEqual(d.look,fixedLook(defaultLook(i)))
     }
   }
 })
@@ -177,7 +177,7 @@ function surfaceProbe(mesh) {
   }
 }
 
-test('F04 · 양쪽 유형의 모든 얼굴형과 눈매에서 네 표정과 깜빡임의 피부 깊이',t=>{
+test('F04 · 이전 얼굴형·코 번호와 모든 눈에서 네 표정과 깜빡임의 피부 깊이',t=>{
   let min=Infinity,max=-Infinity,which,total=0
   for(const fidelity of [{studio:true},{},{lite:true}])for(const type of [0,1])
   for(const face of cards.face.keys())for(const eyes of cards.eyes.keys())for(const nose of cards.nose.keys()){
@@ -334,12 +334,12 @@ test('얼굴 섞기 한 번을 되돌릴 수 있고 이미 고른 옷과 머리,
  const old={...defaultLook(),hair:11,topColor:256+0x1259a7,shoesColor:256}
  const draft=new Draft(old,false)
  draft.shuffle(()=>.999)
- const next={...old,face:5,eyes:5,brows:4,nose:3,mouth:4,eyeColor:5}
+ const next={...old,face:4,eyes:5,brows:4,nose:0,mouth:4,eyeColor:5}
  assert.deepEqual(draft.look,next)
  draft.change('type',1)
  assert.deepEqual(draft.look,{...next,type:1})
  draft.undo();draft.undo()
- assert.deepEqual(draft.look,old)
+ assert.deepEqual(draft.look,fixedLook(old))
 })
 
 test('유형별 추천, 직접 고른 얼굴 고정·해제와 세트 되돌리기',()=>{
@@ -347,16 +347,17 @@ test('유형별 추천, 직접 고른 얼굴 고정·해제와 세트 되돌리�
     const draft=new Draft(defaultLook(type),true)
     for(const random of [.1,.54,.95]){
       draft.shuffle(()=>random)
-      assert.ok((type?[1,2,3]:[0,4,5]).includes(draft.look.face))
+      assert.ok((type?[0,2,4,5]:[0,1,3,5]).includes(draft.look.eyes))
+      assert.deepEqual([draft.look.face,draft.look.nose],[4,0])
     }
-    for(const k of ['face','eyes','brows','mouth','nose','eyeColor'])draft.change(k,2)
+    for(const k of ['eyes','brows','mouth','eyeColor'])draft.change(k,2)
     const face=draft.look
     assert.equal(draft.canShuffle,false)
     assert.equal(draft.shuffle(),false)
-    draft.reset('nose')
+    draft.reset('eyes')
     assert.equal(draft.canShuffle,true)
     draft.shuffle(()=>.999)
-    assert.deepEqual(draft.look,{...face,nose:3})
+    assert.deepEqual(draft.look,{...face,eyes:5})
     draft.undo();draft.undo()
     assert.equal(draft.canShuffle,false)
     for(let top=6;top<cards.top.length;top++){
